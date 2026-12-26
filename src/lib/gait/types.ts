@@ -67,6 +67,18 @@ export type BiologicalSex = 'male' | 'female';
 export interface PatientDemographics {
 	ageYears: number;
 	sex: BiologicalSex;
+	weightKg?: number;
+}
+
+export interface HofNormalizedMetrics {
+	legLengthM: number;
+	froudeNumber: number;
+	dimensionlessSpeed: number;
+	dimensionlessStride: number;
+	dimensionlessCadence: number;
+	bmi: number | null;
+	bmiCategoryKo: string | null;
+	relativeKneeLoadFactor: number | null;
 }
 
 export type GaitDisorderPatternId =
@@ -161,6 +173,12 @@ export interface RawPoseFrame {
 	};
 	/** Optional simulated sagittal pelvic tilt (anterior + deg) */
 	pelvicTiltDeg?: number;
+	/** Optional simulated frontal plane metrics for sagittal simulator */
+	simulatedFrontal?: {
+		pelvicObliquityDeg: number;
+		lateralTrunkSwayDeg: number;
+		stepWidthPctH: number;
+	};
 }
 
 export type LimbSide = 'left' | 'right';
@@ -355,6 +373,7 @@ export interface GaitMetricsSummary {
 		trunkSwayRangeDeg: number;
 		meanStepWidthCm: number;
 	};
+	hof: HofNormalizedMetrics;
 	findings: string[];
 }
 

@@ -404,6 +404,7 @@ describe('inverse gait disorder differential inference, GPS & age-sex norms', ()
 			viewpoint: base.viewpoint,
 			demographics: { ageYears: 9, sex: 'male' }
 		});
+		// Ensure crouch test also reflects slower dimensionless speed consistently
 		expect(crouchInf.primary.id).toBe('crouch');
 	});
 
@@ -459,5 +460,83 @@ describe('normal target trajectory & correction guidance', () => {
 		const mtcTarget = plan.targets.find((t) => t.id === 'mtc_height');
 		expect(ankleTarget?.status).toBe('priority');
 		expect(mtcTarget?.deltaText).toContain('▼');
+	});
+});
+
+describe('age, sex, BMI & Hof (1996) dimensionless biomechanics', () => {
+	test('older adult (82yo) shows slower speed, reduced ankle push-off, longer double support, and remains normal under age norm', () => {
+		const young = generateSimulatedGait('normal', {
+			heightCm: 170,
+			demographics: { ageYears: 35, sex: 'male', weightKg: 70 }
+		});
+		const elderly = generateSimulatedGait('normal', {
+			heightCm: 170,
+			demographics: { ageYears: 82, sex: 'male', weightKg: 70 }
+		});
+		expect(elderly.metrics.gaitSpeedMs).toBeLessThan(young.metrics.gaitSpeedMs - 0.12);
+		expect(elderly.metrics.leftMinAnkleDeg).toBeGreaterThan(young.metrics.leftMinAnkleDeg + 2.5);
+		expect(elderly.metrics.doubleSupportPct).toBeGreaterThan(young.metrics.doubleSupportPct + 1.5);
+		expect(elderly.inference?.primary.id).toBe('normal');
+	});
+
+	test('female normal gait shows higher cadence, shorter stride, greater pelvic tilt and frontal obliquity', () => {
+		const male = generateSimulatedGait('normal', {
+			heightCm: 170,
+			demographics: { ageYears: 30, sex: 'male', weightKg: 70 }
+		});
+		const female = generateSimulatedGait('normal', {
+			heightCm: 170,
+			demographics: { ageYears: 30, sex: 'female', weightKg: 60 }
+		});
+		const meanTilt = (r: typeof male) =>
+			r.frames.reduce((acc, f) => acc + f.angles.pelvicTilt, 0) / r.frames.length;
+
+		expect(female.metrics.cadenceSpm).toBeGreaterThan(male.metrics.cadenceSpm + 3);
+		expect(female.metrics.strideLengthCm).toBeLessThan(male.metrics.strideLengthCm);
+		expect(meanTilt(female)).toBeGreaterThan(meanTilt(male) + 1.5);
+		expect(female.metrics.frontal.pelvicObliquityRangeDeg).toBeGreaterThan(
+			male.metrics.frontal.pelvicObliquityRangeDeg + 1.0
+		);
+	});
+
+	test('high BMI (115 kg / 170 cm) slows speed, prolongs double support, widens step width, elevates knee load, and stays normal', () => {
+		const normalW = generateSimulatedGait('normal', {
+			heightCm: 170,
+			demographics: { ageYears: 40, sex: 'male', weightKg: 70 }
+		});
+		const obese = generateSimulatedGait('normal', {
+			heightCm: 170,
+			demographics: { ageYears: 40, sex: 'male', weightKg: 115 }
+		});
+		expect(obese.metrics.hof.bmi).toBeCloseTo(39.8, 1);
+		expect(obese.metrics.gaitSpeedMs).toBeLessThan(normalW.metrics.gaitSpeedMs - 0.08);
+		expect(obese.metrics.doubleSupportPct).toBeGreaterThan(normalW.metrics.doubleSupportPct + 2);
+		expect(obese.metrics.frontal.meanStepWidthCm).toBeGreaterThan(14);
+		expect(normalW.metrics.frontal.meanStepWidthCm).toBeLessThan(11);
+		expect(obese.metrics.hof.relativeKneeLoadFactor ?? 0).toBeGreaterThan(1.5);
+		expect(obese.inference?.primary.id).toBe('normal');
+	});
+
+	test('Hof (1996) dimensionless speed and stride remain scale-invariant across tall and short healthy adults', () => {
+		const shortAdult = generateSimulatedGait('normal', {
+			heightCm: 145,
+			demographics: { ageYears: 35, sex: 'male', weightKg: 46 }
+		});
+		const tallAdult = generateSimulatedGait('normal', {
+			heightCm: 188,
+			demographics: { ageYears: 35, sex: 'male', weightKg: 78 }
+		});
+		expect(
+			Math.abs(shortAdult.metrics.hof.dimensionlessSpeed - tallAdult.metrics.hof.dimensionlessSpeed)
+		).toBeLessThan(0.04);
+		expect(
+			Math.abs(
+				shortAdult.metrics.hof.dimensionlessStride - tallAdult.metrics.hof.dimensionlessStride
+			)
+		).toBeLessThan(0.12);
+		expect(shortAdult.metrics.hof.froudeNumber).toBeGreaterThanOrEqual(0.12);
+		expect(shortAdult.metrics.hof.froudeNumber).toBeLessThanOrEqual(0.28);
+		expect(tallAdult.metrics.hof.froudeNumber).toBeGreaterThanOrEqual(0.12);
+		expect(tallAdult.metrics.hof.froudeNumber).toBeLessThanOrEqual(0.28);
 	});
 });

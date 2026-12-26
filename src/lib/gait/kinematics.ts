@@ -1,6 +1,13 @@
 import { inferGaitDisorders } from './classifier';
 import { butterworthLowPassZeroPhase, interpolateLowVisibility } from './filter';
-import { getRanchoPhase, getStairPhase } from './normative';
+import {
+	WINTER_RATIOS,
+	computeBmi,
+	getAgeSexSpeedNorm,
+	getBmiCategoryKo,
+	getRanchoPhase,
+	getStairPhase
+} from './normative';
 import { getEffectiveSlopeDeg, getSlopeGradePct } from './terrain';
 import {
 	buildTriads,
@@ -350,7 +357,9 @@ function computeMidSwingMtcPctH(
 
 function buildFindings(
 	metrics: Omit<GaitMetricsSummary, 'findings'>,
-	terrain?: TerrainConfig
+	terrain?: TerrainConfig,
+	demographics?: PatientDemographics,
+	heightCm = 170
 ): string[] {
 	const findings: string[] = [];
 
@@ -395,17 +404,29 @@ function buildFindings(
 		return findings;
 	}
 
-	// 1. Overall speed & cadence
+	// 1. Overall speed & cadence (age/sex/BMI-aware Bohannon 2011 reference)
+	const speedNorm = getAgeSexSpeedNorm(demographics, heightCm);
 	if (metrics.gaitSpeedMs > 0) {
-		if (metrics.gaitSpeedMs < 1.0) {
+		if (metrics.gaitSpeedMs < speedNorm[0]) {
 			findings.push(
-				`보행 속도가 ${metrics.gaitSpeedMs.toFixed(2)} m/s로 느립니다(정상 성인 1.20~1.45 m/s). 활보장 ${metrics.strideLengthCm.toFixed(0)} cm, 케이던스 ${metrics.cadenceSpm.toFixed(0)} spm입니다.`
+				`보행 속도가 ${metrics.gaitSpeedMs.toFixed(2)} m/s로 느립니다(기준 ${speedNorm[0].toFixed(2)}~${speedNorm[1].toFixed(2)} m/s). 활보장 ${metrics.strideLengthCm.toFixed(0)} cm, 케이던스 ${metrics.cadenceSpm.toFixed(0)} spm입니다.`
 			);
 		} else {
 			findings.push(
-				`보행 속도 ${metrics.gaitSpeedMs.toFixed(2)} m/s, 케이던스 ${metrics.cadenceSpm.toFixed(0)} spm, 활보장 ${metrics.strideLengthCm.toFixed(0)} cm로 측정되었습니다.`
+				`보행 속도 ${metrics.gaitSpeedMs.toFixed(2)} m/s (기준 ${speedNorm[0].toFixed(2)}~${speedNorm[1].toFixed(2)} m/s), 케이던스 ${metrics.cadenceSpm.toFixed(0)} spm, 활보장 ${metrics.strideLengthCm.toFixed(0)} cm로 측정되었습니다.`
 			);
 		}
+	}
+
+	// 1b. High BMI biomechanical load note (Browning & Kram 2007; Messier 2014)
+	if (
+		metrics.hof.bmi !== null &&
+		metrics.hof.bmi >= 30 &&
+		metrics.hof.relativeKneeLoadFactor !== null
+	) {
+		findings.push(
+			`고BMI(BMI ${metrics.hof.bmi.toFixed(1)}, ${metrics.hof.bmiCategoryKo ?? '비만'})로 추정 상대 슬관절 부하 지수가 ${metrics.hof.relativeKneeLoadFactor.toFixed(2)}×로 상승해 보행 속도 완화 및 보간 폭 확대(${metrics.frontal.meanStepWidthCm.toFixed(1)} cm) 적응이 나타날 수 있습니다 (Browning & Kram 2007 · Messier 2014).`
+		);
 	}
 
 	// 2. Symmetry & stance differential (hemiplegic vs antalgic)
@@ -587,6 +608,16 @@ export function analyzeGaitFrames(
 					pelvicObliquityRangeDeg: 0,
 					trunkSwayRangeDeg: 0,
 					meanStepWidthCm: 0
+				},
+				hof: {
+					legLengthM: Math.round((heightCm * 0.53) / 10) / 10,
+					froudeNumber: 0,
+					dimensionlessSpeed: 0,
+					dimensionlessStride: 0,
+					dimensionlessCadence: 0,
+					bmi: computeBmi(options.demographics?.weightKg, heightCm),
+					bmiCategoryKo: getBmiCategoryKo(computeBmi(options.demographics?.weightKg, heightCm))?.label ?? null,
+					relativeKneeLoadFactor: null
 				},
 				findings: ['유효한 보행 프레임이 감지되지 않았습니다.']
 			},
@@ -865,8 +896,15 @@ export function analyzeGaitFrames(
 			leftHeelRel = toRel(kp.leftHeel);
 			rightHeelRel = toRel(kp.rightHeel);
 
-			// Compute frontal metrics from 3D world if available, else 2D image
-			if (worldSmoothed && triads.length === n) {
+			// Compute frontal metrics from simulatedFrontal (sagittal simulator), 3D world, or 2D image
+			const simF = rawFrames[i].simulatedFrontal;
+			if (simF) {
+				pelvicObliquityDeg = simF.pelvicObliquityDeg;
+				lateralTrunkSwayDeg = simF.lateralTrunkSwayDeg;
+				stepWidthPctH = simF.stepWidthPctH;
+				leftKneeValgusDeg = 0;
+				rightKneeValgusDeg = 0;
+			} else if (worldSmoothed && triads.length === n) {
 				const wkp = worldSmoothed[i];
 				const tr = triads[i];
 				const wPelvis: Vec3 = {
@@ -1339,6 +1377,40 @@ export function analyzeGaitFrames(
 		meanStepWidthCm: (mean(widthVals) / 100) * heightCm
 	};
 
+	// Hof (1996) dimensionless Froude normalization & BMI-scaled knee load index
+	const G = 9.80665;
+	const legLengthM = options.anthropometry
+		? (options.anthropometry.thighCm +
+				options.anthropometry.shankCm +
+				heightCm * WINTER_RATIOS.ankleHeight) /
+			100
+		: (heightCm * 0.53) / 100;
+	const safeL = Math.max(0.3, legLengthM);
+	const sqrtGL = Math.sqrt(G * safeL);
+	const dimensionlessSpeed = gaitSpeedMs / sqrtGL;
+	const froudeNumber = (gaitSpeedMs * gaitSpeedMs) / (G * safeL);
+	const dimensionlessStride = strideLengthCm / 100 / safeL;
+	const dimensionlessCadence = (cadenceSpm / 60) * Math.sqrt(safeL / G);
+	const bmi = computeBmi(options.demographics?.weightKg, heightCm);
+	const bmiCategoryKo = getBmiCategoryKo(bmi)?.label ?? null;
+	const idealMassKg = 22 * Math.pow(heightCm / 100, 2);
+	const relativeKneeLoadFactor =
+		options.demographics?.weightKg && gaitSpeedMs > 0
+			? (options.demographics.weightKg / idealMassKg) *
+				Math.pow(Math.max(0.5, gaitSpeedMs) / 1.35, 0.35)
+			: null;
+
+	const hof = {
+		legLengthM,
+		froudeNumber,
+		dimensionlessSpeed,
+		dimensionlessStride,
+		dimensionlessCadence,
+		bmi,
+		bmiCategoryKo,
+		relativeKneeLoadFactor
+	};
+
 	const baseMetrics: Omit<GaitMetricsSummary, 'findings'> = {
 		gaitSpeedMs,
 		cadenceSpm,
@@ -1386,14 +1458,15 @@ export function analyzeGaitFrames(
 		comVerticalRangePctH,
 		verticalSpeedMs,
 		effectiveSlopeDeg,
-		frontal
+		frontal,
+		hof
 	};
 
 	const durationSec = rawFrames[n - 1].timeSec - rawFrames[0].timeSec + 1 / fps;
 	const validFrameRatio = validCount / n;
 	const finalMetrics: GaitMetricsSummary = {
 		...baseMetrics,
-		findings: buildFindings(baseMetrics, options.terrain)
+		findings: buildFindings(baseMetrics, options.terrain, options.demographics, heightCm)
 	};
 	const inference = inferGaitDisorders({
 		metrics: finalMetrics,

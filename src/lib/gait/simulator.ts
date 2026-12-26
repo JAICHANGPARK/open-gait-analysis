@@ -5,6 +5,7 @@ import {
 	NORMATIVE_KNEE,
 	NORMATIVE_PELVIC_TILT,
 	WINTER_RATIOS,
+	computeBmi,
 	defaultAnthropometry,
 	getInclineNormativeCurves,
 	getStairNormativeCurves,
@@ -113,37 +114,136 @@ function warpPhase(p: number, stanceRatio: number): number {
 	return 0.6 + ((q - stanceRatio) / (1 - stanceRatio)) * 0.4;
 }
 
+interface DemographicMod {
+	cadenceMult: number;
+	hipExcursionMult: number;
+	anklePushReductionDeg: number;
+	hipProximalShiftDeg: number;
+	pelvicTiltDeltaDeg: number;
+	stanceDelta: number;
+	elderlyCvAmp: number;
+	pelvicObliquityAmpDeg: number;
+	stepWidthCm: number;
+	comLiftScale: number;
+}
+
+const NEUTRAL_DEMO_MOD: DemographicMod = {
+	cadenceMult: 1,
+	hipExcursionMult: 1,
+	anklePushReductionDeg: 0,
+	hipProximalShiftDeg: 0,
+	pelvicTiltDeltaDeg: 0,
+	stanceDelta: 0,
+	elderlyCvAmp: 0,
+	pelvicObliquityAmpDeg: 3.0,
+	stepWidthCm: 9.5,
+	comLiftScale: 1
+};
+
+/**
+ * Physiological modulation grounded in Bohannon (2011), DeVita & Hortobagyi (2000),
+ * Boyer (2017), Hollman (2011), Sutherland (1980/1997), Öberg (1993), Kerrigan (1998),
+ * Smith (2002), Cho (2004), Ko (2011), Browning & Kram (2007), and Runhaar (2011).
+ * Baseline (undefined OR 35yo male, <= 70 kg / BMI <= 25) stays strictly neutral.
+ */
+function computeDemographicMod(
+	demographics: PatientDemographics | undefined,
+	heightCm: number
+): DemographicMod {
+	if (!demographics) return NEUTRAL_DEMO_MOD;
+
+	const age = Number.isFinite(demographics.ageYears) ? demographics.ageYears : 35;
+	const ageOver55 = Math.min(40, Math.max(0, age - 55));
+	const ageOver75 = Math.min(20, Math.max(0, age - 75));
+
+	let cadenceMult = 1 - 0.0022 * ageOver55 - 0.0045 * ageOver75;
+	let hipExcursionMult = 1 - 0.0032 * ageOver55 - 0.0065 * ageOver75;
+	let anklePushReductionDeg = Math.min(6.0, ageOver55 * 0.19);
+	const hipProximalShiftDeg = Math.min(3.0, ageOver55 * 0.09);
+	let pelvicTiltDeltaDeg = 0;
+	let stanceDelta = Math.min(0.025, ageOver55 * 0.0008);
+	const elderlyCvAmp = ageOver75 > 0 ? Math.min(0.035, ageOver75 * 0.003) : 0;
+	let pelvicObliquityAmpDeg = 3.0;
+	let stepWidthCm = 9.5;
+	let comLiftScale = 1.0;
+
+	// Pediatric maturation (< 7 yrs): slightly immature ankle push-off (Sutherland 1980, 1997)
+	if (age < 7) {
+		anklePushReductionDeg += Math.max(0, (7 - age) * 1.2);
+	}
+
+	// Biological sex biomechanics (Öberg 1993; Kerrigan 1998; Smith 2002; Cho 2004; Ko 2011)
+	if (demographics.sex === 'female') {
+		cadenceMult *= 1.045;
+		hipExcursionMult *= 0.92;
+		pelvicTiltDeltaDeg += 2.2;
+		pelvicObliquityAmpDeg += 1.0;
+		comLiftScale *= 0.98;
+	}
+
+	// High BMI / obesity load-reduction strategy (Browning & Kram 2007; Runhaar 2011; Messier 2009/2014)
+	const bmi = computeBmi(demographics.weightKg, heightCm);
+	if (bmi !== null && bmi > 25) {
+		const bmiExcess = Math.min(20, bmi - 25);
+		cadenceMult *= 1 - 0.0045 * bmiExcess;
+		hipExcursionMult *= 1 - 0.0055 * bmiExcess;
+		stanceDelta += 0.0022 * bmiExcess;
+		stepWidthCm += 0.48 * bmiExcess;
+	}
+
+	return {
+		cadenceMult: Math.max(0.65, cadenceMult),
+		hipExcursionMult: Math.max(0.65, hipExcursionMult),
+		anklePushReductionDeg,
+		hipProximalShiftDeg,
+		pelvicTiltDeltaDeg,
+		stanceDelta: Math.min(0.08, stanceDelta),
+		elderlyCvAmp,
+		pelvicObliquityAmpDeg,
+		stepWidthCm,
+		comLiftScale
+	};
+}
+
 function evaluateLeg(
 	preset: GaitPresetId,
 	side: 'left' | 'right',
 	phase01: number,
 	severity: number,
-	ataxicAmp: number
+	ataxicAmp: number,
+	demo: DemographicMod
 ): LegPoseParams {
 	const s = Math.max(0.2, Math.min(1.0, severity));
 	const p = ((phase01 % 1) + 1) % 1;
 	const swingBell = (st: number, end: number) =>
 		p >= st && p <= end ? Math.sin(((p - st) / (end - st)) * Math.PI) : 0;
 
+	const hipExcursion = (val: number, pivot = 10) =>
+		pivot + (val - pivot) * demo.hipExcursionMult + demo.hipProximalShiftDeg;
+
 	if (preset === 'normal') {
-		const w = warpPhase(p, 0.6);
+		const stanceR = Math.min(0.72, 0.6 + demo.stanceDelta);
+		const w = warpPhase(p, stanceR);
+		const swingBellW = (st: number, end: number) =>
+			w >= st && w <= end ? Math.sin(((w - st) / (end - st)) * Math.PI) : 0;
 		// Keep pure Winter Hip/Knee/Ankle curves for textbook ROM (42/58/24) & ankle push-off (-14°),
-		// with smooth clearance lift starting at pre-swing so toe lifts cleanly at 60% GC (DS ≈ 20%)
-		// and passes mid-swing with physiological MTC ≈ 1.4–1.8 cm.
+		// phase-locked to warped cycle phase `w` so older/high-BMI prolonged stance preserves safe MTC.
 		const lift =
-			swingBell(0.42, 0.85) * 0.030 - swingBell(0.70, 0.92) * 0.007;
+			(swingBellW(0.42, 0.85) * 0.030 - swingBellW(0.70, 0.92) * 0.007) * demo.comLiftScale;
+		// DeVita & Hortobagyi (2000): attenuate ankle plantarflexion push-off (PSw/ISw) in older adults
+		const anklePushMod = demo.anklePushReductionDeg * swingBellW(0.48, 0.72);
 		return {
-			hipFlex: samplePeriodic(NORMATIVE_HIP.mean, w),
+			hipFlex: hipExcursion(samplePeriodic(NORMATIVE_HIP.mean, w)),
 			kneeFlex: samplePeriodic(NORMATIVE_KNEE.mean, w),
-			ankleDorsi: samplePeriodic(NORMATIVE_ANKLE.mean, w),
-			armSwing: -Math.cos(p * 2 * Math.PI) * 26,
+			ankleDorsi: samplePeriodic(NORMATIVE_ANKLE.mean, w) + anklePushMod,
+			armSwing: -Math.cos(p * 2 * Math.PI) * 26 * Math.min(1, demo.hipExcursionMult + 0.04),
 			pelvicLift: lift
 		};
 	}
 
 	if (preset === 'parkinson') {
 		// Stooped posture, flexed stance knee (~14°), short shuffling steps, prolonged stance ~68%, MTC < 1.0cm
-		const w = warpPhase(p, 0.68);
+		const w = warpPhase(p, Math.min(0.74, 0.68 + demo.stanceDelta * 0.4));
 		const hipBase = samplePeriodic(NORMATIVE_HIP.mean, w);
 		const kneeBase = samplePeriodic(NORMATIVE_KNEE.mean, w);
 		const ankleBase = samplePeriodic(NORMATIVE_ANKLE.mean, w);
@@ -249,11 +349,12 @@ function buildCyclePose(
 	tSec: number,
 	severity: number,
 	ataxicAmpL: number,
-	ataxicAmpR: number
+	ataxicAmpR: number,
+	demo: DemographicMod
 ): CycleParams {
 	const s = Math.max(0.2, Math.min(1.0, severity));
 	let trunkLean = 3.2 + Math.sin(phaseL * 4 * Math.PI) * 1.0;
-	let pelvicTilt = samplePeriodic(NORMATIVE_PELVIC_TILT.mean, phaseL);
+	let pelvicTilt = samplePeriodic(NORMATIVE_PELVIC_TILT.mean, phaseL) + demo.pelvicTiltDeltaDeg;
 
 	if (preset === 'parkinson') {
 		trunkLean = 22 * s + Math.sin(phaseL * 4 * Math.PI) * 1.0;
@@ -275,8 +376,8 @@ function buildCyclePose(
 	return {
 		trunkLean,
 		pelvicTilt,
-		left: evaluateLeg(preset, 'left', phaseL, s, ataxicAmpL),
-		right: evaluateLeg(preset, 'right', phaseR, s, ataxicAmpR)
+		left: evaluateLeg(preset, 'left', phaseL, s, ataxicAmpL, demo),
+		right: evaluateLeg(preset, 'right', phaseR, s, ataxicAmpR, demo)
 	};
 }
 
@@ -1124,11 +1225,13 @@ export function generateSimulatedGait(
 	const pelvisCenterX = 0.5;
 
 	const rng = createSeededRandom(421337);
+	const demo = computeDemographicMod(options.demographics, heightCm);
 
-	// Inverted-pendulum resonant cadence scaling: longer legs step slower & farther
+	// Hof (1996) inverted-pendulum dynamic similarity scaling:
+	// frequency scales with l0^(-0.5) relative to 170 cm reference leg (83.47 cm).
 	const legLenCm = anthropometry.thighCm + anthropometry.shankCm;
-	const refLegLenCm = (WINTER_RATIOS.thigh + WINTER_RATIOS.shank) * heightCm;
-	const cadenceFactor = Math.pow(refLegLenCm / Math.max(50, legLenCm), 0.42);
+	const refLegLenCm = (WINTER_RATIOS.thigh + WINTER_RATIOS.shank) * 170;
+	const cadenceFactor = Math.pow(refLegLenCm / Math.max(40, legLenCm), 0.5);
 
 	const levelStrideHz =
 		preset === 'parkinson'
@@ -1143,6 +1246,9 @@ export function generateSimulatedGait(
 							? 0.82
 							: 0.93;
 
+	// Apply full demographic cadence scaling to normal gait; keep pathological presets grounded
+	const demoCadenceMult = preset === 'normal' ? demo.cadenceMult : 1;
+
 	const baseStrideHz =
 		terrain.type === 'stairs'
 			? (preset === 'parkinson'
@@ -1155,10 +1261,11 @@ export function generateSimulatedGait(
 								? 0.62
 								: 0.74) *
 				cadenceFactor *
+				demoCadenceMult *
 				Math.pow(17.5 / terrain.stairRiserCm, 0.3)
 			: terrain.type === 'incline'
-				? levelStrideHz * cadenceFactor * (1 / (1 + 0.011 * terrain.slopeDeg))
-				: levelStrideHz * cadenceFactor;
+				? levelStrideHz * cadenceFactor * demoCadenceMult * (1 / (1 + 0.011 * terrain.slopeDeg))
+				: levelStrideHz * cadenceFactor * demoCadenceMult;
 
 	// Asymmetric inter-limb phase offset prevents flight phases & balances double support
 	const rightPhaseOffset =
@@ -1195,6 +1302,7 @@ export function generateSimulatedGait(
 	let ataxicFreqMult = 1;
 	let ataxicAmpL = 0;
 	let ataxicAmpR = 0;
+	let elderlyFreqMult = 1;
 	let lastStrideInt = -1;
 
 	const rawFrames: RawPoseFrame[] = [];
@@ -1218,6 +1326,9 @@ export function generateSimulatedGait(
 			ataxicFreqMult = 0.68 + rng() * 0.68;
 			ataxicAmpL = (rng() - 0.5) * 2.2;
 			ataxicAmpR = (rng() - 0.5) * 2.2;
+		} else if (preset === 'normal' && demo.elderlyCvAmp > 0 && strideInt !== lastStrideInt) {
+			lastStrideInt = strideInt;
+			elderlyFreqMult = 1 + (rng() - 0.5) * 2 * demo.elderlyCvAmp;
 		}
 
 		const freqMod =
@@ -1225,9 +1336,25 @@ export function generateSimulatedGait(
 				? 1 + Math.sin(timeSec * 1.4) * 0.06 * severity
 				: preset === 'ataxic'
 					? ataxicFreqMult
-					: 1;
+					: elderlyFreqMult;
 
 		const phaseR = phaseL + rightPhaseOffset;
+		const simulatedFrontal = {
+			pelvicObliquityDeg:
+				Math.sin(phaseL * 2 * Math.PI) *
+				(preset === 'hemiplegic' || preset === 'antalgic'
+					? demo.pelvicObliquityAmpDeg + 2.5 * severity
+					: demo.pelvicObliquityAmpDeg),
+			lateralTrunkSwayDeg:
+				preset === 'ataxic'
+					? Math.sin(timeSec * 2.1) * 5.2 * severity + Math.cos(timeSec * 3.7) * 2.6 * severity
+					: Math.sin(phaseL * 2 * Math.PI) *
+						(preset === 'antalgic' || preset === 'hemiplegic' ? 3.5 * severity : 1.4),
+			stepWidthPctH:
+				((preset === 'ataxic' ? demo.stepWidthCm + 10.5 * severity : demo.stepWidthCm) /
+					heightCm) *
+				100
+		};
 
 		if (terrain.type === 'level') {
 			const pose = buildCyclePose(
@@ -1237,7 +1364,8 @@ export function generateSimulatedGait(
 				timeSec,
 				severity,
 				ataxicAmpL,
-				ataxicAmpR
+				ataxicAmpR,
+				demo
 			);
 			const body = buildBodyFromPose(pose, seg, scale, groundY, pelvisCenterX);
 
@@ -1256,7 +1384,8 @@ export function generateSimulatedGait(
 				timeSec,
 				keypoints: body.keypoints,
 				worldProgressPctH,
-				pelvicTiltDeg: pose.pelvicTilt
+				pelvicTiltDeg: pose.pelvicTilt,
+				simulatedFrontal
 			});
 		} else if (terrain.type === 'incline' && terrainCurves) {
 			const pose = buildCyclePoseTerrain(
@@ -1313,7 +1442,8 @@ export function generateSimulatedGait(
 					leftToe: (worldProgressPctH + lToeRelX) * tanSlope + body.clearance.leftToe,
 					rightToe: (worldProgressPctH + rToeRelX) * tanSlope + body.clearance.rightToe
 				},
-				pelvicTiltDeg: pose.pelvicTilt
+				pelvicTiltDeg: pose.pelvicTilt + demo.pelvicTiltDeltaDeg,
+				simulatedFrontal
 			});
 
 			// Record ground-truth incline HS/TO phase transitions to avoid double-support bump jitter
@@ -1378,7 +1508,8 @@ export function generateSimulatedGait(
 				cameraElevPctH: body.cameraElevPctH,
 				terrainClearancePctH: body.clearance,
 				worldFootElevPctH: body.worldFootElev,
-				pelvicTiltDeg: pose.pelvicTilt
+				pelvicTiltDeg: pose.pelvicTilt + demo.pelvicTiltDeltaDeg,
+				simulatedFrontal
 			});
 
 			// Record exact forefoot stair contact (IC) and liftoff (TO) events for zero double-triggering

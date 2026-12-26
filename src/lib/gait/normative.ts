@@ -117,10 +117,51 @@ export interface ClinicalNormRanges {
 	trunkLeanDeg: readonly [number, number];
 }
 
+export interface BmiCategory {
+	label: string;
+	level: 'underweight' | 'normal' | 'overweight' | 'obese1' | 'obese2' | 'obese3';
+}
+
+/**
+ * Compute BMI (kg/m^2) from body mass and stature.
+ */
+export function computeBmi(weightKg?: number, heightCm = 170): number | null {
+	if (weightKg === undefined || !Number.isFinite(weightKg) || weightKg <= 0) return null;
+	const hm = Math.max(0.8, (heightCm || 170) / 100);
+	return Math.round((weightKg / (hm * hm)) * 10) / 10;
+}
+
+/**
+ * Korean Society for the Study of Obesity (KSSO) / WHO Asia-Pacific BMI categories.
+ */
+export function getBmiCategoryKo(bmi: number | null): BmiCategory | null {
+	if (bmi === null || !Number.isFinite(bmi)) return null;
+	if (bmi < 18.5) return { label: '저체중', level: 'underweight' };
+	if (bmi < 23.0) return { label: '정상', level: 'normal' };
+	if (bmi < 25.0) return { label: '과체중', level: 'overweight' };
+	if (bmi < 30.0) return { label: '비만 1단계', level: 'obese1' };
+	if (bmi < 35.0) return { label: '비만 2단계', level: 'obese2' };
+	return { label: '고도비만', level: 'obese3' };
+}
+
+/**
+ * Frontal step width normal range (cm), widening modestly at high BMI
+ * (Browning & Kram 2007; Runhaar et al. 2011).
+ */
+export function getDemographicStepWidthNormCm(bmi?: number | null): readonly [number, number] {
+	if (bmi === null || bmi === undefined || !Number.isFinite(bmi) || bmi < 28) {
+		return [6, 13] as const;
+	}
+	const extra = Math.min(12, bmi - 28);
+	const lo = Math.round((6 + extra * 0.2) * 10) / 10;
+	const hi = Math.round((13 + extra * 0.5) * 10) / 10;
+	return [lo, Math.min(19, hi)] as const;
+}
+
 /**
  * Bohannon & Williams Andrews (2011) decade × sex comfortable walking speed reference
  * (DOI: 10.1016/j.physio.2010.12.004, PMID: 21820535), with pediatric height scaling
- * aligned to Sutherland (1997).
+ * aligned to Sutherland (1997) and high-BMI lower-bound widening (Browning & Kram 2007).
  */
 export function getAgeSexSpeedNorm(
 	demographics?: PatientDemographics,
@@ -157,7 +198,9 @@ export function getAgeSexSpeedNorm(
 	const table = demographics.sex === 'female' ? femaleTable : maleTable;
 	const entry = table.find(([maxAge]) => age <= maxAge) ?? table[table.length - 1];
 	const mean = entry[1];
-	const lo = Math.max(0.65, Math.round((mean - 0.14) * 100) / 100);
+	const bmi = computeBmi(demographics.weightKg, heightCm);
+	const bmiLoShift = bmi !== null && bmi >= 30 ? Math.min(0.12, (bmi - 28) * 0.009) : 0;
+	const lo = Math.max(0.65, Math.round((mean - 0.14 - bmiLoShift) * 100) / 100);
 	const hi = Math.round((mean + 0.14) * 100) / 100;
 	return [lo, hi] as const;
 }
@@ -168,9 +211,37 @@ export function getClinicalNormsForTerrain(
 	heightCm = 170
 ): ClinicalNormRanges {
 	if (!terrain || terrain.type === 'level') {
-		return demographics
-			? { ...CLINICAL_NORMS, speedMs: getAgeSexSpeedNorm(demographics, heightCm) }
-			: CLINICAL_NORMS;
+		if (!demographics) return CLINICAL_NORMS;
+		const speedMs = getAgeSexSpeedNorm(demographics, heightCm);
+		const age = demographics.ageYears;
+		const bmi = computeBmi(demographics.weightKg, heightCm);
+		const hRatio = Math.max(0.65, Math.min(1.3, (heightCm || 170) / 170));
+		const ageStrideRatio = age >= 80 ? 0.85 : age >= 70 ? 0.92 : age >= 65 ? 0.96 : 1.0;
+		const strideLo = Math.round(CLINICAL_NORMS.strideLengthCm[0] * hRatio * ageStrideRatio);
+		const strideHi = Math.round(CLINICAL_NORMS.strideLengthCm[1] * hRatio * ageStrideRatio);
+		const stepLo = Math.round(CLINICAL_NORMS.stepLengthCm[0] * hRatio * ageStrideRatio);
+		const stepHi = Math.round(CLINICAL_NORMS.stepLengthCm[1] * hRatio * ageStrideRatio);
+
+		const pedScale = age < 15 ? Math.sqrt(170 / Math.max(100, heightCm || 170)) : 1.0;
+		const sexCadShift = demographics.sex === 'female' ? 4 : 0;
+		const cadenceLo = Math.round(CLINICAL_NORMS.cadenceSpm[0] * pedScale + sexCadShift);
+		const cadenceHi = Math.round(CLINICAL_NORMS.cadenceSpm[1] * pedScale + sexCadShift);
+
+		const highBmi = bmi !== null && bmi >= 30;
+		const stanceHi = highBmi ? 65 : age >= 70 ? 64 : CLINICAL_NORMS.stancePct[1];
+		const dsHi = highBmi ? 28 : age >= 70 ? 26 : CLINICAL_NORMS.doubleSupportPct[1];
+		const ankleLo = age >= 70 ? 19 : CLINICAL_NORMS.ankleRomDeg[0];
+
+		return {
+			...CLINICAL_NORMS,
+			speedMs,
+			cadenceSpm: [cadenceLo, cadenceHi] as const,
+			stepLengthCm: [stepLo, stepHi] as const,
+			strideLengthCm: [strideLo, strideHi] as const,
+			stancePct: [CLINICAL_NORMS.stancePct[0], stanceHi] as const,
+			doubleSupportPct: [CLINICAL_NORMS.doubleSupportPct[0], dsHi] as const,
+			ankleRomDeg: [ankleLo, CLINICAL_NORMS.ankleRomDeg[1]] as const
+		};
 	}
 	if (terrain.type === 'incline') {
 		return {

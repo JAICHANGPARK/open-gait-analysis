@@ -159,6 +159,20 @@
 					</div>
 				{/if}
 
+				<!-- High BMI biomechanical load note (Browning & Kram 2007; Messier 2014) -->
+				{#if result.metrics.hof.bmi !== null && result.metrics.hof.bmi >= 30}
+					<div
+						class="px-3 py-2 rounded-lg text-[12.5px] border"
+						style="background: rgba(15, 118, 110, 0.07); border-color: rgba(15, 118, 110, 0.22); color: var(--ink-primary);"
+					>
+						<strong>BMI 보정 안내 (BMI {result.metrics.hof.bmi.toFixed(1)} · {result.metrics.hof.bmiCategoryKo ?? '비만'}):</strong>
+						속도·보간 폭 정상 기준을 자동 보정했습니다.
+						{#if result.metrics.hof.relativeKneeLoadFactor !== null}
+							추정 상대 슬관절 부하 지수는 <strong>{result.metrics.hof.relativeKneeLoadFactor.toFixed(2)}×</strong>입니다 (Browning &amp; Kram 2007 · Messier 2014).
+						{/if}
+					</div>
+				{/if}
+
 				<div class="text-sm-ui pt-2 border-t" style="border-color: var(--border-hairline); color: var(--ink-muted);">
 					<strong style="color: var(--ink-primary);">권장 평가:</strong>
 					{inf.primary.clinicalRecommendation}

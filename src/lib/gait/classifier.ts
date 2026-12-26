@@ -2,7 +2,8 @@ import {
 	NORMATIVE_ANKLE,
 	NORMATIVE_HIP,
 	NORMATIVE_KNEE,
-	getAgeSexSpeedNorm
+	getAgeSexSpeedNorm,
+	getDemographicStepWidthNormCm
 } from './normative';
 import type {
 	GaitCycleCurves,
@@ -111,6 +112,8 @@ export function inferGaitDisorders(input: InferInput): GaitInferenceReport {
 	const gps = computeGaitProfileScore(cc);
 	const speedNormMs = getAgeSexSpeedNorm(demographics, heightCm);
 	const normLo = speedNormMs[0];
+	const stepWidthNorm = getDemographicStepWidthNormCm(m.hof.bmi);
+	const wideStepThreshCm = Math.max(18, stepWidthNorm[1] + 2);
 
 	const avgStance = (m.leftStancePct + m.rightStancePct) / 2;
 	const stanceDiff = Math.abs(m.leftStancePct - m.rightStancePct);
@@ -140,10 +143,10 @@ export function inferGaitDisorders(input: InferInput): GaitInferenceReport {
 			weight: 2.2
 		},
 		{
-			label: '연령·성별 정상 보행 속도',
-			observed: `${m.gaitSpeedMs.toFixed(2)} m/s`,
-			threshold: `≥ ${(normLo * 0.88).toFixed(2)} m/s`,
-			met: m.gaitSpeedMs >= normLo * 0.88,
+			label: '연령·성별 정상 보행 속도 (Hof 무차원 포함)',
+			observed: `${m.gaitSpeedMs.toFixed(2)} m/s (v̂ ${m.hof.dimensionlessSpeed.toFixed(2)})`,
+			threshold: `≥ ${(normLo * 0.88).toFixed(2)} m/s 또는 v̂ ≥ 0.36`,
+			met: m.gaitSpeedMs >= normLo * 0.88 || m.hof.dimensionlessSpeed >= 0.36,
 			weight: 1.8
 		},
 		{
@@ -421,8 +424,8 @@ export function inferGaitDisorders(input: InferInput): GaitInferenceReport {
 		{
 			label: '상체 좌우 동요 / 넓은 보간',
 			observed: `동요 ${m.frontal.trunkSwayRangeDeg.toFixed(1)}° / 폭 ${m.frontal.meanStepWidthCm.toFixed(0)} cm`,
-			threshold: '동요 ≥ 6° 또는 폭 ≥ 18 cm',
-			met: m.frontal.trunkSwayRangeDeg >= 6 || m.frontal.meanStepWidthCm >= 18,
+			threshold: `동요 ≥ 6° 또는 폭 ≥ ${wideStepThreshCm.toFixed(0)} cm`,
+			met: m.frontal.trunkSwayRangeDeg >= 6 || m.frontal.meanStepWidthCm >= wideStepThreshCm,
 			weight: 1.4
 		},
 		{
@@ -444,10 +447,10 @@ export function inferGaitDisorders(input: InferInput): GaitInferenceReport {
 	// 8. Sarcopenic / Frailty slow gait (AWGS 2019 / EWGSOP2)
 	const sarcCrit: InferenceCriterion[] = [
 		{
-			label: '느린 보행 속도 (AWGS / 연령 기준)',
+			label: '느린 보행 속도 (AWGS · 연령 기준 미달)',
 			observed: `${m.gaitSpeedMs.toFixed(2)} m/s`,
-			threshold: `< 1.00 m/s 또는 < ${(normLo * 0.8).toFixed(2)} m/s`,
-			met: m.gaitSpeedMs > 0 && (m.gaitSpeedMs < 1.0 || m.gaitSpeedMs < normLo * 0.8),
+			threshold: `< 1.00 m/s 및 < ${(normLo * 0.88).toFixed(2)} m/s`,
+			met: m.gaitSpeedMs > 0 && m.gaitSpeedMs < 1.0 && m.gaitSpeedMs < normLo * 0.88,
 			weight: 2.8
 		},
 		{
@@ -648,7 +651,8 @@ export function inferGaitDisorders(input: InferInput): GaitInferenceReport {
 		m.symmetryIndexPct >= 10 ||
 		m.strideTimeVariabilityCv >= 6.5 ||
 		minPeakKnee < 44 ||
-		maxMtc >= 3.2
+		maxMtc >= 3.2 ||
+		maxMinKneeStance >= 14
 			? 2.2
 			: 0;
 

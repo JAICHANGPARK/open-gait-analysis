@@ -8,6 +8,7 @@ export interface BundledSampleVideo {
 	durationSec: number;
 	defaultHeightCm?: number;
 	defaultAgeYears?: number;
+	defaultWeightKg?: number;
 	license: string;
 	sourceNote: string;
 }
@@ -23,6 +24,7 @@ export const BUNDLED_SAMPLES: BundledSampleVideo[] = [
 		durationSec: 15,
 		defaultHeightCm: 170,
 		defaultAgeYears: 30,
+		defaultWeightKg: 70,
 		license: 'CC BY 3.0',
 		sourceNote: 'Wikimedia Commons · Walking in the sands'
 	},
@@ -36,6 +38,7 @@ export const BUNDLED_SAMPLES: BundledSampleVideo[] = [
 		durationSec: 5.9,
 		defaultHeightCm: 130,
 		defaultAgeYears: 9,
+		defaultWeightKg: 28,
 		license: 'Public Domain',
 		sourceNote: 'NIH Clinical Center (FAB Lab)'
 	},
@@ -49,6 +52,7 @@ export const BUNDLED_SAMPLES: BundledSampleVideo[] = [
 		durationSec: 6.2,
 		defaultHeightCm: 130,
 		defaultAgeYears: 9,
+		defaultWeightKg: 28,
 		license: 'Public Domain',
 		sourceNote: 'NIH Clinical Center (FAB Lab)'
 	}

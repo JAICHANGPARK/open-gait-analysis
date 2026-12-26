@@ -11,7 +11,14 @@
 	import { downloadGaitCsv } from '#lib/gait/exportCsv';
 	import { analyzeGaitFrames } from '#lib/gait/kinematics';
 	import { extractPoseFromVideo } from '#lib/gait/mediapipe';
-	import { GAIT_PRESETS, defaultAnthropometry, getPresetMeta } from '#lib/gait/normative';
+	import {
+		GAIT_PRESETS,
+		computeBmi,
+		defaultAnthropometry,
+		getAgeSexSpeedNorm,
+		getBmiCategoryKo,
+		getPresetMeta
+	} from '#lib/gait/normative';
 	import { generateSimulatedGait } from '#lib/gait/simulator';
 	import { getEffectiveSlopeDeg, getSlopeGradePct } from '#lib/gait/terrain';
 	import { BUNDLED_SAMPLES, type BundledSampleVideo } from '#lib/gait/samples';
@@ -35,6 +42,7 @@
 	let stairTreadCm = $state(28);
 	let severity = $state(0.85);
 	let heightCm = $state(170);
+	let weightKg = $state(70);
 	let ageYears = $state(35);
 	let sex = $state<BiologicalSex>('male');
 	let thighCm = $state(defaultAnthropometry(170).thighCm);
@@ -63,7 +71,17 @@
 	}
 
 	const activeAnthro = $derived({ heightCm, thighCm, shankCm, footMm });
-	const activeDemographics = $derived({ ageYears, sex });
+	const activeDemographics = $derived({ ageYears, sex, weightKg });
+	const liveBmi = $derived(computeBmi(weightKg, heightCm));
+	const liveBmiCat = $derived(getBmiCategoryKo(liveBmi));
+	const liveBmiTone = $derived.by(() => {
+		const lv = liveBmiCat?.level;
+		if (lv === 'obese2' || lv === 'obese3') return { color: '#C2410C', bg: 'rgba(194, 65, 12, 0.10)' };
+		if (lv === 'overweight' || lv === 'obese1' || lv === 'underweight')
+			return { color: '#B45309', bg: 'rgba(180, 83, 9, 0.10)' };
+		return { color: 'var(--accent-primary)', bg: 'var(--accent-soft)' };
+	});
+	const activeSpeedNorm = $derived(getAgeSexSpeedNorm(activeDemographics, heightCm));
 	const activeTerrain = $derived<TerrainConfig>({
 		type: terrainType,
 		slopeDeg,
@@ -279,6 +297,9 @@
 		if (sample.defaultAgeYears) {
 			ageYears = sample.defaultAgeYears;
 		}
+		if (sample.defaultWeightKg) {
+			weightKg = sample.defaultWeightKg;
+		}
 		isExtracting = true;
 		extractPct = 2;
 		extractStatus = `샘플 영상 불러오는 중: ${sample.title}`;
@@ -465,6 +486,32 @@
 								style="border-color: var(--border-strong); color: var(--ink-primary); background: var(--bg-surface);"
 							/>
 							<span class="text-sm-ui" style="color: var(--ink-muted);">cm</span>
+						</div>
+
+						<div class="flex items-center gap-1.5">
+							<label for="weight-input" class="text-sm-ui font-medium whitespace-nowrap" style="color: var(--ink-muted);">
+								체중
+							</label>
+							<input
+								id="weight-input"
+								type="number"
+								min="15"
+								max="200"
+								step="1"
+								bind:value={weightKg}
+								class="w-[58px] px-2 py-1 rounded-md border text-sm-ui font-semibold text-right tabular-nums"
+								style="border-color: var(--border-strong); color: var(--ink-primary); background: var(--bg-surface);"
+							/>
+							<span class="text-sm-ui" style="color: var(--ink-muted);">kg</span>
+							{#if liveBmi !== null && liveBmiCat}
+								<span
+									class="px-2 py-0.5 rounded-md text-[11px] font-semibold whitespace-nowrap tabular-nums"
+									style="color: {liveBmiTone.color}; background: {liveBmiTone.bg};"
+									title="대한비만학회(KSSO) / WHO 아시아-태평양 BMI 분류"
+								>
+									BMI {liveBmi.toFixed(1)} · {liveBmiCat.label}
+								</span>
+							{/if}
 						</div>
 
 						{#if presetId !== 'normal'}
@@ -798,6 +845,29 @@
 								<span class="text-sm-ui" style="color: var(--ink-muted);">cm</span>
 							</div>
 
+							<div class="flex items-center gap-1.5">
+								<label for="upload-weight" class="text-sm-ui font-medium" style="color: var(--ink-muted);">체중</label>
+								<input
+									id="upload-weight"
+									type="number"
+									min="15"
+									max="200"
+									step="1"
+									bind:value={weightKg}
+									class="w-[56px] px-2 py-1 rounded-md border text-sm-ui font-semibold text-right tabular-nums"
+									style="border-color: var(--border-strong); color: var(--ink-primary); background: var(--bg-surface);"
+								/>
+								<span class="text-sm-ui" style="color: var(--ink-muted);">kg</span>
+								{#if liveBmi !== null && liveBmiCat}
+									<span
+										class="px-2 py-0.5 rounded-md text-[11px] font-semibold whitespace-nowrap tabular-nums"
+										style="color: {liveBmiTone.color}; background: {liveBmiTone.bg};"
+									>
+										BMI {liveBmi.toFixed(1)}
+									</span>
+								{/if}
+							</div>
+
 							<div class="seg-group flex-wrap" role="group" aria-label="촬영 방향">
 								<button
 									type="button"
@@ -1000,7 +1070,7 @@
 					{#if mode === 'simulator' && terrainType !== 'level'}
 						수직 등반 {m.verticalSpeedMs.toFixed(2)} m/s · {m.cadenceSpm.toFixed(0)} spm
 					{:else}
-						케이던스 {m.cadenceSpm.toFixed(0)} spm · 정상 1.20–1.45
+						케이던스 {m.cadenceSpm.toFixed(0)} spm · 정상 {activeSpeedNorm[0].toFixed(2)}–{activeSpeedNorm[1].toFixed(2)}
 					{/if}
 				</span>
 			</div>

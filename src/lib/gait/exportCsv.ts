@@ -31,6 +31,8 @@ export function buildGaitCsv(result: GaitAnalysisResult): string {
 		'right_ankle_rel_x_cm',
 		'right_ankle_rel_y_cm',
 		'com_vertical_cm',
+		'pelvic_obliquity_deg',
+		'step_width_cm',
 		'left_stance',
 		'right_stance'
 	];
@@ -63,6 +65,8 @@ export function buildGaitCsv(result: GaitAnalysisResult): string {
 				fmt(f.rightAnkleRel.x * scaleCm),
 				fmt(f.rightAnkleRel.y * scaleCm),
 				fmt(f.comVerticalPctH * scaleCm),
+				fmt(f.frontal.pelvicObliquityDeg),
+				fmt(f.frontal.stepWidthPctH * scaleCm),
 				f.leftStance ? 1 : 0,
 				f.rightStance ? 1 : 0
 			].join(',')

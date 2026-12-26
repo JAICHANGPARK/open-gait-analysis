@@ -205,7 +205,7 @@
 			임상 시공간 · 관절 가동범위(ROM) 지표표
 		</h2>
 		<span class="text-sm-ui tabular-nums" style="color: var(--ink-muted);">
-			신장 {result.heightCm} cm 보정 · 참조 기준: {refCitation}
+			신장 {result.heightCm} cm{#if result.demographics?.weightKg} · 체중 {result.demographics.weightKg} kg{#if m.hof.bmi !== null} (BMI {m.hof.bmi.toFixed(1)}){/if}{/if} 보정 · 참조 기준: {refCitation}
 		</span>
 	</div>
 
@@ -237,17 +237,44 @@
 		</table>
 	</div>
 
-	{#if result.viewpoint.effectivePlane !== 'sagittal' || result.cameraView !== 'sagittal'}
-		<div
-			class="px-4 py-3 border-t flex flex-wrap items-center gap-x-6 gap-y-2 text-sm-ui tabular-nums"
-			style="border-color: var(--border-hairline); background: var(--bg-subtle); color: var(--ink-primary);"
-		>
-			<span class="font-semibold">
+	<div
+		class="px-4 py-3 border-t flex flex-col gap-2 text-sm-ui tabular-nums"
+		style="border-color: var(--border-hairline); background: var(--bg-subtle); color: var(--ink-primary);"
+	>
+		<div class="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+			<span class="font-semibold" style="color: var(--ink-primary);">
+				Hof (1996) 무차원 정규화 · 신체 부하:
+			</span>
+			<span>하지장 l₀ <strong>{m.hof.legLengthM.toFixed(2)} m</strong></span>
+			<span>Froude 수 Fr <strong>{m.hof.froudeNumber.toFixed(2)}</strong> <span class="text-[11px]" style="color: var(--ink-muted);">(정상 0.14–0.25)</span></span>
+			<span>무차원 속도 v̂ <strong>{m.hof.dimensionlessSpeed.toFixed(2)}</strong> <span class="text-[11px]" style="color: var(--ink-muted);">(0.38–0.50)</span></span>
+			<span>무차원 활보장 ŝ <strong>{m.hof.dimensionlessStride.toFixed(2)}</strong> <span class="text-[11px]" style="color: var(--ink-muted);">(1.45–1.75)</span></span>
+			<span>무차원 케이던스 f̂ <strong>{m.hof.dimensionlessCadence.toFixed(2)}</strong> <span class="text-[11px]" style="color: var(--ink-muted);">(0.50–0.62)</span></span>
+			{#if m.hof.bmi !== null}
+				<span>
+					BMI <strong>{m.hof.bmi.toFixed(1)}</strong>
+					{#if m.hof.bmiCategoryKo}
+						<span class="text-[11px]" style="color: var(--ink-muted);">({m.hof.bmiCategoryKo})</span>
+					{/if}
+				</span>
+			{/if}
+			{#if m.hof.relativeKneeLoadFactor !== null}
+				<span
+					style="color: {m.hof.relativeKneeLoadFactor >= 1.35 ? '#C2410C' : m.hof.relativeKneeLoadFactor >= 1.15 ? '#B45309' : 'var(--ink-primary)'};"
+					title="이상 체중(BMI 22) 및 속도 1.35 m/s 대비 추정 상대 슬관절 부하 지수 (Messier 2014 · Browning & Kram 2007)"
+				>
+					상대 슬관절 부하 <strong>{m.hof.relativeKneeLoadFactor.toFixed(2)}×</strong>
+				</span>
+			{/if}
+		</div>
+
+		<div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12.5px]" style="color: var(--ink-muted);">
+			<span class="font-semibold" style="color: var(--ink-primary);">
 				관상면(Frontal) 지표 · {result.viewpoint.labelKo}:
 			</span>
-			<span>골반 기울기 범위 <strong>{m.frontal.pelvicObliquityRangeDeg.toFixed(1)}°</strong></span>
-			<span>상체 좌우 흔들림 <strong>{m.frontal.trunkSwayRangeDeg.toFixed(1)}°</strong></span>
-			<span>평균 보간 폭 <strong>{m.frontal.meanStepWidthCm.toFixed(1)} cm</strong></span>
+			<span>골반 기울기 범위 <strong style="color: var(--ink-primary);">{m.frontal.pelvicObliquityRangeDeg.toFixed(1)}°</strong></span>
+			<span>상체 좌우 흔들림 <strong style="color: var(--ink-primary);">{m.frontal.trunkSwayRangeDeg.toFixed(1)}°</strong></span>
+			<span>평균 보간 폭 <strong style="color: var(--ink-primary);">{m.frontal.meanStepWidthCm.toFixed(1)} cm</strong></span>
 		</div>
-	{/if}
+	</div>
 </section>
