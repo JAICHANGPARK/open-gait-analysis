@@ -710,3 +710,126 @@ describe('accessibility roving tabindex navigation', () => {
 		expect(computeRovingIndex(0, 0, 'ArrowRight', { orientation: 'horizontal' })).toBeNull();
 	});
 });
+
+describe('real-video robustness regressions', () => {
+	test('per-foot rolling ground plane cancels elevated-camera near/far perspective offset', () => {
+		const sim = generateSimulatedGait('normal', { heightCm: 170, fps: 30, durationSec: 6 });
+		const shiftedRaw: RawPoseFrame[] = sim.frames.map((f, i) => {
+			const kp = structuredClone(f.keypoints);
+			// Simulate elevated side-view camera: near (right) foot projects 0.03 lower than far (left) foot
+			for (const name of ['rightHip', 'rightKnee', 'rightAnkle', 'rightHeel', 'rightFootIndex'] as const) {
+				kp[name] = { ...kp[name], y: kp[name].y + 0.03 };
+			}
+			return { frameIndex: i, timeSec: f.timeSec, keypoints: kp };
+		});
+
+		const res = analyzeGaitFrames(shiftedRaw, {
+			fps: 30,
+			source: 'video',
+			cameraView: 'sagittal',
+			heightCm: 170
+		});
+
+		expect(Math.abs(res.metrics.leftStancePct - res.metrics.rightStancePct)).toBeLessThan(8);
+		expect(res.metrics.leftStancePct).toBeGreaterThanOrEqual(52);
+		expect(res.metrics.leftStancePct).toBeLessThanOrEqual(70);
+		expect(res.metrics.rightStancePct).toBeGreaterThanOrEqual(52);
+		expect(res.metrics.rightStancePct).toBeLessThanOrEqual(70);
+		// Both feet touch ~0 cm during stance despite the 0.03 perspective shift
+		const leftFloor = Math.min(...res.frames.map((f) => f.leftFootRel.y));
+		const rightFloor = Math.min(...res.frames.map((f) => f.rightFootRel.y));
+		expect(leftFloor).toBeLessThan(0.5);
+		expect(rightFloor).toBeLessThan(0.5);
+	});
+
+	test('posterior 3D inverted toe depth keeps ankle angles within physiological bounds', () => {
+		const fps = 20;
+		const n = 80;
+		const raw: RawPoseFrame[] = [];
+		for (let i = 0; i < n; i++) {
+			const t = i / fps;
+			const phase = 2 * Math.PI * 0.9 * t;
+			const lSwing = Math.sin(phase);
+			const rSwing = -Math.sin(phase);
+			const base3D = (): PoseKeypoints3D => ({
+				nose: { x: 0, y: -0.65, z: 0, visibility: 0.95 },
+				leftShoulder: { x: -0.18, y: -0.45, z: 0, visibility: 0.95 },
+				rightShoulder: { x: 0.18, y: -0.45, z: 0, visibility: 0.95 },
+				leftElbow: { x: -0.22, y: -0.2, z: 0, visibility: 0.9 },
+				rightElbow: { x: 0.22, y: -0.2, z: 0, visibility: 0.9 },
+				leftWrist: { x: -0.24, y: 0.05, z: 0, visibility: 0.9 },
+				rightWrist: { x: 0.24, y: 0.05, z: 0, visibility: 0.9 },
+				leftHip: { x: -0.1, y: 0, z: 0, visibility: 0.95 },
+				rightHip: { x: 0.1, y: 0, z: 0, visibility: 0.95 },
+				leftKnee: { x: -0.1, y: 0.42, z: lSwing * 0.12, visibility: 0.95 },
+				rightKnee: { x: 0.1, y: 0.42, z: rSwing * 0.12, visibility: 0.95 },
+				leftAnkle: { x: -0.1, y: 0.84, z: lSwing * 0.22, visibility: 0.95 },
+				rightAnkle: { x: 0.1, y: 0.84, z: rSwing * 0.22, visibility: 0.95 },
+				leftHeel: { x: -0.1, y: 0.9, z: lSwing * 0.22 - 0.02, visibility: 0.9 },
+				rightHeel: { x: 0.1, y: 0.9, z: rSwing * 0.22 - 0.02, visibility: 0.9 },
+				// Deliberately invert occluded toe depth behind heel in posterior view
+				leftFootIndex: { x: -0.1, y: 0.9, z: lSwing * 0.22 - 0.16, visibility: 0.7 },
+				rightFootIndex: { x: 0.1, y: 0.9, z: rSwing * 0.22 - 0.16, visibility: 0.7 }
+			});
+			const w = base3D();
+			const kp2D = {} as RawPoseFrame['keypoints'];
+			for (const name of KEYPOINT_NAMES) {
+				kp2D[name] = { x: 0.5 + w[name].x * 0.3, y: 0.5 + w[name].y * 0.35, visibility: w[name].visibility };
+			}
+			raw.push({ frameIndex: i, timeSec: t, keypoints: kp2D, worldKeypoints: w });
+		}
+
+		const res = analyzeGaitFrames(raw, {
+			fps,
+			source: 'video',
+			cameraView: 'posterior',
+			heightCm: 164
+		});
+		for (const f of res.frames) {
+			expect(f.angles.leftAnkle).toBeGreaterThanOrEqual(-40);
+			expect(f.angles.leftAnkle).toBeLessThanOrEqual(38);
+			expect(f.angles.rightAnkle).toBeGreaterThanOrEqual(-40);
+			expect(f.angles.rightAnkle).toBeLessThanOrEqual(38);
+		}
+	});
+
+	test('video jitter oscillation does not hallucinate high-cadence phantom strides', () => {
+		const fps = 20;
+		const n = 200; // 10 seconds
+		const raw: RawPoseFrame[] = [];
+		for (let i = 0; i < n; i++) {
+			const t = i / fps;
+			// Small 2.2 Hz jitter (~3% body height) with no real gait step
+			const jit = Math.sin(2 * Math.PI * 2.2 * t) * 0.012;
+			const kp: RawPoseFrame['keypoints'] = {
+				nose: { x: 0.5, y: 0.15, visibility: 0.95 },
+				leftShoulder: { x: 0.45, y: 0.25, visibility: 0.95 },
+				rightShoulder: { x: 0.55, y: 0.25, visibility: 0.95 },
+				leftElbow: { x: 0.44, y: 0.38, visibility: 0.9 },
+				rightElbow: { x: 0.56, y: 0.38, visibility: 0.9 },
+				leftWrist: { x: 0.44, y: 0.5, visibility: 0.9 },
+				rightWrist: { x: 0.56, y: 0.5, visibility: 0.9 },
+				leftHip: { x: 0.47, y: 0.5, visibility: 0.95 },
+				rightHip: { x: 0.53, y: 0.5, visibility: 0.95 },
+				leftKnee: { x: 0.47 + jit, y: 0.7, visibility: 0.95 },
+				rightKnee: { x: 0.53 - jit, y: 0.7, visibility: 0.95 },
+				leftAnkle: { x: 0.47 + jit, y: 0.88, visibility: 0.95 },
+				rightAnkle: { x: 0.53 - jit, y: 0.88, visibility: 0.95 },
+				leftHeel: { x: 0.46 + jit, y: 0.9, visibility: 0.95 },
+				rightHeel: { x: 0.52 - jit, y: 0.9, visibility: 0.95 },
+				leftFootIndex: { x: 0.52 + jit, y: 0.9, visibility: 0.95 },
+				rightFootIndex: { x: 0.58 - jit, y: 0.9, visibility: 0.95 }
+			};
+			raw.push({ frameIndex: i, timeSec: t, keypoints: kp });
+		}
+
+		const res = analyzeGaitFrames(raw, {
+			fps,
+			source: 'video',
+			cameraView: 'sagittal',
+			heightCm: 170
+		});
+		expect(res.cycleCurves.leftCycleCount).toBeLessThanOrEqual(1);
+		expect(res.cycleCurves.rightCycleCount).toBeLessThanOrEqual(1);
+	});
+});

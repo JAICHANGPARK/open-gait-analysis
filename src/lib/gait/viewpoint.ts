@@ -177,7 +177,9 @@ export function classifyViewpoint(
 		isTurning = spread >= 28;
 
 		const medFx = median(triads.map((t) => t.forward.x));
-		if (azimuthDeg <= 32) detectedView = 'front';
+		if (isTurning && spread >= 55) {
+			detectedView = 'oblique';
+		} else if (azimuthDeg <= 32) detectedView = 'front';
 		else if (azimuthDeg >= 148) detectedView = 'back';
 		else if (azimuthDeg >= 58 && azimuthDeg <= 122) {
 			detectedView = medFx >= 0 ? 'side_right' : 'side_left';

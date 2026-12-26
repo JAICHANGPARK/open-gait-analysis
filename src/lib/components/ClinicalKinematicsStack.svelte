@@ -233,6 +233,12 @@
 			drawToLine(rTo, 'rgba(234, 88, 12, 0.72)', `R-TO ${Math.round(rTo)}%`);
 		}
 
+		// Clip dynamic data curves and bands to the plot area so out-of-range video curves never bleed over axis labels
+		ctx.save();
+		ctx.beginPath();
+		ctx.rect(pad.left, pad.top, pw, ph);
+		ctx.clip();
+
 		// Normative ±1SD gray band
 		ctx.beginPath();
 		for (let p = 0; p <= 100; p++) {
@@ -387,6 +393,8 @@
 			ctx.stroke();
 		}
 
+		ctx.restore();
+
 		// Synchronized hover crosshair
 		if (hoverPct !== null) {
 			const hx = tx(hoverPct);
@@ -463,8 +471,15 @@
 
 		const leftH = result.cycleCurves.leftToeHeightCm;
 		const rightH = result.cycleCurves.rightToeHeightCm;
-		const maxVal = Math.max(16, ...leftH, ...rightH);
-		const yMax = Math.ceil(maxVal + 2);
+		const allH = [...leftH, ...rightH].filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
+		const rawMax =
+			result.source === 'video' && allH.length > 0
+				? allH[Math.min(allH.length - 1, Math.round(0.98 * (allH.length - 1)))]
+				: Math.max(0, ...allH);
+		const yMax =
+			result.source === 'video'
+				? Math.min(35, Math.max(16, Math.ceil(rawMax + 2)))
+				: Math.ceil(Math.max(16, rawMax) + 2);
 
 		const tx = (pct: number) => pad.left + (pct / 100) * pw;
 		const ty = (cm: number) => pad.top + ph - (cm / yMax) * ph;
@@ -511,6 +526,10 @@
 			ctx.fillRect(tx(60), ty(mtcHi), tx(95) - tx(60), Math.max(2, ty(mtcLo) - ty(mtcHi)));
 		}
 
+		ctx.save();
+		ctx.beginPath();
+		ctx.rect(pad.left, pad.top, pw, ph);
+		ctx.clip();
 		const drawSide = (arr: number[], count: number, color: string) => {
 			if (count === 0) return;
 			ctx.beginPath();
@@ -524,6 +543,7 @@
 		};
 		drawSide(leftH, result.cycleCurves.leftCycleCount, '#0284C7');
 		drawSide(rightH, result.cycleCurves.rightCycleCount, '#EA580C');
+		ctx.restore();
 
 		// Axis titles
 		ctx.fillStyle = '#525C6B';
@@ -599,6 +619,11 @@
 			ctx.fillText(`${v}°`, pad.left - 7, y);
 		}
 
+		ctx.save();
+		ctx.beginPath();
+		ctx.rect(pad.left, pad.top, pw, ph);
+		ctx.clip();
+
 		// Normative loop matching active terrain
 		ctx.save();
 		ctx.setLineDash([5, 5]);
@@ -644,6 +669,8 @@
 		ctx.strokeStyle = '#FFFFFF';
 		ctx.lineWidth = 1.8;
 		ctx.stroke();
+
+		ctx.restore();
 
 		ctx.fillStyle = '#525C6B';
 		ctx.textAlign = 'center';

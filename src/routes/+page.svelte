@@ -186,6 +186,7 @@
 	let extractStatus = $state('');
 	let extractError = $state('');
 	let abortController: AbortController | null = null;
+	let extractRequestId = 0;
 	let isDragOver = $state(false);
 	let fileInputEl: HTMLInputElement | undefined = $state();
 
@@ -274,18 +275,17 @@
 		}
 	}
 
-	async function handleVideoFile(file: File) {
+	async function handleVideoFile(file: File, existingReqId?: number) {
 		if (!file.type.startsWith('video/')) {
 			extractError = t.upload.invalidFileError;
 			return;
 		}
+		const reqId = existingReqId ?? ++extractRequestId;
 		extractError = '';
 		abortController?.abort();
-		abortController = new AbortController();
+		const controller = new AbortController();
+		abortController = controller;
 
-		if (videoUrl) URL.revokeObjectURL(videoUrl);
-		videoUrl = URL.createObjectURL(file);
-		videoFileName = file.name;
 		isExtracting = true;
 		extractPct = 2;
 		extractStatus = t.upload.preparingStatus;
@@ -296,13 +296,21 @@
 				modelQuality,
 				maxDurationSec: 18,
 				sampleFps: modelQuality === 'heavy' ? 15 : 20,
-				signal: abortController.signal,
+				signal: controller.signal,
 				onProgress: (pct, msg) => {
+					if (reqId !== extractRequestId) return;
 					extractPct = pct;
 					extractStatus = msg;
 				}
 			});
 
+			if (reqId !== extractRequestId) return;
+
+			// Atomically commit video URL and extracted pose data together
+			const nextUrl = URL.createObjectURL(file);
+			if (videoUrl) URL.revokeObjectURL(videoUrl);
+			videoUrl = nextUrl;
+			videoFileName = file.name;
 			rawVideoData = {
 				frames: extracted.frames,
 				fps: extracted.fps,
@@ -313,22 +321,32 @@
 			currentFrame = 0;
 			isPlaying = true;
 		} catch (err) {
+			if (reqId !== extractRequestId) return;
 			if ((err as Error)?.name === 'AbortError') {
 				extractStatus = t.upload.cancelledStatus;
 			} else {
 				extractError = err instanceof Error ? err.message : t.upload.extractError;
 			}
 		} finally {
-			isExtracting = false;
-			abortController = null;
+			if (reqId === extractRequestId) {
+				isExtracting = false;
+				abortController = null;
+			}
 		}
 	}
 
 	function cancelExtraction() {
+		extractRequestId += 1;
 		abortController?.abort();
+		abortController = null;
+		isExtracting = false;
+		extractStatus = t.upload.cancelledStatus;
 	}
 
 	async function loadBundledSample(sample: BundledSampleVideo) {
+		abortController?.abort();
+		abortController = null;
+		const reqId = ++extractRequestId;
 		extractError = '';
 		activeSampleId = sample.id;
 		if (sample.defaultHeightCm) {
@@ -346,11 +364,14 @@
 		isPlaying = false;
 		try {
 			const res = await fetch(sample.url);
+			if (reqId !== extractRequestId) return;
 			if (!res.ok) throw new Error(`${t.upload.loadSampleError} (${res.status})`);
 			const blob = await res.blob();
+			if (reqId !== extractRequestId) return;
 			const file = new File([blob], sample.filename, { type: 'video/mp4' });
-			await handleVideoFile(file);
+			await handleVideoFile(file, reqId);
 		} catch (err) {
+			if (reqId !== extractRequestId) return;
 			isExtracting = false;
 			extractError = err instanceof Error ? err.message : t.upload.loadSampleError;
 		}

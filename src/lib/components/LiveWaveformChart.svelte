@@ -131,7 +131,13 @@
 		let yMax = Math.max(...allVals);
 		if (metric === 'toe') {
 			yMin = 0;
-			yMax = Math.max(16, Math.ceil(yMax + 2));
+			if (result.source === 'video' && allVals.length > 0) {
+				const sorted = [...allVals].filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
+				const p98 = sorted[Math.min(sorted.length - 1, Math.round(0.98 * (sorted.length - 1)))] ?? 16;
+				yMax = Math.min(35, Math.max(16, Math.ceil(p98 + 2)));
+			} else {
+				yMax = Math.max(16, Math.ceil(yMax + 2));
+			}
 		} else {
 			const span = Math.max(4, yMax - yMin);
 			yMin = Math.floor(yMin - span * 0.14);
@@ -217,12 +223,19 @@
 			ctx.stroke();
 		};
 
+		ctx.save();
+		ctx.beginPath();
+		ctx.rect(pad.left, pad.top, pw, ph);
+		ctx.clip();
+
 		if (series.single) {
 			drawTrace(series.left, '#059669', 'rgba(5, 150, 105, 0.22)');
 		} else {
 			drawTrace(series.left, '#0284C7', 'rgba(2, 132, 199, 0.2)');
 			drawTrace(series.right, '#EA580C', 'rgba(234, 88, 12, 0.2)');
 		}
+
+		ctx.restore();
 
 		const px = tx(idx);
 		ctx.strokeStyle = '#111827';

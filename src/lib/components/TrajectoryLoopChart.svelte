@@ -159,17 +159,53 @@
 			let minX = -38;
 			let maxX = 58;
 			let maxY = trackPoint === 'toe' ? 20 : 30;
+			const allXs: number[] = [];
+			const allYs: number[] = [];
 			for (const p of normLoop) {
 				minX = Math.min(minX, p.x);
 				maxX = Math.max(maxX, p.x);
 				maxY = Math.max(maxY, p.y);
 			}
-			for (let i = 0; i < result.frames.length; i++) {
-				const l = getRelPoint(i, 'left');
-				const r = getRelPoint(i, 'right');
-				minX = Math.min(minX, l.x, r.x);
-				maxX = Math.max(maxX, l.x, r.x);
-				maxY = Math.max(maxY, l.y, r.y);
+			if (result.source === 'video') {
+				const avgL =
+					trackPoint === 'toe'
+						? result.cycleCurves.leftFootLoop
+						: result.cycleCurves.leftAnkleLoop;
+				const avgR =
+					trackPoint === 'toe'
+						? result.cycleCurves.rightFootLoop
+						: result.cycleCurves.rightAnkleLoop;
+				for (const p of [...avgL, ...avgR]) {
+					allXs.push(p.x * cmScale);
+					allYs.push(p.y * cmScale);
+				}
+				for (let i = 0; i < result.frames.length; i++) {
+					const l = getRelPoint(i, 'left');
+					const r = getRelPoint(i, 'right');
+					allXs.push(l.x, r.x);
+					allYs.push(l.y, r.y);
+				}
+				if (allXs.length > 0) {
+					const sX = allXs.filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
+					const p2X = sX[Math.max(0, Math.round(0.02 * (sX.length - 1)))];
+					const p98X = sX[Math.min(sX.length - 1, Math.round(0.98 * (sX.length - 1)))];
+					minX = Math.min(minX, p2X);
+					maxX = Math.max(maxX, p98X);
+				}
+				if (allYs.length > 0) {
+					const sY = allYs.filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
+					const p98Y = sY[Math.min(sY.length - 1, Math.round(0.98 * (sY.length - 1)))];
+					const videoCap = isLevel ? (trackPoint === 'toe' ? 36 : 44) : 60;
+					maxY = Math.min(videoCap, Math.max(maxY, p98Y));
+				}
+			} else {
+				for (let i = 0; i < result.frames.length; i++) {
+					const l = getRelPoint(i, 'left');
+					const r = getRelPoint(i, 'right');
+					minX = Math.min(minX, l.x, r.x);
+					maxX = Math.max(maxX, l.x, r.x);
+					maxY = Math.max(maxY, l.y, r.y);
+				}
 			}
 			minX = Math.floor((minX - 4) / 10) * 10;
 			maxX = Math.ceil((maxX + 4) / 10) * 10;
@@ -189,6 +225,11 @@
 				6,
 				4
 			);
+
+			ctx.save();
+			ctx.beginPath();
+			ctx.rect(pad.left, pad.top, pw, ph);
+			ctx.clip();
 
 			// MTC reference strip when viewing toe trajectory on level ground
 			if (trackPoint === 'toe' && isLevel) {
@@ -272,29 +313,70 @@
 			}
 
 			const drawFootTrail = (side: 'left' | 'right', rgb: string) => {
-				ctx.beginPath();
-				for (let i = 0; i <= idx; i++) {
-					const p = getRelPoint(i, side);
-					if (i === 0) ctx.moveTo(tx(p.x), ty(p.y));
-					else ctx.lineTo(tx(p.x), ty(p.y));
-				}
-				ctx.strokeStyle = `rgba(${rgb}, 0.18)`;
-				ctx.lineWidth = 1.4;
-				ctx.stroke();
+				if (result.source === 'video') {
+					const avgLoop =
+						trackPoint === 'toe'
+							? side === 'left'
+								? result.cycleCurves.leftFootLoop
+								: result.cycleCurves.rightFootLoop
+							: side === 'left'
+								? result.cycleCurves.leftAnkleLoop
+								: result.cycleCurves.rightAnkleLoop;
 
-				const win = Math.max(12, Math.round(result.fps * 1.4));
-				const start = Math.max(0, idx - win);
-				for (let i = start + 1; i <= idx; i++) {
-					const u = (i - start) / Math.max(1, idx - start);
-					const p0 = getRelPoint(i - 1, side);
-					const p1 = getRelPoint(i, side);
+					if (avgLoop.length === 101) {
+						ctx.beginPath();
+						avgLoop.forEach((p, i) => {
+							const x = tx(p.x * cmScale);
+							const y = ty(p.y * cmScale);
+							if (i === 0) ctx.moveTo(x, y);
+							else ctx.lineTo(x, y);
+						});
+						ctx.closePath();
+						ctx.strokeStyle = `rgb(${rgb})`;
+						ctx.lineWidth = 2.4;
+						ctx.stroke();
+					}
+
+					// Short subtle recent trail (~0.8s) so live progression reads cleanly without spaghetti clutter
+					const win = Math.max(8, Math.round(result.fps * 0.8));
+					const start = Math.max(0, idx - win);
+					for (let i = start + 1; i <= idx; i++) {
+						const u = (i - start) / Math.max(1, idx - start);
+						const p0 = getRelPoint(i - 1, side);
+						const p1 = getRelPoint(i, side);
+						ctx.beginPath();
+						ctx.moveTo(tx(p0.x), ty(p0.y));
+						ctx.lineTo(tx(p1.x), ty(p1.y));
+						ctx.strokeStyle = `rgba(${rgb}, ${0.15 + u * 0.3})`;
+						ctx.lineWidth = 1.2 + u * 1.1;
+						ctx.lineCap = 'round';
+						ctx.stroke();
+					}
+				} else {
 					ctx.beginPath();
-					ctx.moveTo(tx(p0.x), ty(p0.y));
-					ctx.lineTo(tx(p1.x), ty(p1.y));
-					ctx.strokeStyle = `rgba(${rgb}, ${0.22 + u * 0.78})`;
-					ctx.lineWidth = 1.6 + u * 1.8;
-					ctx.lineCap = 'round';
+					for (let i = 0; i <= idx; i++) {
+						const p = getRelPoint(i, side);
+						if (i === 0) ctx.moveTo(tx(p.x), ty(p.y));
+						else ctx.lineTo(tx(p.x), ty(p.y));
+					}
+					ctx.strokeStyle = `rgba(${rgb}, 0.18)`;
+					ctx.lineWidth = 1.4;
 					ctx.stroke();
+
+					const win = Math.max(12, Math.round(result.fps * 1.4));
+					const start = Math.max(0, idx - win);
+					for (let i = start + 1; i <= idx; i++) {
+						const u = (i - start) / Math.max(1, idx - start);
+						const p0 = getRelPoint(i - 1, side);
+						const p1 = getRelPoint(i, side);
+						ctx.beginPath();
+						ctx.moveTo(tx(p0.x), ty(p0.y));
+						ctx.lineTo(tx(p1.x), ty(p1.y));
+						ctx.strokeStyle = `rgba(${rgb}, ${0.22 + u * 0.78})`;
+						ctx.lineWidth = 1.6 + u * 1.8;
+						ctx.lineCap = 'round';
+						ctx.stroke();
+					}
 				}
 
 				const cur = getRelPoint(idx, side);
@@ -332,6 +414,8 @@
 				const toIdx = Math.round(Math.min(95, Math.max(5, result.cycleCurves.rightToeOffPct)));
 				drawAnchorDot(refLoop[toIdx], 'TO', '#C2410C');
 			}
+
+			ctx.restore();
 
 			ctx.font = '500 11px Pretendard Variable, sans-serif';
 			ctx.textAlign = 'right';
@@ -479,6 +563,11 @@
 				4
 			);
 
+			ctx.save();
+			ctx.beginPath();
+			ctx.rect(pad.left, pad.top, pw, ph);
+			ctx.clip();
+
 			ctx.beginPath();
 			result.frames.forEach((f, i) => {
 				const x = tx(f.comLateralPctH * cmScale);
@@ -510,6 +599,8 @@
 			ctx.strokeStyle = '#FFFFFF';
 			ctx.lineWidth = 2;
 			ctx.stroke();
+
+			ctx.restore();
 		}
 	}
 
