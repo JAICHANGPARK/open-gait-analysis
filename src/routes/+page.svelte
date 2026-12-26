@@ -1331,6 +1331,14 @@
 							>
 								{t.upload.gvhmrImportJsonBtn}
 							</button>
+							<a
+								href="https://colab.research.google.com/github/JAICHANGPARK/open-gait-analysis/blob/main/python-bridge/GaitLab_GVHMR_Colab.ipynb"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="btn-ghost text-[12px] py-1 px-2.5 font-semibold no-underline whitespace-nowrap"
+							>
+								{t.upload.gvhmrColabBtn}
+							</a>
 						</div>
 					</div>
 				{:else}

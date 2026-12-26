@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "فحص",
       "gvhmrImportJsonBtn": "استيراد GVHMR JSON",
       "gvhmrUrlAria": "عنوان جسر GVHMR المحلي",
-      "gvhmrQuickStart": "التشغيل: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "التشغيل: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "دفتر Colab T4"
     },
     "stage": {
       "sectionAria": "منصة تحليل المشي",
@@ -116,7 +117,17 @@
       "play": "تشغيل",
       "pause": "إيقاف مؤقت",
       "seekAria": "الانتقال إلى إطار في المشية",
-      "speedAria": "سرعة التشغيل"
+      "speedAria": "سرعة التشغيل",
+      "viewModeAria": "وضع عرض المنصة",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "زاوية الكاميرا ثلاثية الأبعاد",
+      "cam3dIso": "3/4 مائل",
+      "cam3dSide": "جانبي 90°",
+      "cam3dFront": "أمامي",
+      "cam3dRear": "خلفي",
+      "cam3dTop": "علوي",
+      "cam3dDragHint": "اسحب للدوران · مرّر للتكبير · نقرتان لإعادة الضبط"
     },
     "ribbon": {
       "sectionAria": "الخط الزمني لأحداث المشي",

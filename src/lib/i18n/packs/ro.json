@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "Verifică",
       "gvhmrImportJsonBtn": "Importă JSON GVHMR",
       "gvhmrUrlAria": "URL bridge local GVHMR",
-      "gvhmrQuickStart": "Rulează: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "Rulează: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Notebook Colab T4"
     },
     "stage": {
       "sectionAria": "Scena de analiză a mersului",
@@ -116,7 +117,17 @@
       "play": "Redare",
       "pause": "Pauză",
       "seekAria": "Derulează cadrul de mers",
-      "speedAria": "Viteză de redare"
+      "speedAria": "Viteză de redare",
+      "viewModeAria": "Mod afișare scenă",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "Unghi cameră 3D",
+      "cam3dIso": "3/4 Izo",
+      "cam3dSide": "Lateral 90°",
+      "cam3dFront": "Față",
+      "cam3dRear": "Spate",
+      "cam3dTop": "Sus",
+      "cam3dDragHint": "Trage rotire · Derulează zoom · Dublu clic reset"
     },
     "ribbon": {
       "sectionAria": "Cronologia evenimentelor de mers",

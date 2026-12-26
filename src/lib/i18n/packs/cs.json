@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "Ověřit",
       "gvhmrImportJsonBtn": "Importovat GVHMR JSON",
       "gvhmrUrlAria": "URL lokálního mostu GVHMR",
-      "gvhmrQuickStart": "Spustit: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "Spustit: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Zápisník Colab T4"
     },
     "stage": {
       "sectionAria": "Scéna analýzy chůze",
@@ -116,7 +117,17 @@
       "play": "Přehrát",
       "pause": "Pozastavit",
       "seekAria": "Posunout snímek chůze",
-      "speedAria": "Rychlost přehrávání"
+      "speedAria": "Rychlost přehrávání",
+      "viewModeAria": "Režim zobrazení",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "Pohled 3D kamery",
+      "cam3dIso": "3/4 Izo",
+      "cam3dSide": "Bok 90°",
+      "cam3dFront": "Vpředu",
+      "cam3dRear": "Vzadu",
+      "cam3dTop": "Shora",
+      "cam3dDragHint": "Tažením otáčet · Kolečkem zoom · Dvojklik reset"
     },
     "ribbon": {
       "sectionAria": "Časová osa událostí chůze",

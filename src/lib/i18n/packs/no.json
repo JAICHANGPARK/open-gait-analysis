@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "Sjekk",
       "gvhmrImportJsonBtn": "Importer GVHMR JSON",
       "gvhmrUrlAria": "Lokal GVHMR-bro URL",
-      "gvhmrQuickStart": "Kjør: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "Kjør: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Colab T4 Notebook"
     },
     "stage": {
       "sectionAria": "Ganganalysescene",
@@ -116,7 +117,17 @@
       "play": "Spill av",
       "pause": "Pause",
       "seekAria": "Søk i gangbilder",
-      "speedAria": "Avspillingshastighet"
+      "speedAria": "Avspillingshastighet",
+      "viewModeAria": "Visningsmodus",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "3D-kameravinkel",
+      "cam3dIso": "3/4 Iso",
+      "cam3dSide": "Side 90°",
+      "cam3dFront": "Forfra",
+      "cam3dRear": "Bakfra",
+      "cam3dTop": "Ovenfra",
+      "cam3dDragHint": "Dra roter · Scroll zoom · Dobbeltklikk tilbakestill"
     },
     "ribbon": {
       "sectionAria": "Tidslinje for ganghendelser",

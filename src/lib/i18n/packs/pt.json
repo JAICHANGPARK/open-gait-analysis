@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "Verificar",
       "gvhmrImportJsonBtn": "Importar JSON GVHMR",
       "gvhmrUrlAria": "URL da ponte local GVHMR",
-      "gvhmrQuickStart": "Executar: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "Executar: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Notebook Colab T4"
     },
     "stage": {
       "sectionAria": "Palco de análise da marcha",
@@ -116,7 +117,17 @@
       "play": "Reproduzir",
       "pause": "Pausar",
       "seekAria": "Avançar para quadro da marcha",
-      "speedAria": "Velocidade de reprodução"
+      "speedAria": "Velocidade de reprodução",
+      "viewModeAria": "Modo de visualização",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "Ângulo da câmera 3D",
+      "cam3dIso": "3/4 Iso",
+      "cam3dSide": "Lateral 90°",
+      "cam3dFront": "Frente",
+      "cam3dRear": "Costas",
+      "cam3dTop": "Topo",
+      "cam3dDragHint": "Arraste girar · Role zoom · Duplo clique resetar"
     },
     "ribbon": {
       "sectionAria": "Linha do tempo de eventos da marcha",

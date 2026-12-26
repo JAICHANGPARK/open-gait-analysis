@@ -16,6 +16,7 @@ import {
 	rgbaToRtmw3dTensor
 } from './rtmw3d';
 import { generateSimulatedGait } from './simulator';
+import { STAGE3D_PRESETS, projectPoint3D } from './stage3d';
 import { getStairElevationPctH } from './terrain';
 import { buildLocalizedFindings, localizeCorrectionPlan, localizeInferenceReport } from '../i18n/clinical';
 import { LOCALES } from '../i18n/locales';
@@ -1023,5 +1024,81 @@ describe('GVHMR local bridge client and world-grounded JSON importer', () => {
 		expect(res.metrics.leftStancePct).toBeGreaterThan(52);
 		expect(res.metrics.leftStancePct).toBeLessThan(70);
 		expect(Math.min(...res.frames.map((f) => f.leftFootRel.y))).toBeLessThan(0.5);
+	});
+});
+
+describe('unified anatomical pose3D and pure 3D stage projection', () => {
+	test('simulator and multi-angle 3D video frames expose gravity-aligned pose3D coordinates', () => {
+		const sim = generateSimulatedGait('normal', { heightCm: 170, fps: 30, durationSec: 3 });
+		expect(sim.frames.every((f) => Boolean(f.pose3D))).toBe(true);
+		const p0 = sim.frames[0].pose3D!;
+		const midHipY = (p0.leftHip.y + p0.rightHip.y) * 0.5;
+		expect(p0.nose.y).toBeGreaterThan(midHipY + 0.35);
+		expect(p0.rightHip.z).toBeGreaterThan(0);
+		expect(p0.leftHip.z).toBeLessThan(0);
+
+		const minFootSim = Math.min(
+			...sim.frames.map((f) =>
+				Math.min(f.pose3D!.leftHeel.y, f.pose3D!.rightHeel.y, f.pose3D!.leftFootIndex.y, f.pose3D!.rightFootIndex.y)
+			)
+		);
+		expect(minFootSim).toBeGreaterThanOrEqual(-0.05);
+		expect(minFootSim).toBeLessThan(0.08);
+
+		// Multi-angle 3D video (front, back, side_right)
+		const mk3D = (azDeg: number): RawPoseFrame[] => {
+			const az = (azDeg * Math.PI) / 180;
+			const fx = Math.sin(az);
+			const fz = -Math.cos(az);
+			const rx = fz;
+			const rz = -fx;
+			return sim.frames.slice(0, 60).map((f, i) => {
+				const scale = sim.bodyScale;
+				const pelX = f.pelvis.x;
+				const pelY = f.pelvis.y;
+				const wkp = {} as PoseKeypoints3D;
+				for (const name of KEYPOINT_NAMES) {
+					const p = f.keypoints[name];
+					const fwdM = ((p.x - pelX) / scale) * 1.7;
+					const downM = ((p.y - pelY) / scale) * 1.7;
+					const halfW = name.includes('Shoulder') ? 0.19 : name.includes('Hip') ? 0.1 : name.startsWith('left') || name.startsWith('right') ? 0.095 : 0;
+					const rM = name.startsWith('left') ? -halfW : name.startsWith('right') ? halfW : 0;
+					wkp[name] = { x: fwdM * fx + rM * rx, y: downM, z: fwdM * fz + rM * rz, visibility: 0.99 };
+				}
+				return { frameIndex: i, timeSec: f.timeSec, keypoints: f.keypoints, worldKeypoints: wkp };
+			});
+		};
+
+		for (const az of [0, 180, 90]) {
+			const res = analyzeGaitFrames(mk3D(az), { fps: 30, cameraView: 'auto', heightCm: 170 });
+			expect(res.frames.every((f) => Boolean(f.pose3D))).toBe(true);
+			const p = res.frames[10].pose3D!;
+			expect(p.nose.y).toBeGreaterThan((p.leftHip.y + p.rightHip.y) * 0.5 + 0.35);
+			expect(p.rightHip.z).toBeGreaterThan(0);
+			expect(p.leftHip.z).toBeLessThan(0);
+		}
+	});
+
+	test('projectPoint3D satisfies anatomical side, front, and top camera conventions', () => {
+		const cw = 800;
+		const ch = 480;
+
+		const sideO = projectPoint3D({ x: 0, y: 0.85, z: 0 }, STAGE3D_PRESETS.side, cw, ch, 0.85);
+		const sideFwd = projectPoint3D({ x: 0.5, y: 0.85, z: 0 }, STAGE3D_PRESETS.side, cw, ch, 0.85);
+		const sideUp = projectPoint3D({ x: 0, y: 1.35, z: 0 }, STAGE3D_PRESETS.side, cw, ch, 0.85);
+		expect(sideFwd.x).toBeGreaterThan(sideO.x);
+		expect(sideUp.y).toBeLessThan(sideO.y);
+
+		// Front view: subject faces camera (+X), so anatomical right (+Z) projects to viewer LEFT
+		const frontR = projectPoint3D({ x: 0, y: 0.85, z: 0.2 }, STAGE3D_PRESETS.front, cw, ch, 0.85);
+		const frontL = projectPoint3D({ x: 0, y: 0.85, z: -0.2 }, STAGE3D_PRESETS.front, cw, ch, 0.85);
+		expect(frontR.x).toBeLessThan(frontL.x);
+
+		// Top view cleanly separates X horizontally and Z vertically
+		const topO = projectPoint3D({ x: 0, y: 0, z: 0 }, STAGE3D_PRESETS.top, cw, ch, 0.85);
+		const topX = projectPoint3D({ x: 0.4, y: 0, z: 0 }, STAGE3D_PRESETS.top, cw, ch, 0.85);
+		const topZ = projectPoint3D({ x: 0, y: 0, z: 0.4 }, STAGE3D_PRESETS.top, cw, ch, 0.85);
+		expect(topX.x).toBeGreaterThan(topO.x + 20);
+		expect(Math.abs(topZ.y - topO.y)).toBeGreaterThan(20);
 	});
 });

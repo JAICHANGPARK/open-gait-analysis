@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "Prüfen",
       "gvhmrImportJsonBtn": "GVHMR-JSON laden",
       "gvhmrUrlAria": "Lokale GVHMR-Bridge-URL",
-      "gvhmrQuickStart": "Start: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "Start: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Colab T4 Notebook"
     },
     "stage": {
       "sectionAria": "Ganganalyse-Bühne",
@@ -116,7 +117,17 @@
       "play": "Abspielen",
       "pause": "Pause",
       "seekAria": "Gangbild anspringen",
-      "speedAria": "Wiedergabegeschwindigkeit"
+      "speedAria": "Wiedergabegeschwindigkeit",
+      "viewModeAria": "Bühnenansichtsmodus",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "3D-Kameraposition",
+      "cam3dIso": "3/4 Iso",
+      "cam3dSide": "Seite 90°",
+      "cam3dFront": "Front",
+      "cam3dRear": "Rücken",
+      "cam3dTop": "Oben",
+      "cam3dDragHint": "Ziehen drehen · Scrollen zoomen · Doppelklick Reset"
     },
     "ribbon": {
       "sectionAria": "Gangereignis-Zeitachse",

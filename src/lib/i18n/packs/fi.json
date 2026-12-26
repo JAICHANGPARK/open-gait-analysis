@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "Tarkista",
       "gvhmrImportJsonBtn": "Tuo GVHMR JSON",
       "gvhmrUrlAria": "Paikallinen GVHMR-silta URL",
-      "gvhmrQuickStart": "Suorita: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "Suorita: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Colab T4 Muistikirja"
     },
     "stage": {
       "sectionAria": "Kävelyanalyysin näyttämö",
@@ -116,7 +117,17 @@
       "play": "Toista",
       "pause": "Tauko",
       "seekAria": "Siirry kävelyruutuun",
-      "speedAria": "Toistonopeus"
+      "speedAria": "Toistonopeus",
+      "viewModeAria": "Näkymätila",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "3D-kamerakulma",
+      "cam3dIso": "3/4 Iso",
+      "cam3dSide": "Sivu 90°",
+      "cam3dFront": "Edestä",
+      "cam3dRear": "Takaa",
+      "cam3dTop": "Päältä",
+      "cam3dDragHint": "Vedä käännä · Rullaa zoomaa · Kaksoisklikkaa nollaa"
     },
     "ribbon": {
       "sectionAria": "Kävelytapahtumien aikajana",

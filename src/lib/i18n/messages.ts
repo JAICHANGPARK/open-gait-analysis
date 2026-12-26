@@ -89,6 +89,7 @@ export interface Messages {
 		gvhmrImportJsonBtn: string;
 		gvhmrUrlAria: string;
 		gvhmrQuickStart: string;
+		gvhmrColabBtn: string;
 	};
 	stage: {
 		sectionAria: string;
@@ -103,6 +104,16 @@ export interface Messages {
 		angles: string;
 		normalTarget: string;
 		trailLenAria: string;
+		viewModeAria: string;
+		view2d: string;
+		view3d: string;
+		cam3dAria: string;
+		cam3dIso: string;
+		cam3dSide: string;
+		cam3dFront: string;
+		cam3dRear: string;
+		cam3dTop: string;
+		cam3dDragHint: string;
 		stance: string;
 		swing: string;
 		leftShort: string;

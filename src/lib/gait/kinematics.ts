@@ -1081,11 +1081,81 @@ export function analyzeGaitFrames(
 				: Math.max(-5, Math.min(30, 9.5 + 0.22 * trunkLean + 0.06 * (leftThigh + rightThigh)));
 		const lumbarAngle = trunkLean - (pelvicTilt - 10);
 		const wfElev = rawFrames[i].worldFootElevPctH;
+		const heightM = Math.max(0.5, heightCm / 100);
+		const pose3D = {} as PoseKeypoints3D;
+		const wkpFrame = worldSmoothed ? worldSmoothed[i] : undefined;
+
+		if (wkpFrame && triads.length === n) {
+			const tr = triads[i];
+			const pelW: Vec3 = {
+				x: (wkpFrame.leftHip.x + wkpFrame.rightHip.x) / 2,
+				y: (wkpFrame.leftHip.y + wkpFrame.rightHip.y) / 2,
+				z: (wkpFrame.leftHip.z + wkpFrame.rightHip.z) / 2
+			};
+			const rawWorldElev = rawFrames[i].worldElevationPctH;
+			const floorDownY =
+				tc && rawWorldElev !== undefined && Number.isFinite(rawWorldElev)
+					? pelW.y + (rawWorldElev / 100) * heightM
+					: source === 'video' && leftFloor3D.length === n
+						? Math.max(leftFloor3D[i], rightFloor3D[i])
+						: worldGroundY;
+
+			for (const name of KEYPOINT_NAMES) {
+				const pt = wkpFrame[name];
+				const rel = sub3(pt, pelW);
+				pose3D[name] = {
+					x: clamp(dot3(rel, tr.forward), -1.1, 1.1),
+					y: clamp(floorDownY - pt.y, -0.05, 2.25),
+					z: clamp(dot3(rel, tr.right), -0.75, 0.75),
+					visibility: pt.visibility
+				};
+			}
+
+			if (!tc) {
+				let minFootY = Infinity;
+				for (const fn of ['leftHeel', 'rightHeel', 'leftFootIndex', 'rightFootIndex'] as const) {
+					const fp = pose3D[fn];
+					if ((fp.visibility ?? 1) >= 0.2 && Number.isFinite(fp.y)) {
+						minFootY = Math.min(minFootY, fp.y);
+					}
+				}
+				if (Number.isFinite(minFootY) && minFootY < -0.015) {
+					const shiftY = -minFootY;
+					for (const name of KEYPOINT_NAMES) {
+						pose3D[name].y += shiftY;
+					}
+				}
+			}
+		} else {
+			const localScale = localScaleArr[i] || bodyScale;
+			const halfStepM = clamp((stepWidthPctH / 100) * heightM * 0.5, 0.045, 0.14);
+			for (const name of KEYPOINT_NAMES) {
+				const p = kp[name];
+				let zM = 0;
+				if (name === 'leftShoulder') zM = -0.11 * heightM;
+				else if (name === 'rightShoulder') zM = 0.11 * heightM;
+				else if (name === 'leftElbow' || name === 'leftWrist') zM = -0.135 * heightM;
+				else if (name === 'rightElbow' || name === 'rightWrist') zM = 0.135 * heightM;
+				else if (name === 'leftHip') zM = -0.058 * heightM;
+				else if (name === 'rightHip') zM = 0.058 * heightM;
+				else if (name.startsWith('left')) zM = -halfStepM;
+				else if (name.startsWith('right')) zM = halfStepM;
+
+				pose3D[name] = {
+					x: (((p.x - pelvis.x) * walkingDir) / localScale) * heightM,
+					y: ((groundY - p.y) / localScale) * heightM,
+					z: zM,
+					visibility: p.visibility
+				};
+			}
+		}
 
 		rawFramesOut.push({
 			frameIndex: i,
 			timeSec: rawFrames[i].timeSec,
 			keypoints: kp,
+			worldKeypoints: wkpFrame,
+			pose3D,
 			pelvis,
 			midShoulder,
 			angles: {

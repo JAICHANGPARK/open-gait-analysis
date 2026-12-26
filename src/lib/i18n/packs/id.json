@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "Periksa",
       "gvhmrImportJsonBtn": "Impor GVHMR JSON",
       "gvhmrUrlAria": "URL jembatan GVHMR lokal",
-      "gvhmrQuickStart": "Jalankan: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "Jalankan: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Notebook Colab T4"
     },
     "stage": {
       "sectionAria": "Panggung analisis gaya berjalan",
@@ -116,7 +117,17 @@
       "play": "Putar",
       "pause": "Jeda",
       "seekAria": "Cari bingkai gaya berjalan",
-      "speedAria": "Kecepatan putar"
+      "speedAria": "Kecepatan putar",
+      "viewModeAria": "Mode tampilan panggung",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "Sudut kamera 3D",
+      "cam3dIso": "3/4 Iso",
+      "cam3dSide": "Samping 90°",
+      "cam3dFront": "Depan",
+      "cam3dRear": "Belakang",
+      "cam3dTop": "Atas",
+      "cam3dDragHint": "Seret putar · Gulir zoom · Klik ganda reset"
     },
     "ribbon": {
       "sectionAria": "Garis waktu peristiwa gaya berjalan",

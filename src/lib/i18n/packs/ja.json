@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "接続確認",
       "gvhmrImportJsonBtn": "GVHMR JSON読込",
       "gvhmrUrlAria": "GVHMRローカルブリッジURL",
-      "gvhmrQuickStart": "実行: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "実行: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Colab T4 ノートブック"
     },
     "stage": {
       "sectionAria": "歩行解析ステージ",
@@ -116,7 +117,17 @@
       "play": "再生",
       "pause": "停止",
       "seekAria": "フレーム移動",
-      "speedAria": "再生速度"
+      "speedAria": "再生速度",
+      "viewModeAria": "ステージ表示モード",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "3Dカメラ視点",
+      "cam3dIso": "3/4 斜め",
+      "cam3dSide": "側面 90°",
+      "cam3dFront": "正面",
+      "cam3dRear": "背面",
+      "cam3dTop": "上面",
+      "cam3dDragHint": "ドラッグ回転・ホイール拡大・ダブルクリック戻す"
     },
     "ribbon": {
       "sectionAria": "歩行イベントタイムライン",

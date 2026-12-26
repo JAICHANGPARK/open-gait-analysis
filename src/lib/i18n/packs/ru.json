@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "Проверить",
       "gvhmrImportJsonBtn": "Импорт GVHMR JSON",
       "gvhmrUrlAria": "URL локального моста GVHMR",
-      "gvhmrQuickStart": "Запуск: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "Запуск: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Блокнот Colab T4"
     },
     "stage": {
       "sectionAria": "Сцена анализа походки",
@@ -116,7 +117,17 @@
       "play": "Воспроизвести",
       "pause": "Пауза",
       "seekAria": "Перейти к кадру походки",
-      "speedAria": "Скорость воспроизведения"
+      "speedAria": "Скорость воспроизведения",
+      "viewModeAria": "Режим сцены",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "Ракурс 3D-камеры",
+      "cam3dIso": "3/4 Изо",
+      "cam3dSide": "Сбоку 90°",
+      "cam3dFront": "Спереди",
+      "cam3dRear": "Сзади",
+      "cam3dTop": "Сверху",
+      "cam3dDragHint": "Тяните поворот · Колесо масштаб · Двойной клик сброс"
     },
     "ribbon": {
       "sectionAria": "Шкала событий цикла ходьбы",

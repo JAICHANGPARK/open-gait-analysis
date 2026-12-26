@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "Verifica",
       "gvhmrImportJsonBtn": "Importa JSON GVHMR",
       "gvhmrUrlAria": "URL bridge locale GVHMR",
-      "gvhmrQuickStart": "Avvia: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "Avvia: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Notebook Colab T4"
     },
     "stage": {
       "sectionAria": "Palcoscenico di analisi del cammino",
@@ -116,7 +117,17 @@
       "play": "Riproduci",
       "pause": "Pausa",
       "seekAria": "Vai al fotogramma",
-      "speedAria": "Velocità di riproduzione"
+      "speedAria": "Velocità di riproduzione",
+      "viewModeAria": "Modalità vista",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "Preset camera 3D",
+      "cam3dIso": "3/4 Iso",
+      "cam3dSide": "Lato 90°",
+      "cam3dFront": "Fronte",
+      "cam3dRear": "Retro",
+      "cam3dTop": "Alto",
+      "cam3dDragHint": "Trascina ruota · Rotella zoom · Doppio clic reset"
     },
     "ribbon": {
       "sectionAria": "Cronologia eventi del cammino",

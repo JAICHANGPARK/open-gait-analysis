@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "Kiểm tra",
       "gvhmrImportJsonBtn": "Nhập GVHMR JSON",
       "gvhmrUrlAria": "URL cầu GVHMR cục bộ",
-      "gvhmrQuickStart": "Chạy: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "Chạy: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Sổ tay Colab T4"
     },
     "stage": {
       "sectionAria": "Khu vực phân tích dáng đi",
@@ -116,7 +117,17 @@
       "play": "Phát",
       "pause": "Tạm dừng",
       "seekAria": "Tua khung hình dáng đi",
-      "speedAria": "Tốc độ phát"
+      "speedAria": "Tốc độ phát",
+      "viewModeAria": "Chế độ xem sân khấu",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "Góc máy 3D",
+      "cam3dIso": "3/4 Chéo",
+      "cam3dSide": "Ngang 90°",
+      "cam3dFront": "Trước",
+      "cam3dRear": "Sau",
+      "cam3dTop": "Trên",
+      "cam3dDragHint": "Kéo xoay · Cuộn thu phóng · Nhấp đúp đặt lại"
     },
     "ribbon": {
       "sectionAria": "Dòng thời gian sự kiện dáng đi",

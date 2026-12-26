@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "Check",
       "gvhmrImportJsonBtn": "Import GVHMR JSON",
       "gvhmrUrlAria": "GVHMR local bridge URL",
-      "gvhmrQuickStart": "Run: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "Run: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Colab T4 Notebook"
     },
     "stage": {
       "sectionAria": "Gait analysis stage",
@@ -116,7 +117,17 @@
       "play": "Play",
       "pause": "Pause",
       "seekAria": "Seek gait frame",
-      "speedAria": "Playback speed"
+      "speedAria": "Playback speed",
+      "viewModeAria": "Stage view mode",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "3D camera preset",
+      "cam3dIso": "3/4 Iso",
+      "cam3dSide": "Side 90°",
+      "cam3dFront": "Front",
+      "cam3dRear": "Rear",
+      "cam3dTop": "Top",
+      "cam3dDragHint": "Drag orbit · Scroll zoom · Double-click reset"
     },
     "ribbon": {
       "sectionAria": "Gait event timeline",

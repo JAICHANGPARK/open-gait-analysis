@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "Sprawdź",
       "gvhmrImportJsonBtn": "Importuj JSON GVHMR",
       "gvhmrUrlAria": "URL lokalnego mostu GVHMR",
-      "gvhmrQuickStart": "Uruchom: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "Uruchom: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Notatnik Colab T4"
     },
     "stage": {
       "sectionAria": "Scena analizy chodu",
@@ -116,7 +117,17 @@
       "play": "Odtwórz",
       "pause": "Pauza",
       "seekAria": "Przejdź do klatki chodu",
-      "speedAria": "Prędkość odtwarzania"
+      "speedAria": "Prędkość odtwarzania",
+      "viewModeAria": "Tryb widoku sceny",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "Ujęcie kamery 3D",
+      "cam3dIso": "3/4 Izo",
+      "cam3dSide": "Bok 90°",
+      "cam3dFront": "Przód",
+      "cam3dRear": "Tył",
+      "cam3dTop": "Góra",
+      "cam3dDragHint": "Przeciągnij obrót · Kółko zoom · Podwójny klik reset"
     },
     "ribbon": {
       "sectionAria": "Oś czasu zdarzeń cyklu chodu",

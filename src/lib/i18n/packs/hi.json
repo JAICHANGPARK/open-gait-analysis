@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "जाँचें",
       "gvhmrImportJsonBtn": "GVHMR JSON आयात करें",
       "gvhmrUrlAria": "स्थानीय GVHMR ब्रिज URL",
-      "gvhmrQuickStart": "चलाएँ: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "चलाएँ: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Colab T4 नोटबुक"
     },
     "stage": {
       "sectionAria": "चाल विश्लेषण मंच",
@@ -116,7 +117,17 @@
       "play": "चलाएँ",
       "pause": "रोकें",
       "seekAria": "चाल फ़्रेम खोजें",
-      "speedAria": "प्लेबैक गति"
+      "speedAria": "प्लेबैक गति",
+      "viewModeAria": "स्टेज दृश्य मोड",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "3D कैमरा कोण",
+      "cam3dIso": "3/4 आइसो",
+      "cam3dSide": "साइड 90°",
+      "cam3dFront": "सामने",
+      "cam3dRear": "पीछे",
+      "cam3dTop": "ऊपर",
+      "cam3dDragHint": "खींचकर घुमाएँ · स्क्रॉल ज़ूम · डबल-क्लिक रीसेट"
     },
     "ribbon": {
       "sectionAria": "चाल घटना समयरेखा",

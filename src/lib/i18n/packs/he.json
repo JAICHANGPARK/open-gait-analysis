@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "בדוק",
       "gvhmrImportJsonBtn": "ייבוא GVHMR JSON",
       "gvhmrUrlAria": "כתובת גשר GVHMR מקומי",
-      "gvhmrQuickStart": "הרצה: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "הרצה: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "מחברת Colab T4"
     },
     "stage": {
       "sectionAria": "במת ניתוח הליכה",
@@ -116,7 +117,17 @@
       "play": "נגן",
       "pause": "השהה",
       "seekAria": "דילוג לפריים בהליכה",
-      "speedAria": "מהירות ניגון"
+      "speedAria": "מהירות ניגון",
+      "viewModeAria": "מצב תצוגת במה",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "זווית מצלמה תלת־ממדית",
+      "cam3dIso": "3/4 אלכסון",
+      "cam3dSide": "צד 90°",
+      "cam3dFront": "חזית",
+      "cam3dRear": "גב",
+      "cam3dTop": "עליון",
+      "cam3dDragHint": "גרור לסיבוב · גלגל לזום · לחיצה כפולה לאיפוס"
     },
     "ribbon": {
       "sectionAria": "ציר זמן של אירועי הליכה",

@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "Перевірити",
       "gvhmrImportJsonBtn": "Імпорт GVHMR JSON",
       "gvhmrUrlAria": "URL локального моста GVHMR",
-      "gvhmrQuickStart": "Запуск: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "Запуск: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Ноутбук Colab T4"
     },
     "stage": {
       "sectionAria": "Сцена аналізу ходи",
@@ -116,7 +117,17 @@
       "play": "Відтворити",
       "pause": "Пауза",
       "seekAria": "Перейти до кадру ходи",
-      "speedAria": "Швидкість відтворення"
+      "speedAria": "Швидкість відтворення",
+      "viewModeAria": "Режим сцени",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "Ракурс 3D-камери",
+      "cam3dIso": "3/4 Ізо",
+      "cam3dSide": "Збоку 90°",
+      "cam3dFront": "Спереду",
+      "cam3dRear": "Ззаду",
+      "cam3dTop": "Зверху",
+      "cam3dDragHint": "Тягніть обертання · Колесо зум · Подвійний клік скид"
     },
     "ribbon": {
       "sectionAria": "Шкала подій циклу ходи",

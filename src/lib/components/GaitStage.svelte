@@ -1,6 +1,12 @@
 <script lang="ts">
 	import { NORMATIVE_FOOT_LOOP, getRanchoPhase, getStairPhase } from '#lib/gait/normative';
 	import {
+		STAGE3D_PRESETS,
+		renderStage3D,
+		type Stage3DCamera,
+		type Stage3DPresetId
+	} from '#lib/gait/stage3d';
+	import {
 		STAIR_NOSING_OFFSET,
 		getEffectiveSlopeDeg,
 		getSlopeGradePct
@@ -58,6 +64,52 @@
 	let videoEl: HTMLVideoElement | undefined = $state();
 	let containerWidth = $state(800);
 	let containerHeight = $state(440);
+
+	let viewMode = $state<'2d' | '3d'>('2d');
+	let activePreset3d = $state<Stage3DPresetId>('threeQuarter');
+	let cam3d = $state<Stage3DCamera>({ ...STAGE3D_PRESETS.threeQuarter });
+	let isDragging3d = $state(false);
+	let dragLastX = 0;
+	let dragLastY = 0;
+
+	function selectPreset3d(preset: Stage3DPresetId) {
+		activePreset3d = preset;
+		cam3d = { ...STAGE3D_PRESETS[preset] };
+	}
+
+	function handle3dPointerDown(e: PointerEvent) {
+		if (viewMode !== '3d') return;
+		isDragging3d = true;
+		dragLastX = e.clientX;
+		dragLastY = e.clientY;
+		(e.currentTarget as HTMLCanvasElement)?.setPointerCapture?.(e.pointerId);
+	}
+
+	function handle3dPointerMove(e: PointerEvent) {
+		if (!isDragging3d || viewMode !== '3d') return;
+		const dx = e.clientX - dragLastX;
+		const dy = e.clientY - dragLastY;
+		dragLastX = e.clientX;
+		dragLastY = e.clientY;
+		cam3d = {
+			yawDeg: ((cam3d.yawDeg - dx * 0.45 + 180) % 360 + 360) % 360 - 180,
+			pitchDeg: Math.max(-10, Math.min(86, cam3d.pitchDeg + dy * 0.35)),
+			zoom: cam3d.zoom
+		};
+	}
+
+	function handle3dPointerUp(e: PointerEvent) {
+		if (!isDragging3d) return;
+		isDragging3d = false;
+		(e.currentTarget as HTMLCanvasElement)?.releasePointerCapture?.(e.pointerId);
+	}
+
+	function handle3dWheel(e: WheelEvent) {
+		if (viewMode !== '3d') return;
+		e.preventDefault();
+		const nextZoom = cam3d.zoom * (e.deltaY < 0 ? 1.08 : 0.92);
+		cam3d = { ...cam3d, zoom: Math.max(0.55, Math.min(2.2, nextZoom)) };
+	}
 
 	const totalFrames = $derived(Math.max(1, result.frames.length));
 	const clampedFrame = $derived(Math.min(Math.max(0, currentFrame), totalFrames - 1));
@@ -319,6 +371,19 @@
 
 		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 		ctx.clearRect(0, 0, cw, ch);
+
+		if (viewMode === '3d') {
+			const hasWorld = Boolean(activeFrame?.worldKeypoints);
+			const badge = hasWorld ? '3D · World Pose' : result.source === 'simulator' ? '3D · Parametric' : '3D · Estimated';
+			renderStage3D(ctx, cw, ch, result, clampedFrame, cam3d, {
+				showSkeleton,
+				showTrails,
+				showNormalTarget,
+				trailSeconds,
+				sourceBadge: badge
+			});
+			return;
+		}
 
 		const isSim = result.source === 'simulator';
 		const rect = getVideoDrawRect(cw, ch);
@@ -976,6 +1041,10 @@
 		void containerHeight;
 		void result;
 		void i18n.locale;
+		void viewMode;
+		void cam3d.yawDeg;
+		void cam3d.pitchDeg;
+		void cam3d.zoom;
 		drawStage();
 	});
 
@@ -1002,6 +1071,24 @@
 			<h2 class="text-heading font-semibold m-0 whitespace-nowrap shrink-0" style="color: var(--ink-primary);">
 				{t.stage.title}
 			</h2>
+			<div class="seg-group" role="group" aria-label={t.stage.viewModeAria}>
+				<button
+					type="button"
+					class="seg-option"
+					aria-pressed={viewMode === '2d'}
+					onclick={() => (viewMode = '2d')}
+				>
+					{t.stage.view2d}
+				</button>
+				<button
+					type="button"
+					class="seg-option"
+					aria-pressed={viewMode === '3d'}
+					onclick={() => (viewMode = '3d')}
+				>
+					{t.stage.view3d}
+				</button>
+			</div>
 			<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm-ui" style="color: var(--ink-muted);">
 				<span class="inline-flex items-center gap-1.5 whitespace-nowrap">
 					<span class="inline-block w-2.5 h-2.5 rounded-full" aria-hidden="true" style="background: var(--color-left);"></span>
@@ -1077,15 +1164,57 @@
 				src={videoUrl}
 				muted
 				playsinline
-				class="absolute inset-0 w-full h-full object-contain"
+				class="absolute inset-0 w-full h-full object-contain {viewMode === '3d' ? 'hidden' : ''}"
 			></video>
 		{/if}
 		<canvas
 			bind:this={canvasEl}
 			aria-hidden="true"
-			class="absolute inset-0 w-full h-full pointer-events-none"
+			class="absolute inset-0 w-full h-full {viewMode === '3d' ? (isDragging3d ? 'pointer-events-auto cursor-grabbing touch-none' : 'pointer-events-auto cursor-grab touch-none') : 'pointer-events-none'}"
+			onpointerdown={handle3dPointerDown}
+			onpointermove={handle3dPointerMove}
+			onpointerup={handle3dPointerUp}
+			onpointercancel={handle3dPointerUp}
+			onwheel={handle3dWheel}
+			ondblclick={() => {
+				if (viewMode === '3d') selectPreset3d('threeQuarter');
+			}}
 		></canvas>
 		<span class="sr-only">{stageAriaLabel}</span>
+
+		{#if viewMode === '3d'}
+			<div
+				class="absolute bottom-3 left-3 flex flex-wrap items-center gap-1.5 px-2 py-1.5 rounded-lg max-w-[calc(100%-24px)]"
+				style="background: rgba(15, 20, 25, 0.84); border: 1px solid rgba(148,163,184,0.22); backdrop-filter: blur(6px);"
+				role="group"
+				aria-label={t.stage.cam3dAria}
+			>
+				{#each (
+					[
+						['threeQuarter', t.stage.cam3dIso],
+						['side', t.stage.cam3dSide],
+						['front', t.stage.cam3dFront],
+						['rear', t.stage.cam3dRear],
+						['top', t.stage.cam3dTop]
+					] as const
+				) as [pid, label]}
+					<button
+						type="button"
+						class="px-2 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+						style={activePreset3d === pid
+							? 'background: #10B981; color: #06281E;'
+							: 'background: rgba(51, 65, 85, 0.55); color: #E2E8F0;'}
+						aria-pressed={activePreset3d === pid}
+						onclick={() => selectPreset3d(pid)}
+					>
+						{label}
+					</button>
+				{/each}
+				<span class="hidden sm:inline text-[10px] pl-1.5 whitespace-nowrap" style="color: #94A3B8;">
+					{t.stage.cam3dDragHint}
+				</span>
+			</div>
+		{/if}
 
 		{#if activeFrame}
 			<!-- Top-left Rancho phase HUD -->

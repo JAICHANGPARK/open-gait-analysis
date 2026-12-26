@@ -240,6 +240,10 @@ export interface GaitFrame {
 	frameIndex: number;
 	timeSec: number;
 	keypoints: PoseKeypoints;
+	/** Optional smoothed camera-frame metric 3D landmarks when available */
+	worldKeypoints?: PoseKeypoints3D;
+	/** Unified gravity-aligned anatomical 3D pose in meters (+X forward, +Y up from floor, +Z subject right) */
+	pose3D?: PoseKeypoints3D;
 	pelvis: Point2D;
 	midShoulder: Point2D;
 	/** Clinical sagittal angles in degrees (ISB convention: flexion/dorsiflexion +) */

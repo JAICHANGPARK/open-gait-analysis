@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "Έλεγχος",
       "gvhmrImportJsonBtn": "Εισαγωγή GVHMR JSON",
       "gvhmrUrlAria": "URL τοπικής γέφυρας GVHMR",
-      "gvhmrQuickStart": "Εκτέλεση: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "Εκτέλεση: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Σημειωματάριο Colab T4"
     },
     "stage": {
       "sectionAria": "Σκηνή ανάλυσης βάδισης",
@@ -116,7 +117,17 @@
       "play": "Αναπαραγωγή",
       "pause": "Παύση",
       "seekAria": "Μετάβαση σε καρέ βάδισης",
-      "speedAria": "Ταχύτητα αναπαραγωγής"
+      "speedAria": "Ταχύτητα αναπαραγωγής",
+      "viewModeAria": "Λειτουργία προβολής",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "Γωνία κάμερας 3D",
+      "cam3dIso": "3/4 Ισο",
+      "cam3dSide": "Πλάι 90°",
+      "cam3dFront": "Μπροστά",
+      "cam3dRear": "Πίσω",
+      "cam3dTop": "Άνω",
+      "cam3dDragHint": "Σύρετε περιστροφή · Ροδέλα ζουμ · Διπλό κλικ επαναφορά"
     },
     "ribbon": {
       "sectionAria": "Χρονογραμμή συμβάντων βάδισης",

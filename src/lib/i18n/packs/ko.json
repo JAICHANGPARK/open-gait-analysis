@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "연결 확인",
       "gvhmrImportJsonBtn": "GVHMR JSON 불러오기",
       "gvhmrUrlAria": "GVHMR 로컬 브리지 주소",
-      "gvhmrQuickStart": "실행: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "실행: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Colab T4 GPU 노트북"
     },
     "stage": {
       "sectionAria": "보행 분석 스테이지",
@@ -116,7 +117,17 @@
       "play": "재생",
       "pause": "정지",
       "seekAria": "보행 프레임 탐색",
-      "speedAria": "재생 속도"
+      "speedAria": "재생 속도",
+      "viewModeAria": "스테이지 보기 모드",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "3D 카메라 각도",
+      "cam3dIso": "3/4 사선",
+      "cam3dSide": "측면 90°",
+      "cam3dFront": "정면",
+      "cam3dRear": "후면",
+      "cam3dTop": "탑뷰",
+      "cam3dDragHint": "드래그 회전 · 휠 확대 · 더블클릭 초기화"
     },
     "ribbon": {
       "sectionAria": "보행 이벤트 타임라인",

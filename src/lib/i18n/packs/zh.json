@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "检测连接",
       "gvhmrImportJsonBtn": "导入GVHMR JSON",
       "gvhmrUrlAria": "GVHMR本地桥接地址",
-      "gvhmrQuickStart": "运行: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "运行: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Colab T4 笔记本"
     },
     "stage": {
       "sectionAria": "步态分析舞台",
@@ -116,7 +117,17 @@
       "play": "播放",
       "pause": "暂停",
       "seekAria": "跳转帧",
-      "speedAria": "播放速度"
+      "speedAria": "播放速度",
+      "viewModeAria": "舞台视图模式",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "3D 视角预设",
+      "cam3dIso": "3/4 等轴",
+      "cam3dSide": "侧面 90°",
+      "cam3dFront": "正面",
+      "cam3dRear": "背面",
+      "cam3dTop": "俯视",
+      "cam3dDragHint": "拖动旋转 · 滚轮缩放 · 双击重置"
     },
     "ribbon": {
       "sectionAria": "步态事件时间轴",

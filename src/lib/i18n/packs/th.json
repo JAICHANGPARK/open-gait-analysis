@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "ตรวจสอบ",
       "gvhmrImportJsonBtn": "นำเข้า GVHMR JSON",
       "gvhmrUrlAria": "URL บริดจ์ GVHMR ในเครื่อง",
-      "gvhmrQuickStart": "รัน: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "รัน: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "โน้ตบุ๊ก Colab T4"
     },
     "stage": {
       "sectionAria": "เวทีวิเคราะห์การเดิน",
@@ -116,7 +117,17 @@
       "play": "เล่น",
       "pause": "หยุดชั่วคราว",
       "seekAria": "เลื่อนเฟรมการเดิน",
-      "speedAria": "ความเร็วการเล่น"
+      "speedAria": "ความเร็วการเล่น",
+      "viewModeAria": "โหมดมุมมองเวที",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "มุมกล้อง 3D",
+      "cam3dIso": "3/4 เอียง",
+      "cam3dSide": "ด้านข้าง 90°",
+      "cam3dFront": "ด้านหน้า",
+      "cam3dRear": "ด้านหลัง",
+      "cam3dTop": "ด้านบน",
+      "cam3dDragHint": "ลากเพื่อหมุน · เลื่อนเพื่อซูม · ดับเบิลคลิกรีเซ็ต"
     },
     "ribbon": {
       "sectionAria": "ไทม์ไลน์เหตุการณ์การเดิน",

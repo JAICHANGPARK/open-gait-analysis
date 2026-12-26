@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "Ellenőrzés",
       "gvhmrImportJsonBtn": "GVHMR JSON import",
       "gvhmrUrlAria": "Helyi GVHMR-híd URL",
-      "gvhmrQuickStart": "Futtatás: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "Futtatás: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Colab T4 Jegyzetfüzet"
     },
     "stage": {
       "sectionAria": "Járáselemző színpad",
@@ -116,7 +117,17 @@
       "play": "Lejátszás",
       "pause": "Szünet",
       "seekAria": "Ugrás járásképkockára",
-      "speedAria": "Lejátszási sebesség"
+      "speedAria": "Lejátszási sebesség",
+      "viewModeAria": "Nézet mód",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "3D kameraállás",
+      "cam3dIso": "3/4 Izo",
+      "cam3dSide": "Oldal 90°",
+      "cam3dFront": "Elölről",
+      "cam3dRear": "Hátulról",
+      "cam3dTop": "Felülről",
+      "cam3dDragHint": "Húzás forgatás · Görgő zoom · Dupla katt. visszaállítás"
     },
     "ribbon": {
       "sectionAria": "Járási események idővonala",

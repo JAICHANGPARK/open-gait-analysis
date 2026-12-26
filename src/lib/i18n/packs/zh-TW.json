@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "檢查連線",
       "gvhmrImportJsonBtn": "匯入GVHMR JSON",
       "gvhmrUrlAria": "GVHMR本機橋接位址",
-      "gvhmrQuickStart": "執行: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "執行: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Colab T4 筆記本"
     },
     "stage": {
       "sectionAria": "步態分析舞台",
@@ -116,7 +117,17 @@
       "play": "播放",
       "pause": "暫停",
       "seekAria": "跳轉步態影格",
-      "speedAria": "播放速度"
+      "speedAria": "播放速度",
+      "viewModeAria": "舞台檢視模式",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "3D 視角預設",
+      "cam3dIso": "3/4 等角",
+      "cam3dSide": "側面 90°",
+      "cam3dFront": "正面",
+      "cam3dRear": "背面",
+      "cam3dTop": "俯視",
+      "cam3dDragHint": "拖曳旋轉 · 滾輪縮放 · 連點重設"
     },
     "ribbon": {
       "sectionAria": "步態事件時間軸",

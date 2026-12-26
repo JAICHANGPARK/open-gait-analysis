@@ -84,7 +84,8 @@
       "gvhmrCheckBtn": "Kontrol et",
       "gvhmrImportJsonBtn": "GVHMR JSON içe aktar",
       "gvhmrUrlAria": "Yerel GVHMR köprü URL",
-      "gvhmrQuickStart": "Çalıştır: python3 python-bridge/server.py"
+      "gvhmrQuickStart": "Çalıştır: python3 python-bridge/server.py",
+      "gvhmrColabBtn": "Colab T4 Defteri"
     },
     "stage": {
       "sectionAria": "Yürüyüş analizi sahnesi",
@@ -116,7 +117,17 @@
       "play": "Oynat",
       "pause": "Duraklat",
       "seekAria": "Yürüyüş karesine git",
-      "speedAria": "Oynatma hızı"
+      "speedAria": "Oynatma hızı",
+      "viewModeAria": "Sahne görünüm modu",
+      "view2d": "2D",
+      "view3d": "3D",
+      "cam3dAria": "3D kamera açısı",
+      "cam3dIso": "3/4 İzo",
+      "cam3dSide": "Yan 90°",
+      "cam3dFront": "Ön",
+      "cam3dRear": "Arka",
+      "cam3dTop": "Üst",
+      "cam3dDragHint": "Sürükle döndür · Tekerlek zoom · Çift tık sıfırla"
     },
     "ribbon": {
       "sectionAria": "Yürüyüş olayı zaman çizelgesi",
