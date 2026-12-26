@@ -56,6 +56,21 @@
 
 ![GaitLab 역추론 감별 분석 및 교정 가이드 데모](./docs/assets/ko/demo-inference-guide.gif)
 
+### 6. 인터랙티브 3D 모션 스테이지 (`2D ↔ 3D` · 5종 카메라 프리셋 · 계단 지형)
+> 무의존성 Canvas 3D 렌더러(`stage3d.ts`)로 360° 드래그 회전 · 휠 줌 · 5종 프리셋(**`3/4 사선`, `측면 90°`, `정면`, `후면`, `탑뷰`**)을 지원하며, 이동형 3D 바닥/계단 그리드, 발바닥 그림자, 수직 MTC 드롭 라인, 3D 녹색 점선 정상 목표 루프를 렌더링합니다.
+
+![GaitLab 인터랙티브 3D 모션 스테이지 데모](./docs/assets/ko/demo-3d-stage.gif)
+
+### 7. RTMW3D-L 133관절 WholeBody 3D · 2점 바닥 보정 & 3D 회전
+> 실제 실외 후면 영상(`parkinson-outdoor-rear.mp4`)을 브라우저 내 **RTMW3D-L (ONNX Runtime Web · WebGPU/WASM)** 으로 로컬 분석합니다. **2점 바닥 실측 캘리브레이션 및 수평 기울기 보정**(`3.00 m · -1.2°`) 후 재구성된 3D 월드 포즈를 **`3/4 사선`, `측면 90°`, `후면`** 시점으로 회전 확인합니다.
+
+![GaitLab RTMW3D-L 바닥 보정 및 3D 회전 데모](./docs/assets/ko/demo-rtmw3d-calibration.gif)
+
+### 8. 병원 파일럿 임상 스위트 (Perry · Baker MAP · MCID · 스파크라인 · A4 PDF)
+> **Perry (1995) 기능적 보행 등급**, **Baker (2009) 6관절 MAP(GVS)** 프로필, **6행 PT 주기별 관절 마일스톤** 및 **전/후 MCID 비교**, **익명 로컬 종단 SVG 추세 스파크라인**, **오프라인 1페이지 A4 인쇄용 임상 PDF 리포트**까지 전 과정을 한 화면에서 확인합니다.
+
+![GaitLab 병원 파일럿 임상 스위트 데모](./docs/assets/ko/demo-clinical-suite.gif)
+
 ---
 
 ## 주요 기능
@@ -166,10 +181,10 @@ open-gait-analysis/
 ├── README.zh.md                   # 简体中文
 ├── docs/                          # 임상·생체역학 문헌 지식 베이스 & 언어별 데모 GIF
 │   ├── assets/
-│   │   ├── en/                    # 영어 데모 GIF (5개)
-│   │   ├── ko/                    # 한국어 데모 GIF (5개)
-│   │   ├── ja/                    # 일본어 데모 GIF (5개)
-│   │   └── zh/                    # 중국어 데모 GIF (5개)
+│   │   ├── en/                    # 영어 데모 GIF (8개)
+│   │   ├── ko/                    # 한국어 데모 GIF (8개)
+│   │   ├── ja/                    # 일본어 데모 GIF (8개)
+│   │   └── zh/                    # 중국어 데모 GIF (8개)
 │   └── 01..06-*.md                # 검증 완료 생체역학 문서
 ├── python-bridge/                 # 선택형 GVHMR 3D 브리지 & Colab T4 GPU 파이프라인
 │   ├── GaitLab_GVHMR_Colab.ipynb  # Google Colab T4 GPU 내보내기 노트북 (gvhmr-gaitlab-v1)

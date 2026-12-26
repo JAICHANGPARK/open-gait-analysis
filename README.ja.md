@@ -56,6 +56,21 @@
 
 ![GaitLab 逆推論鑑別・矯正ガイドデモ](./docs/assets/ja/demo-inference-guide.gif)
 
+### 6. インタラクティブ 3D モーションステージ（`2D ↔ 3D`・5種カメラプリセット・階段地形）
+> 依存ゼロの Canvas 3D レンダラー（`stage3d.ts`）で 360° ドラッグ回転・ホイールズーム・5種プリセット（**`3/4`, `Side 90°`, `Front`, `Rear`, `Top`**）に対応。移動型 3D 床面／階段グリッド、接地影、垂直 MTC ドロップ線、3D 緑点線正常目標ループを描画します。
+
+![GaitLab インタラクティブ 3D モーションステージデモ](./docs/assets/ja/demo-3d-stage.gif)
+
+### 7. RTMW3D-L 133点 WholeBody 3D・2点床面キャリブレーション & 3D 回転
+> 屋外後面の実動画（`parkinson-outdoor-rear.mp4`）をブラウザ内 **RTMW3D-L（ONNX Runtime Web・WebGPU/WASM）** でローカル解析。**2点床面実寸法校正・水平傾き補正**（`3.00 m · -1.2°`）の後、再構成された 3D ワールド姿勢を **`3/4`, `Side 90°`, `Rear`** 視点へ回転して確認します。
+
+![GaitLab RTMW3D-L 床面校正・3D 回転デモ](./docs/assets/ja/demo-rtmw3d-calibration.gif)
+
+### 8. 病院パイロット臨床スイート（Perry・Baker MAP・MCID・スパークライン・A4 PDF）
+> **Perry (1995) 機能的歩行レベル**、**Baker (2009) 6関節 MAP（GVS）**、**6行 PT 歩行相別関節マイルストーン**と **前後 MCID 比較**、**匿名ローカル縦断 SVG トレンドスパークライン**、**オフライン 1ページ A4 印刷用臨床 PDF レポート**までの一連のワークフローです。
+
+![GaitLab 病院パイロット臨床スイートデモ](./docs/assets/ja/demo-clinical-suite.gif)
+
 ---
 
 ## 主な機能
@@ -164,10 +179,10 @@ open-gait-analysis/
 ├── README.zh.md                   # 简体中文
 ├── docs/                          # 臨床・生体力学文献ベース & 言語別デモ GIF
 │   ├── assets/
-│   │   ├── en/                    # 英語デモ GIF（5本）
-│   │   ├── ko/                    # 韓国語デモ GIF（5本）
-│   │   ├── ja/                    # 日本語デモ GIF（5本）
-│   │   └── zh/                    # 中国語デモ GIF（5本）
+│   │   ├── en/                    # 英語デモ GIF（8本）
+│   │   ├── ko/                    # 韓国語デモ GIF（8本）
+│   │   ├── ja/                    # 日本語デモ GIF（8本）
+│   │   └── zh/                    # 中国語デモ GIF（8本）
 │   └── 01..06-*.md                # 査読付き文献ドキュメント
 ├── python-bridge/                 # 任意 GVHMR 3D ブリッジ & Colab T4 GPU パイプライン
 │   ├── GaitLab_GVHMR_Colab.ipynb  # Google Colab T4 GPU 出力ノートブック (gvhmr-gaitlab-v1)

@@ -56,6 +56,21 @@
 
 ![GaitLab 逆向鉴别筛查与矫正指南演示](./docs/assets/zh/demo-inference-guide.gif)
 
+### 6. 交互式 3D 运动舞台（`2D ↔ 3D` · 5 种视角预设 · 楼梯地形）
+> 零依赖 Canvas 3D 渲染器（`stage3d.ts`），支持 360° 拖拽旋转、滚轮缩放与 5 种预设（**`3/4`, `Side 90°`, `Front`, `Rear`, `Top`**），渲染动态 3D 地面/楼梯网格、足部投影阴影、垂直 MTC 落线与 3D 绿色虚线正常目标环。
+
+![GaitLab 交互式 3D 运动舞台演示](./docs/assets/zh/demo-3d-stage.gif)
+
+### 7. RTMW3D-L 133 点 WholeBody 3D · 两点地面标定与 3D 旋转
+> 在浏览器本地通过 **RTMW3D-L（ONNX Runtime Web · WebGPU/WASM）** 分析室外背面实拍视频（`parkinson-outdoor-rear.mp4`）。演示 **两点地面真实尺度标定与地平线水平校正**（`3.00 m · -1.2°`），并将重建的 3D 世界姿态旋转至 **`3/4`, `Side 90°`, `Rear`** 视角。
+
+![GaitLab RTMW3D-L 地面标定与 3D 旋转演示](./docs/assets/zh/demo-rtmw3d-calibration.gif)
+
+### 8. 医院试点临床套件（Perry · Baker MAP · MCID · 迷你趋势图 · A4 PDF）
+> 端到端临床文档流程：**Perry (1995) 功能性步行分级**、**Baker (2009) 6 关节 MAP（GVS）**、**6 行 PT 分期关键关节里程碑**及 **前后 MCID 对比**、**匿名本地纵向 SVG 趋势迷你图** 与 **离线单页 A4 可打印临床 PDF 报告**。
+
+![GaitLab 医院试点临床套件演示](./docs/assets/zh/demo-clinical-suite.gif)
+
 ---
 
 ## 核心功能
@@ -164,10 +179,10 @@ open-gait-analysis/
 ├── README.zh.md                   # 简体中文
 ├── docs/                          # 临床生物力学文献库与多语言演示 GIF
 │   ├── assets/
-│   │   ├── en/                    # 英文演示 GIF（5 个）
-│   │   ├── ko/                    # 韩文演示 GIF（5 个）
-│   │   ├── ja/                    # 日文演示 GIF（5 个）
-│   │   └── zh/                    # 简体中文演示 GIF（5 个）
+│   │   ├── en/                    # 英文演示 GIF（8 个）
+│   │   ├── ko/                    # 韩文演示 GIF（8 个）
+│   │   ├── ja/                    # 日文演示 GIF（8 个）
+│   │   └── zh/                    # 简体中文演示 GIF（8 个）
 │   └── 01..06-*.md                # 同行评审文献文档
 ├── python-bridge/                 # 可选 GVHMR 3D 桥接与 Colab T4 GPU 管线
 │   ├── GaitLab_GVHMR_Colab.ipynb  # Google Colab T4 GPU 导出笔记本 (gvhmr-gaitlab-v1)

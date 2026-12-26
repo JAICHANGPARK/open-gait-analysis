@@ -25,7 +25,15 @@
 
 	const t = $derived(getMessages(i18n.locale));
 
-	let visitLabel = $state('1주차 초기평가');
+	function defaultVisitLabel(visitNum: number, locale: string): string {
+		if (locale === 'ko') return visitNum === 1 ? '1주차 초기평가' : `${visitNum}회차 재평가`;
+		if (locale === 'ja') return visitNum === 1 ? '初回評価 (1回目)' : `${visitNum}回目 再評価`;
+		if (locale === 'zh' || locale === 'zh-TW') return visitNum === 1 ? '第1次 基线评估' : `第${visitNum}次 复评`;
+		return visitNum === 1 ? 'Visit 1 (Baseline)' : `Visit ${visitNum} (Follow-up)`;
+	}
+
+	let visitLabel = $state(defaultVisitLabel(1, i18n.locale));
+	let userEditedLabel = $state(false);
 	let filterPatient = $state<string>('ALL');
 	let hydrated = $state(false);
 
@@ -33,6 +41,14 @@
 		if (!hydrated) {
 			hydrated = true;
 			sessions = loadClinicalSessions();
+		}
+	});
+
+	$effect(() => {
+		if (!userEditedLabel) {
+			const code = patientCode.trim() || 'PT-001';
+			const countForPatient = sessions.filter((s) => s.patientCode === code).length;
+			visitLabel = defaultVisitLabel(countForPatient + 1, i18n.locale);
 		}
 	});
 
@@ -73,11 +89,13 @@
 
 	function handleSave() {
 		const code = patientCode.trim() || 'PT-001';
-		const label = visitLabel.trim() || `Visit ${sessions.filter((s) => s.patientCode === code).length + 1}`;
+		const countBefore = sessions.filter((s) => s.patientCode === code).length;
+		const label = visitLabel.trim() || defaultVisitLabel(countBefore + 1, i18n.locale);
 		sessions = saveClinicalSession(result, { patientCode: code, visitLabel: label });
 		filterPatient = code;
 		const countForPatient = sessions.filter((s) => s.patientCode === code).length;
-		visitLabel = `${countForPatient + 1}회차 재평가`;
+		userEditedLabel = false;
+		visitLabel = defaultVisitLabel(countForPatient + 1, i18n.locale);
 	}
 
 	function handleDelete(id: string) {
@@ -151,6 +169,7 @@
 				id="sess-visit-label"
 				type="text"
 				bind:value={visitLabel}
+				oninput={() => (userEditedLabel = true)}
 				class="w-[140px] px-2.5 py-1 rounded-md border text-[12.5px]"
 				style="border-color: var(--border-strong); background: var(--bg-surface); color: var(--ink-primary);"
 			/>

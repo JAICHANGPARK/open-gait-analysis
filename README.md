@@ -56,6 +56,21 @@
 
 ![GaitLab Inverse Differential Screening and Correction Guide Demo](./docs/assets/en/demo-inference-guide.gif)
 
+### 6. Interactive 3D Motion Stage (`2D ↔ 3D` · 5 Camera Presets · Stair Terrain)
+> Zero-dependency Canvas 3D renderer (`stage3d.ts`) supporting 360° drag orbit, wheel zoom, and 5 presets (**`3/4 Iso`, `Side 90°`, `Front`, `Rear`, `Top`**) with moving 3D floor/stair grids, contact shadows, MTC drop lines, and 3D green dashed normal target loops.
+
+![GaitLab Interactive 3D Motion Stage Demo](./docs/assets/en/demo-3d-stage.gif)
+
+### 7. RTMW3D-L 133-pt WholeBody 3D · 2-Point Floor Calibration & 3D Orbit
+> Real-world outdoor rear-view video (`parkinson-outdoor-rear.mp4`) analyzed locally via **RTMW3D-L (ONNX Runtime Web · WebGPU/WASM)**. Demonstrates **2-point floor distance calibration & camera roll de-rotation** (`3.00 m · -1.2°`), followed by rotating the reconstructed 3D world pose into **`3/4 Iso`, `Side 90°`, and `Rear`** views.
+
+![GaitLab RTMW3D-L Floor Calibration and 3D Orbit Demo](./docs/assets/en/demo-rtmw3d-calibration.gif)
+
+### 8. Hospital-Pilot Clinical Suite (Perry · Baker MAP · MCID · Sparklines · A4 PDF)
+> End-to-end clinical documentation workflow: **Perry (1995) Functional Ambulation Tiers**, **Baker (2009) 6-joint MAP (GVS)** profile, **6-row PT Phase-Specific Joint Milestones** with **Pre/Post MCID** comparison, **anonymous local longitudinal SVG trend sparklines**, and a self-contained **offline 1-page A4 printable PDF report**.
+
+![GaitLab Hospital-Pilot Clinical Suite Demo](./docs/assets/en/demo-clinical-suite.gif)
+
 ---
 
 ## Key Features
@@ -166,10 +181,10 @@ open-gait-analysis/
 ├── README.zh.md                   # Simplified Chinese
 ├── docs/                          # Clinical literature base & localized demo GIFs
 │   ├── assets/
-│   │   ├── en/                    # English demo GIFs (5 files)
-│   │   ├── ko/                    # Korean demo GIFs (5 files)
-│   │   ├── ja/                    # Japanese demo GIFs (5 files)
-│   │   └── zh/                    # Simplified Chinese demo GIFs (5 files)
+│   │   ├── en/                    # English demo GIFs (8 files)
+│   │   ├── ko/                    # Korean demo GIFs (8 files)
+│   │   ├── ja/                    # Japanese demo GIFs (8 files)
+│   │   └── zh/                    # Simplified Chinese demo GIFs (8 files)
 │   └── 01..06-*.md                # Peer-reviewed biomechanics documentation
 ├── python-bridge/                 # Optional GVHMR 3D bridge & Colab T4 GPU pipeline
 │   ├── GaitLab_GVHMR_Colab.ipynb  # Google Colab T4 GPU exporter (gvhmr-gaitlab-v1)
