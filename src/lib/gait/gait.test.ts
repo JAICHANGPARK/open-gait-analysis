@@ -876,6 +876,23 @@ describe('RTMW3D-L WebGPU/WASM engine and model store', () => {
 		expect(c2.cy).toBeCloseTo(360, 5);
 	});
 
+	test('computePersonCropRect webgpuSafeCrop keeps full bbox above WebGPU ArgMax 287.5px truncation line', () => {
+		const bbox = { minX: 100, minY: 40, maxX: 260, maxY: 360 };
+		const c = computePersonCropRect(bbox, 640, 480, 1.32, true);
+		expect(c.cropW / c.cropH).toBeCloseTo(RTMW3D_W / RTMW3D_H, 5);
+		const originY = c.cy - c.cropH * 0.5;
+		const mappedMinY = ((bbox.minY - originY) / c.cropH) * RTMW3D_H;
+		const mappedMaxY = ((bbox.maxY - originY) / c.cropH) * RTMW3D_H;
+		expect(mappedMinY).toBeCloseTo(18, 4);
+		expect(mappedMaxY).toBeLessThan(265);
+		expect(mappedMaxY).toBeGreaterThan(150);
+
+		const fallback = computePersonCropRect(null, 640, 480, 1.32, true);
+		expect(fallback.cropW / fallback.cropH).toBeCloseTo(RTMW3D_W / RTMW3D_H, 5);
+		const fbOriginY = fallback.cy - fallback.cropH * 0.5;
+		expect(((480 * 0.96 - fbOriginY) / fallback.cropH) * RTMW3D_H).toBeLessThan(265);
+	});
+
 	test('rgbaToRtmw3dTensor outputs NCHW float32 normalized with ImageNet RGB mean/std', () => {
 		const rgba = new Uint8ClampedArray([255, 128, 0, 255, 123, 116, 103, 255]);
 		const t = rgbaToRtmw3dTensor(rgba, 2, 1);

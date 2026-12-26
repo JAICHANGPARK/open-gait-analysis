@@ -53,16 +53,35 @@ export interface Rtmw3dExtractResult {
 
 /**
  * Computes a 3:4 (288:384) person crop rectangle in image pixel space.
+ * When `webgpuSafeCrop` is true, maps the person bbox into the upper safe band
+ * (y ≈ 18..250 px) to avoid upstream onnxruntime-web WebGPU ArgMax Y-truncation at 287.5 px.
  */
 export function computePersonCropRect(
 	bbox: PersonBBox | null,
 	videoW: number,
 	videoH: number,
-	padScale = 1.32
+	padScale = 1.32,
+	webgpuSafeCrop = false
 ): CropRect {
 	const aspect = RTMW3D_W / RTMW3D_H; // 0.75
 	const safeW = Math.max(1, videoW);
 	const safeH = Math.max(1, videoH);
+
+	if (webgpuSafeCrop) {
+		const b =
+			bbox && bbox.maxX > bbox.minX && bbox.maxY > bbox.minY
+				? bbox
+				: { minX: safeW * 0.12, minY: safeH * 0.04, maxX: safeW * 0.88, maxY: safeH * 0.96 };
+		const bw = Math.max(48, b.maxX - b.minX);
+		const bh = Math.max(64, b.maxY - b.minY);
+		const cx = (b.minX + b.maxX) * 0.5;
+		let cropH = bh * (RTMW3D_H / 232);
+		let cropW = Math.max(bw * padScale, cropH * aspect);
+		if (cropW / cropH > aspect) cropH = cropW / aspect;
+		else cropW = cropH * aspect;
+		const originY = b.minY - (18 / RTMW3D_H) * cropH;
+		return { cx, cy: originY + cropH * 0.5, cropW, cropH };
+	}
 
 	if (!bbox || bbox.maxX <= bbox.minX || bbox.maxY <= bbox.minY) {
 		let cropW = safeW * 0.8;
@@ -581,7 +600,7 @@ export async function extractPoseWithRtmw3d(
 				}
 			}
 
-			const crop = computePersonCropRect(bbox, width, height, 1.32);
+			const crop = computePersonCropRect(bbox, width, height, 1.32, runtime.backend === 'webgpu');
 			cropCtx.fillStyle = '#000000';
 			cropCtx.fillRect(0, 0, RTMW3D_W, RTMW3D_H);
 			cropCtx.save();
