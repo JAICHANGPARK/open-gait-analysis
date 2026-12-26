@@ -7,6 +7,7 @@ export interface BundledSampleVideo {
 	angleKo: string;
 	durationSec: number;
 	defaultHeightCm?: number;
+	defaultAgeYears?: number;
 	license: string;
 	sourceNote: string;
 }
@@ -21,6 +22,7 @@ export const BUNDLED_SAMPLES: BundledSampleVideo[] = [
 		angleKo: '후면 · 사선 · 측면',
 		durationSec: 15,
 		defaultHeightCm: 170,
+		defaultAgeYears: 30,
 		license: 'CC BY 3.0',
 		sourceNote: 'Wikimedia Commons · Walking in the sands'
 	},
@@ -33,6 +35,7 @@ export const BUNDLED_SAMPLES: BundledSampleVideo[] = [
 		angleKo: '측면 (좌 → 우)',
 		durationSec: 5.9,
 		defaultHeightCm: 130,
+		defaultAgeYears: 9,
 		license: 'Public Domain',
 		sourceNote: 'NIH Clinical Center (FAB Lab)'
 	},
@@ -45,6 +48,7 @@ export const BUNDLED_SAMPLES: BundledSampleVideo[] = [
 		angleKo: '측면 (우 → 좌)',
 		durationSec: 6.2,
 		defaultHeightCm: 130,
+		defaultAgeYears: 9,
 		license: 'Public Domain',
 		sourceNote: 'NIH Clinical Center (FAB Lab)'
 	}

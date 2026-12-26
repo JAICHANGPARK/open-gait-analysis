@@ -1,3 +1,4 @@
+import { inferGaitDisorders } from './classifier';
 import { butterworthLowPassZeroPhase, interpolateLowVisibility } from './filter';
 import { getRanchoPhase, getStairPhase } from './normative';
 import { getEffectiveSlopeDeg, getSlopeGradePct } from './terrain';
@@ -21,6 +22,7 @@ import {
 	type GaitPresetId,
 	type KeypointName,
 	type LimbSide,
+	type PatientDemographics,
 	type Point2D,
 	type PoseKeypoints,
 	type PoseKeypoints3D,
@@ -483,6 +485,7 @@ export interface AnalyzeOptions {
 	source?: 'simulator' | 'video';
 	presetId?: GaitPresetId;
 	terrain?: TerrainConfig;
+	demographics?: PatientDemographics;
 	knownBodyScale?: number;
 	knownEvents?: GaitEvent[];
 	videoWidth?: number;
@@ -1387,11 +1390,27 @@ export function analyzeGaitFrames(
 	};
 
 	const durationSec = rawFrames[n - 1].timeSec - rawFrames[0].timeSec + 1 / fps;
+	const validFrameRatio = validCount / n;
+	const finalMetrics: GaitMetricsSummary = {
+		...baseMetrics,
+		findings: buildFindings(baseMetrics, options.terrain)
+	};
+	const inference = inferGaitDisorders({
+		metrics: finalMetrics,
+		cycleCurves,
+		heightCm,
+		validFrameRatio,
+		viewpoint,
+		demographics: options.demographics,
+		terrain: options.terrain
+	});
 
 	return {
 		source,
 		presetId: options.presetId,
 		terrain: options.terrain,
+		demographics: options.demographics,
+		inference,
 		cameraView,
 		viewpoint,
 		anthropometry: options.anthropometry,
@@ -1404,12 +1423,9 @@ export function analyzeGaitFrames(
 		frames: rawFramesOut,
 		events,
 		cycleCurves,
-		metrics: {
-			...baseMetrics,
-			findings: buildFindings(baseMetrics, options.terrain)
-		},
+		metrics: finalMetrics,
 		videoWidth: options.videoWidth,
 		videoHeight: options.videoHeight,
-		validFrameRatio: validCount / n
+		validFrameRatio
 	};
 }

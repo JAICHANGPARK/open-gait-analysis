@@ -16,6 +16,7 @@ import type {
 	GaitAnalysisResult,
 	GaitEvent,
 	GaitPresetId,
+	PatientDemographics,
 	PoseKeypoints,
 	RawPoseFrame,
 	TerrainConfig
@@ -1086,6 +1087,7 @@ export interface SimulatorOptions {
 	heightCm?: number;
 	anthropometry?: Partial<Anthropometry>;
 	terrain?: Partial<TerrainConfig>;
+	demographics?: PatientDemographics;
 	fps?: number;
 	durationSec?: number;
 }
@@ -1412,6 +1414,7 @@ export function generateSimulatedGait(
 		source: 'simulator',
 		presetId: preset,
 		terrain,
+		demographics: options.demographics,
 		knownBodyScale: terrain.type !== 'level' ? scale : undefined,
 		knownEvents:
 			terrain.type === 'stairs' && knownStairEvents.length >= 4

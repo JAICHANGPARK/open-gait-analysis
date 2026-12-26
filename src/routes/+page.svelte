@@ -2,6 +2,7 @@
 	import ClinicalKinematicsStack from '#lib/components/ClinicalKinematicsStack.svelte';
 	import ClinicalMetricsTable from '#lib/components/ClinicalMetricsTable.svelte';
 	import GaitEventRibbon from '#lib/components/GaitEventRibbon.svelte';
+	import GaitInferencePanel from '#lib/components/GaitInferencePanel.svelte';
 	import GaitStage from '#lib/components/GaitStage.svelte';
 	import LiveWaveformChart from '#lib/components/LiveWaveformChart.svelte';
 	import SampleGuideModal from '#lib/components/SampleGuideModal.svelte';
@@ -14,6 +15,7 @@
 	import { getEffectiveSlopeDeg, getSlopeGradePct } from '#lib/gait/terrain';
 	import { BUNDLED_SAMPLES, type BundledSampleVideo } from '#lib/gait/samples';
 	import type {
+		BiologicalSex,
 		CameraView,
 		GaitAnalysisResult,
 		GaitPresetId,
@@ -32,6 +34,8 @@
 	let stairTreadCm = $state(28);
 	let severity = $state(0.85);
 	let heightCm = $state(170);
+	let ageYears = $state(35);
+	let sex = $state<BiologicalSex>('male');
 	let thighCm = $state(defaultAnthropometry(170).thighCm);
 	let shankCm = $state(defaultAnthropometry(170).shankCm);
 	let footMm = $state(defaultAnthropometry(170).footMm);
@@ -58,6 +62,7 @@
 	}
 
 	const activeAnthro = $derived({ heightCm, thighCm, shankCm, footMm });
+	const activeDemographics = $derived({ ageYears, sex });
 	const activeTerrain = $derived<TerrainConfig>({
 		type: terrainType,
 		slopeDeg,
@@ -85,6 +90,7 @@
 			heightCm,
 			anthropometry: activeAnthro,
 			terrain: activeTerrain,
+			demographics: activeDemographics,
 			fps: 30,
 			durationSec: 8
 		})
@@ -97,6 +103,7 @@
 					cutoffHz: 5.5,
 					cameraView,
 					heightCm,
+					demographics: activeDemographics,
 					source: 'video',
 					videoWidth: rawVideoData.width,
 					videoHeight: rawVideoData.height
@@ -267,6 +274,9 @@
 		if (sample.defaultHeightCm) {
 			heightCm = sample.defaultHeightCm;
 		}
+		if (sample.defaultAgeYears) {
+			ageYears = sample.defaultAgeYears;
+		}
 		isExtracting = true;
 		extractPct = 2;
 		extractStatus = `샘플 영상 불러오는 중: ${sample.title}`;
@@ -401,19 +411,55 @@
 						</p>
 					</div>
 
-					<div class="flex flex-wrap items-center gap-4 shrink-0">
-						<div class="flex items-center gap-2">
+					<div class="flex flex-wrap items-center gap-3 shrink-0">
+						<div class="flex items-center gap-1.5">
+							<label for="age-input" class="text-sm-ui font-medium whitespace-nowrap" style="color: var(--ink-muted);">
+								나이
+							</label>
+							<input
+								id="age-input"
+								type="number"
+								min="5"
+								max="99"
+								step="1"
+								bind:value={ageYears}
+								class="w-[56px] px-2 py-1 rounded-md border text-sm-ui font-semibold text-right tabular-nums"
+								style="border-color: var(--border-strong); color: var(--ink-primary); background: var(--bg-surface);"
+							/>
+							<span class="text-sm-ui" style="color: var(--ink-muted);">세</span>
+						</div>
+
+						<div class="seg-group" role="group" aria-label="성별 선택">
+							<button
+								type="button"
+								class="seg-option"
+								aria-pressed={sex === 'male'}
+								onclick={() => (sex = 'male')}
+							>
+								남
+							</button>
+							<button
+								type="button"
+								class="seg-option"
+								aria-pressed={sex === 'female'}
+								onclick={() => (sex = 'female')}
+							>
+								여
+							</button>
+						</div>
+
+						<div class="flex items-center gap-1.5">
 							<label for="height-input" class="text-sm-ui font-medium whitespace-nowrap" style="color: var(--ink-muted);">
 								신장
 							</label>
 							<input
 								id="height-input"
 								type="number"
-								min="130"
+								min="110"
 								max="210"
 								step="1"
 								bind:value={heightCm}
-								class="w-[68px] px-2 py-1 rounded-md border text-sm-ui font-semibold text-right tabular-nums"
+								class="w-[62px] px-2 py-1 rounded-md border text-sm-ui font-semibold text-right tabular-nums"
 								style="border-color: var(--border-strong); color: var(--ink-primary); background: var(--bg-surface);"
 							/>
 							<span class="text-sm-ui" style="color: var(--ink-muted);">cm</span>
@@ -703,15 +749,48 @@
 
 						<div class="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
 							<div class="flex items-center gap-1.5">
+								<label for="upload-age" class="text-sm-ui font-medium" style="color: var(--ink-muted);">나이</label>
+								<input
+									id="upload-age"
+									type="number"
+									min="5"
+									max="99"
+									step="1"
+									bind:value={ageYears}
+									class="w-[54px] px-2 py-1 rounded-md border text-sm-ui font-semibold text-right tabular-nums"
+									style="border-color: var(--border-strong); color: var(--ink-primary); background: var(--bg-surface);"
+								/>
+							</div>
+
+							<div class="seg-group" role="group" aria-label="대상자 성별">
+								<button
+									type="button"
+									class="seg-option"
+									aria-pressed={sex === 'male'}
+									onclick={() => (sex = 'male')}
+								>
+									남
+								</button>
+								<button
+									type="button"
+									class="seg-option"
+									aria-pressed={sex === 'female'}
+									onclick={() => (sex = 'female')}
+								>
+									여
+								</button>
+							</div>
+
+							<div class="flex items-center gap-1.5">
 								<label for="upload-height" class="text-sm-ui font-medium" style="color: var(--ink-muted);">신장</label>
 								<input
 									id="upload-height"
 									type="number"
-									min="130"
+									min="110"
 									max="210"
 									step="1"
 									bind:value={heightCm}
-									class="w-[62px] px-2 py-1 rounded-md border text-sm-ui font-semibold text-right tabular-nums"
+									class="w-[60px] px-2 py-1 rounded-md border text-sm-ui font-semibold text-right tabular-nums"
 									style="border-color: var(--border-strong); color: var(--ink-primary); background: var(--bg-surface);"
 								/>
 								<span class="text-sm-ui" style="color: var(--ink-muted);">cm</span>
@@ -973,6 +1052,9 @@
 				</span>
 			</div>
 		</section>
+
+		<!-- Inverse Gait Disorder Differential Inference Panel -->
+		<GaitInferencePanel result={activeResult} />
 
 		<!-- Real-time Trajectory Loop + Synchronized Time-Series Waveform -->
 		<div class="grid grid-cols-1 xl:grid-cols-2 gap-4">

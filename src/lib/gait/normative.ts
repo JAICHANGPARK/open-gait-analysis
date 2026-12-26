@@ -2,6 +2,7 @@ import type {
 	Anthropometry,
 	GaitPresetId,
 	GaitPresetMeta,
+	PatientDemographics,
 	Point2D,
 	RanchoPhaseSpec,
 	StairPhaseSpec,
@@ -116,8 +117,61 @@ export interface ClinicalNormRanges {
 	trunkLeanDeg: readonly [number, number];
 }
 
-export function getClinicalNormsForTerrain(terrain?: TerrainConfig): ClinicalNormRanges {
-	if (!terrain || terrain.type === 'level') return CLINICAL_NORMS;
+/**
+ * Bohannon & Williams Andrews (2011) decade × sex comfortable walking speed reference
+ * (DOI: 10.1016/j.physio.2010.12.004, PMID: 21820535), with pediatric height scaling
+ * aligned to Sutherland (1997).
+ */
+export function getAgeSexSpeedNorm(
+	demographics?: PatientDemographics,
+	heightCm = 170
+): readonly [number, number] {
+	if (!demographics || !Number.isFinite(demographics.ageYears)) {
+		return CLINICAL_NORMS.speedMs;
+	}
+	const age = demographics.ageYears;
+	if (age < 15) {
+		const scale = Math.sqrt(Math.max(0.45, Math.min(1.0, heightCm / 170)));
+		const lo = Math.round(1.05 * scale * 100) / 100;
+		const hi = Math.round(1.38 * scale * 100) / 100;
+		return [lo, hi] as const;
+	}
+	const maleTable: Array<[number, number]> = [
+		[29, 1.36],
+		[39, 1.43],
+		[49, 1.43],
+		[59, 1.43],
+		[69, 1.34],
+		[79, 1.26],
+		[999, 0.97]
+	];
+	const femaleTable: Array<[number, number]> = [
+		[29, 1.34],
+		[39, 1.34],
+		[49, 1.39],
+		[59, 1.31],
+		[69, 1.24],
+		[79, 1.13],
+		[999, 0.94]
+	];
+	const table = demographics.sex === 'female' ? femaleTable : maleTable;
+	const entry = table.find(([maxAge]) => age <= maxAge) ?? table[table.length - 1];
+	const mean = entry[1];
+	const lo = Math.max(0.65, Math.round((mean - 0.14) * 100) / 100);
+	const hi = Math.round((mean + 0.14) * 100) / 100;
+	return [lo, hi] as const;
+}
+
+export function getClinicalNormsForTerrain(
+	terrain?: TerrainConfig,
+	demographics?: PatientDemographics,
+	heightCm = 170
+): ClinicalNormRanges {
+	if (!terrain || terrain.type === 'level') {
+		return demographics
+			? { ...CLINICAL_NORMS, speedMs: getAgeSexSpeedNorm(demographics, heightCm) }
+			: CLINICAL_NORMS;
+	}
 	if (terrain.type === 'incline') {
 		return {
 			speedMs: [0.9, 1.35],

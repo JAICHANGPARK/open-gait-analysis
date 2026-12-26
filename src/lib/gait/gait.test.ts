@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+import { inferGaitDisorders } from './classifier';
 import { butterworthLowPassZeroPhase, interpolateLowVisibility } from './filter';
 import { analyzeGaitFrames } from './kinematics';
+import { getAgeSexSpeedNorm } from './normative';
 import { generateSimulatedGait } from './simulator';
 import { KEYPOINT_NAMES, type PoseKeypoints3D, type RawPoseFrame } from './types';
 
@@ -350,5 +352,75 @@ describe('incline (uphill) and stair ascent biomechanics', () => {
 		expect(stHemi.metrics.symmetryIndexPct).toBeGreaterThanOrEqual(12);
 		expect(stHemi.metrics.rightPeakKneeFlexDeg).toBeLessThan(st17.metrics.rightPeakKneeFlexDeg - 15);
 		expect(stHemi.metrics.leftStancePct).toBeGreaterThan(stHemi.metrics.rightStancePct + 6);
+	});
+});
+
+describe('inverse gait disorder differential inference, GPS & age-sex norms', () => {
+	test('blindly recovers all 6 canonical simulator gait patterns with correct affected side', () => {
+		const normal = generateSimulatedGait('normal', { heightCm: 170, demographics: { ageYears: 35, sex: 'male' } });
+		expect(normal.inference?.primary.id).toBe('normal');
+		expect(normal.inference?.gps.gpsDeg).toBeLessThan(6);
+		expect(normal.inference?.fallRiskLevel).toBe('low');
+
+		const parkinson = generateSimulatedGait('parkinson', { heightCm: 170, demographics: { ageYears: 70, sex: 'male' } });
+		expect(parkinson.inference?.primary.id).toBe('parkinson');
+		expect(parkinson.inference?.fallRiskLevel).toBe('high');
+
+		const hemiplegic = generateSimulatedGait('hemiplegic', { heightCm: 170, demographics: { ageYears: 65, sex: 'male' } });
+		expect(hemiplegic.inference?.primary.id).toBe('hemiplegic');
+		expect(hemiplegic.inference?.primary.affectedSide).toBe('right');
+
+		const steppage = generateSimulatedGait('steppage', { heightCm: 170, demographics: { ageYears: 50, sex: 'male' } });
+		expect(steppage.inference?.primary.id).toBe('steppage');
+
+		const antalgic = generateSimulatedGait('antalgic', { heightCm: 170, demographics: { ageYears: 62, sex: 'female' } });
+		expect(antalgic.inference?.primary.id).toBe('antalgic');
+		expect(antalgic.inference?.primary.affectedSide).toBe('right');
+
+		const ataxic = generateSimulatedGait('ataxic', { heightCm: 170, demographics: { ageYears: 55, sex: 'male' } });
+		expect(ataxic.inference?.primary.id).toBe('ataxic');
+	});
+
+	test('infers crouch gait from persistent stance knee flexion without severe trunk stoop', () => {
+		const base = generateSimulatedGait('normal', { heightCm: 130, demographics: { ageYears: 9, sex: 'male' } });
+		const crouchInf = inferGaitDisorders({
+			metrics: {
+				...base.metrics,
+				gaitSpeedMs: 0.72,
+				leftMinKneeStanceDeg: 20,
+				rightMinKneeStanceDeg: 18,
+				meanTrunkLeanDeg: 4.5,
+				leftPeakKneeFlexDeg: 52,
+				rightPeakKneeFlexDeg: 50
+			},
+			cycleCurves: {
+				...base.cycleCurves,
+				leftKnee: base.cycleCurves.leftKnee.map((v, i) => (i >= 10 && i <= 50 ? Math.max(v, 26) : v)),
+				rightKnee: base.cycleCurves.rightKnee.map((v, i) => (i >= 10 && i <= 50 ? Math.max(v, 24) : v))
+			},
+			heightCm: 130,
+			validFrameRatio: 0.95,
+			viewpoint: base.viewpoint,
+			demographics: { ageYears: 9, sex: 'male' }
+		});
+		expect(crouchInf.primary.id).toBe('crouch');
+	});
+
+	test('Bohannon (2011) speed norms differ by age and sex and low tracking ratio lowers confidence', () => {
+		const m35 = getAgeSexSpeedNorm({ ageYears: 35, sex: 'male' }, 175);
+		const f82 = getAgeSexSpeedNorm({ ageYears: 82, sex: 'female' }, 155);
+		expect(m35[0]).toBeGreaterThan(f82[1]);
+		expect(f82[0]).toBeCloseTo(0.8, 2);
+		expect(f82[1]).toBeCloseTo(1.08, 2);
+
+		const base = generateSimulatedGait('normal', { heightCm: 170 });
+		const lowConf = inferGaitDisorders({
+			metrics: base.metrics,
+			cycleCurves: base.cycleCurves,
+			heightCm: 170,
+			validFrameRatio: 0.42,
+			viewpoint: base.viewpoint
+		});
+		expect(lowConf.confidence).toBe('low');
 	});
 });

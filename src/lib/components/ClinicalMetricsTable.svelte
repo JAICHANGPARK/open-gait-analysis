@@ -33,14 +33,18 @@
 
 	const m = $derived(result.metrics);
 	const tType = $derived(result.terrain?.type ?? 'level');
-	const norms = $derived(getClinicalNormsForTerrain(result.terrain));
+	const norms = $derived(
+		getClinicalNormsForTerrain(result.terrain, result.demographics, result.heightCm)
+	);
 
 	const refCitation = $derived(
 		tType === 'stairs'
 			? 'McFadyen & Winter 1988 · Riener 2002'
 			: tType === 'incline'
 				? 'Lay 2006 · McIntosh 2006'
-				: 'Winter / Perry & Burnfield'
+				: result.demographics
+					? `Winter / Perry & Burnfield · Bohannon 2011 (${result.demographics.ageYears}세 ${result.demographics.sex === 'female' ? '여' : '남'})`
+					: 'Winter / Perry & Burnfield'
 	);
 
 	const rows = $derived.by<Row[]>(() => {

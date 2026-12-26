@@ -13,6 +13,7 @@
 | [03-video-pose-validation-and-datasets.md](./03-video-pose-validation-and-datasets.md) | 2D/3D 마커리스 영상 포즈 추정 오차(MAE/RMSE) 검증 결과, 공개 보행 장애 데이터셋(GAVD, GAIT-IT, PhysioNet), 임상 촬영·필터링 프로토콜 | Kidziński (2020), Stenum (2021), Washabaugh (2022), Uhlrich (2023), Ranjan (2024, GAVD) |
 | [04-references-and-clinical-roadmap.md](./04-references-and-clinical-roadmap.md) | 검증 완료 통합 참고 문헌 테이블 및 GaitLab v2 임상 고도화 로드맵(GPS/MAP, Patterson Swing Time Ratio, Moore Freezing Index, 연령·성별 보행 속도 기준 등) | 전체 통합 |
 | [05-incline-and-stair-biomechanics.md](./05-incline-and-stair-biomechanics.md) | 경사 오르기(Lay 2006 · McIntosh 2006 · Leroux 2002) 및 계단 오르기 5단계 모델(McFadyen & Winter 1988 · Riener 2002 · Protopapadaki 2007) 생체역학·시상면 정상 각도·병적 보행 위험 정리 | Lay (2006), McIntosh (2006), Leroux (2002), McFadyen & Winter (1988), Riener (2002), Protopapadaki (2007) |
+| [06-age-sex-body-gait-variations.md](./06-age-sex-body-gait-variations.md) | 나이·성별·BMI·근감소증에 따른 보행 차이(18편 문헌) 및 역추론 보행 장애 감별 모델(`classifier.ts`, Baker 2009 GPS) | Bohannon (2011), Studenski (2011), Hollman (2011), DeVita (2000), Hof (1996), Browning (2007), EWGSOP2 (2019), AWGS (2019) |
 
 ---
 

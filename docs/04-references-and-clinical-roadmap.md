@@ -35,6 +35,19 @@
 | 25 | McFadyen BJ, Winter DA (1988) | An integrated biomechanical analysis of normal stair ascent and descent | *J Biomech* | DOI: `10.1016/0021-9290(88)90282-5`<br>PMID: `3182877` | 계단 오르기 5단계(`WA/PU/FCn/FCl/FP`) 모델 |
 | 26 | Riener R, Rabuffetti M, Frigo C (2002) | Stair ascent and descent at different inclinations | *Gait & Posture* | DOI: `10.1016/s0966-6362(01)00162-x`<br>PMID: `11809579` | 계단 전족부 착지 및 경사별 관절 각도 참조 |
 | 27 | Protopapadaki A, et al. (2007) | Hip, knee, ankle kinematics and kinetics during stair ascent and descent in healthy young individuals | *Clin Biomech* | DOI: `10.1016/j.clinbiomech.2006.09.010`<br>PMID: `17126461` | 건강한 성인 계단 오르기 관절 각도 참조 |
+| 28 | Studenski S, et al. (2011) | Gait speed and survival in older adults | *JAMA* | DOI: `10.1001/jama.2010.1923`<br>PMID: `21205658` | 34,485명 생존율 및 `0.8 m/s` 임계값 |
+| 29 | Hollman JH, McDade EM, Petersen RC (2011) | Normative spatiotemporal gait parameters in older adults | *Gait & Posture* | DOI: `10.1016/j.gaitpost.2011.03.024`<br>PMID: `21531139` | 고령자 연령·성별 시공간 참조 |
+| 30 | DeVita P, Hortobagyi T (2000) | Age causes a redistribution of joint torques and powers during gait | *J Appl Physiol* | DOI: `10.1152/jappl.2000.88.5.1804`<br>PMID: `10797145` | 노화 원위→근위 파워 재분배 기전 |
+| 31 | Boyer KA, et al. (2017) | Systematic review and meta-analysis of gait mechanics in young and older adults | *Exp Gerontol* | DOI: `10.1016/j.exger.2017.05.005`<br>PMID: `28499954` | 젊은 성인 vs 고령자 운동학 메타분석 |
+| 32 | Sutherland DH, et al. (1980; 1997) | The development of mature gait | *JBJS Am* / *Gait & Posture* | DOI: `10.2106/00004623-198062030-00004`<br>PMID: `7364807` | 소아 보행 성숙(1–7세) 기준 |
+| 33 | Ko SU, et al. (2011) | Sex-specific gait patterns in older adults (BLSA) | *J Biomech* | DOI: `10.1016/j.jbiomech.2011.05.005`<br>PMID: `21601861` | 성별 케이던스·활보장 차이 |
+| 34 | Cho SH, Park JM, Kwon OY (2004) | Gender differences in three dimensional gait analysis data from 98 healthy Korean adults | *Clin Biomech* | DOI: `10.1016/j.clinbiomech.2003.10.003`<br>PMID: `14967577` | 한국인 성인 3D 골반 기울기·고관절 내전 성차 |
+| 35 | Hof AL (1996) | Scaling gait data to body size | *Gait & Posture* | DOI: `10.1016/0966-6362(95)01057-2` | Froude 무차원 정규화 공식 |
+| 36 | Browning RC, Kram R (2007) | Effects of obesity on the biomechanics of walking at different speeds | *Med Sci Sports Exerc* | DOI: `10.1249/mss.0b013e318076b54b`<br>PMID: `17805097` | 비만 보행 속도·보간 폭·부하 감소 전략 |
+| 37 | Cruz-Jentoft AJ, et al. (2019) | Sarcopenia: revised European consensus on definition and diagnosis (EWGSOP2) | *Age Ageing* | DOI: `10.1093/ageing/afy169`<br>PMID: `30312372` | 중증 근감소증 보행 속도 컷오프 (`≤ 0.8 m/s`) |
+| 38 | Chen LK, et al. (2020) | Asian Working Group for Sarcopenia: 2019 Consensus Update (AWGS 2019) | *JAMDA* | DOI: `10.1016/j.jamda.2019.12.012`<br>PMID: `32033882` | 아시아 근감소증 보행 속도 컷오프 (`< 1.0 m/s`) |
+| 39 | Verghese J, et al. (2006) | Epidemiology of gait disorders in community-residing older adults | *J Am Geriatr Soc* | DOI: `10.1111/j.1532-5415.2005.00580.x`<br>PMID: `16460376` | 노인 보행 장애 유병률 35% 및 성차 |
+| 40 | Mahlknecht P, et al. (2013) | Prevalence and burden of gait disorders in elderly men and women aged 60–97 years | *PLOS ONE* | DOI: `10.1371/journal.pone.0069627`<br>PMID: `23894511` | 신경학 vs 비신경학 보행 장애 유병률 및 여성 우세 |
 
 ---
 

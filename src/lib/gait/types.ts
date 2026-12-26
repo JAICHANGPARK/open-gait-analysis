@@ -62,6 +62,68 @@ export interface Anthropometry {
 	footMm: number;
 }
 
+export type BiologicalSex = 'male' | 'female';
+
+export interface PatientDemographics {
+	ageYears: number;
+	sex: BiologicalSex;
+}
+
+export type GaitDisorderPatternId =
+	| 'normal'
+	| 'parkinson'
+	| 'hemiplegic'
+	| 'crouch'
+	| 'steppage'
+	| 'antalgic'
+	| 'ataxic'
+	| 'sarcopenic_slow';
+
+export interface InferenceCriterion {
+	label: string;
+	observed: string;
+	threshold: string;
+	met: boolean;
+	weight: number;
+}
+
+export interface GaitDifferentialCandidate {
+	id: GaitDisorderPatternId;
+	nameKo: string;
+	nameEn: string;
+	categoryKo: '정상' | '신경학적 의심' | '근골격계 의심' | '노쇠·기능저하 의심';
+	matchPct: number;
+	rawScore: number;
+	affectedSide: 'left' | 'right' | 'bilateral' | 'none';
+	associatedConditions: string[];
+	summaryKo: string;
+	clinicalRecommendation: string;
+	criteria: InferenceCriterion[];
+}
+
+export interface GaitProfileScoreSummary {
+	gpsDeg: number;
+	leftHipGvs: number;
+	rightHipGvs: number;
+	leftKneeGvs: number;
+	rightKneeGvs: number;
+	leftAnkleGvs: number;
+	rightAnkleGvs: number;
+}
+
+export interface GaitInferenceReport {
+	primary: GaitDifferentialCandidate;
+	candidates: GaitDifferentialCandidate[];
+	gps: GaitProfileScoreSummary;
+	confidence: 'high' | 'medium' | 'low';
+	confidenceReason: string;
+	fallRiskLevel: 'low' | 'moderate' | 'high';
+	fallRiskReasons: string[];
+	speedNormMs: readonly [number, number];
+	sarcopeniaCutoffFlag: 'none' | 'awgs_low' | 'ewgsop_severe';
+	disclaimer: string;
+}
+
 export type TerrainType = 'level' | 'incline' | 'stairs';
 
 export interface TerrainConfig {
@@ -300,6 +362,8 @@ export interface GaitAnalysisResult {
 	source: 'simulator' | 'video';
 	presetId?: GaitPresetId;
 	terrain?: TerrainConfig;
+	demographics?: PatientDemographics;
+	inference?: GaitInferenceReport;
 	cameraView: CameraView;
 	viewpoint: ViewpointInfo;
 	anthropometry?: Anthropometry;
