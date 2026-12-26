@@ -76,7 +76,15 @@
       "modelDownloading": "Se descarcă...",
       "modelClearCache": "Golește cache",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · 3D aliniat la gravitație și sol (Bridge GPU local)",
+      "gvhmrConnected": "Bridge conectat ({device})",
+      "gvhmrConnectedNoModel": "Bridge activ · Configurează GVHMR",
+      "gvhmrDisconnected": "Bridge offline",
+      "gvhmrCheckBtn": "Verifică",
+      "gvhmrImportJsonBtn": "Importă JSON GVHMR",
+      "gvhmrUrlAria": "URL bridge local GVHMR",
+      "gvhmrQuickStart": "Rulează: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Scena de analiză a mersului",

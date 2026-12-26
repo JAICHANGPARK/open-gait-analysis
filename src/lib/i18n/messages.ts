@@ -81,6 +81,14 @@ export interface Messages {
 		modelClearCache: string;
 		modelBackendWebgpu: string;
 		modelBackendWasm: string;
+		modelEngineDescGvhmr: string;
+		gvhmrConnected: string;
+		gvhmrConnectedNoModel: string;
+		gvhmrDisconnected: string;
+		gvhmrCheckBtn: string;
+		gvhmrImportJsonBtn: string;
+		gvhmrUrlAria: string;
+		gvhmrQuickStart: string;
 	};
 	stage: {
 		sectionAria: string;

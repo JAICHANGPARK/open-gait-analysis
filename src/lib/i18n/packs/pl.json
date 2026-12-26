@@ -76,7 +76,15 @@
       "modelDownloading": "Pobieranie modelu...",
       "modelClearCache": "Wyczyść pamięć",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · 3D względem grawitacji i podłoża (Lokalny most GPU)",
+      "gvhmrConnected": "Most połączony ({device})",
+      "gvhmrConnectedNoModel": "Most online · Skonfiguruj GVHMR",
+      "gvhmrDisconnected": "Most offline",
+      "gvhmrCheckBtn": "Sprawdź",
+      "gvhmrImportJsonBtn": "Importuj JSON GVHMR",
+      "gvhmrUrlAria": "URL lokalnego mostu GVHMR",
+      "gvhmrQuickStart": "Uruchom: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Scena analizy chodu",

@@ -76,7 +76,15 @@
       "modelDownloading": "ダウンロード中...",
       "modelClearCache": "キャッシュ削除",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · 重力・接地整合3D世界座標（ローカルGPUブリッジ）",
+      "gvhmrConnected": "ブリッジ接続済 ({device})",
+      "gvhmrConnectedNoModel": "接続済 · GVHMR未設定",
+      "gvhmrDisconnected": "ブリッジ未接続",
+      "gvhmrCheckBtn": "接続確認",
+      "gvhmrImportJsonBtn": "GVHMR JSON読込",
+      "gvhmrUrlAria": "GVHMRローカルブリッジURL",
+      "gvhmrQuickStart": "実行: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "歩行解析ステージ",

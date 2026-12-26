@@ -76,7 +76,15 @@
       "modelDownloading": "Model downloaden...",
       "modelClearCache": "Cache wissen",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · Zwaartekracht- en vloeruitgelijnd 3D (Lokale GPU-bridge)",
+      "gvhmrConnected": "Bridge verbonden ({device})",
+      "gvhmrConnectedNoModel": "Bridge online · GVHMR instellen",
+      "gvhmrDisconnected": "Bridge offline",
+      "gvhmrCheckBtn": "Controleren",
+      "gvhmrImportJsonBtn": "GVHMR-JSON importeren",
+      "gvhmrUrlAria": "Lokale GVHMR-bridge URL",
+      "gvhmrQuickStart": "Start: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Loopanalyse-podium",

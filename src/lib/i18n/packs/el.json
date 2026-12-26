@@ -76,7 +76,15 @@
       "modelDownloading": "Λήψη μοντέλου...",
       "modelClearCache": "Εκκαθάριση",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · 3D ευθυγραμμισμένο με βαρύτητα (Τοπική γέφυρα GPU)",
+      "gvhmrConnected": "Γέφυρα συνδεδεμένη ({device})",
+      "gvhmrConnectedNoModel": "Γέφυρα ενεργή · Ρυθμίστε GVHMR",
+      "gvhmrDisconnected": "Γέφυρα εκτός σύνδεσης",
+      "gvhmrCheckBtn": "Έλεγχος",
+      "gvhmrImportJsonBtn": "Εισαγωγή GVHMR JSON",
+      "gvhmrUrlAria": "URL τοπικής γέφυρας GVHMR",
+      "gvhmrQuickStart": "Εκτέλεση: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Σκηνή ανάλυσης βάδισης",

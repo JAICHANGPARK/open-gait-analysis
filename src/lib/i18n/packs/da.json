@@ -76,7 +76,15 @@
       "modelDownloading": "Downloader...",
       "modelClearCache": "Ryd cache",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · Tyngdekrafts- og gulvjusteret 3D (Lokal GPU-bridge)",
+      "gvhmrConnected": "Bridge forbundet ({device})",
+      "gvhmrConnectedNoModel": "Bridge online · Opsæt GVHMR",
+      "gvhmrDisconnected": "Bridge offline",
+      "gvhmrCheckBtn": "Tjek",
+      "gvhmrImportJsonBtn": "Importer GVHMR JSON",
+      "gvhmrUrlAria": "Lokal GVHMR-bridge URL",
+      "gvhmrQuickStart": "Kør: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Ganganalysescene",

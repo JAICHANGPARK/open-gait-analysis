@@ -76,7 +76,15 @@
       "modelDownloading": "正在下载模型...",
       "modelClearCache": "清除缓存",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · 重力与地面对齐3D世界坐标（本地GPU桥接）",
+      "gvhmrConnected": "桥接已连接 ({device})",
+      "gvhmrConnectedNoModel": "桥接在线 · 需配置GVHMR",
+      "gvhmrDisconnected": "桥接离线",
+      "gvhmrCheckBtn": "检测连接",
+      "gvhmrImportJsonBtn": "导入GVHMR JSON",
+      "gvhmrUrlAria": "GVHMR本地桥接地址",
+      "gvhmrQuickStart": "运行: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "步态分析舞台",

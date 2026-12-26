@@ -76,7 +76,15 @@
       "modelDownloading": "Download modello...",
       "modelClearCache": "Svuota cache",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · 3D allineato a gravità e suolo (Bridge GPU locale)",
+      "gvhmrConnected": "Bridge connesso ({device})",
+      "gvhmrConnectedNoModel": "Bridge attivo · Configura GVHMR",
+      "gvhmrDisconnected": "Bridge offline",
+      "gvhmrCheckBtn": "Verifica",
+      "gvhmrImportJsonBtn": "Importa JSON GVHMR",
+      "gvhmrUrlAria": "URL bridge locale GVHMR",
+      "gvhmrQuickStart": "Avvia: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Palcoscenico di analisi del cammino",

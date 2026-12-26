@@ -76,7 +76,15 @@
       "modelDownloading": "جارٍ تنزيل النموذج...",
       "modelClearCache": "مسح ذاكرة التخزين",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · ثلاثي الأبعاد بمحاذاة الجاذبية والأرض (جسر GPU محلي)",
+      "gvhmrConnected": "الجسر متصل ({device})",
+      "gvhmrConnectedNoModel": "الجسر متصل · يلزم إعداد GVHMR",
+      "gvhmrDisconnected": "الجسر غير متصل",
+      "gvhmrCheckBtn": "فحص",
+      "gvhmrImportJsonBtn": "استيراد GVHMR JSON",
+      "gvhmrUrlAria": "عنوان جسر GVHMR المحلي",
+      "gvhmrQuickStart": "التشغيل: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "منصة تحليل المشي",

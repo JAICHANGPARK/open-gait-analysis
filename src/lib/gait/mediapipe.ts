@@ -1,3 +1,4 @@
+import { DEFAULT_GVHMR_BRIDGE_URL, analyzeVideoWithGvhmrBridge } from './gvhmrBridge';
 import { downloadModelBytes, type DownloadProgress, type PoseModelQuality } from './modelStore';
 import { extractPoseWithRtmw3d } from './rtmw3d';
 import type { Landmark2D, Landmark3D, PoseKeypoints, PoseKeypoints3D, RawPoseFrame } from './types';
@@ -9,6 +10,7 @@ export interface ExtractVideoOptions {
 	maxDurationSec?: number;
 	sampleFps?: number;
 	heightCm?: number;
+	gvhmrBridgeUrl?: string;
 	onProgress?: (pct: number, statusText: string) => void;
 	onDownloadProgress?: (progress: DownloadProgress) => void;
 	signal?: AbortSignal;
@@ -20,7 +22,7 @@ export interface ExtractedVideoResult {
 	durationSec: number;
 	width: number;
 	height: number;
-	backend?: 'mediapipe' | 'webgpu' | 'wasm';
+	backend?: 'mediapipe' | 'webgpu' | 'wasm' | 'gvhmr';
 }
 
 function toLandmark2D(
@@ -248,6 +250,14 @@ export async function extractPoseFromVideo(
 	options: ExtractVideoOptions = {}
 ): Promise<ExtractedVideoResult> {
 	const modelQuality: PoseModelQuality = options.modelQuality ?? 'full';
+	if (modelQuality === 'gvhmr') {
+		return analyzeVideoWithGvhmrBridge(videoFile, {
+			baseUrl: options.gvhmrBridgeUrl ?? DEFAULT_GVHMR_BRIDGE_URL,
+			heightCm: options.heightCm,
+			onProgress: options.onProgress,
+			signal: options.signal
+		});
+	}
 	if (modelQuality === 'rtmw3d') {
 		return extractPoseWithRtmw3d(videoFile, {
 			maxDurationSec: options.maxDurationSec,

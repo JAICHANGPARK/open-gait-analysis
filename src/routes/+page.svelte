@@ -9,6 +9,12 @@
 	import SampleGuideModal from '#lib/components/SampleGuideModal.svelte';
 	import TrajectoryLoopChart from '#lib/components/TrajectoryLoopChart.svelte';
 	import { downloadGaitCsv } from '#lib/gait/exportCsv';
+	import {
+		DEFAULT_GVHMR_BRIDGE_URL,
+		checkGvhmrBridgeHealth,
+		parseGvhmrExportJson,
+		type GvhmrBridgeHealth
+	} from '#lib/gait/gvhmrBridge';
 	import { analyzeGaitFrames } from '#lib/gait/kinematics';
 	import { extractPoseFromVideo } from '#lib/gait/mediapipe';
 	import {
@@ -197,9 +203,14 @@
 		lite: false,
 		full: false,
 		heavy: false,
-		rtmw3d: false
+		rtmw3d: false,
+		gvhmr: false
 	});
 	let webgpuInfo = $state<{ available: boolean; label: string }>({ available: false, label: 'WASM' });
+	let gvhmrBridgeUrl = $state(DEFAULT_GVHMR_BRIDGE_URL);
+	let gvhmrHealth = $state<GvhmrBridgeHealth | null>(null);
+	let isCheckingBridge = $state(false);
+	let gvhmrJsonInputEl: HTMLInputElement | undefined = $state();
 	let isDownloadingModel = $state(false);
 	let downloadProgress = $state<DownloadProgress | null>(null);
 	let downloadAbortController: AbortController | null = null;
@@ -222,6 +233,47 @@
 			.then((info) => (webgpuInfo = info))
 			.catch(() => {});
 	});
+
+	async function handleCheckGvhmrBridge() {
+		if (isCheckingBridge) return;
+		isCheckingBridge = true;
+		try {
+			gvhmrHealth = await checkGvhmrBridgeHealth(gvhmrBridgeUrl);
+		} finally {
+			isCheckingBridge = false;
+		}
+	}
+
+	$effect(() => {
+		if (modelQuality === 'gvhmr' && gvhmrHealth === null && !isCheckingBridge) {
+			handleCheckGvhmrBridge();
+		}
+	});
+
+	async function handleGvhmrJsonFile(file: File) {
+		extractError = '';
+		try {
+			const text = await file.text();
+			const imported = parseGvhmrExportJson(text);
+			if (videoUrl) {
+				URL.revokeObjectURL(videoUrl);
+				videoUrl = null;
+			}
+			activeSampleId = null;
+			videoFileName = file.name;
+			rawVideoData = {
+				frames: imported.frames,
+				fps: imported.fps,
+				width: imported.width,
+				height: imported.height
+			};
+			mode = 'upload';
+			currentFrame = 0;
+			isPlaying = true;
+		} catch (err) {
+			extractError = err instanceof Error ? err.message : t.upload.extractError;
+		}
+	}
 
 	async function handlePreDownloadModel() {
 		if (isDownloadingModel || isExtracting) return;
@@ -379,7 +431,13 @@
 				modelQuality,
 				maxDurationSec: 18,
 				heightCm,
-				sampleFps: modelQuality === 'rtmw3d' ? undefined : modelQuality === 'heavy' ? 15 : 20,
+				gvhmrBridgeUrl,
+				sampleFps:
+					modelQuality === 'rtmw3d' || modelQuality === 'gvhmr'
+						? undefined
+						: modelQuality === 'heavy'
+							? 15
+							: 20,
 				signal: controller.signal,
 				onDownloadProgress: (p) => {
 					if (reqId !== extractRequestId) return;
@@ -950,6 +1008,19 @@
 						if (f) handleVideoFile(f);
 					}}
 				/>
+				<input
+					bind:this={gvhmrJsonInputEl}
+					type="file"
+					accept=".json,application/json"
+					aria-label={t.upload.gvhmrImportJsonBtn}
+					class="hidden"
+					onchange={(e) => {
+						const input = e.currentTarget as HTMLInputElement;
+						const f = input.files?.[0];
+						if (f) handleGvhmrJsonFile(f);
+						input.value = '';
+					}}
+				/>
 
 				{#if isExtracting}
 					<div class="flex flex-col gap-2.5 py-2" aria-live="polite">
@@ -1149,6 +1220,14 @@
 								>
 									RTMW3D-L
 								</button>
+								<button
+									type="button"
+									class="seg-option"
+									aria-pressed={modelQuality === 'gvhmr'}
+									onclick={() => (modelQuality = 'gvhmr')}
+								>
+									GVHMR 3D
+								</button>
 							</div>
 
 							<button type="button" class="btn-primary" onclick={() => fileInputEl?.click()}>
@@ -1159,92 +1238,156 @@
 				{/if}
 
 				<!-- Active Pose Engine & Persistent Model Download / Cache Bar -->
-				<div
-					class="rounded-lg px-3.5 py-2.5 border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
-					style="background: var(--bg-surface); border-color: var(--border-hairline);"
-				>
-					<div class="flex flex-wrap items-center gap-2 min-w-0">
-						<span class="text-sm-ui font-semibold" style="color: var(--ink-primary);">
-							{activeModelSpec.engine === 'rtmw3d' ? t.upload.modelEngineDescRtmw : t.upload.modelEngineDescMp}
-						</span>
-						{#if activeModelSpec.engine === 'rtmw3d'}
-							<span
-								class="px-2 py-0.5 rounded-md text-[11px] font-semibold"
-								style="color: {webgpuInfo.available ? 'var(--accent-primary)' : 'var(--ink-muted)'}; background: {webgpuInfo.available ? 'var(--accent-soft)' : 'var(--bg-subtle)'};"
-							>
-								{webgpuInfo.available ? t.upload.modelBackendWebgpu : t.upload.modelBackendWasm}
-							</span>
-						{/if}
-						<span class="text-[11px] tabular-nums" style="color: var(--ink-muted);">
-							{activeModelSpec.sizeMb.toFixed(1)} MB · {activeModelSpec.license}
-						</span>
-					</div>
-
-					<div class="flex flex-wrap items-center gap-2 shrink-0">
-						{#if isDownloadingModel && downloadProgress}
-							<div class="flex items-center gap-2.5 min-w-[210px]" aria-live="polite">
-								<div class="flex-1 flex flex-col gap-1">
-									<div class="flex items-center justify-between text-[11px] tabular-nums" style="color: var(--ink-muted);">
-										<span>{t.upload.modelDownloading}</span>
-										<span>
-											{formatBytesMb(downloadProgress.loadedBytes)} / {formatBytesMb(downloadProgress.totalBytes)} MB ({downloadProgress.pct}%)
-											{#if downloadProgress.speedMBps > 0.1}
-												· {downloadProgress.speedMBps.toFixed(1)} MB/s
-											{/if}
-										</span>
-									</div>
-									<div
-										class="w-full h-1.5 rounded-full overflow-hidden"
-										style="background: var(--bg-subtle);"
-										role="progressbar"
-										aria-valuenow={downloadProgress.pct}
-										aria-valuemin={0}
-										aria-valuemax={100}
-										aria-label={t.upload.modelDownloading}
+				{#if activeModelSpec.engine === 'gvhmr'}
+					<div
+						class="rounded-lg px-3.5 py-2.5 border flex flex-col lg:flex-row lg:items-center justify-between gap-2.5"
+						style="background: var(--bg-surface); border-color: var(--border-hairline);"
+					>
+						<div class="flex flex-col gap-0.5 min-w-0">
+							<div class="flex flex-wrap items-center gap-2">
+								<span class="text-sm-ui font-semibold" style="color: var(--ink-primary);">
+									{t.upload.modelEngineDescGvhmr}
+								</span>
+								{#if gvhmrHealth?.connected && gvhmrHealth.gvhmrAvailable}
+									<span
+										class="px-2 py-0.5 rounded-md text-[11px] font-semibold"
+										style="color: var(--accent-primary); background: var(--accent-soft);"
 									>
-										<div
-											class="h-full rounded-full"
-											style="width: {downloadProgress.pct}%; background: var(--accent-primary); transition: width 120ms linear;"
-										></div>
-									</div>
-								</div>
-								<button type="button" class="btn-ghost text-[12px] py-1 px-2.5" onclick={cancelModelDownload}>
-									{t.upload.cancel}
-								</button>
+										{tpl(t.upload.gvhmrConnected, { device: gvhmrHealth.device.toUpperCase() })}
+									</span>
+								{:else if gvhmrHealth?.connected}
+									<span
+										class="px-2 py-0.5 rounded-md text-[11px] font-semibold"
+										style="color: var(--status-warn-text); background: rgba(180, 83, 9, 0.08);"
+									>
+										{t.upload.gvhmrConnectedNoModel}
+									</span>
+								{:else}
+									<span
+										class="px-2 py-0.5 rounded-md text-[11px] font-medium"
+										style="color: var(--ink-muted); background: var(--bg-subtle);"
+									>
+										{t.upload.gvhmrDisconnected}
+									</span>
+								{/if}
 							</div>
-						{:else if cachedModels[modelQuality]}
-							<span
-								class="px-2.5 py-1 rounded-md text-[12px] font-semibold whitespace-nowrap"
-								style="color: var(--accent-primary); background: var(--accent-soft);"
-							>
-								{t.upload.modelCached}
-							</span>
+							<code class="text-[11px]" style="color: var(--ink-muted);">{t.upload.gvhmrQuickStart}</code>
+						</div>
+
+						<div class="flex flex-wrap items-center gap-2 shrink-0">
+							<input
+								type="url"
+								bind:value={gvhmrBridgeUrl}
+								aria-label={t.upload.gvhmrUrlAria}
+								class="w-[195px] px-2.5 py-1 rounded-md border text-[12px] tabular-nums"
+								style="border-color: var(--border-strong); color: var(--ink-primary); background: var(--bg-surface);"
+							/>
 							<button
 								type="button"
-								class="btn-ghost text-[12px] py-1 px-2.5"
-								disabled={isExtracting}
-								onclick={handleClearModelCache}
+								class="btn-ghost text-[12px] py-1 px-2.5 font-semibold"
+								disabled={isCheckingBridge || isExtracting}
+								onclick={handleCheckGvhmrBridge}
 							>
-								{t.upload.modelClearCache}
+								{t.upload.gvhmrCheckBtn}
 							</button>
-						{:else}
-							<span
-								class="px-2.5 py-1 rounded-md text-[12px] font-medium whitespace-nowrap tabular-nums"
-								style="color: var(--status-warn-text); background: rgba(180, 83, 9, 0.08);"
-							>
-								{tpl(t.upload.modelNotCached, { size: activeModelSpec.sizeMb.toFixed(1) })}
-							</span>
 							<button
 								type="button"
 								class="btn-ghost text-[12px] py-1 px-2.5 font-semibold"
 								disabled={isExtracting}
-								onclick={handlePreDownloadModel}
+								onclick={() => gvhmrJsonInputEl?.click()}
 							>
-								{t.upload.modelDownloadBtn}
+								{t.upload.gvhmrImportJsonBtn}
 							</button>
-						{/if}
+						</div>
 					</div>
-				</div>
+				{:else}
+					<div
+						class="rounded-lg px-3.5 py-2.5 border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+						style="background: var(--bg-surface); border-color: var(--border-hairline);"
+					>
+						<div class="flex flex-wrap items-center gap-2 min-w-0">
+							<span class="text-sm-ui font-semibold" style="color: var(--ink-primary);">
+								{activeModelSpec.engine === 'rtmw3d' ? t.upload.modelEngineDescRtmw : t.upload.modelEngineDescMp}
+							</span>
+							{#if activeModelSpec.engine === 'rtmw3d'}
+								<span
+									class="px-2 py-0.5 rounded-md text-[11px] font-semibold"
+									style="color: {webgpuInfo.available ? 'var(--accent-primary)' : 'var(--ink-muted)'}; background: {webgpuInfo.available ? 'var(--accent-soft)' : 'var(--bg-subtle)'};"
+								>
+									{webgpuInfo.available ? t.upload.modelBackendWebgpu : t.upload.modelBackendWasm}
+								</span>
+							{/if}
+							<span class="text-[11px] tabular-nums" style="color: var(--ink-muted);">
+								{activeModelSpec.sizeMb.toFixed(1)} MB · {activeModelSpec.license}
+							</span>
+						</div>
+
+						<div class="flex flex-wrap items-center gap-2 shrink-0">
+							{#if isDownloadingModel && downloadProgress}
+								<div class="flex items-center gap-2.5 min-w-[210px]" aria-live="polite">
+									<div class="flex-1 flex flex-col gap-1">
+										<div class="flex items-center justify-between text-[11px] tabular-nums" style="color: var(--ink-muted);">
+											<span>{t.upload.modelDownloading}</span>
+											<span>
+												{formatBytesMb(downloadProgress.loadedBytes)} / {formatBytesMb(downloadProgress.totalBytes)} MB ({downloadProgress.pct}%)
+												{#if downloadProgress.speedMBps > 0.1}
+													· {downloadProgress.speedMBps.toFixed(1)} MB/s
+												{/if}
+											</span>
+										</div>
+										<div
+											class="w-full h-1.5 rounded-full overflow-hidden"
+											style="background: var(--bg-subtle);"
+											role="progressbar"
+											aria-valuenow={downloadProgress.pct}
+											aria-valuemin={0}
+											aria-valuemax={100}
+											aria-label={t.upload.modelDownloading}
+										>
+											<div
+												class="h-full rounded-full"
+												style="width: {downloadProgress.pct}%; background: var(--accent-primary); transition: width 120ms linear;"
+											></div>
+										</div>
+									</div>
+									<button type="button" class="btn-ghost text-[12px] py-1 px-2.5" onclick={cancelModelDownload}>
+										{t.upload.cancel}
+									</button>
+								</div>
+							{:else if cachedModels[modelQuality]}
+								<span
+									class="px-2.5 py-1 rounded-md text-[12px] font-semibold whitespace-nowrap"
+									style="color: var(--accent-primary); background: var(--accent-soft);"
+								>
+									{t.upload.modelCached}
+								</span>
+								<button
+									type="button"
+									class="btn-ghost text-[12px] py-1 px-2.5"
+									disabled={isExtracting}
+									onclick={handleClearModelCache}
+								>
+									{t.upload.modelClearCache}
+								</button>
+							{:else}
+								<span
+									class="px-2.5 py-1 rounded-md text-[12px] font-medium whitespace-nowrap tabular-nums"
+									style="color: var(--status-warn-text); background: rgba(180, 83, 9, 0.08);"
+								>
+									{tpl(t.upload.modelNotCached, { size: activeModelSpec.sizeMb.toFixed(1) })}
+								</span>
+								<button
+									type="button"
+									class="btn-ghost text-[12px] py-1 px-2.5 font-semibold"
+									disabled={isExtracting}
+									onclick={handlePreDownloadModel}
+								>
+									{t.upload.modelDownloadBtn}
+								</button>
+							{/if}
+						</div>
+					</div>
+				{/if}
 
 				{#if extractError}
 					<p class="m-0 text-sm-ui font-medium" role="alert" aria-live="assertive" style="color: #B91C1C;">

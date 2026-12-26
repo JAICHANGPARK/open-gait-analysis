@@ -76,7 +76,15 @@
       "modelDownloading": "Đang tải mô hình...",
       "modelClearCache": "Xóa bộ nhớ đệm",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · 3D căn chỉnh trọng lực & mặt sàn (Cầu GPU cục bộ)",
+      "gvhmrConnected": "Đã kết nối ({device})",
+      "gvhmrConnectedNoModel": "Trực tuyến · Cần cấu hình GVHMR",
+      "gvhmrDisconnected": "Ngoại tuyến",
+      "gvhmrCheckBtn": "Kiểm tra",
+      "gvhmrImportJsonBtn": "Nhập GVHMR JSON",
+      "gvhmrUrlAria": "URL cầu GVHMR cục bộ",
+      "gvhmrQuickStart": "Chạy: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Khu vực phân tích dáng đi",

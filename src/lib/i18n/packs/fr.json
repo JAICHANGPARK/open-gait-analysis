@@ -76,7 +76,15 @@
       "modelDownloading": "Téléchargement...",
       "modelClearCache": "Vider le cache",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · 3D alignée gravité et sol (Pont GPU local)",
+      "gvhmrConnected": "Pont connecté ({device})",
+      "gvhmrConnectedNoModel": "Pont en ligne · Configurer GVHMR",
+      "gvhmrDisconnected": "Pont hors ligne",
+      "gvhmrCheckBtn": "Vérifier",
+      "gvhmrImportJsonBtn": "Importer JSON GVHMR",
+      "gvhmrUrlAria": "URL du pont local GVHMR",
+      "gvhmrQuickStart": "Lancer : python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Scène d'analyse de la marche",

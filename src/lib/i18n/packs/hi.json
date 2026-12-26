@@ -76,7 +76,15 @@
       "modelDownloading": "मॉडल डाउनलोड हो रहा है...",
       "modelClearCache": "कैश साफ करें",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · गुरुत्वाकर्षण-संरेखित 3D विश्व निर्देशांक (स्थानीय GPU ब्रिज)",
+      "gvhmrConnected": "ब्रिज कनेक्ट ({device})",
+      "gvhmrConnectedNoModel": "ब्रिज ऑनलाइन · GVHMR सेटअप करें",
+      "gvhmrDisconnected": "ब्रिज ऑफ़लाइन",
+      "gvhmrCheckBtn": "जाँचें",
+      "gvhmrImportJsonBtn": "GVHMR JSON आयात करें",
+      "gvhmrUrlAria": "स्थानीय GVHMR ब्रिज URL",
+      "gvhmrQuickStart": "चलाएँ: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "चाल विश्लेषण मंच",

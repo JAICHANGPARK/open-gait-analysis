@@ -76,7 +76,15 @@
       "modelDownloading": "Modell lädt...",
       "modelClearCache": "Cache leeren",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · Schwerkraft- & bodenausgerichtetes 3D (Lokale GPU-Bridge)",
+      "gvhmrConnected": "Bridge verbunden ({device})",
+      "gvhmrConnectedNoModel": "Bridge online · GVHMR einrichten",
+      "gvhmrDisconnected": "Bridge offline",
+      "gvhmrCheckBtn": "Prüfen",
+      "gvhmrImportJsonBtn": "GVHMR-JSON laden",
+      "gvhmrUrlAria": "Lokale GVHMR-Bridge-URL",
+      "gvhmrQuickStart": "Start: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Ganganalyse-Bühne",

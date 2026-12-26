@@ -76,7 +76,15 @@
       "modelDownloading": "Stahování modelu...",
       "modelClearCache": "Smazat mezipaměť",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · 3D zarovnané na gravitaci a zem (Lokální GPU most)",
+      "gvhmrConnected": "Most připojen ({device})",
+      "gvhmrConnectedNoModel": "Most online · Nastavte GVHMR",
+      "gvhmrDisconnected": "Most offline",
+      "gvhmrCheckBtn": "Ověřit",
+      "gvhmrImportJsonBtn": "Importovat GVHMR JSON",
+      "gvhmrUrlAria": "URL lokálního mostu GVHMR",
+      "gvhmrQuickStart": "Spustit: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Scéna analýzy chůze",

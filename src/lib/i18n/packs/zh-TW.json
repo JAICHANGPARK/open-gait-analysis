@@ -76,7 +76,15 @@
       "modelDownloading": "下載模型中...",
       "modelClearCache": "清除快取",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · 重力與地面對齊3D世界座標（本機GPU橋接）",
+      "gvhmrConnected": "橋接已連線 ({device})",
+      "gvhmrConnectedNoModel": "橋接上線 · 需設定GVHMR",
+      "gvhmrDisconnected": "橋接離線",
+      "gvhmrCheckBtn": "檢查連線",
+      "gvhmrImportJsonBtn": "匯入GVHMR JSON",
+      "gvhmrUrlAria": "GVHMR本機橋接位址",
+      "gvhmrQuickStart": "執行: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "步態分析舞台",

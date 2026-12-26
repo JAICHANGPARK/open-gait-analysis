@@ -76,7 +76,15 @@
       "modelDownloading": "Model indiriliyor...",
       "modelClearCache": "Önbelleği temizle",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · Yerçekimi ve zemin hizalı 3D (Yerel GPU Köprüsü)",
+      "gvhmrConnected": "Köprü bağlı ({device})",
+      "gvhmrConnectedNoModel": "Köprü aktif · GVHMR kurulumu gerekli",
+      "gvhmrDisconnected": "Köprü çevrimdışı",
+      "gvhmrCheckBtn": "Kontrol et",
+      "gvhmrImportJsonBtn": "GVHMR JSON içe aktar",
+      "gvhmrUrlAria": "Yerel GVHMR köprü URL",
+      "gvhmrQuickStart": "Çalıştır: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Yürüyüş analizi sahnesi",

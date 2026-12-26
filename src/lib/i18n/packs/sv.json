@@ -76,7 +76,15 @@
       "modelDownloading": "Laddar ner...",
       "modelClearCache": "Rensa cache",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · Gravitations- & markjusterat 3D (Lokal GPU-brygga)",
+      "gvhmrConnected": "Brygga ansluten ({device})",
+      "gvhmrConnectedNoModel": "Brygga online · Konfigurera GVHMR",
+      "gvhmrDisconnected": "Brygga offline",
+      "gvhmrCheckBtn": "Kontrollera",
+      "gvhmrImportJsonBtn": "Importera GVHMR JSON",
+      "gvhmrUrlAria": "Lokal GVHMR-brygga URL",
+      "gvhmrQuickStart": "Kör: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Gånganalysscen",

@@ -76,7 +76,15 @@
       "modelDownloading": "Завантаження...",
       "modelClearCache": "Очистити кеш",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · 3D з вирівнюванням за гравітацією (Локальний GPU-міст)",
+      "gvhmrConnected": "Міст підключено ({device})",
+      "gvhmrConnectedNoModel": "Міст онлайн · Налаштуйте GVHMR",
+      "gvhmrDisconnected": "Міст офлайн",
+      "gvhmrCheckBtn": "Перевірити",
+      "gvhmrImportJsonBtn": "Імпорт GVHMR JSON",
+      "gvhmrUrlAria": "URL локального моста GVHMR",
+      "gvhmrQuickStart": "Запуск: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Сцена аналізу ходи",

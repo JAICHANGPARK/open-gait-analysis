@@ -76,7 +76,15 @@
       "modelDownloading": "Laster ned...",
       "modelClearCache": "Tøm hurtigbuffer",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · Tyngdekraft- og gulvjustert 3D (Lokal GPU-bro)",
+      "gvhmrConnected": "Bro tilkoblet ({device})",
+      "gvhmrConnectedNoModel": "Bro online · Sett opp GVHMR",
+      "gvhmrDisconnected": "Bro frakoblet",
+      "gvhmrCheckBtn": "Sjekk",
+      "gvhmrImportJsonBtn": "Importer GVHMR JSON",
+      "gvhmrUrlAria": "Lokal GVHMR-bro URL",
+      "gvhmrQuickStart": "Kjør: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Ganganalysescene",

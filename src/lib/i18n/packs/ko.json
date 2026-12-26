@@ -76,7 +76,15 @@
       "modelDownloading": "모델 다운로드 중...",
       "modelClearCache": "캐시 삭제",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · 중력·지면 정렬 3D 세계좌표 (로컬 GPU 브리지)",
+      "gvhmrConnected": "브리지 연결됨 ({device})",
+      "gvhmrConnectedNoModel": "브리지 연결됨 · GVHMR 설정 필요",
+      "gvhmrDisconnected": "브리지 미연결",
+      "gvhmrCheckBtn": "연결 확인",
+      "gvhmrImportJsonBtn": "GVHMR JSON 불러오기",
+      "gvhmrUrlAria": "GVHMR 로컬 브리지 주소",
+      "gvhmrQuickStart": "실행: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "보행 분석 스테이지",

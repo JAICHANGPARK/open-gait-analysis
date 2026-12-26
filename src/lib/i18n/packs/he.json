@@ -76,7 +76,15 @@
       "modelDownloading": "מוריד מודל...",
       "modelClearCache": "נקה מטמון",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · תלת-ממד מיושר לכבידה ולקרקע (גשר GPU מקומי)",
+      "gvhmrConnected": "הגשר מחובר ({device})",
+      "gvhmrConnectedNoModel": "הגשר פעיל · נדרשת הגדרת GVHMR",
+      "gvhmrDisconnected": "הגשר לא מחובר",
+      "gvhmrCheckBtn": "בדוק",
+      "gvhmrImportJsonBtn": "ייבוא GVHMR JSON",
+      "gvhmrUrlAria": "כתובת גשר GVHMR מקומי",
+      "gvhmrQuickStart": "הרצה: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "במת ניתוח הליכה",

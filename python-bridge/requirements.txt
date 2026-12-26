@@ -1,0 +1,6 @@
+# Core HTTP bridge (server.py) and SMPL joint conversion require Python stdlib only.
+# Install these optional dependencies when converting raw hmr4d_results.pt files
+# or running local zju3dv/GVHMR inference:
+torch>=2.1
+numpy>=1.24
+smplx>=0.1.28

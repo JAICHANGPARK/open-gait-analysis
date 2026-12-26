@@ -76,7 +76,15 @@
       "modelDownloading": "Downloading model...",
       "modelClearCache": "Clear cache",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · World-grounded gravity-aligned 3D (Local GPU Bridge)",
+      "gvhmrConnected": "Bridge connected ({device})",
+      "gvhmrConnectedNoModel": "Bridge online · Setup GVHMR",
+      "gvhmrDisconnected": "Bridge offline",
+      "gvhmrCheckBtn": "Check",
+      "gvhmrImportJsonBtn": "Import GVHMR JSON",
+      "gvhmrUrlAria": "GVHMR local bridge URL",
+      "gvhmrQuickStart": "Run: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Gait analysis stage",

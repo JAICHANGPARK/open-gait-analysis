@@ -76,7 +76,15 @@
       "modelDownloading": "กำลังดาวน์โหลด...",
       "modelClearCache": "ล้างแคช",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · พิกัดโลก 3D ปรับแนวแรงโน้มถ่วง (บริดจ์ GPU ในเครื่อง)",
+      "gvhmrConnected": "เชื่อมต่อบริดจ์แล้ว ({device})",
+      "gvhmrConnectedNoModel": "บริดจ์ออนไลน์ · ต้องตั้งค่า GVHMR",
+      "gvhmrDisconnected": "บริดจ์ออฟไลน์",
+      "gvhmrCheckBtn": "ตรวจสอบ",
+      "gvhmrImportJsonBtn": "นำเข้า GVHMR JSON",
+      "gvhmrUrlAria": "URL บริดจ์ GVHMR ในเครื่อง",
+      "gvhmrQuickStart": "รัน: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "เวทีวิเคราะห์การเดิน",

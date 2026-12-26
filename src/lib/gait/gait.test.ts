@@ -6,6 +6,7 @@ import { analyzeGaitFrames } from './kinematics';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getAgeSexSpeedNorm } from './normative';
+import { normalizeBridgeUrl, parseGvhmrExportJson } from './gvhmrBridge';
 import { POSE_MODELS, formatBytesMb } from './modelStore';
 import {
 	RTMW3D_H,
@@ -926,5 +927,58 @@ describe('RTMW3D-L WebGPU/WASM engine and model store', () => {
 		const toePxX = out.keypoints.leftFootIndex.x * 640;
 		expect(toePxX).toBeGreaterThan(320 - 144 + 112);
 		expect(toePxX).toBeLessThan(320 - 144 + 120);
+	});
+});
+
+describe('GVHMR local bridge client and world-grounded JSON importer', () => {
+	test('POSE_MODELS exposes gvhmr bridge entry and normalizeBridgeUrl trims trailing slashes', () => {
+		expect(POSE_MODELS.gvhmr.engine).toBe('gvhmr');
+		expect(POSE_MODELS.gvhmr.keypointsCount).toBe(24);
+		expect(POSE_MODELS.gvhmr.sizeMb).toBe(0);
+		expect(normalizeBridgeUrl('  http://127.0.0.1:8765///  ')).toBe('http://127.0.0.1:8765');
+		expect(normalizeBridgeUrl('')).toBe('http://127.0.0.1:8765');
+	});
+
+	test('parseGvhmrExportJson validates schema and feeds world-grounded frames cleanly into analyzeGaitFrames', () => {
+		expect(() => parseGvhmrExportJson('not-json')).toThrow();
+		expect(() => parseGvhmrExportJson(JSON.stringify({ schema: 'wrong' }))).toThrow();
+
+		const sim = generateSimulatedGait('normal', { heightCm: 170, fps: 30, durationSec: 5 });
+		const payload = {
+			schema: 'gvhmr-gaitlab-v1',
+			engine: 'gvhmr',
+			fps: 30,
+			durationSec: 5,
+			width: 720,
+			height: 404,
+			frames: sim.frames.map((f) => ({
+				frameIndex: f.frameIndex,
+				timeSec: f.timeSec,
+				keypoints: f.keypoints,
+				worldProgressPctH: f.pelvisWorld.x,
+				terrainClearancePctH: {
+					leftToe: f.leftFootRel.y,
+					rightToe: f.rightFootRel.y,
+					leftHeel: f.leftHeelRel.y,
+					rightHeel: f.rightHeelRel.y,
+					leftAnkle: f.leftAnkleRel.y,
+					rightAnkle: f.rightAnkleRel.y
+				}
+			}))
+		};
+		const parsed = parseGvhmrExportJson(JSON.stringify(payload));
+		expect(parsed.backend).toBe('gvhmr');
+		expect(parsed.frames.length).toBe(sim.frames.length);
+
+		const res = analyzeGaitFrames(parsed.frames, {
+			fps: parsed.fps,
+			source: 'video',
+			cameraView: 'sagittal',
+			heightCm: 170
+		});
+		expect(res.metrics.gaitSpeedMs).toBeGreaterThan(1.0);
+		expect(res.metrics.leftStancePct).toBeGreaterThan(52);
+		expect(res.metrics.leftStancePct).toBeLessThan(70);
+		expect(Math.min(...res.frames.map((f) => f.leftFootRel.y))).toBeLessThan(0.5);
 	});
 });

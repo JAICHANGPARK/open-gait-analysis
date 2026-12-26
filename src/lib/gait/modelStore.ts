@@ -1,8 +1,8 @@
-export type PoseModelQuality = 'lite' | 'full' | 'heavy' | 'rtmw3d';
+export type PoseModelQuality = 'lite' | 'full' | 'heavy' | 'rtmw3d' | 'gvhmr';
 
 export interface PoseModelSpec {
 	id: PoseModelQuality;
-	engine: 'mediapipe' | 'rtmw3d';
+	engine: 'mediapipe' | 'rtmw3d' | 'gvhmr';
 	label: string;
 	url: string;
 	sizeMb: number;
@@ -56,6 +56,15 @@ export const POSE_MODELS: Record<PoseModelQuality, PoseModelSpec> = {
 		sizeMb: 115.1,
 		keypointsCount: 133,
 		license: 'Apache-2.0'
+	},
+	gvhmr: {
+		id: 'gvhmr',
+		engine: 'gvhmr',
+		label: 'GVHMR 3D',
+		url: '',
+		sizeMb: 0,
+		keypointsCount: 24,
+		license: 'Apache-2.0'
 	}
 };
 
@@ -89,6 +98,7 @@ async function openModelCache(): Promise<Cache | null> {
 }
 
 export async function isModelCached(id: PoseModelQuality): Promise<boolean> {
+	if (!POSE_MODELS[id].url) return false;
 	if (memoryCache.has(id)) return true;
 	const cache = await openModelCache();
 	if (!cache) return false;
@@ -107,7 +117,8 @@ export async function getCachedModelMap(): Promise<Record<PoseModelQuality, bool
 		lite: results[0],
 		full: results[1],
 		heavy: results[2],
-		rtmw3d: results[3]
+		rtmw3d: results[3],
+		gvhmr: false
 	};
 }
 
@@ -119,6 +130,9 @@ export async function downloadModelBytes(
 	} = {}
 ): Promise<Uint8Array> {
 	const spec = POSE_MODELS[id];
+	if (!spec.url) {
+		throw new Error(`${spec.label} uses a local Python bridge instead of browser weight downloads.`);
+	}
 	const { onProgress, signal } = options;
 
 	if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');

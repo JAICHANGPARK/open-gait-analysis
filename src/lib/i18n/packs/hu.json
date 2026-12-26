@@ -76,7 +76,15 @@
       "modelDownloading": "Letöltés...",
       "modelClearCache": "Tár ürítése",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · Gravitációhoz igazított 3D (Helyi GPU-híd)",
+      "gvhmrConnected": "Híd csatlakozva ({device})",
+      "gvhmrConnectedNoModel": "Híd elérhető · GVHMR beállítás",
+      "gvhmrDisconnected": "Híd offline",
+      "gvhmrCheckBtn": "Ellenőrzés",
+      "gvhmrImportJsonBtn": "GVHMR JSON import",
+      "gvhmrUrlAria": "Helyi GVHMR-híd URL",
+      "gvhmrQuickStart": "Futtatás: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Járáselemző színpad",

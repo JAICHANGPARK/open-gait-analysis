@@ -76,7 +76,15 @@
       "modelDownloading": "Ladataan mallia...",
       "modelClearCache": "Tyhjennä välimuisti",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · Painovoima- ja maataso-kohdistettu 3D (Paikallinen GPU-silta)",
+      "gvhmrConnected": "Silta yhdistetty ({device})",
+      "gvhmrConnectedNoModel": "Silta verkossa · Määritä GVHMR",
+      "gvhmrDisconnected": "Silta offline",
+      "gvhmrCheckBtn": "Tarkista",
+      "gvhmrImportJsonBtn": "Tuo GVHMR JSON",
+      "gvhmrUrlAria": "Paikallinen GVHMR-silta URL",
+      "gvhmrQuickStart": "Suorita: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Kävelyanalyysin näyttämö",

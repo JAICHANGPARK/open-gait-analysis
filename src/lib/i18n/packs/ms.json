@@ -76,7 +76,15 @@
       "modelDownloading": "Memuat turun...",
       "modelClearCache": "Kosongkan cache",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · 3D selaras graviti & lantai (Jambatan GPU setempat)",
+      "gvhmrConnected": "Disambung ({device})",
+      "gvhmrConnectedNoModel": "Aktif · Sediakan GVHMR",
+      "gvhmrDisconnected": "Luar talian",
+      "gvhmrCheckBtn": "Semak",
+      "gvhmrImportJsonBtn": "Import GVHMR JSON",
+      "gvhmrUrlAria": "URL jambatan GVHMR setempat",
+      "gvhmrQuickStart": "Jalankan: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Pentas analisis gaya berjalan",

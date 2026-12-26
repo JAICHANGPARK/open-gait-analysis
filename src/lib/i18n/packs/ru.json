@@ -76,7 +76,15 @@
       "modelDownloading": "Загрузка модели...",
       "modelClearCache": "Очистить кэш",
       "modelBackendWebgpu": "WebGPU",
-      "modelBackendWasm": "WASM"
+      "modelBackendWasm": "WASM",
+      "modelEngineDescGvhmr": "GVHMR · 3D с выравниванием по гравитации и полу (Локальный GPU-мост)",
+      "gvhmrConnected": "Мост подключён ({device})",
+      "gvhmrConnectedNoModel": "Мост в сети · Настройте GVHMR",
+      "gvhmrDisconnected": "Мост не в сети",
+      "gvhmrCheckBtn": "Проверить",
+      "gvhmrImportJsonBtn": "Импорт GVHMR JSON",
+      "gvhmrUrlAria": "URL локального моста GVHMR",
+      "gvhmrQuickStart": "Запуск: python3 python-bridge/server.py"
     },
     "stage": {
       "sectionAria": "Сцена анализа походки",
