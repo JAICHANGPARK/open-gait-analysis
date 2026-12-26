@@ -61,10 +61,10 @@
 
 ![GaitLab インタラクティブ 3D モーションステージデモ](./docs/assets/ja/demo-3d-stage.gif)
 
-### 7. RTMW3D-L 133点 WholeBody 3D・2点床面キャリブレーション & 3D 回転
-> 屋外後面の実動画（`parkinson-outdoor-rear.mp4`）をブラウザ内 **RTMW3D-L（ONNX Runtime Web・WebGPU/WASM）** でローカル解析。**2点床面実寸法校正・水平傾き補正**（`3.00 m · -1.2°`）の後、再構成された 3D ワールド姿勢を **`3/4`, `Side 90°`, `Rear`** 視点へ回転して確認します。
+### 7. 左右分割ビュー（`動画解析 | 3D モーションステージ`）・RTMW3D-L & 床面校正
+> **左ペイン（動画解析）** に `parkinson-outdoor-rear.mp4`（**RTMW3D-L・WebGPU/WASM**）追跡と **2点床面実寸法校正・水平補正**（`3.00 m · -1.7°`）、**右ペイン（3D モーションステージ）** に同期した **`3/4`, `Side 90°`, `Rear`** 3D ワールド姿勢回転を並列表示して直感的に比較できます。
 
-![GaitLab RTMW3D-L 床面校正・3D 回転デモ](./docs/assets/ja/demo-rtmw3d-calibration.gif)
+![GaitLab 左右分割ビュー RTMW3D-L 床面校正・3D 回転デモ](./docs/assets/ja/demo-rtmw3d-calibration.gif)
 
 ### 8. 病院パイロット臨床スイート（Perry・Baker MAP・MCID・スパークライン・A4 PDF）
 > **Perry (1995) 機能的歩行レベル**、**Baker (2009) 6関節 MAP（GVS）**、**6行 PT 歩行相別関節マイルストーン**と **前後 MCID 比較**、**匿名ローカル縦断 SVG トレンドスパークライン**、**オフライン 1ページ A4 印刷用臨床 PDF レポート**までの一連のワークフローです。

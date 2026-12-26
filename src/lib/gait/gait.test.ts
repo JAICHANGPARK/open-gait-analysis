@@ -1420,17 +1420,29 @@ describe('RTMW3D-L camera pitch alignment, off-screen/thigh guards, and rear-vie
 		expect(Math.abs(ankMidZ)).toBeLessThan(0.02);
 		expect(Math.abs(shMidZ)).toBeLessThan(0.02);
 
-		// Genuine Parkinsonian stoop (vertical legs pitchLower=0, forward-bent trunk) must be preserved
+		// Genuine Parkinsonian forward stoop in rear view (vertical legs pitchLower=0, forward-bent trunk shZ > 0) must be preserved
 		const stooped: RawPoseFrame[] = Array.from({ length: 6 }, (_, i) => ({
 			frameIndex: i,
 			timeSec: i / 15,
 			keypoints: empty2D(),
-			worldKeypoints: makeWorldPose(0, 18)
+			worldKeypoints: makeWorldPose(0, -18)
 		}));
 		const kept = alignRtmw3dCameraPitch(stooped);
 		const kw = kept[2].worldKeypoints!;
 		const stoopShZ = (kw.leftShoulder.z + kw.rightShoulder.z) / 2;
-		expect(Math.abs(stoopShZ)).toBeGreaterThan(0.12);
+		expect(stoopShZ).toBeGreaterThan(0.12);
+
+		// Downward-pitched rear camera (vertical legs, backward-tilted trunk shZ < 0) must be corrected upright
+		const rearPitched: RawPoseFrame[] = Array.from({ length: 6 }, (_, i) => ({
+			frameIndex: i,
+			timeSec: i / 15,
+			keypoints: empty2D(),
+			worldKeypoints: makeWorldPose(0, 12)
+		}));
+		const rearFixed = alignRtmw3dCameraPitch(rearPitched);
+		const rfw = rearFixed[2].worldKeypoints!;
+		const rearShZ = (rfw.leftShoulder.z + rfw.rightShoulder.z) / 2;
+		expect(Math.abs(rearShZ)).toBeLessThan(0.04);
 	});
 
 	test('mapRtmw3dOutputToPose zeroes visibility on off-screen nose and upper-thigh occluded ankle', () => {

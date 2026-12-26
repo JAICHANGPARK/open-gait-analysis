@@ -61,10 +61,10 @@
 
 ![GaitLab Interactive 3D Motion Stage Demo](./docs/assets/en/demo-3d-stage.gif)
 
-### 7. RTMW3D-L 133-pt WholeBody 3D · 2-Point Floor Calibration & 3D Orbit
-> Real-world outdoor rear-view video (`parkinson-outdoor-rear.mp4`) analyzed locally via **RTMW3D-L (ONNX Runtime Web · WebGPU/WASM)**. Demonstrates **2-point floor distance calibration & camera roll de-rotation** (`3.00 m · -1.2°`), followed by rotating the reconstructed 3D world pose into **`3/4 Iso`, `Side 90°`, and `Rear`** views.
+### 7. Left/Right Split View (`Video Analysis | 3D Motion Stage`) · RTMW3D-L & Floor Calibration
+> Synchronized side-by-side view pairing the **real outdoor rear-view video** (`parkinson-outdoor-rear.mp4`, analyzed locally via **RTMW3D-L · WebGPU/WASM**) on the **left** with the **interactive 3D Motion Stage** on the **right**. Demonstrates **2-point floor distance calibration & horizon de-rotation** (`3.00 m · -1.7°`) alongside live **`3/4 Iso`, `Side 90°`, and `Rear`** 3D camera rotations.
 
-![GaitLab RTMW3D-L Floor Calibration and 3D Orbit Demo](./docs/assets/en/demo-rtmw3d-calibration.gif)
+![GaitLab Split View RTMW3D-L Floor Calibration and 3D Orbit Demo](./docs/assets/en/demo-rtmw3d-calibration.gif)
 
 ### 8. Hospital-Pilot Clinical Suite (Perry · Baker MAP · MCID · Sparklines · A4 PDF)
 > End-to-end clinical documentation workflow: **Perry (1995) Functional Ambulation Tiers**, **Baker (2009) 6-joint MAP (GVS)** profile, **6-row PT Phase-Specific Joint Milestones** with **Pre/Post MCID** comparison, **anonymous local longitudinal SVG trend sparklines**, and a self-contained **offline 1-page A4 printable PDF report**.

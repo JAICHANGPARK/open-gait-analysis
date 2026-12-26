@@ -533,6 +533,7 @@ export function alignRtmw3dCameraPitch(frames: RawPoseFrame[]): RawPoseFrame[] {
 	const lowerDy: number[] = [];
 	const upperDz: number[] = [];
 	const upperDy: number[] = [];
+	const hipDxSamples: number[] = [];
 
 	for (const f of frames) {
 		const w = f.worldKeypoints;
@@ -559,18 +560,27 @@ export function alignRtmw3dCameraPitch(frames: RawPoseFrame[]): RawPoseFrame[] {
 		lowerDy.push(ankY - pelY);
 		upperDz.push(pelZ - shZ);
 		upperDy.push(pelY - shY);
+		const dxW = w.rightHip.x - w.leftHip.x;
+		const dx2 = f.keypoints ? f.keypoints.rightHip.x - f.keypoints.leftHip.x : dxW;
+		hipDxSamples.push(Number.isFinite(dxW) ? dxW : dx2);
 	}
 
 	if (lowerDz.length < 3) return frames;
 
 	const pitchLower = Math.atan2(medianVal(lowerDz), Math.max(0.2, medianVal(lowerDy)));
 	const pitchUpper = Math.atan2(medianVal(upperDz), Math.max(0.15, medianVal(upperDy)));
+	const isRearView = medianVal(hipDxSamples) > 0.02;
 
-	if (pitchLower * pitchUpper <= 0) return frames;
-
-	const pitchRad =
-		Math.sign(pitchLower) *
-		Math.min(Math.abs(pitchLower), Math.abs(pitchUpper), (20 * Math.PI) / 180);
+	let pitchRad = 0;
+	if (pitchLower * pitchUpper > 0) {
+		pitchRad =
+			Math.sign(pitchLower) *
+			Math.min(Math.abs(pitchLower), Math.abs(pitchUpper), (20 * Math.PI) / 180);
+	} else if (isRearView && pitchUpper > (4 * Math.PI) / 180 && pitchLower > (-4 * Math.PI) / 180) {
+		// In rear view (+Z forward away from camera), upperDz = pelZ - shZ > 0 is unphysiological backward lean
+		// caused by a downward-pitched camera. Genuine forward stoop has shZ > pelZ (pitchUpper < 0).
+		pitchRad = Math.min(pitchUpper - (2 * Math.PI) / 180, (16 * Math.PI) / 180);
+	}
 
 	if (Math.abs(pitchRad) < (1.5 * Math.PI) / 180) return frames;
 

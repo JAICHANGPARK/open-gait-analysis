@@ -61,10 +61,10 @@
 
 ![GaitLab 交互式 3D 运动舞台演示](./docs/assets/zh/demo-3d-stage.gif)
 
-### 7. RTMW3D-L 133 点 WholeBody 3D · 两点地面标定与 3D 旋转
-> 在浏览器本地通过 **RTMW3D-L（ONNX Runtime Web · WebGPU/WASM）** 分析室外背面实拍视频（`parkinson-outdoor-rear.mp4`）。演示 **两点地面真实尺度标定与地平线水平校正**（`3.00 m · -1.2°`），并将重建的 3D 世界姿态旋转至 **`3/4`, `Side 90°`, `Rear`** 视角。
+### 7. 左右分屏视图（`视频分析 | 3D 运动舞台`）· RTMW3D-L 与地面标定
+> **左侧（视频分析）** 展示 `parkinson-outdoor-rear.mp4`（**RTMW3D-L · WebGPU/WASM**）追踪与 **两点地面真实尺度标定及水平校正**（`3.00 m · -1.7°`），**右侧（3D 运动舞台）** 同步展示可切换 **`3/4`, `Side 90°`, `Rear`** 视角的 3D 世界姿态，方便左右直观对照。
 
-![GaitLab RTMW3D-L 地面标定与 3D 旋转演示](./docs/assets/zh/demo-rtmw3d-calibration.gif)
+![GaitLab 左右分屏 RTMW3D-L 地面标定与 3D 旋转演示](./docs/assets/zh/demo-rtmw3d-calibration.gif)
 
 ### 8. 医院试点临床套件（Perry · Baker MAP · MCID · 迷你趋势图 · A4 PDF）
 > 端到端临床文档流程：**Perry (1995) 功能性步行分级**、**Baker (2009) 6 关节 MAP（GVS）**、**6 行 PT 分期关键关节里程碑**及 **前后 MCID 对比**、**匿名本地纵向 SVG 趋势迷你图** 与 **离线单页 A4 可打印临床 PDF 报告**。

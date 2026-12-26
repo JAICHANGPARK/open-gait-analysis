@@ -61,10 +61,10 @@
 
 ![GaitLab 인터랙티브 3D 모션 스테이지 데모](./docs/assets/ko/demo-3d-stage.gif)
 
-### 7. RTMW3D-L 133관절 WholeBody 3D · 2점 바닥 보정 & 3D 회전
-> 실제 실외 후면 영상(`parkinson-outdoor-rear.mp4`)을 브라우저 내 **RTMW3D-L (ONNX Runtime Web · WebGPU/WASM)** 으로 로컬 분석합니다. **2점 바닥 실측 캘리브레이션 및 수평 기울기 보정**(`3.00 m · -1.2°`) 후 재구성된 3D 월드 포즈를 **`3/4 사선`, `측면 90°`, `후면`** 시점으로 회전 확인합니다.
+### 7. 좌/우 분할 뷰 (`영상 분석 | 3D 모션 스테이지`) · RTMW3D-L & 바닥 보정
+> **좌측(실제 영상 분석)** 에 `parkinson-outdoor-rear.mp4` (**RTMW3D-L · WebGPU/WASM**) 추적 및 **2점 바닥 실측·수평 기울기 보정**(`3.00 m · -1.7°`)을, **우측(3D 모션 스테이지)** 에 실시간 동기화된 **`3/4 사선`, `측면 90°`, `후면`** 3D 월드 포즈 회전을 나란히 배치해 직관적으로 비교합니다.
 
-![GaitLab RTMW3D-L 바닥 보정 및 3D 회전 데모](./docs/assets/ko/demo-rtmw3d-calibration.gif)
+![GaitLab 좌/우 분할 뷰 RTMW3D-L 바닥 보정 및 3D 회전 데모](./docs/assets/ko/demo-rtmw3d-calibration.gif)
 
 ### 8. 병원 파일럿 임상 스위트 (Perry · Baker MAP · MCID · 스파크라인 · A4 PDF)
 > **Perry (1995) 기능적 보행 등급**, **Baker (2009) 6관절 MAP(GVS)** 프로필, **6행 PT 주기별 관절 마일스톤** 및 **전/후 MCID 비교**, **익명 로컬 종단 SVG 추세 스파크라인**, **오프라인 1페이지 A4 인쇄용 임상 PDF 리포트**까지 전 과정을 한 화면에서 확인합니다.

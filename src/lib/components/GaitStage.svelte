@@ -66,11 +66,17 @@
 
 	let containerEl: HTMLDivElement | undefined = $state();
 	let canvasEl: HTMLCanvasElement | undefined = $state();
+	let container3dEl: HTMLDivElement | undefined = $state();
+	let canvas3dEl: HTMLCanvasElement | undefined = $state();
 	let videoEl: HTMLVideoElement | undefined = $state();
 	let containerWidth = $state(800);
 	let containerHeight = $state(440);
+	let stage3dWidth = $state(480);
+	let stage3dHeight = $state(420);
 
-	let viewMode = $state<'2d' | '3d'>('2d');
+	const hasVideo = $derived(result.source === 'video' && Boolean(videoUrl));
+	let viewMode = $state<'2d' | 'split' | '3d'>('2d');
+	let prevHasVideo = false;
 	let activePreset3d = $state<Stage3DPresetId>('threeQuarter');
 	let cam3d = $state<Stage3DCamera>({ ...STAGE3D_PRESETS.threeQuarter });
 	let isDragging3d = $state(false);
@@ -84,6 +90,16 @@
 	let calDistM = $state(3.0);
 
 	$effect(() => {
+		const nowHasVideo = hasVideo;
+		if (nowHasVideo && !prevHasVideo) {
+			viewMode = 'split';
+		} else if (!nowHasVideo && prevHasVideo && viewMode === 'split') {
+			viewMode = '2d';
+		}
+		prevHasVideo = nowHasVideo;
+	});
+
+	$effect(() => {
 		if (!floorCalibration && !isCalibrating) {
 			calPointA = null;
 			calPointB = null;
@@ -95,7 +111,7 @@
 	});
 
 	function handleCalibrationClick(e: MouseEvent) {
-		if (!isCalibrating || viewMode !== '2d' || result.source !== 'video' || !canvasEl) return;
+		if (!isCalibrating || (viewMode !== '2d' && viewMode !== 'split') || result.source !== 'video' || !canvasEl) return;
 		const r = canvasEl.getBoundingClientRect();
 		const px = e.clientX - r.left;
 		const py = e.clientY - r.top;
@@ -142,7 +158,7 @@
 	}
 
 	function handle3dPointerDown(e: PointerEvent) {
-		if (viewMode !== '3d') return;
+		if (viewMode !== '3d' && viewMode !== 'split') return;
 		isDragging3d = true;
 		dragLastX = e.clientX;
 		dragLastY = e.clientY;
@@ -150,7 +166,7 @@
 	}
 
 	function handle3dPointerMove(e: PointerEvent) {
-		if (!isDragging3d || viewMode !== '3d') return;
+		if (!isDragging3d || (viewMode !== '3d' && viewMode !== 'split')) return;
 		const dx = e.clientX - dragLastX;
 		const dy = e.clientY - dragLastY;
 		dragLastX = e.clientX;
@@ -169,7 +185,7 @@
 	}
 
 	function handle3dWheel(e: WheelEvent) {
-		if (viewMode !== '3d') return;
+		if (viewMode !== '3d' && viewMode !== 'split') return;
 		e.preventDefault();
 		const nextZoom = cam3d.zoom * (e.deltaY < 0 ? 1.08 : 0.92);
 		cam3d = { ...cam3d, zoom: Math.max(0.55, Math.min(2.2, nextZoom)) };
@@ -231,6 +247,18 @@
 			}
 		});
 		ro.observe(containerEl);
+		return () => ro.disconnect();
+	});
+
+	$effect(() => {
+		if (!container3dEl) return;
+		const ro = new ResizeObserver((entries) => {
+			for (const entry of entries) {
+				stage3dWidth = Math.max(200, Math.round(entry.contentRect.width));
+				stage3dHeight = Math.max(240, Math.round(entry.contentRect.height));
+			}
+		});
+		ro.observe(container3dEl);
 		return () => ro.disconnect();
 	});
 
@@ -421,8 +449,37 @@
 		ctx.restore();
 	}
 
+	function render3dOnCanvas(targetCanvas: HTMLCanvasElement, cw: number, ch: number) {
+		const dpr = Math.min(window.devicePixelRatio || 1, 2);
+		if (targetCanvas.width !== Math.round(cw * dpr) || targetCanvas.height !== Math.round(ch * dpr)) {
+			targetCanvas.width = Math.round(cw * dpr);
+			targetCanvas.height = Math.round(ch * dpr);
+		}
+		const ctx3d = targetCanvas.getContext('2d');
+		if (!ctx3d) return;
+		ctx3d.setTransform(dpr, 0, 0, dpr, 0, 0);
+		ctx3d.clearRect(0, 0, cw, ch);
+		const hasWorld = Boolean(activeFrame?.worldKeypoints);
+		const badge = hasWorld ? '3D · World Pose' : result.source === 'simulator' ? '3D · Parametric' : '3D · Estimated';
+		renderStage3D(ctx3d, cw, ch, result, clampedFrame, cam3d, {
+			showSkeleton,
+			showTrails,
+			showNormalTarget,
+			trailSeconds,
+			sourceBadge: badge
+		});
+	}
+
 	function drawStage() {
 		if (!canvasEl || !activeFrame) return;
+		if (viewMode === '3d') {
+			render3dOnCanvas(canvasEl, containerWidth, containerHeight);
+			return;
+		}
+		if (viewMode === 'split' && hasVideo && canvas3dEl) {
+			render3dOnCanvas(canvas3dEl, stage3dWidth, stage3dHeight);
+		}
+
 		const dpr = Math.min(window.devicePixelRatio || 1, 2);
 		const cw = containerWidth;
 		const ch = containerHeight;
@@ -435,19 +492,6 @@
 
 		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 		ctx.clearRect(0, 0, cw, ch);
-
-		if (viewMode === '3d') {
-			const hasWorld = Boolean(activeFrame?.worldKeypoints);
-			const badge = hasWorld ? '3D · World Pose' : result.source === 'simulator' ? '3D · Parametric' : '3D · Estimated';
-			renderStage3D(ctx, cw, ch, result, clampedFrame, cam3d, {
-				showSkeleton,
-				showTrails,
-				showNormalTarget,
-				trailSeconds,
-				sourceBadge: badge
-			});
-			return;
-		}
 
 		const isSim = result.source === 'simulator';
 		const rect = getVideoDrawRect(cw, ch);
@@ -1195,6 +1239,10 @@
 		void trailSeconds;
 		void containerWidth;
 		void containerHeight;
+		void stage3dWidth;
+		void stage3dHeight;
+		void canvas3dEl;
+		void hasVideo;
 		void result;
 		void i18n.locale;
 		void viewMode;
@@ -1240,6 +1288,16 @@
 				>
 					{t.stage.view2d}
 				</button>
+				{#if hasVideo}
+					<button
+						type="button"
+						class="seg-option"
+						aria-pressed={viewMode === 'split'}
+						onclick={() => (viewMode = 'split')}
+					>
+						{t.stage.viewSplit}
+					</button>
+				{/if}
 				<button
 					type="button"
 					class="seg-option"
@@ -1309,7 +1367,7 @@
 				</div>
 			{/if}
 
-			{#if result.source === 'video' && viewMode === '2d' && onChangeCalibration}
+			{#if result.source === 'video' && (viewMode === '2d' || viewMode === 'split') && onChangeCalibration}
 				<button
 					type="button"
 					class="btn-ghost text-[12px] py-1 px-2.5 font-semibold whitespace-nowrap"
@@ -1326,176 +1384,365 @@
 		</div>
 	</div>
 
-	<!-- Dark Stage Canvas + Optional Video -->
-	<div
-		bind:this={containerEl}
-		dir="ltr"
-		class="relative w-full select-none"
-		style="background-color: var(--bg-stage); height: clamp(280px, min(46vw, 52dvh), 500px);"
-	>
-		{#if result.source === 'video' && videoUrl}
-			<video
-				bind:this={videoEl}
-				src={videoUrl}
-				muted
-				playsinline
-				class="absolute inset-0 w-full h-full object-contain {viewMode === '3d' ? 'hidden' : ''}"
-			></video>
-		{/if}
-		<canvas
-			bind:this={canvasEl}
-			aria-hidden="true"
-			class="absolute inset-0 w-full h-full {viewMode === '3d' ? (isDragging3d ? 'pointer-events-auto cursor-grabbing touch-none' : 'pointer-events-auto cursor-grab touch-none') : isCalibrating ? 'pointer-events-auto cursor-crosshair' : 'pointer-events-none'}"
-			onpointerdown={handle3dPointerDown}
-			onpointermove={handle3dPointerMove}
-			onpointerup={handle3dPointerUp}
-			onpointercancel={handle3dPointerUp}
-			onwheel={handle3dWheel}
-			onclick={handleCalibrationClick}
-			ondblclick={() => {
-				if (viewMode === '3d') selectPreset3d('threeQuarter');
-			}}
-		></canvas>
-		<span class="sr-only">{stageAriaLabel}</span>
-
-		{#if isCalibrating && viewMode === '2d' && result.source === 'video'}
+	<!-- Dark Stage Canvas + Optional Video (Single-pane or Left/Right Split View) -->
+	{#if viewMode === 'split' && hasVideo}
+		<div
+			dir="ltr"
+			class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x"
+			style="background-color: var(--bg-stage); border-color: rgba(148,163,184,0.22);"
+		>
+			<!-- Left Pane: Real Video Analysis -->
 			<div
-				class="absolute bottom-3 left-3 flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-lg text-[12px]"
-				style="background: rgba(15, 20, 25, 0.90); color: #F1F5F9; border: 1px solid #10B981; backdrop-filter: blur(6px);"
+				bind:this={containerEl}
+				class="relative w-full select-none"
+				style="background-color: var(--bg-stage); height: clamp(280px, min(42vw, 52dvh), 460px); border-color: rgba(148,163,184,0.22);"
 			>
-				<span class="font-semibold" style="color: #34D399;">
-					{calPickStep === 'A' ? t.stage.calPickA : t.stage.calPickB}
-				</span>
-				<label class="inline-flex items-center gap-1" style="color: #CBD5E1;">
-					{t.stage.calDistLabel}
-					<input
-						type="number"
-						min="0.5"
-						max="20"
-						step="0.5"
-						value={calDistM}
-						onchange={(e) => applyCalDist(Number((e.currentTarget as HTMLInputElement).value))}
-						class="w-[54px] px-1.5 py-0.5 rounded border text-right tabular-nums"
-						style="background: #1E293B; border-color: #475569; color: #FFFFFF;"
-					/>
-				</label>
-				<button
-					type="button"
-					class="px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer"
-					style="background: #334155; color: #E2E8F0;"
-					onclick={resetCalibration}
-				>
-					{t.stage.calReset}
-				</button>
-				<button
-					type="button"
-					class="px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer"
-					style="background: #10B981; color: #06281E;"
-					onclick={() => (isCalibrating = false)}
-				>
-					{t.stage.calDone}
-				</button>
+				<video
+					bind:this={videoEl}
+					src={videoUrl}
+					muted
+					playsinline
+					class="absolute inset-0 w-full h-full object-contain"
+				></video>
+				<canvas
+					bind:this={canvasEl}
+					aria-hidden="true"
+					class="absolute inset-0 w-full h-full {isCalibrating ? 'pointer-events-auto cursor-crosshair' : 'pointer-events-none'}"
+					onclick={handleCalibrationClick}
+				></canvas>
+				<span class="sr-only">{stageAriaLabel}</span>
+
+				{#if activeFrame}
+					<div
+						class="absolute top-3 left-3 flex flex-wrap items-center gap-x-2 gap-y-1 px-2.5 py-1 rounded-md text-[11.5px] tabular-nums max-w-[calc(100%-24px)]"
+						style="background: rgba(15, 20, 25, 0.84); color: #F1F5F9; border: 1px solid rgba(148,163,184,0.24);"
+					>
+						<span class="font-semibold" style="color: #38BDF8;">{t.stage.paneVideo}</span>
+						<span style="color: rgba(148,163,184,0.45);">|</span>
+						<span>
+							<strong style="color: #38BDF8;">{t.stage.leftShort}</strong>
+							{leftPhase ? `${leftPhase.id} (${getPhaseName(leftPhase.id, i18n.locale)})` : activeFrame.leftStance ? t.stage.stance : t.stage.swing}
+						</span>
+						<span style="color: rgba(148,163,184,0.45);">|</span>
+						<span>
+							<strong style="color: #FB923C;">{t.stage.rightShort}</strong>
+							{rightPhase ? `${rightPhase.id} (${getPhaseName(rightPhase.id, i18n.locale)})` : activeFrame.rightStance ? t.stage.stance : t.stage.swing}
+						</span>
+					</div>
+				{/if}
+
+				{#if isCalibrating && onChangeCalibration}
+					<div
+						class="absolute bottom-3 left-3 flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-lg text-[12px] max-w-[calc(100%-24px)]"
+						style="background: rgba(15, 20, 25, 0.90); color: #F1F5F9; border: 1px solid #10B981; backdrop-filter: blur(6px);"
+					>
+						<span class="font-semibold" style="color: #34D399;">
+							{calPickStep === 'A' ? t.stage.calPickA : t.stage.calPickB}
+						</span>
+						<label class="inline-flex items-center gap-1" style="color: #CBD5E1;">
+							{t.stage.calDistLabel}
+							<input
+								type="number"
+								min="0.5"
+								max="20"
+								step="0.5"
+								value={calDistM}
+								onchange={(e) => applyCalDist(Number((e.currentTarget as HTMLInputElement).value))}
+								class="w-[54px] px-1.5 py-0.5 rounded border text-right tabular-nums"
+								style="background: #1E293B; border-color: #475569; color: #FFFFFF;"
+							/>
+						</label>
+						<button
+							type="button"
+							class="px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer"
+							style="background: #334155; color: #E2E8F0;"
+							onclick={resetCalibration}
+						>
+							{t.stage.calReset}
+						</button>
+						<button
+							type="button"
+							class="px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer"
+							style="background: #10B981; color: #06281E;"
+							onclick={() => (isCalibrating = false)}
+						>
+							{t.stage.calDone}
+						</button>
+					</div>
+				{/if}
 			</div>
-		{/if}
 
-		{#if viewMode === '3d'}
+			<!-- Right Pane: Interactive 3D Motion Stage -->
 			<div
-				class="absolute bottom-3 left-3 flex flex-wrap items-center gap-1.5 px-2 py-1.5 rounded-lg max-w-[calc(100%-24px)]"
-				style="background: rgba(15, 20, 25, 0.84); border: 1px solid rgba(148,163,184,0.22); backdrop-filter: blur(6px);"
-				role="group"
-				aria-label={t.stage.cam3dAria}
+				bind:this={container3dEl}
+				class="relative w-full select-none"
+				style="background-color: var(--bg-stage); height: clamp(280px, min(42vw, 52dvh), 460px); border-color: rgba(148,163,184,0.22);"
 			>
-				{#each (
-					[
-						['threeQuarter', t.stage.cam3dIso],
-						['side', t.stage.cam3dSide],
-						['front', t.stage.cam3dFront],
-						['rear', t.stage.cam3dRear],
-						['top', t.stage.cam3dTop]
-					] as const
-				) as [pid, label]}
+				<canvas
+					bind:this={canvas3dEl}
+					aria-hidden="true"
+					class="absolute inset-0 w-full h-full {isDragging3d ? 'pointer-events-auto cursor-grabbing touch-none' : 'pointer-events-auto cursor-grab touch-none'}"
+					onpointerdown={handle3dPointerDown}
+					onpointermove={handle3dPointerMove}
+					onpointerup={handle3dPointerUp}
+					onpointercancel={handle3dPointerUp}
+					onwheel={handle3dWheel}
+					ondblclick={() => selectPreset3d('threeQuarter')}
+				></canvas>
+
+				<div
+					class="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11.5px] font-semibold"
+					style="background: rgba(15, 20, 25, 0.84); color: #34D399; border: 1px solid rgba(52,211,153,0.35);"
+				>
+					{t.stage.paneStage3d}
+				</div>
+
+				{#if showAngles && ang}
+					<div
+						class="hidden md:flex flex-col gap-0.5 absolute top-3 right-3 px-2.5 py-2 rounded-lg text-[11px] tabular-nums min-w-[164px]"
+						style="background: rgba(15, 20, 25, 0.84); color: #E2E8F0; border: 1px solid rgba(148,163,184,0.22); backdrop-filter: blur(6px);"
+					>
+						<div class="flex items-center justify-between gap-2">
+							<span style="color: #34D399;">{t.stage.pelvicTilt}</span>
+							<span class="font-semibold">{ang.pelvicTilt.toFixed(1)}°</span>
+						</div>
+						<div class="flex items-center justify-between gap-2">
+							<span style="color: #FACC15;">{t.stage.lumbarTrunk}</span>
+							<span class="font-semibold">{ang.lumbarAngle.toFixed(1)}° / {ang.trunkLean.toFixed(1)}°</span>
+						</div>
+						<div class="h-px my-0.5" style="background: rgba(148,163,184,0.2);"></div>
+						<div class="flex items-center justify-between gap-2">
+							<span style="color: #CBD5E1;">{t.stage.thigh}</span>
+							<span class="font-semibold">
+								<span style="color: #38BDF8;">{ang.leftThigh.toFixed(0)}°</span> /
+								<span style="color: #FB923C;">{ang.rightThigh.toFixed(0)}°</span>
+							</span>
+						</div>
+						<div class="flex items-center justify-between gap-2">
+							<span style="color: #F472B6;">{t.stage.hip}</span>
+							<span class="font-semibold">
+								<span style="color: #38BDF8;">{ang.leftHip.toFixed(0)}°</span> /
+								<span style="color: #FB923C;">{ang.rightHip.toFixed(0)}°</span>
+							</span>
+						</div>
+						<div class="flex items-center justify-between gap-2">
+							<span style="color: #CBD5E1;">{t.stage.knee}</span>
+							<span class="font-semibold">
+								<span style="color: #38BDF8;">{ang.leftKnee.toFixed(0)}°</span> /
+								<span style="color: #FB923C;">{ang.rightKnee.toFixed(0)}°</span>
+							</span>
+						</div>
+						<div class="flex items-center justify-between gap-2">
+							<span style="color: #A78BFA;">{t.stage.ankle}</span>
+							<span class="font-semibold">
+								<span style="color: #38BDF8;">{ang.leftAnkle.toFixed(0)}°</span> /
+								<span style="color: #FB923C;">{ang.rightAnkle.toFixed(0)}°</span>
+							</span>
+						</div>
+					</div>
+				{/if}
+
+				<div
+					class="absolute bottom-3 left-3 flex flex-wrap items-center gap-1 px-1.5 py-1 rounded-lg max-w-[calc(100%-24px)]"
+					style="background: rgba(15, 20, 25, 0.84); border: 1px solid rgba(148,163,184,0.22); backdrop-filter: blur(6px);"
+					role="group"
+					aria-label={t.stage.cam3dAria}
+				>
+					{#each (
+						[
+							['threeQuarter', t.stage.cam3dIso],
+							['side', t.stage.cam3dSide],
+							['front', t.stage.cam3dFront],
+							['rear', t.stage.cam3dRear],
+							['top', t.stage.cam3dTop]
+						] as const
+					) as [pid, label]}
+						<button
+							type="button"
+							class="px-1.5 py-0.5 rounded text-[10.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+							style={activePreset3d === pid
+								? 'background: #10B981; color: #06281E;'
+								: 'background: rgba(51, 65, 85, 0.55); color: #E2E8F0;'}
+							aria-pressed={activePreset3d === pid}
+							onclick={() => selectPreset3d(pid)}
+						>
+							{label}
+						</button>
+					{/each}
+				</div>
+			</div>
+		</div>
+	{:else}
+		<div
+			bind:this={containerEl}
+			dir="ltr"
+			class="relative w-full select-none"
+			style="background-color: var(--bg-stage); height: clamp(280px, min(46vw, 52dvh), 500px);"
+		>
+			{#if result.source === 'video' && videoUrl}
+				<video
+					bind:this={videoEl}
+					src={videoUrl}
+					muted
+					playsinline
+					class="absolute inset-0 w-full h-full object-contain {viewMode === '3d' ? 'hidden' : ''}"
+				></video>
+			{/if}
+			<canvas
+				bind:this={canvasEl}
+				aria-hidden="true"
+				class="absolute inset-0 w-full h-full {viewMode === '3d' ? (isDragging3d ? 'pointer-events-auto cursor-grabbing touch-none' : 'pointer-events-auto cursor-grab touch-none') : isCalibrating ? 'pointer-events-auto cursor-crosshair' : 'pointer-events-none'}"
+				onpointerdown={handle3dPointerDown}
+				onpointermove={handle3dPointerMove}
+				onpointerup={handle3dPointerUp}
+				onpointercancel={handle3dPointerUp}
+				onwheel={handle3dWheel}
+				onclick={handleCalibrationClick}
+				ondblclick={() => {
+					if (viewMode === '3d') selectPreset3d('threeQuarter');
+				}}
+			></canvas>
+			<span class="sr-only">{stageAriaLabel}</span>
+
+			{#if isCalibrating && viewMode === '2d' && result.source === 'video'}
+				<div
+					class="absolute bottom-3 left-3 flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-lg text-[12px]"
+					style="background: rgba(15, 20, 25, 0.90); color: #F1F5F9; border: 1px solid #10B981; backdrop-filter: blur(6px);"
+				>
+					<span class="font-semibold" style="color: #34D399;">
+						{calPickStep === 'A' ? t.stage.calPickA : t.stage.calPickB}
+					</span>
+					<label class="inline-flex items-center gap-1" style="color: #CBD5E1;">
+						{t.stage.calDistLabel}
+						<input
+							type="number"
+							min="0.5"
+							max="20"
+							step="0.5"
+							value={calDistM}
+							onchange={(e) => applyCalDist(Number((e.currentTarget as HTMLInputElement).value))}
+							class="w-[54px] px-1.5 py-0.5 rounded border text-right tabular-nums"
+							style="background: #1E293B; border-color: #475569; color: #FFFFFF;"
+						/>
+					</label>
 					<button
 						type="button"
-						class="px-2 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
-						style={activePreset3d === pid
-							? 'background: #10B981; color: #06281E;'
-							: 'background: rgba(51, 65, 85, 0.55); color: #E2E8F0;'}
-						aria-pressed={activePreset3d === pid}
-						onclick={() => selectPreset3d(pid)}
+						class="px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer"
+						style="background: #334155; color: #E2E8F0;"
+						onclick={resetCalibration}
 					>
-						{label}
+						{t.stage.calReset}
 					</button>
-				{/each}
-				<span class="hidden sm:inline text-[10px] pl-1.5 whitespace-nowrap" style="color: #94A3B8;">
-					{t.stage.cam3dDragHint}
-				</span>
-			</div>
-		{/if}
-
-		{#if activeFrame}
-			<!-- Top-left Rancho phase HUD -->
-			<div
-				class="absolute top-3 left-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 px-2.5 py-1.5 rounded-md text-sm-ui tabular-nums max-w-[92%]"
-				style="background: rgba(15, 20, 25, 0.82); color: #F1F5F9; border: 1px solid rgba(148,163,184,0.22);"
-			>
-				<span>
-					<strong style="color: #38BDF8;">{t.stage.leftShort}</strong>
-					{leftPhase ? `${leftPhase.id} (${getPhaseName(leftPhase.id, i18n.locale)})` : activeFrame.leftStance ? t.stage.stance : t.stage.swing}
-				</span>
-				<span style="color: rgba(148,163,184,0.45);">|</span>
-				<span>
-					<strong style="color: #FB923C;">{t.stage.rightShort}</strong>
-					{rightPhase ? `${rightPhase.id} (${getPhaseName(rightPhase.id, i18n.locale)})` : activeFrame.rightStance ? t.stage.stance : t.stage.swing}
-				</span>
-			</div>
-
-			<!-- Top-right Live 5-Joint Angle Telemetry HUD (desktop) -->
-			{#if showAngles && ang}
-				<div
-					class="hidden md:flex flex-col gap-1 absolute top-3 right-3 px-3 py-2.5 rounded-lg text-[12px] tabular-nums min-w-[192px]"
-					style="background: rgba(15, 20, 25, 0.84); color: #E2E8F0; border: 1px solid rgba(148,163,184,0.22); backdrop-filter: blur(6px);"
-				>
-					<div class="flex items-center justify-between gap-3">
-						<span style="color: #34D399;">{t.stage.pelvicTilt}</span>
-						<span class="font-semibold">{ang.pelvicTilt.toFixed(1)}°</span>
-					</div>
-					<div class="flex items-center justify-between gap-3">
-						<span style="color: #FACC15;">{t.stage.lumbarTrunk}</span>
-						<span class="font-semibold">{ang.lumbarAngle.toFixed(1)}° / {ang.trunkLean.toFixed(1)}°</span>
-					</div>
-					<div class="h-px my-0.5" style="background: rgba(148,163,184,0.2);"></div>
-					<div class="flex items-center justify-between gap-3">
-						<span style="color: #CBD5E1;">{t.stage.thigh} (L/R)</span>
-						<span class="font-semibold">
-							<span style="color: #38BDF8;">{ang.leftThigh.toFixed(0)}°</span> /
-							<span style="color: #FB923C;">{ang.rightThigh.toFixed(0)}°</span>
-						</span>
-					</div>
-					<div class="flex items-center justify-between gap-3">
-						<span style="color: #F472B6;">{t.stage.hip} (L/R)</span>
-						<span class="font-semibold">
-							<span style="color: #38BDF8;">{ang.leftHip.toFixed(0)}°</span> /
-							<span style="color: #FB923C;">{ang.rightHip.toFixed(0)}°</span>
-						</span>
-					</div>
-					<div class="flex items-center justify-between gap-3">
-						<span style="color: #CBD5E1;">{t.stage.knee} (L/R)</span>
-						<span class="font-semibold">
-							<span style="color: #38BDF8;">{ang.leftKnee.toFixed(0)}°</span> /
-							<span style="color: #FB923C;">{ang.rightKnee.toFixed(0)}°</span>
-						</span>
-					</div>
-					<div class="flex items-center justify-between gap-3">
-						<span style="color: #A78BFA;">{t.stage.ankle} (L/R)</span>
-						<span class="font-semibold">
-							<span style="color: #38BDF8;">{ang.leftAnkle.toFixed(0)}°</span> /
-							<span style="color: #FB923C;">{ang.rightAnkle.toFixed(0)}°</span>
-						</span>
-					</div>
+					<button
+						type="button"
+						class="px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer"
+						style="background: #10B981; color: #06281E;"
+						onclick={() => (isCalibrating = false)}
+					>
+						{t.stage.calDone}
+					</button>
 				</div>
 			{/if}
-		{/if}
-	</div>
+
+			{#if viewMode === '3d'}
+				<div
+					class="absolute bottom-3 left-3 flex flex-wrap items-center gap-1.5 px-2 py-1.5 rounded-lg max-w-[calc(100%-24px)]"
+					style="background: rgba(15, 20, 25, 0.84); border: 1px solid rgba(148,163,184,0.22); backdrop-filter: blur(6px);"
+					role="group"
+					aria-label={t.stage.cam3dAria}
+				>
+					{#each (
+						[
+							['threeQuarter', t.stage.cam3dIso],
+							['side', t.stage.cam3dSide],
+							['front', t.stage.cam3dFront],
+							['rear', t.stage.cam3dRear],
+							['top', t.stage.cam3dTop]
+						] as const
+					) as [pid, label]}
+						<button
+							type="button"
+							class="px-2 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+							style={activePreset3d === pid
+								? 'background: #10B981; color: #06281E;'
+								: 'background: rgba(51, 65, 85, 0.55); color: #E2E8F0;'}
+							aria-pressed={activePreset3d === pid}
+							onclick={() => selectPreset3d(pid)}
+						>
+							{label}
+						</button>
+					{/each}
+					<span class="hidden sm:inline text-[10px] pl-1.5 whitespace-nowrap" style="color: #94A3B8;">
+						{t.stage.cam3dDragHint}
+					</span>
+				</div>
+			{/if}
+
+			{#if activeFrame}
+				<!-- Top-left Rancho phase HUD -->
+				<div
+					class="absolute top-3 left-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 px-2.5 py-1.5 rounded-md text-sm-ui tabular-nums max-w-[92%]"
+					style="background: rgba(15, 20, 25, 0.82); color: #F1F5F9; border: 1px solid rgba(148,163,184,0.22);"
+				>
+					<span>
+						<strong style="color: #38BDF8;">{t.stage.leftShort}</strong>
+						{leftPhase ? `${leftPhase.id} (${getPhaseName(leftPhase.id, i18n.locale)})` : activeFrame.leftStance ? t.stage.stance : t.stage.swing}
+					</span>
+					<span style="color: rgba(148,163,184,0.45);">|</span>
+					<span>
+						<strong style="color: #FB923C;">{t.stage.rightShort}</strong>
+						{rightPhase ? `${rightPhase.id} (${getPhaseName(rightPhase.id, i18n.locale)})` : activeFrame.rightStance ? t.stage.stance : t.stage.swing}
+					</span>
+				</div>
+
+				<!-- Top-right Live 5-Joint Angle Telemetry HUD (desktop) -->
+				{#if showAngles && ang}
+					<div
+						class="hidden md:flex flex-col gap-1 absolute top-3 right-3 px-3 py-2.5 rounded-lg text-[12px] tabular-nums min-w-[192px]"
+						style="background: rgba(15, 20, 25, 0.84); color: #E2E8F0; border: 1px solid rgba(148,163,184,0.22); backdrop-filter: blur(6px);"
+					>
+						<div class="flex items-center justify-between gap-3">
+							<span style="color: #34D399;">{t.stage.pelvicTilt}</span>
+							<span class="font-semibold">{ang.pelvicTilt.toFixed(1)}°</span>
+						</div>
+						<div class="flex items-center justify-between gap-3">
+							<span style="color: #FACC15;">{t.stage.lumbarTrunk}</span>
+							<span class="font-semibold">{ang.lumbarAngle.toFixed(1)}° / {ang.trunkLean.toFixed(1)}°</span>
+						</div>
+						<div class="h-px my-0.5" style="background: rgba(148,163,184,0.2);"></div>
+						<div class="flex items-center justify-between gap-3">
+							<span style="color: #CBD5E1;">{t.stage.thigh} (L/R)</span>
+							<span class="font-semibold">
+								<span style="color: #38BDF8;">{ang.leftThigh.toFixed(0)}°</span> /
+								<span style="color: #FB923C;">{ang.rightThigh.toFixed(0)}°</span>
+							</span>
+						</div>
+						<div class="flex items-center justify-between gap-3">
+							<span style="color: #F472B6;">{t.stage.hip} (L/R)</span>
+							<span class="font-semibold">
+								<span style="color: #38BDF8;">{ang.leftHip.toFixed(0)}°</span> /
+								<span style="color: #FB923C;">{ang.rightHip.toFixed(0)}°</span>
+							</span>
+						</div>
+						<div class="flex items-center justify-between gap-3">
+							<span style="color: #CBD5E1;">{t.stage.knee} (L/R)</span>
+							<span class="font-semibold">
+								<span style="color: #38BDF8;">{ang.leftKnee.toFixed(0)}°</span> /
+								<span style="color: #FB923C;">{ang.rightKnee.toFixed(0)}°</span>
+							</span>
+						</div>
+						<div class="flex items-center justify-between gap-3">
+							<span style="color: #A78BFA;">{t.stage.ankle} (L/R)</span>
+							<span class="font-semibold">
+								<span style="color: #38BDF8;">{ang.leftAnkle.toFixed(0)}°</span> /
+								<span style="color: #FB923C;">{ang.rightAnkle.toFixed(0)}°</span>
+							</span>
+						</div>
+					</div>
+				{/if}
+			{/if}
+		</div>
+	{/if}
 
 	<!-- Mobile compact 5-joint angle readout strip -->
 	{#if showAngles && ang}

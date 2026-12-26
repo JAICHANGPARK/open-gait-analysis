@@ -108,7 +108,10 @@ export interface Messages {
 		trailLenAria: string;
 		viewModeAria: string;
 		view2d: string;
+		viewSplit: string;
 		view3d: string;
+		paneVideo: string;
+		paneStage3d: string;
 		cam3dAria: string;
 		cam3dIso: string;
 		cam3dSide: string;
