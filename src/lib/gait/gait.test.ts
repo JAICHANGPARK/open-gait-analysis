@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { inferGaitDisorders } from './classifier';
 import { butterworthLowPassZeroPhase, interpolateLowVisibility } from './filter';
+import { buildGaitCorrectionPlan } from './guidance';
 import { analyzeGaitFrames } from './kinematics';
 import { getAgeSexSpeedNorm } from './normative';
 import { generateSimulatedGait } from './simulator';
@@ -422,5 +423,41 @@ describe('inverse gait disorder differential inference, GPS & age-sex norms', ()
 			viewpoint: base.viewpoint
 		});
 		expect(lowConf.confidence).toBe('low');
+	});
+});
+
+describe('normal target trajectory & correction guidance', () => {
+	test('normal gait shows optimal status and minimal front-reach deviation', () => {
+		const r = generateSimulatedGait('normal', { heightCm: 170 });
+		const plan = buildGaitCorrectionPlan(r);
+		expect(plan.overallStatus).toBe('optimal');
+		expect(Math.abs(plan.trajectoryGap.frontReachDiffCm)).toBeLessThan(6);
+	});
+
+	test('parkinson gait demands longer forward reach, upright trunk, and higher MTC', () => {
+		const r = generateSimulatedGait('parkinson', { heightCm: 170 });
+		const plan = buildGaitCorrectionPlan(r);
+		expect(plan.overallStatus).toBe('needs_correction');
+		expect(plan.trajectoryGap.frontReachDiffCm).toBeLessThan(-10);
+		expect(plan.targets.find((t) => t.id === 'symmetry_trunk')?.status).toBe('priority');
+		expect(plan.targets.find((t) => t.id === 'mtc_height')?.status).toBe('priority');
+	});
+
+	test('hemiplegic gait targets right swing knee flexion increase', () => {
+		const r = generateSimulatedGait('hemiplegic', { heightCm: 170 });
+		const plan = buildGaitCorrectionPlan(r);
+		expect(plan.focusSide).toBe('right');
+		const kneeTarget = plan.targets.find((t) => t.id === 'knee_curve');
+		expect(kneeTarget?.status).toBe('priority');
+		expect(kneeTarget?.deltaText).toContain('▲');
+	});
+
+	test('steppage gait targets ankle dorsiflexion recovery and lowers excess MTC', () => {
+		const r = generateSimulatedGait('steppage', { heightCm: 170 });
+		const plan = buildGaitCorrectionPlan(r);
+		const ankleTarget = plan.targets.find((t) => t.id === 'ankle_curve');
+		const mtcTarget = plan.targets.find((t) => t.id === 'mtc_height');
+		expect(ankleTarget?.status).toBe('priority');
+		expect(mtcTarget?.deltaText).toContain('▼');
 	});
 });

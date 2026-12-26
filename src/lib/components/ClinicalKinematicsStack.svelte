@@ -21,6 +21,7 @@
 	let { result, currentFrame }: Props = $props();
 
 	let hoverPct = $state<number | null>(null);
+	let showDeviation = $state(true);
 
 	let stackWrapEl: HTMLDivElement | undefined = $state();
 	let hipCanvas: HTMLCanvasElement | undefined = $state();
@@ -256,6 +257,95 @@
 		}
 		ctx.stroke();
 		ctx.restore();
+
+		// Deviation shading vs normative ±1SD band + peak correction arrow (when enabled)
+		if (
+			showDeviation &&
+			(result.cycleCurves.leftCycleCount > 0 || result.cycleCurves.rightCycleCount > 0)
+		) {
+			const rmsOf = (arr: number[]) => {
+				let s = 0;
+				for (let p = 0; p <= 100; p++) s += (arr[p] - norm.mean[p]) ** 2;
+				return Math.sqrt(s / 101);
+			};
+			const hasL = result.cycleCurves.leftCycleCount > 0;
+			const hasR = result.cycleCurves.rightCycleCount > 0;
+			const targetCurve =
+				hasL && hasR ? (rmsOf(right) >= rmsOf(left) ? right : left) : hasR ? right : left;
+
+			// Shade only regions falling outside normal ±1SD band
+			ctx.fillStyle = 'rgba(234, 88, 12, 0.14)';
+			for (let p = 0; p < 100; p++) {
+				const v0 = targetCurve[p];
+				const v1 = targetCurve[p + 1];
+				const hi0 = norm.mean[p] + norm.sd[p];
+				const hi1 = norm.mean[p + 1] + norm.sd[p + 1];
+				const lo0 = norm.mean[p] - norm.sd[p];
+				const lo1 = norm.mean[p + 1] - norm.sd[p + 1];
+				if (v0 > hi0 || v1 > hi1) {
+					ctx.beginPath();
+					ctx.moveTo(tx(p), ty(Math.max(v0, hi0)));
+					ctx.lineTo(tx(p + 1), ty(Math.max(v1, hi1)));
+					ctx.lineTo(tx(p + 1), ty(hi1));
+					ctx.lineTo(tx(p), ty(hi0));
+					ctx.closePath();
+					ctx.fill();
+				} else if (v0 < lo0 || v1 < lo1) {
+					ctx.beginPath();
+					ctx.moveTo(tx(p), ty(Math.min(v0, lo0)));
+					ctx.lineTo(tx(p + 1), ty(Math.min(v1, lo1)));
+					ctx.lineTo(tx(p + 1), ty(lo1));
+					ctx.lineTo(tx(p), ty(lo0));
+					ctx.closePath();
+					ctx.fill();
+				}
+			}
+
+			// Find single largest deviation exceeding SD+5° and >= 9° -> draw vertical correction cue
+			let peakP = -1;
+			let peakExcess = 0;
+			for (let p = 2; p <= 98; p++) {
+				const diff = Math.abs(targetCurve[p] - norm.mean[p]);
+				const excess = diff - norm.sd[p];
+				if (excess > peakExcess && diff >= 9) {
+					peakExcess = excess;
+					peakP = p;
+				}
+			}
+			if (peakP >= 0 && peakExcess >= 5) {
+				const curY = ty(targetCurve[peakP]);
+				const refY = ty(norm.mean[peakP]);
+				const px = tx(peakP);
+				const delta = norm.mean[peakP] - targetCurve[peakP];
+				ctx.save();
+				ctx.setLineDash([3, 2]);
+				ctx.strokeStyle = '#C2410C';
+				ctx.lineWidth = 1.5;
+				ctx.beginPath();
+				ctx.moveTo(px, curY);
+				ctx.lineTo(px, refY);
+				ctx.stroke();
+				ctx.setLineDash([]);
+				const dir = delta > 0 ? '▲+' : '▼−';
+				const label = `${dir}${Math.abs(delta).toFixed(0)}°`;
+				ctx.font = '600 10px Pretendard Variable, sans-serif';
+				const tw = ctx.measureText(label).width;
+				const ly = Math.min(pad.top + ph - 10, Math.max(pad.top + 10, (curY + refY) / 2));
+				const lx = Math.min(pad.left + pw - tw / 2 - 6, Math.max(pad.left + tw / 2 + 6, px + 18));
+				ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+				ctx.beginPath();
+				ctx.roundRect(lx - tw / 2 - 3, ly - 7, tw + 6, 14, 3);
+				ctx.fill();
+				ctx.strokeStyle = 'rgba(194, 65, 12, 0.45)';
+				ctx.lineWidth = 0.8;
+				ctx.stroke();
+				ctx.fillStyle = '#C2410C';
+				ctx.textAlign = 'center';
+				ctx.textBaseline = 'middle';
+				ctx.fillText(label, lx, ly);
+				ctx.restore();
+			}
+		}
 
 		// Left & Right averaged curves
 		const drawSide = (arr: number[], count: number, color: string) => {
@@ -582,6 +672,7 @@
 		void result;
 		void currentFrame;
 		void hoverPct;
+		void showDeviation;
 		void stackW;
 		void mtcW;
 		void cycloW;
@@ -668,9 +759,20 @@
 					{stackSubNote}
 				</span>
 			</div>
-			<span class="text-sm-ui tabular-nums" style="color: var(--ink-muted);">
-				평균 주기: 좌 {result.cycleCurves.leftCycleCount}회 · 우 {result.cycleCurves.rightCycleCount}회
-			</span>
+			<div class="flex items-center gap-3">
+				<button
+					type="button"
+					class="btn-ghost text-[12px] py-1 px-2.5"
+					aria-pressed={showDeviation}
+					onclick={() => (showDeviation = !showDeviation)}
+					style={showDeviation ? 'border-color: var(--accent-primary); color: var(--accent-primary); background: var(--accent-soft);' : ''}
+				>
+					정상 교정 영역
+				</button>
+				<span class="text-sm-ui tabular-nums" style="color: var(--ink-muted);">
+					평균 주기: 좌 {result.cycleCurves.leftCycleCount}회 · 우 {result.cycleCurves.rightCycleCount}회
+				</span>
+			</div>
 		</div>
 
 		<!-- Rancho Los Amigos 8-phase aligned header bar -->

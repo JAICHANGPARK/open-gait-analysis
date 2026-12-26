@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ClinicalKinematicsStack from '#lib/components/ClinicalKinematicsStack.svelte';
 	import ClinicalMetricsTable from '#lib/components/ClinicalMetricsTable.svelte';
+	import GaitCorrectionGuide from '#lib/components/GaitCorrectionGuide.svelte';
 	import GaitEventRibbon from '#lib/components/GaitEventRibbon.svelte';
 	import GaitInferencePanel from '#lib/components/GaitInferencePanel.svelte';
 	import GaitStage from '#lib/components/GaitStage.svelte';
@@ -126,6 +127,7 @@
 	let showSkeleton = $state(true);
 	let showTrails = $state(true);
 	let showAngles = $state(true);
+	let showNormalTarget = $state(true);
 	let trailSeconds = $state(1.5);
 
 	// Upload / MediaPipe extraction state
@@ -952,6 +954,7 @@
 			{showSkeleton}
 			{showTrails}
 			{showAngles}
+			{showNormalTarget}
 			{trailSeconds}
 			onTogglePlay={() => (isPlaying = !isPlaying)}
 			onStepFrame={(delta) => {
@@ -966,6 +969,7 @@
 			onToggleSkeleton={() => (showSkeleton = !showSkeleton)}
 			onToggleTrails={() => (showTrails = !showTrails)}
 			onToggleAngles={() => (showAngles = !showAngles)}
+			onToggleNormalTarget={() => (showNormalTarget = !showNormalTarget)}
 			onChangeTrailSeconds={(sec) => (trailSeconds = sec)}
 		/>
 
@@ -1055,6 +1059,9 @@
 
 		<!-- Inverse Gait Disorder Differential Inference Panel -->
 		<GaitInferencePanel result={activeResult} />
+
+		<!-- Quantified Normal Target Trajectory & Correction Guide -->
+		<GaitCorrectionGuide result={activeResult} />
 
 		<!-- Real-time Trajectory Loop + Synchronized Time-Series Waveform -->
 		<div class="grid grid-cols-1 xl:grid-cols-2 gap-4">

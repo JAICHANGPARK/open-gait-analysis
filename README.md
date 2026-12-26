@@ -50,6 +50,13 @@
   - `자동` / `측면` / `정면` / `후면` / `사선` 시점 판별 + MediaPipe 3D `worldLandmarks` 해부학 좌표계 회전 보정
   - `Lite` / `Full` / `Heavy` 모델 선택, 전체 프레임 `IMAGE` 모드 + `numPoses: 3` 해부학적 비율 검증 및 대상자 연속성 추적으로 다중 인물 점프 방지
   - 프레임별 로컬 지면/스케일 보정으로 복도 원근 이동 오차 최소화, 2차 제로-위상 Butterworth 저역통과 필터(`filtfilt`)
+- **역추론 보행 장애 감별 분석 & Baker (2009) GPS 점수**
+  - `presetId`를 참조하지 않고 실측 시공간·운동학 지표만으로 **8개 패턴**(정상, 파킨슨, 편마비, 웅크림/Crouch, 계족, 진통성, 실조성, 노쇠·근감소증성 서행)과 환측 방향, 근거 지표 체크리스트를 블라인드 역추론
+  - **나이 · 성별** 입력 기반 **Bohannon (2011)** 정상 보행 속도 참조 범위, **50세 이상 AWGS 2019 (`< 1.0 m/s`) / EWGSOP2 (`≤ 0.8 m/s`)** 경계 알림, 낙상 위험도 계층화
+- **정상 보행 목표 궤적 오버레이 & 정량적 교정 가이드**
+  - 모션 스테이지(시뮬레이터 · 실제 영상 모두 지원) 위 **녹색 점선 정상 목표 궤적** 및 현재 주기 이상적 위치 연결선(`정상 목표` 토글)
+  - 발·골반 궤적 루프의 **전방 도달(`+cm`) / 발끝 높이(`▲/▼ cm`) 교정 화살표** 및 3관절 운동학 차트의 **`±1SD` 이탈 음영 · 피크 교정 화살표(`▲/▼ °`)**
+  - 현재 보행 → 정상 보행 도달을 위한 **정량적 변화량(Δ) 교정 표** 및 질환 패턴별 재활 포인트
 - **임상 표준 차트 & 데이터 내보내기**
   - 양방향 클릭·드래그 **보행 이벤트 리본**(입각기/유각기, HS/TO) 및 **실시간 시계열 파형**
   - **골반 기준 2D 발끝/발목 궤적 루프**, **공간 이동 고도 프로파일**, **골반 CoM 궤적**
@@ -69,6 +76,7 @@
 | [03. 영상 포즈 검증 · 데이터셋](./docs/03-video-pose-validation-and-datasets.md) | 2D/3D 마커리스 오차 기준, 공개 데이터셋(GAVD, GAIT-IT) | Kidziński (2020), Stenum (2021), Washabaugh (2022), Uhlrich (2023) |
 | [04. 참고 문헌 · v2 로드맵](./docs/04-references-and-clinical-roadmap.md) | 검증 완료 27편 서지 테이블 및 임상 확장 로드맵 | 전체 통합 |
 | [05. 경사 · 계단 오르기 생체역학](./docs/05-incline-and-stair-biomechanics.md) | 오르막 각도 적응, 계단 5단계(`WA/PU/FCn/FCl/FP`), 노징 통과 | Lay (2006), McIntosh (2006), McFadyen & Winter (1988), Riener (2002) |
+| [06. 나이 · 성별 · 신체 조건 & 역추론 모델](./docs/06-age-sex-body-gait-variations.md) | 연령×성별 속도, BMI·근감소증 기준, 8패턴 역추론·GPS | Bohannon (2011), Studenski (2011), DeVita (2000), Hof (1996), Baker (2009) |
 
 ---
 
@@ -87,7 +95,7 @@ bun run dev          # 개발 서버 실행 (http://localhost:5173)
 ### 테스트 · 정적 진단 · 빌드
 
 ```bash
-bun test             # 생체역학 · 다각도 3D · 경사/계단 단위 테스트 (18/18)
+bun test             # 생체역학 · 다각도 3D · 경사/계단 · 역추론 · 목표 궤적 단위 테스트 (25/25)
 bun run check        # svelte-kit sync && svelte-check (0 errors, 0 warnings)
 bun run build        # 프로덕션 빌드
 bun run preview      # 빌드 결과 로컬 미리보기
@@ -113,22 +121,25 @@ gait-lab/
 │   ├── 02-pathological-gait-disorders.md
 │   ├── 03-video-pose-validation-and-datasets.md
 │   ├── 04-references-and-clinical-roadmap.md
-│   └── 05-incline-and-stair-biomechanics.md
+│   ├── 05-incline-and-stair-biomechanics.md
+│   └── 06-age-sex-body-gait-variations.md
 ├── scripts/
 │   └── fetch_gavd_index.ts        # GAVD 공개 데이터셋 URL 필터 스크립트
 ├── src/
 │   ├── lib/
-│   │   ├── components/            # 모션 스테이지, 궤적 루프, 3관절 스택, 지표표 등
+│   │   ├── components/            # 모션 스테이지, 역추론 패널, 교정 가이드, 3관절 스택 등
 │   │   └── gait/                  # 순수 생체역학 엔진 (TS) + 단위 테스트
+│   │       ├── classifier.ts      # 8패턴 블라인드 역추론 · Baker (2009) GPS/GVS
 │   │       ├── filter.ts          # 결측 보간 · 2차 제로-위상 Butterworth
+│   │       ├── guidance.ts        # 정상 보행 목표 궤적 편차(Δ) · 교정 로드맵
 │   │       ├── kinematics.ts      # HS/TO 검출, MTC, SI, 3D 투영, 임상 요약
 │   │       ├── mediapipe.ts       # 브라우저 내 IMAGE 모드 다중 인물 추적
-│   │       ├── normative.ts       # Rancho 8단계 · 계단 5단계 · 정상 참조 곡선
+│   │       ├── normative.ts       # Rancho 8단계 · 계단 5단계 · Bohannon 연령/성별 기준
 │   │       ├── samples.ts         # 번들 임상·다각도 샘플 메타데이터
 │   │       ├── simulator.ts       # 6대 패턴 × 3종 지형 × 분절 길이 시뮬레이터
 │   │       ├── terrain.ts         # 경사·계단 기하학 순수 함수
 │   │       ├── viewpoint.ts       # 3D 해부학 삼각좌표계 & 시점 판별
-│   │       └── gait.test.ts       # 18개 생체역학 검증 테스트
+│   │       └── gait.test.ts       # 25개 생체역학 검증 테스트
 │   └── routes/
 │       └── +page.svelte           # GaitLab 메인 워크벤치
 └── static/

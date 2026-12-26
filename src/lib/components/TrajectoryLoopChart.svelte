@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { buildGaitCorrectionPlan } from '#lib/gait/guidance';
 	import { CLINICAL_NORMS, NORMATIVE_ANKLE_LOOP, NORMATIVE_FOOT_LOOP } from '#lib/gait/normative';
 	import { STAIR_NOSING_OFFSET, getTerrainSurfacePctH } from '#lib/gait/terrain';
 	import type { GaitAnalysisResult, Point2D } from '#lib/gait/types';
@@ -34,6 +35,7 @@
 	});
 
 	const cmScale = $derived(result.heightCm / 100);
+	const gap = $derived(buildGaitCorrectionPlan(result).trajectoryGap);
 
 	function getRelPoint(frameIdx: number, side: 'left' | 'right'): Point2D {
 		const f = result.frames[frameIdx];
@@ -191,12 +193,12 @@
 				ctx.fillRect(pad.left, ty(mtcHi), pw, Math.max(2, ty(mtcLo) - ty(mtcHi)));
 			}
 
-			// Normative dashed reference loop (level ground only)
+			// Normative dashed reference loop (level ground only) — crisp emerald target trajectory
 			if (normLoop.length > 0) {
 				ctx.save();
-				ctx.setLineDash([5, 5]);
-				ctx.strokeStyle = 'rgba(100, 116, 139, 0.72)';
-				ctx.lineWidth = 1.8;
+				ctx.setLineDash([5, 4]);
+				ctx.strokeStyle = 'rgba(5, 150, 105, 0.85)';
+				ctx.lineWidth = 2.0;
 				ctx.beginPath();
 				normLoop.forEach((p, i) => {
 					if (i === 0) ctx.moveTo(tx(p.x), ty(p.y));
@@ -205,6 +207,64 @@
 				ctx.closePath();
 				ctx.stroke();
 				ctx.restore();
+			}
+
+			// Directional correction arrows pointing from actual trajectory toward Normal Target Loop
+			if (trackPoint === 'toe' && isLevel) {
+				const drawCorrArrow = (from: Point2D, to: Point2D, label: string) => {
+					const x0 = tx(from.x);
+					const y0 = ty(from.y);
+					const x1 = tx(to.x);
+					const y1 = ty(to.y);
+					const dist = Math.hypot(x1 - x0, y1 - y0);
+					if (dist < 14) return;
+					const ang = Math.atan2(y1 - y0, x1 - x0);
+					ctx.save();
+					ctx.strokeStyle = '#0F766E';
+					ctx.lineWidth = 1.6;
+					ctx.beginPath();
+					ctx.moveTo(x0, y0);
+					ctx.lineTo(x1, y1);
+					ctx.stroke();
+					ctx.fillStyle = '#0F766E';
+					ctx.beginPath();
+					ctx.moveTo(x1, y1);
+					ctx.lineTo(x1 - Math.cos(ang - 0.45) * 7, y1 - Math.sin(ang - 0.45) * 7);
+					ctx.lineTo(x1 - Math.cos(ang + 0.45) * 7, y1 - Math.sin(ang + 0.45) * 7);
+					ctx.closePath();
+					ctx.fill();
+					const mx = (x0 + x1) / 2;
+					const my = (y0 + y1) / 2 - 10;
+					ctx.font = '600 10.5px Pretendard Variable, sans-serif';
+					const tw = ctx.measureText(label).width;
+					ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+					ctx.beginPath();
+					ctx.roundRect(mx - tw / 2 - 4, my - 7.5, tw + 8, 15, 4);
+					ctx.fill();
+					ctx.strokeStyle = 'rgba(15, 118, 110, 0.4)';
+					ctx.lineWidth = 1;
+					ctx.stroke();
+					ctx.fillStyle = '#0F766E';
+					ctx.textAlign = 'center';
+					ctx.textBaseline = 'middle';
+					ctx.fillText(label, mx, my);
+					ctx.restore();
+				};
+
+				if (gap.actualHsPt && Math.abs(gap.frontReachDiffCm) >= 6) {
+					drawCorrArrow(
+						gap.actualHsPt,
+						gap.normHsPt,
+						`${gap.frontReachDiffCm < 0 ? '+' : ''}${(-gap.frontReachDiffCm).toFixed(0)}cm`
+					);
+				}
+				if (gap.actualMswPt && Math.abs(gap.midSwingHeightDiffCm) >= 0.8) {
+					drawCorrArrow(
+						gap.actualMswPt,
+						gap.normMswPt,
+						`${gap.midSwingHeightDiffCm < 0 ? '▲+' : '▼−'}${Math.abs(gap.midSwingHeightDiffCm).toFixed(1)}cm`
+					);
+				}
 			}
 
 			const drawFootTrail = (side: 'left' | 'right', rgb: string) => {
@@ -276,8 +336,8 @@
 			ctx.fillText(
 				isLevel
 					? trackPoint === 'toe'
-						? '점선: 정상 발끝 참조 · 녹색 띠: MTC'
-						: '점선: 정상 발목 참조'
+						? '녹색 점선: 정상 목표 궤적 · 화살표: 교정 방향'
+						: '녹색 점선: 정상 발목 목표 궤적'
 					: '지형 표면 대비 수직 여유고 (cm)',
 				cw - pad.right,
 				pad.top - 15

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getRanchoPhase, getStairPhase } from '#lib/gait/normative';
+	import { NORMATIVE_FOOT_LOOP, getRanchoPhase, getStairPhase } from '#lib/gait/normative';
 	import {
 		STAIR_NOSING_OFFSET,
 		getEffectiveSlopeDeg,
@@ -16,6 +16,7 @@
 		showSkeleton: boolean;
 		showTrails: boolean;
 		showAngles: boolean;
+		showNormalTarget?: boolean;
 		trailSeconds: number;
 		onTogglePlay: () => void;
 		onStepFrame: (delta: number) => void;
@@ -24,6 +25,7 @@
 		onToggleSkeleton: () => void;
 		onToggleTrails: () => void;
 		onToggleAngles: () => void;
+		onToggleNormalTarget?: () => void;
 		onChangeTrailSeconds: (sec: number) => void;
 	}
 
@@ -36,6 +38,7 @@
 		showSkeleton,
 		showTrails,
 		showAngles,
+		showNormalTarget = true,
 		trailSeconds,
 		onTogglePlay,
 		onStepFrame,
@@ -44,6 +47,7 @@
 		onToggleSkeleton,
 		onToggleTrails,
 		onToggleAngles,
+		onToggleNormalTarget,
 		onChangeTrailSeconds
 	}: Props = $props();
 
@@ -833,6 +837,71 @@
 			drawNode(pelvis, 5, '#10B981');
 		}
 
+		// Target Normal Gait Foot Trajectory Loop overlay (emerald dashed)
+		if (showNormalTarget && tType === 'level' && Number.isFinite(pelvis.x) && Number.isFinite(pelvis.y)) {
+			const midAnkPx = { x: (leftAnkle.x + rightAnkle.x) / 2, y: (leftAnkle.y + rightAnkle.y) / 2 };
+			const videoLocalH = Math.hypot(midAnkPx.x - midSh.x, midAnkPx.y - midSh.y) / 0.75;
+			const scalePxY = isSim
+				? result.bodyScale * rect.h
+				: Number.isFinite(videoLocalH) && videoLocalH > 60
+					? videoLocalH
+					: result.bodyScale * rect.h;
+			const scalePxX = isSim ? result.bodyScale * unit : scalePxY;
+			const baseFloorY = isSim
+				? groundPxY
+				: Math.max(leftHeel.y, rightHeel.y, leftToe.y, rightToe.y);
+			const dir = isSim ? 1 : result.walkingDir;
+
+			const toTargetPx = (pt: { x: number; y: number }) => ({
+				x: pelvis.x + ((pt.x * dir) / 100) * scalePxX,
+				y: baseFloorY - (pt.y / 100) * scalePxY
+			});
+
+			ctx.save();
+			ctx.setLineDash([5, 4]);
+			ctx.strokeStyle = 'rgba(52, 211, 153, 0.72)';
+			ctx.lineWidth = 1.9;
+			ctx.beginPath();
+			NORMATIVE_FOOT_LOOP.forEach((p, idx) => {
+				const q = toTargetPx(p);
+				if (idx === 0) ctx.moveTo(q.x, q.y);
+				else ctx.lineTo(q.x, q.y);
+			});
+			ctx.closePath();
+			ctx.stroke();
+			ctx.setLineDash([]);
+
+			// Phase-matched ideal target ring + dotted correction cue vector
+			const focusPct =
+				activeFrame.rightCyclePct !== null
+					? activeFrame.rightCyclePct
+					: activeFrame.leftCyclePct;
+			const actualToe = activeFrame.rightCyclePct !== null ? rightToe : leftToe;
+			if (focusPct !== null && Number.isFinite(actualToe.x) && Number.isFinite(actualToe.y)) {
+				const pIdx = Math.round(Math.min(100, Math.max(0, focusPct)));
+				const idealPt = toTargetPx(NORMATIVE_FOOT_LOOP[pIdx]);
+				const gapPx = Math.hypot(idealPt.x - actualToe.x, idealPt.y - actualToe.y);
+				if (gapPx > 14 && gapPx < 220) {
+					ctx.setLineDash([3, 3]);
+					ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
+					ctx.lineWidth = 1.4;
+					ctx.beginPath();
+					ctx.moveTo(actualToe.x, actualToe.y);
+					ctx.lineTo(idealPt.x, idealPt.y);
+					ctx.stroke();
+					ctx.setLineDash([]);
+				}
+				ctx.beginPath();
+				ctx.arc(idealPt.x, idealPt.y, 4.5, 0, Math.PI * 2);
+				ctx.fillStyle = 'rgba(15, 20, 25, 0.7)';
+				ctx.fill();
+				ctx.strokeStyle = '#34D399';
+				ctx.lineWidth = 1.8;
+				ctx.stroke();
+			}
+			ctx.restore();
+		}
+
 		// On-body angle arcs for all key joints (with collision-free label placement)
 		if (showAngles) {
 			const ang = activeFrame.angles;
@@ -882,6 +951,7 @@
 		void showSkeleton;
 		void showTrails;
 		void showAngles;
+		void showNormalTarget;
 		void trailSeconds;
 		void containerWidth;
 		void containerHeight;
@@ -922,6 +992,12 @@
 					<span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--color-com);"></span>
 					골반 (CoM)
 				</span>
+				{#if showNormalTarget && terrainType === 'level'}
+					<span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+						<span class="inline-block w-3 h-0 border-t-2 border-dashed" style="border-color: #10B981;"></span>
+						정상 목표
+					</span>
+				{/if}
 			</div>
 		</div>
 
@@ -936,6 +1012,16 @@
 				<button type="button" class="seg-option" aria-pressed={showAngles} onclick={onToggleAngles}>
 					관절 각도
 				</button>
+				{#if onToggleNormalTarget && terrainType === 'level'}
+					<button
+						type="button"
+						class="seg-option"
+						aria-pressed={showNormalTarget}
+						onclick={onToggleNormalTarget}
+					>
+						정상 목표
+					</button>
+				{/if}
 			</div>
 
 			{#if showTrails}
