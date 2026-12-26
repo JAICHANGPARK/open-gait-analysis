@@ -195,7 +195,17 @@
       "colMet": "Statut",
       "metYes": "Atteint",
       "metNo": "Non atteint",
-      "disclaimer": "Cette inférence inverse est une référence de dépistage cinématique et ne remplace ni un diagnostic clinique ni des dispositifs médicaux agréés MFDS/FDA. Consultez un neurologue, un médecin MPR ou un orthopédiste pour une évaluation formelle."
+      "disclaimer": "Cette inférence inverse est une référence de dépistage cinématique et ne remplace ni un diagnostic clinique ni des dispositifs médicaux agréés MFDS/FDA. Consultez un neurologue, un médecin MPR ou un orthopédiste pour une évaluation formelle.",
+      "copySoapBtn": "Copy SOAP",
+      "copiedSoap": "Copied",
+      "tierHousehold": "Household",
+      "tierLimited": "Limited Comm.",
+      "tierCommunity": "Community",
+      "tierFull": "Full Comm.",
+      "mapHeading": "MAP 6-Joint Deviation (Baker 2009 · GVS)",
+      "mapHip": "Hip",
+      "mapKnee": "Knee",
+      "mapAnkle": "Ankle"
     },
     "correction": {
       "sectionAria": "Trajectoire cible normale et guide de correction",
@@ -349,7 +359,21 @@
       "frontalHeading": "Paramètres du Plan Frontal",
       "frontalObliq": "Amplitude obliquité pelvienne",
       "frontalSway": "Oscillation latérale tronc",
-      "frontalStepWidth": "Largeur moyenne de pas"
+      "frontalStepWidth": "Largeur moyenne de pas",
+      "nonSagittalNotice": "Non-sagittal video: frontal metrics (obliquity, sway, step width) are reliable; verify sagittal angles/MTC against a pure side-view clip.",
+      "milestoneHeading": "PT Phase-Specific Joint Milestones (Perry & Burnfield 2010)",
+      "milestoneWindow": "Phase",
+      "msIcKnee": "IC Knee Flexion",
+      "msStanceMinKnee": "Stance Min Knee",
+      "msSwingPeakKnee": "Swing Peak Knee",
+      "msTstMinHip": "TSt Max Hip Ext.",
+      "msSwingAnkleDorsi": "Swing Ankle Dorsi.",
+      "msPushoffAnkle": "PSw Push-off Ankle",
+      "mcidHeading": "Pre/Post MCID Comparison",
+      "mcidSaveBtn": "Save Baseline",
+      "mcidClearBtn": "Clear",
+      "mcidDeltaLabel": "vs Baseline",
+      "mcidBadge": "MCID"
     },
     "findings": {
       "sectionAria": "Résumé des observations cliniques",

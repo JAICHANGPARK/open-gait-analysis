@@ -5,7 +5,15 @@ import {
 	getCyclogramLivePoint,
 	getLoopLivePoint
 } from './chartBounds';
+import {
+	captureBaselineSnapshot,
+	classifyAmbulationTier,
+	compareWithBaseline,
+	extractClinicalMilestones,
+	formatClinicalSoapNote
+} from './clinicalReport';
 import { inferGaitDisorders } from './classifier';
+import { buildTriads } from './viewpoint';
 import { butterworthLowPassZeroPhase, interpolateLowVisibility } from './filter';
 import { buildGaitCorrectionPlan } from './guidance';
 import { analyzeGaitFrames } from './kinematics';
@@ -968,15 +976,15 @@ describe('RTMW3D-L WebGPU/WASM engine and model store', () => {
 		setPt(12, 164, 196, 0);
 		// Corrupt occluded left ankle teleported ABOVE pelvis + extreme Z overflow
 		setPt(15, 122, 110, -2.5);
-		// Valid right ankle below pelvis with extreme Z spike clamped to +/-0.85 m
+		// Valid right ankle below pelvis with extreme Z spike clamped hierarchically to +/-0.52 m from knee
 		setPt(16, 166, 340, 2.2);
 
 		const out = mapRtmw3dOutputToPose(pts, scs, { cx: 320, cy: 240, cropW: 288, cropH: 384 }, 640, 480, 170);
 		expect(out.keypoints.leftAnkle.visibility).toBe(0);
 		expect(out.worldKeypoints.leftAnkle.visibility).toBe(0);
-		expect(out.worldKeypoints.leftAnkle.z).toBeCloseTo(-0.85, 5);
+		expect(out.worldKeypoints.leftAnkle.z).toBeCloseTo(-0.52, 5);
 		expect(out.keypoints.rightAnkle.visibility).toBeGreaterThan(0.5);
-		expect(out.worldKeypoints.rightAnkle.z).toBeCloseTo(0.85, 5);
+		expect(out.worldKeypoints.rightAnkle.z).toBeCloseTo(0.52, 5);
 	});
 });
 
@@ -1159,5 +1167,90 @@ describe('safe chart axis bounds and averaged-loop live markers', () => {
 		expect(lp.onCycle).toBe(true);
 		expect(lp.x).toBeLessThan(120);
 		expect(lp.y).toBeLessThan(60);
+	});
+});
+
+describe('audited 3D coordinate fixes and MD/PT clinical report', () => {
+	test('buildTriads resists occluded 0.94m foot Z spikes without flipping rear-view forward axis', () => {
+		const mkRearFrame = (heelZ: number): PoseKeypoints3D => ({
+			nose: { x: 0, y: -0.6, z: 0, visibility: 0.2 },
+			leftShoulder: { x: -0.18, y: -0.45, z: 0, visibility: 0.95 },
+			rightShoulder: { x: 0.18, y: -0.45, z: 0, visibility: 0.95 },
+			leftElbow: { x: -0.22, y: -0.2, z: 0, visibility: 0.9 },
+			rightElbow: { x: 0.22, y: -0.2, z: 0, visibility: 0.9 },
+			leftWrist: { x: -0.24, y: 0.05, z: 0, visibility: 0.9 },
+			rightWrist: { x: 0.24, y: 0.05, z: 0, visibility: 0.9 },
+			leftHip: { x: -0.12, y: 0, z: 0, visibility: 0.98 },
+			rightHip: { x: 0.12, y: 0, z: 0, visibility: 0.98 },
+			leftKnee: { x: -0.12, y: 0.42, z: 0.05, visibility: 0.95 },
+			rightKnee: { x: 0.12, y: 0.42, z: 0.05, visibility: 0.95 },
+			leftAnkle: { x: -0.12, y: 0.84, z: -0.34, visibility: 0.9 },
+			rightAnkle: { x: 0.12, y: 0.84, z: 0.03, visibility: 0.95 },
+			leftHeel: { x: -0.12, y: 0.9, z: heelZ, visibility: 0.9 },
+			rightHeel: { x: 0.12, y: 0.9, z: 0.03, visibility: 0.95 },
+			leftFootIndex: { x: -0.12, y: 0.9, z: -0.33, visibility: 0.9 },
+			rightFootIndex: { x: 0.12, y: 0.9, z: 0.05, visibility: 0.95 }
+		});
+		const frames = Array.from({ length: 12 }, () => mkRearFrame(0.604));
+		const triads = buildTriads(frames, 15);
+		expect(triads[6].forward.z).toBeGreaterThan(0.95);
+		expect(triads[6].right.x).toBeGreaterThan(0.95);
+	});
+
+	test('mapRtmw3dOutputToPose enforces anatomical ankle-to-heel/toe depth bounds', () => {
+		const pts = new Float32Array(133 * 3);
+		const scs = new Float32Array(133).fill(0.85);
+		const setPt = (i: number, x: number, y: number, z: number) => {
+			pts[i * 3] = x;
+			pts[i * 3 + 1] = y;
+			pts[i * 3 + 2] = z;
+		};
+		setPt(5, 116, 100, 0);
+		setPt(6, 172, 100, 0);
+		setPt(11, 124, 196, 0);
+		setPt(12, 164, 196, 0);
+		setPt(13, 124, 260, 0.05);
+		setPt(14, 164, 260, 0.05);
+		setPt(15, 124, 325, -0.30);
+		setPt(16, 164, 325, 0.03);
+		setPt(19, 124, 336, 0.60); // 0.90m phantom heel behind occluded ankle
+		setPt(17, 124, 336, -0.95); // 0.65m phantom toe
+		setPt(18, 124, 336, -0.95);
+		setPt(20, 164, 336, 0.14);
+		setPt(21, 164, 336, 0.14);
+		setPt(22, 164, 336, 0.02);
+
+		const out = mapRtmw3dOutputToPose(pts, scs, { cx: 320, cy: 240, cropW: 288, cropH: 384 }, 640, 480, 170);
+		const w = out.worldKeypoints;
+		expect(Math.abs(w.leftHeel.z - w.leftAnkle.z)).toBeLessThanOrEqual(0.161);
+		expect(Math.abs(w.leftFootIndex.z - w.leftAnkle.z)).toBeLessThanOrEqual(0.261);
+		expect(w.leftHeel.visibility).toBeLessThanOrEqual(0.15);
+	});
+
+	test('clinicalReport computes Perry tiers, milestones, MCID deltas, and SOAP note cleanly', () => {
+		expect(classifyAmbulationTier(0.32).id).toBe('household');
+		expect(classifyAmbulationTier(0.65).id).toBe('limited_community');
+		expect(classifyAmbulationTier(1.05).id).toBe('community');
+		expect(classifyAmbulationTier(1.32).id).toBe('full_community');
+
+		const pk = generateSimulatedGait('parkinson', { heightCm: 170, demographics: { ageYears: 70, sex: 'male' } });
+		const norm = generateSimulatedGait('normal', { heightCm: 170, demographics: { ageYears: 70, sex: 'male' } });
+
+		const ms = extractClinicalMilestones(norm);
+		expect(ms.length).toBe(6);
+		expect(ms.find((r) => r.id === 'swingPeakKnee')?.leftDeg).toBeGreaterThan(52);
+
+		const base = captureBaselineSnapshot(pk, 'Pre-PT');
+		const delta = compareWithBaseline(norm, base);
+		expect(delta.speed.mcidMet).toBe(true);
+		expect(delta.speed.improved).toBe(true);
+		expect(delta.gps.mcidMet).toBe(true);
+		expect(delta.gps.improved).toBe(true);
+
+		const note = formatClinicalSoapNote(norm, 'ko', base);
+		expect(note).toContain('[Objective - Spatiotemporal]');
+		expect(note).toContain('[Objective - GPS & MAP (Baker 2009)]');
+		expect(note).toContain('[Pre/Post MCID Comparison vs "Pre-PT"]');
+		expect(note).toContain('[MCID]');
 	});
 });

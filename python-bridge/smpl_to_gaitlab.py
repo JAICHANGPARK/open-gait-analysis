@@ -84,10 +84,15 @@ def _to_gaitlab_vec(
     pelvis: tuple[float, float, float],
     y_up: bool,
 ) -> dict[str, float]:
-    """Convert a world joint to pelvis-centered GaitLab coordinates (+X right, +Y down, +Z away)."""
+    """Convert a world joint to pelvis-centered GaitLab coordinates (+X right, +Y down, +Z away).
+
+    When y_up=True (right-handed SMPL/GVHMR Y-up world), apply a proper right-handed
+    180-degree rotation around the X axis (Rx(180), det=+1): (dx, -dy, -dz) so chirality
+    is preserved instead of mirroring the skeleton.
+    """
     dx = p[0] - pelvis[0]
     dy = -(p[1] - pelvis[1]) if y_up else (p[1] - pelvis[1])
-    dz = p[2] - pelvis[2]
+    dz = -(p[2] - pelvis[2]) if y_up else (p[2] - pelvis[2])
     return {"x": round(dx, 5), "y": round(dy, 5), "z": round(dz, 5), "visibility": 0.99}
 
 
@@ -220,7 +225,11 @@ def convert_smpl_joints_to_gaitlab(
             use_cam_y_up = y_up
         else:
             named_cam = {
-                name: (pt[0] - mean_px, pt[1] - mean_py, pt[2] - mean_pz + fallback_z)
+                name: (
+                    pt[0] - mean_px,
+                    pt[1] - mean_py,
+                    (-(pt[2] - mean_pz) if y_up else (pt[2] - mean_pz)) + fallback_z,
+                )
                 for name, pt in named_world.items()
             }
             use_cam_y_up = y_up

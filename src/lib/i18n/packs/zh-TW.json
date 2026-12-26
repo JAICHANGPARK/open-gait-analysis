@@ -195,7 +195,17 @@
       "colMet": "狀態",
       "metYes": "符合",
       "metNo": "未符合",
-      "disclaimer": "本逆向推論僅作為運動學篩檢參考，不可取代臨床診斷或經 MFDS/FDA 核准之醫療器材。請諮詢神經內科、復健醫學科或骨科醫師進行正式評估。"
+      "disclaimer": "本逆向推論僅作為運動學篩檢參考，不可取代臨床診斷或經 MFDS/FDA 核准之醫療器材。請諮詢神經內科、復健醫學科或骨科醫師進行正式評估。",
+      "copySoapBtn": "複製SOAP",
+      "copiedSoap": "已複製",
+      "tierHousehold": "室內步行",
+      "tierLimited": "受限社區",
+      "tierCommunity": "社區步行",
+      "tierFull": "完全社區",
+      "mapHeading": "6關節偏差譜 MAP · GVS (Baker 2009)",
+      "mapHip": "髖關節",
+      "mapKnee": "膝關節",
+      "mapAnkle": "踝關節"
     },
     "correction": {
       "sectionAria": "正常目標軌跡與矯正指南",
@@ -349,7 +359,21 @@
       "frontalHeading": "冠狀面指標",
       "frontalObliq": "骨盆傾斜範圍",
       "frontalSway": "軀幹橫向晃動",
-      "frontalStepWidth": "平均步寬"
+      "frontalStepWidth": "平均步寬",
+      "nonSagittalNotice": "非側面影片: 冠狀面指標較可靠; 矢狀面角度與MTC請結合純側面影片複核。",
+      "milestoneHeading": "物理治療分期關鍵關節指標 (Perry & Burnfield 2010)",
+      "milestoneWindow": "時相",
+      "msIcKnee": "IC 膝屈曲",
+      "msStanceMinKnee": "支撐期最小膝屈曲",
+      "msSwingPeakKnee": "擺盪期最大膝屈曲",
+      "msTstMinHip": "TSt 最大髖伸展",
+      "msSwingAnkleDorsi": "擺盪期踝背屈",
+      "msPushoffAnkle": "PSw 踝蹠屈蹬離",
+      "mcidHeading": "介入前後 MCID 對比",
+      "mcidSaveBtn": "儲存基準",
+      "mcidClearBtn": "清除",
+      "mcidDeltaLabel": "較基準",
+      "mcidBadge": "MCID"
     },
     "findings": {
       "sectionAria": "臨床觀察摘要",

@@ -195,7 +195,17 @@
       "colMet": "Status",
       "metYes": "Atendido",
       "metNo": "Não atendido",
-      "disclaimer": "Esta inferência inversa é uma referência de triagem cinemática e não substitui diagnóstico clínico nem dispositivos médicos liberados por agências regulatórias (MFDS/FDA). Consulte neurologia, fisiatria ou ortopedia para avaliação formal."
+      "disclaimer": "Esta inferência inversa é uma referência de triagem cinemática e não substitui diagnóstico clínico nem dispositivos médicos liberados por agências regulatórias (MFDS/FDA). Consulte neurologia, fisiatria ou ortopedia para avaliação formal.",
+      "copySoapBtn": "Copy SOAP",
+      "copiedSoap": "Copied",
+      "tierHousehold": "Household",
+      "tierLimited": "Limited Comm.",
+      "tierCommunity": "Community",
+      "tierFull": "Full Comm.",
+      "mapHeading": "MAP 6-Joint Deviation (Baker 2009 · GVS)",
+      "mapHip": "Hip",
+      "mapKnee": "Knee",
+      "mapAnkle": "Ankle"
     },
     "correction": {
       "sectionAria": "Trajetória alvo normal e guia de correção",
@@ -349,7 +359,21 @@
       "frontalHeading": "Métricas no Plano Frontal",
       "frontalObliq": "Amplitude de obliquidade pélvica",
       "frontalSway": "Oscilação lateral do tronco",
-      "frontalStepWidth": "Largura média do passo"
+      "frontalStepWidth": "Largura média do passo",
+      "nonSagittalNotice": "Non-sagittal video: frontal metrics (obliquity, sway, step width) are reliable; verify sagittal angles/MTC against a pure side-view clip.",
+      "milestoneHeading": "PT Phase-Specific Joint Milestones (Perry & Burnfield 2010)",
+      "milestoneWindow": "Phase",
+      "msIcKnee": "IC Knee Flexion",
+      "msStanceMinKnee": "Stance Min Knee",
+      "msSwingPeakKnee": "Swing Peak Knee",
+      "msTstMinHip": "TSt Max Hip Ext.",
+      "msSwingAnkleDorsi": "Swing Ankle Dorsi.",
+      "msPushoffAnkle": "PSw Push-off Ankle",
+      "mcidHeading": "Pre/Post MCID Comparison",
+      "mcidSaveBtn": "Save Baseline",
+      "mcidClearBtn": "Clear",
+      "mcidDeltaLabel": "vs Baseline",
+      "mcidBadge": "MCID"
     },
     "findings": {
       "sectionAria": "Resumo das observações clínicas",

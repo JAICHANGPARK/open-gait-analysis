@@ -200,6 +200,16 @@ export interface Messages {
 		metYes: string;
 		metNo: string;
 		disclaimer: string;
+		copySoapBtn: string;
+		copiedSoap: string;
+		tierHousehold: string;
+		tierLimited: string;
+		tierCommunity: string;
+		tierFull: string;
+		mapHeading: string;
+		mapHip: string;
+		mapKnee: string;
+		mapAnkle: string;
 	};
 	correction: {
 		sectionAria: string;
@@ -354,6 +364,20 @@ export interface Messages {
 		frontalObliq: string;
 		frontalSway: string;
 		frontalStepWidth: string;
+		nonSagittalNotice: string;
+		milestoneHeading: string;
+		milestoneWindow: string;
+		msIcKnee: string;
+		msStanceMinKnee: string;
+		msSwingPeakKnee: string;
+		msTstMinHip: string;
+		msSwingAnkleDorsi: string;
+		msPushoffAnkle: string;
+		mcidHeading: string;
+		mcidSaveBtn: string;
+		mcidClearBtn: string;
+		mcidDeltaLabel: string;
+		mcidBadge: string;
 	};
 	findings: {
 		sectionAria: string;

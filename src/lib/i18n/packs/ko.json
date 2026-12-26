@@ -195,7 +195,17 @@
       "colMet": "충족 여부",
       "metYes": "일치",
       "metNo": "미충족",
-      "disclaimer": "본 역추론 결과는 운동학적 지표 기반의 패턴 선별(Screening) 참고치이며, 의학적 확진이나 식약처(MFDS)/FDA 인허가 진단을 대체하지 않습니다. 정확한 질환 감별은 신경과·재활의학과·정형외과 전문의 진료가 필요합니다."
+      "disclaimer": "본 역추론 결과는 운동학적 지표 기반의 패턴 선별(Screening) 참고치이며, 의학적 확진이나 식약처(MFDS)/FDA 인허가 진단을 대체하지 않습니다. 정확한 질환 감별은 신경과·재활의학과·정형외과 전문의 진료가 필요합니다.",
+      "copySoapBtn": "SOAP 복사",
+      "copiedSoap": "복사됨",
+      "tierHousehold": "실내 보행",
+      "tierLimited": "제한적 지역사회",
+      "tierCommunity": "지역사회 보행",
+      "tierFull": "완전 지역사회",
+      "mapHeading": "관절별 변위 프로파일 MAP · 6관절 GVS (Baker 2009)",
+      "mapHip": "고관절",
+      "mapKnee": "무릎",
+      "mapAnkle": "발목"
     },
     "correction": {
       "sectionAria": "정상 보행 목표 궤적 및 교정 가이드",
@@ -349,7 +359,21 @@
       "frontalHeading": "관상면(Frontal) 지표",
       "frontalObliq": "골반 기울기 범위",
       "frontalSway": "상체 좌우 흔들림",
-      "frontalStepWidth": "평균 보간 폭"
+      "frontalStepWidth": "평균 보간 폭",
+      "nonSagittalNotice": "비측면 영상: 관상면 지표(골반 기울기·흔들림·보간 폭)가 우선 신뢰되며, 시상면 각도·MTC는 순수 측면 영상과 교차 확인하세요.",
+      "milestoneHeading": "물리치료 구간별 핵심 관절 지표 (Perry & Burnfield 2010)",
+      "milestoneWindow": "구간",
+      "msIcKnee": "초기접지(IC) 무릎 굴곡",
+      "msStanceMinKnee": "입각기 최소 무릎 굴곡",
+      "msSwingPeakKnee": "유각기 최대 무릎 굴곡",
+      "msTstMinHip": "말기입각(TSt) 고관절 신전",
+      "msSwingAnkleDorsi": "유각기 발목 배측굴곡",
+      "msPushoffAnkle": "전유각(PSw) 발목 추진",
+      "mcidHeading": "치료 전·후 MCID 비교",
+      "mcidSaveBtn": "기준선 저장",
+      "mcidClearBtn": "해제",
+      "mcidDeltaLabel": "기준선 대비",
+      "mcidBadge": "MCID"
     },
     "findings": {
       "sectionAria": "임상 관찰 요약",

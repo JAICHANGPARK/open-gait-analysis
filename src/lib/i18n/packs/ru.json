@@ -195,7 +195,17 @@
       "colMet": "Статус",
       "metYes": "Выполнено",
       "metNo": "Не выполнено",
-      "disclaimer": "Данный обратный вывод является кинематическим скрининговым ориентиром и не заменяет клинический диагноз или сертифицированные мед. приборы (MFDS/FDA). Для официального обследования обратитесь к неврологу, врачу ЛФК/физиатру или ортопеду."
+      "disclaimer": "Данный обратный вывод является кинематическим скрининговым ориентиром и не заменяет клинический диагноз или сертифицированные мед. приборы (MFDS/FDA). Для официального обследования обратитесь к неврологу, врачу ЛФК/физиатру или ортопеду.",
+      "copySoapBtn": "Copy SOAP",
+      "copiedSoap": "Copied",
+      "tierHousehold": "Household",
+      "tierLimited": "Limited Comm.",
+      "tierCommunity": "Community",
+      "tierFull": "Full Comm.",
+      "mapHeading": "MAP 6-Joint Deviation (Baker 2009 · GVS)",
+      "mapHip": "Hip",
+      "mapKnee": "Knee",
+      "mapAnkle": "Ankle"
     },
     "correction": {
       "sectionAria": "Нормальная целевая траектория и гид коррекции",
@@ -349,7 +359,21 @@
       "frontalHeading": "Показатели фронтальной плоскости",
       "frontalObliq": "Амплитуда перекоса таза",
       "frontalSway": "Боковое покачивание туловища",
-      "frontalStepWidth": "Средняя ширина шага"
+      "frontalStepWidth": "Средняя ширина шага",
+      "nonSagittalNotice": "Non-sagittal video: frontal metrics (obliquity, sway, step width) are reliable; verify sagittal angles/MTC against a pure side-view clip.",
+      "milestoneHeading": "PT Phase-Specific Joint Milestones (Perry & Burnfield 2010)",
+      "milestoneWindow": "Phase",
+      "msIcKnee": "IC Knee Flexion",
+      "msStanceMinKnee": "Stance Min Knee",
+      "msSwingPeakKnee": "Swing Peak Knee",
+      "msTstMinHip": "TSt Max Hip Ext.",
+      "msSwingAnkleDorsi": "Swing Ankle Dorsi.",
+      "msPushoffAnkle": "PSw Push-off Ankle",
+      "mcidHeading": "Pre/Post MCID Comparison",
+      "mcidSaveBtn": "Save Baseline",
+      "mcidClearBtn": "Clear",
+      "mcidDeltaLabel": "vs Baseline",
+      "mcidBadge": "MCID"
     },
     "findings": {
       "sectionAria": "Сводка клинических наблюдений",

@@ -98,6 +98,8 @@ export function buildTriads(worldFrames: PoseKeypoints3D[], fps: number): Anatom
 	const rawFx: number[] = [];
 	const rawFz: number[] = [];
 
+	let prevRight: Vec3 = { x: 1, y: 0, z: 0 };
+
 	for (const kp of worldFrames) {
 		const hipVec = sub(kp.rightHip, kp.leftHip);
 		const shVec = sub(kp.rightShoulder, kp.leftShoulder);
@@ -106,18 +108,13 @@ export function buildTriads(worldFrames: PoseKeypoints3D[], fps: number): Anatom
 			y: 0, // horizontalize against gravity axis
 			z: hipVec.z * 0.65 + shVec.z * 0.35
 		};
-		const eRight = norm(rawRight);
-		// MediaPipe world coordinates: +X image right, +Y down, +Z away from camera
-		// eForward = cross(eRight, eDown) = (-eRight.z, 0, eRight.x)
-		let eFwd = cross(eRight, V_DOWN);
-
-		// Sanity cross-check against foot orientation (heel -> toe) only when nearly orthogonal
-		const footL = sub(kp.leftFootIndex, kp.leftHeel);
-		const footR = sub(kp.rightFootIndex, kp.rightHeel);
-		const avgFootH: Vec3 = { x: (footL.x + footR.x) / 2, y: 0, z: (footL.z + footR.z) / 2 };
-		if (Math.hypot(avgFootH.x, avgFootH.z) > 0.05 && dot(eFwd, norm(avgFootH)) < -0.55) {
-			eFwd = { x: -eFwd.x, y: 0, z: -eFwd.z };
-		}
+		// Guard collapsed horizontal torso width by holding previous valid anatomical axis
+		const eRight = Math.hypot(rawRight.x, rawRight.z) >= 0.04 ? norm(rawRight) : prevRight;
+		prevRight = eRight;
+		// Right-handed camera space (+X right, +Y down, +Z away):
+		// eRight = rightHip - leftHip uniquely determines forward = cross(eRight, eDown)
+		// without single-frame foot-occlusion 180-degree flips.
+		const eFwd = cross(eRight, V_DOWN);
 
 		rawFx.push(eFwd.x);
 		rawFz.push(eFwd.z);
@@ -177,7 +174,11 @@ export function classifyViewpoint(
 		isTurning = spread >= 28;
 
 		const medFx = median(triads.map((t) => t.forward.x));
-		if (isTurning && spread >= 55) {
+		const q25 = percentile(azList, 25);
+		const q75 = percentile(azList, 75);
+		const consistentlyFront = q75 <= 45;
+		const consistentlyBack = q25 >= 135;
+		if (isTurning && spread >= 55 && !consistentlyFront && !consistentlyBack) {
 			detectedView = 'oblique';
 		} else if (azimuthDeg <= 32) detectedView = 'front';
 		else if (azimuthDeg >= 148) detectedView = 'back';

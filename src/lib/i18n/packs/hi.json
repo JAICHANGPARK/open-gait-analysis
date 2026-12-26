@@ -195,7 +195,17 @@
       "colMet": "स्थिति",
       "metYes": "पूर्ण",
       "metNo": "अपूर्ण",
-      "disclaimer": "यह प्रतिलोम अनुमान केवल एक काइनेमेटिक स्क्रीनिंग संदर्भ है और नैदानिक निदान या MFDS/FDA-स्वीकृत चिकित्सा उपकरणों का विकल्प नहीं है। औपचारिक मूल्यांकन के लिए न्यूरोलॉजी, फ़िज़ियाट्री या ऑर्थोपेडिक्स से परामर्श लें।"
+      "disclaimer": "यह प्रतिलोम अनुमान केवल एक काइनेमेटिक स्क्रीनिंग संदर्भ है और नैदानिक निदान या MFDS/FDA-स्वीकृत चिकित्सा उपकरणों का विकल्प नहीं है। औपचारिक मूल्यांकन के लिए न्यूरोलॉजी, फ़िज़ियाट्री या ऑर्थोपेडिक्स से परामर्श लें।",
+      "copySoapBtn": "Copy SOAP",
+      "copiedSoap": "Copied",
+      "tierHousehold": "Household",
+      "tierLimited": "Limited Comm.",
+      "tierCommunity": "Community",
+      "tierFull": "Full Comm.",
+      "mapHeading": "MAP 6-Joint Deviation (Baker 2009 · GVS)",
+      "mapHip": "Hip",
+      "mapKnee": "Knee",
+      "mapAnkle": "Ankle"
     },
     "correction": {
       "sectionAria": "सामान्य लक्ष्य प्रक्षेपवक्र और सुधार मार्गदर्शिका",
@@ -349,7 +359,21 @@
       "frontalHeading": "फ़्रंटल प्लेन मापदंड",
       "frontalObliq": "श्रोणि तिर्यकता सीमा",
       "frontalSway": "धड़ का पार्श्व दोलन",
-      "frontalStepWidth": "औसत कदम चौड़ाई"
+      "frontalStepWidth": "औसत कदम चौड़ाई",
+      "nonSagittalNotice": "Non-sagittal video: frontal metrics (obliquity, sway, step width) are reliable; verify sagittal angles/MTC against a pure side-view clip.",
+      "milestoneHeading": "PT Phase-Specific Joint Milestones (Perry & Burnfield 2010)",
+      "milestoneWindow": "Phase",
+      "msIcKnee": "IC Knee Flexion",
+      "msStanceMinKnee": "Stance Min Knee",
+      "msSwingPeakKnee": "Swing Peak Knee",
+      "msTstMinHip": "TSt Max Hip Ext.",
+      "msSwingAnkleDorsi": "Swing Ankle Dorsi.",
+      "msPushoffAnkle": "PSw Push-off Ankle",
+      "mcidHeading": "Pre/Post MCID Comparison",
+      "mcidSaveBtn": "Save Baseline",
+      "mcidClearBtn": "Clear",
+      "mcidDeltaLabel": "vs Baseline",
+      "mcidBadge": "MCID"
     },
     "findings": {
       "sectionAria": "नैदानिक अवलोकन सारांश",

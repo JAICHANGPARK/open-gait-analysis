@@ -1,5 +1,5 @@
 import { NORMATIVE_FOOT_LOOP } from './normative';
-import { STAIR_NOSING_OFFSET, getEffectiveSlopeDeg } from './terrain';
+import { STAIR_NOSING_OFFSET, getEffectiveSlopeDeg, getStairElevationPctH } from './terrain';
 import type { GaitAnalysisResult, Landmark3D, PoseKeypoints3D } from './types';
 
 export type Stage3DPresetId = 'threeQuarter' | 'side' | 'front' | 'rear' | 'top';
@@ -356,7 +356,24 @@ export function renderStage3D(
 
 	const tType = result.terrain?.type ?? 'level';
 	const slopeTan = tType === 'incline' ? Math.tan(getEffectiveSlopeDeg(result.terrain) * DEG2RAD) : 0;
-	const floorAtX = (x: number) => (tType === 'incline' ? x * slopeTan : 0);
+	const floorAtX = (x: number) => {
+		if (tType === 'incline') return x * slopeTan;
+		if (tType === 'stairs' && result.terrain) {
+			const riserM = (result.terrain.stairRiserCm || 17.5) / 100;
+			const treadM = (result.terrain.stairTreadCm || 28) / 100;
+			const riserPctH = (riserM / heightM) * 100;
+			const treadPctH = (treadM / heightM) * 100;
+			const progPctH = frame.pelvisWorld.x ?? 0;
+			const pelWorldElevM = ((frame.pelvisWorld.y ?? 0) / 100) * heightM;
+			const baseElevM =
+				result.source === 'simulator'
+					? ((frame.cameraElevPctH ?? 0) / 100) * heightM
+					: pelWorldElevM - 0.85;
+			const elevPctH = getStairElevationPctH(progPctH + (x / heightM) * 100, riserPctH, treadPctH);
+			return (elevPctH / 100) * heightM - baseElevM;
+		}
+		return 0;
+	};
 
 	// 3. Ground shadows & vertical MTC clearance drop lines
 	if (isVisible(pose.leftHip) && isVisible(pose.rightHip)) {

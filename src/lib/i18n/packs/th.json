@@ -195,7 +195,17 @@
       "colMet": "สถานะ",
       "metYes": "ผ่าน",
       "metNo": "ไม่ผ่าน",
-      "disclaimer": "การอนุมานแบบผกผันนี้เป็นเพียงข้อมูลอ้างอิงคัดกรองทางจลนศาสตร์ และไม่สามารถทดแทนการวินิจฉัยทางคลินิกหรือเครื่องมือแพทย์ที่ผ่านการรับรอง MFDS/FDA กรุณาปรึกษาแพทย์ระบบประสาท เวชศาสตร์ฟื้นฟู หรือออร์โธปิดิกส์เพื่อประเมินอย่างเป็นทางการ"
+      "disclaimer": "การอนุมานแบบผกผันนี้เป็นเพียงข้อมูลอ้างอิงคัดกรองทางจลนศาสตร์ และไม่สามารถทดแทนการวินิจฉัยทางคลินิกหรือเครื่องมือแพทย์ที่ผ่านการรับรอง MFDS/FDA กรุณาปรึกษาแพทย์ระบบประสาท เวชศาสตร์ฟื้นฟู หรือออร์โธปิดิกส์เพื่อประเมินอย่างเป็นทางการ",
+      "copySoapBtn": "Copy SOAP",
+      "copiedSoap": "Copied",
+      "tierHousehold": "Household",
+      "tierLimited": "Limited Comm.",
+      "tierCommunity": "Community",
+      "tierFull": "Full Comm.",
+      "mapHeading": "MAP 6-Joint Deviation (Baker 2009 · GVS)",
+      "mapHip": "Hip",
+      "mapKnee": "Knee",
+      "mapAnkle": "Ankle"
     },
     "correction": {
       "sectionAria": "วิถีเป้าหมายปกติและคู่มือการแก้ไข",
@@ -349,7 +359,21 @@
       "frontalHeading": "ตัวชี้วัดระนาบหน้า (Frontal Plane)",
       "frontalObliq": "ช่วงความเอียงเชิงกราน",
       "frontalSway": "การแกว่งลำตัวด้านข้าง",
-      "frontalStepWidth": "ความกว้างก้าวเฉลี่ย"
+      "frontalStepWidth": "ความกว้างก้าวเฉลี่ย",
+      "nonSagittalNotice": "Non-sagittal video: frontal metrics (obliquity, sway, step width) are reliable; verify sagittal angles/MTC against a pure side-view clip.",
+      "milestoneHeading": "PT Phase-Specific Joint Milestones (Perry & Burnfield 2010)",
+      "milestoneWindow": "Phase",
+      "msIcKnee": "IC Knee Flexion",
+      "msStanceMinKnee": "Stance Min Knee",
+      "msSwingPeakKnee": "Swing Peak Knee",
+      "msTstMinHip": "TSt Max Hip Ext.",
+      "msSwingAnkleDorsi": "Swing Ankle Dorsi.",
+      "msPushoffAnkle": "PSw Push-off Ankle",
+      "mcidHeading": "Pre/Post MCID Comparison",
+      "mcidSaveBtn": "Save Baseline",
+      "mcidClearBtn": "Clear",
+      "mcidDeltaLabel": "vs Baseline",
+      "mcidBadge": "MCID"
     },
     "findings": {
       "sectionAria": "สรุปข้อสังเกตทางคลินิก",

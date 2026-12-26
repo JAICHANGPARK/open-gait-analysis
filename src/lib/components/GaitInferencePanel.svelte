@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { classifyAmbulationTier, formatClinicalSoapNote } from '#lib/gait/clinicalReport';
 	import { getBmiCategoryKo } from '#lib/gait/normative';
 	import { localizeInferenceReport } from '#lib/i18n/clinical';
 	import { getBmiCategoryLabel, getMessages } from '#lib/i18n/messages';
@@ -14,8 +15,48 @@
 
 	let selectedId = $state<GaitDisorderPatternId | null>(null);
 	let lastPrimaryId = $state<GaitDisorderPatternId | null>(null);
+	let copiedSoap = $state(false);
+	let copyTimer: ReturnType<typeof setTimeout> | null = null;
 
 	const t = $derived(getMessages(i18n.locale));
+	const tierInfo = $derived(classifyAmbulationTier(result.metrics.gaitSpeedMs));
+	const tierLabel = $derived(
+		tierInfo.id === 'household'
+			? t.inference.tierHousehold
+			: tierInfo.id === 'limited_community'
+				? t.inference.tierLimited
+				: tierInfo.id === 'community'
+					? t.inference.tierCommunity
+					: t.inference.tierFull
+	);
+	const tierStyle = $derived(
+		tierInfo.tone === 'alert'
+			? { color: 'var(--status-alert-text)', bg: 'rgba(194, 65, 12, 0.10)' }
+			: tierInfo.tone === 'warn'
+				? { color: 'var(--status-warn-text)', bg: 'rgba(180, 83, 9, 0.10)' }
+				: { color: '#0F766E', bg: 'rgba(15, 118, 110, 0.10)' }
+	);
+
+	async function handleCopySoap() {
+		const text = formatClinicalSoapNote(result, i18n.locale);
+		try {
+			await navigator.clipboard.writeText(text);
+		} catch {
+			const ta = document.createElement('textarea');
+			ta.value = text;
+			ta.style.position = 'fixed';
+			ta.style.opacity = '0';
+			document.body.appendChild(ta);
+			ta.select();
+			document.execCommand('copy');
+			document.body.removeChild(ta);
+		}
+		copiedSoap = true;
+		if (copyTimer) clearTimeout(copyTimer);
+		copyTimer = setTimeout(() => {
+			copiedSoap = false;
+		}, 2000);
+	}
 	const inf = $derived(
 		result.inference ? localizeInferenceReport(result.inference, result, i18n.locale) : null
 	);
@@ -63,6 +104,28 @@
 				: 'var(--accent-primary)'
 	);
 
+	const gvsBars = $derived.by(() => {
+		if (!inf) return [];
+		const g = inf.gps;
+		const items = [
+			{ label: `${t.inference.mapHip} L`, val: g.leftHipGvs },
+			{ label: `${t.inference.mapHip} R`, val: g.rightHipGvs },
+			{ label: `${t.inference.mapKnee} L`, val: g.leftKneeGvs },
+			{ label: `${t.inference.mapKnee} R`, val: g.rightKneeGvs },
+			{ label: `${t.inference.mapAnkle} L`, val: g.leftAnkleGvs },
+			{ label: `${t.inference.mapAnkle} R`, val: g.rightAnkleGvs }
+		];
+		return items.map((item) => ({
+			...item,
+			color:
+				item.val >= 11
+					? 'var(--status-alert-text)'
+					: item.val >= 7
+						? 'var(--status-warn-text)'
+						: 'var(--accent-primary)'
+		}));
+	});
+
 	function sideLabel(side: 'left' | 'right' | 'bilateral' | 'none'): string {
 		if (side === 'right') return t.inference.sideRight;
 		if (side === 'left') return t.inference.sideLeft;
@@ -106,6 +169,22 @@
 				>
 					GPS {inf.gps.gpsDeg.toFixed(1)}°
 				</span>
+				{#if result.metrics.gaitSpeedMs > 0}
+					<span
+						class="px-2.5 py-1 rounded-md"
+						style="color: {tierStyle.color}; background: {tierStyle.bg};"
+						title={`${tierInfo.rangeText} · ${tierInfo.reference}`}
+					>
+						{tierLabel}
+					</span>
+				{/if}
+				<button
+					type="button"
+					class="btn-ghost text-[12px] py-1 px-2.5 font-semibold"
+					onclick={handleCopySoap}
+				>
+					{copiedSoap ? `${t.inference.copiedSoap} ✓` : t.inference.copySoapBtn}
+				</button>
 			</div>
 		</div>
 
@@ -240,6 +319,34 @@
 				</div>
 			</div>
 		</div>
+
+		<!-- Baker (2009) MAP 6-Joint GVS Breakdown -->
+		{#if result.cycleCurves.leftCycleCount > 0 || result.cycleCurves.rightCycleCount > 0}
+			<div
+				class="px-4 py-3 border-t flex flex-col gap-2"
+				style="border-color: var(--border-hairline); background: var(--bg-surface);"
+			>
+				<span class="text-[12px] font-semibold" style="color: var(--ink-muted);">
+					{t.inference.mapHeading}
+				</span>
+				<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-[12px] tabular-nums">
+					{#each gvsBars as bar}
+						<div class="flex flex-col gap-1">
+							<div class="flex items-center justify-between gap-1">
+								<span style="color: var(--ink-muted);">{bar.label}</span>
+								<strong style="color: {bar.color};">{bar.val.toFixed(1)}°</strong>
+							</div>
+							<div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--bg-subtle);">
+								<div
+									class="h-full rounded-full"
+									style="width: {Math.min(100, Math.max(4, (bar.val / 25) * 100))}%; background: {bar.color};"
+								></div>
+							</div>
+						</div>
+					{/each}
+				</div>
+			</div>
+		{/if}
 
 		<!-- Explainable Evidence Breakdown Table for Selected Candidate -->
 		<div class="border-t" style="border-color: var(--border-hairline);">

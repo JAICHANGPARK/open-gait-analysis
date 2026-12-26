@@ -287,11 +287,38 @@ export function mapRtmw3dOutputToPose(
 		rightFootIndex: to2DG(mapped.rightFootIndex, true)
 	};
 
-	const to3D = (p: { px: number; py: number; pz: number; score: number }, distal = false): Landmark3D => ({
+	const clampZ = (z: number, ref: number, span: number) => Math.min(ref + span, Math.max(ref - span, z));
+	const relZ = (p: { pz: number }) => Math.min(0.85, Math.max(-0.85, p.pz - pelvisZ));
+
+	// Hierarchical anatomical depth bounds prevent single-frame occluded foot Z spikes (e.g., 0.94m heel error)
+	const lHipZ = clampZ(relZ(mapped.leftHip), 0, 0.35);
+	const rHipZ = clampZ(relZ(mapped.rightHip), 0, 0.35);
+	const lKneeZ = clampZ(relZ(mapped.leftKnee), lHipZ, 0.52);
+	const rKneeZ = clampZ(relZ(mapped.rightKnee), rHipZ, 0.52);
+	const lAnkZ = clampZ(relZ(mapped.leftAnkle), lKneeZ, 0.52);
+	const rAnkZ = clampZ(relZ(mapped.rightAnkle), rKneeZ, 0.52);
+	const lHeelRawZ = relZ(mapped.leftHeel);
+	const rHeelRawZ = relZ(mapped.rightHeel);
+	const lToeRawZ = relZ(mapped.leftFootIndex);
+	const rToeRawZ = relZ(mapped.rightFootIndex);
+	const lHeelZ = clampZ(lHeelRawZ, lAnkZ, 0.16);
+	const rHeelZ = clampZ(rHeelRawZ, rAnkZ, 0.16);
+	const lToeZ = clampZ(lToeRawZ, lAnkZ, 0.26);
+	const rToeZ = clampZ(rToeRawZ, rAnkZ, 0.26);
+
+	const footVisCap = (baseVis: number, rawZ: number, ankZ: number, badDiff: number): number =>
+		Math.abs(rawZ - ankZ) > badDiff ? Math.min(baseVis, 0.15) : baseVis;
+
+	const to3D = (
+		p: { px: number; py: number; pz: number; score: number },
+		distal = false,
+		overrideZ?: number,
+		visCap?: number
+	): Landmark3D => ({
 		x: (p.px - pelvisPxX) * mPerPx,
 		y: (p.py - pelvisPxY) * mPerPx,
-		z: Math.min(0.85, Math.max(-0.85, p.pz - pelvisZ)),
-		visibility: safeVis(p, distal)
+		z: overrideZ !== undefined ? overrideZ : relZ(p),
+		visibility: visCap !== undefined ? visCap : safeVis(p, distal)
 	});
 
 	const worldKeypoints: PoseKeypoints3D = {
@@ -302,16 +329,36 @@ export function mapRtmw3dOutputToPose(
 		rightElbow: to3D(mapped.rightElbow),
 		leftWrist: to3D(mapped.leftWrist),
 		rightWrist: to3D(mapped.rightWrist),
-		leftHip: to3D(mapped.leftHip),
-		rightHip: to3D(mapped.rightHip),
-		leftKnee: to3D(mapped.leftKnee),
-		rightKnee: to3D(mapped.rightKnee),
-		leftAnkle: to3D(mapped.leftAnkle, true),
-		rightAnkle: to3D(mapped.rightAnkle, true),
-		leftHeel: to3D(mapped.leftHeel, true),
-		rightHeel: to3D(mapped.rightHeel, true),
-		leftFootIndex: to3D(mapped.leftFootIndex, true),
-		rightFootIndex: to3D(mapped.rightFootIndex, true)
+		leftHip: to3D(mapped.leftHip, false, lHipZ),
+		rightHip: to3D(mapped.rightHip, false, rHipZ),
+		leftKnee: to3D(mapped.leftKnee, false, lKneeZ),
+		rightKnee: to3D(mapped.rightKnee, false, rKneeZ),
+		leftAnkle: to3D(mapped.leftAnkle, true, lAnkZ),
+		rightAnkle: to3D(mapped.rightAnkle, true, rAnkZ),
+		leftHeel: to3D(
+			mapped.leftHeel,
+			true,
+			lHeelZ,
+			footVisCap(safeVis(mapped.leftHeel, true), lHeelRawZ, lAnkZ, 0.32)
+		),
+		rightHeel: to3D(
+			mapped.rightHeel,
+			true,
+			rHeelZ,
+			footVisCap(safeVis(mapped.rightHeel, true), rHeelRawZ, rAnkZ, 0.32)
+		),
+		leftFootIndex: to3D(
+			mapped.leftFootIndex,
+			true,
+			lToeZ,
+			footVisCap(safeVis(mapped.leftFootIndex, true), lToeRawZ, lAnkZ, 0.4)
+		),
+		rightFootIndex: to3D(
+			mapped.rightFootIndex,
+			true,
+			rToeZ,
+			footVisCap(safeVis(mapped.rightFootIndex, true), rToeRawZ, rAnkZ, 0.4)
+		)
 	};
 
 	// Track next-frame bounding box from high-confidence body + 6 foot landmarks (indices 0..22)

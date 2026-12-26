@@ -34,20 +34,22 @@ def make_walking_smpl_sequence(num_frames: int = 90, fps: float = 30.0) -> list[
         joints = [[0.0, pel_y, prog_z] for _ in range(24)]
         joints[SMPL_IDX["pelvis"]] = [0.0, pel_y, prog_z]
         joints[SMPL_IDX["nose"]] = [0.0, pel_y + 0.62, prog_z]
-        joints[SMPL_IDX["leftShoulder"]] = [-0.18, pel_y + 0.44, prog_z]
-        joints[SMPL_IDX["rightShoulder"]] = [0.18, pel_y + 0.44, prog_z]
-        joints[SMPL_IDX["leftElbow"]] = [-0.22, pel_y + 0.16, prog_z - l_swing * 0.12]
-        joints[SMPL_IDX["rightElbow"]] = [0.22, pel_y + 0.16, prog_z - r_swing * 0.12]
-        joints[SMPL_IDX["leftWrist"]] = [-0.22, pel_y - 0.04, prog_z - l_swing * 0.2]
-        joints[SMPL_IDX["rightWrist"]] = [0.22, pel_y - 0.04, prog_z - r_swing * 0.2]
-        joints[SMPL_IDX["leftHip"]] = [-0.1, pel_y - 0.04, prog_z]
-        joints[SMPL_IDX["rightHip"]] = [0.1, pel_y - 0.04, prog_z]
-        joints[SMPL_IDX["leftKnee"]] = [-0.1, pel_y - 0.46 + l_lift * 0.5, prog_z + l_swing * 0.18]
-        joints[SMPL_IDX["rightKnee"]] = [0.1, pel_y - 0.46 + r_lift * 0.5, prog_z + r_swing * 0.18]
-        joints[SMPL_IDX["leftAnkle"]] = [-0.1, 0.06 + l_lift, prog_z + l_swing * 0.34]
-        joints[SMPL_IDX["rightAnkle"]] = [0.1, 0.06 + r_lift, prog_z + r_swing * 0.34]
-        joints[SMPL_IDX["leftToe"]] = [-0.1, 0.0 + l_lift, prog_z + l_swing * 0.34 + 0.14]
-        joints[SMPL_IDX["rightToe"]] = [0.1, 0.0 + r_lift, prog_z + r_swing * 0.34 + 0.14]
+        # Standard right-handed SMPL Y-up walking along +Z:
+        # subject's anatomical LEFT is +X, RIGHT is -X.
+        joints[SMPL_IDX["leftShoulder"]] = [0.18, pel_y + 0.44, prog_z]
+        joints[SMPL_IDX["rightShoulder"]] = [-0.18, pel_y + 0.44, prog_z]
+        joints[SMPL_IDX["leftElbow"]] = [0.22, pel_y + 0.16, prog_z - l_swing * 0.12]
+        joints[SMPL_IDX["rightElbow"]] = [-0.22, pel_y + 0.16, prog_z - r_swing * 0.12]
+        joints[SMPL_IDX["leftWrist"]] = [0.22, pel_y - 0.04, prog_z - l_swing * 0.2]
+        joints[SMPL_IDX["rightWrist"]] = [-0.22, pel_y - 0.04, prog_z - r_swing * 0.2]
+        joints[SMPL_IDX["leftHip"]] = [0.1, pel_y - 0.04, prog_z]
+        joints[SMPL_IDX["rightHip"]] = [-0.1, pel_y - 0.04, prog_z]
+        joints[SMPL_IDX["leftKnee"]] = [0.1, pel_y - 0.46 + l_lift * 0.5, prog_z + l_swing * 0.18]
+        joints[SMPL_IDX["rightKnee"]] = [-0.1, pel_y - 0.46 + r_lift * 0.5, prog_z + r_swing * 0.18]
+        joints[SMPL_IDX["leftAnkle"]] = [0.1, 0.06 + l_lift, prog_z + l_swing * 0.34]
+        joints[SMPL_IDX["rightAnkle"]] = [-0.1, 0.06 + r_lift, prog_z + r_swing * 0.34]
+        joints[SMPL_IDX["leftToe"]] = [0.1, 0.0 + l_lift, prog_z + l_swing * 0.34 + 0.14]
+        joints[SMPL_IDX["rightToe"]] = [-0.1, 0.0 + r_lift, prog_z + r_swing * 0.34 + 0.14]
         seq.append(joints)
     return seq
 
@@ -82,6 +84,14 @@ class GvhmrBridgeTests(unittest.TestCase):
         min_r_toe = min(f["terrainClearancePctH"]["rightToe"] for f in payload["frames"])
         self.assertLess(min_l_toe, 0.5)
         self.assertLess(min_r_toe, 0.5)
+        # Right-handedness check: cross(rightHip - leftHip, down=(0,1,0)) must align with heel -> toe forward
+        wkp = first["worldKeypoints"]
+        rx = wkp["rightHip"]["x"] - wkp["leftHip"]["x"]
+        rz = wkp["rightHip"]["z"] - wkp["leftHip"]["z"]
+        fx, fz = -rz, rx  # cross((rx,0,rz), (0,1,0))
+        ftx = wkp["rightFootIndex"]["x"] - wkp["rightHeel"]["x"]
+        ftz = wkp["rightFootIndex"]["z"] - wkp["rightHeel"]["z"]
+        self.assertGreater(fx * ftx + fz * ftz, 0.0)
         # Pinhole projected 2D coords stay inside frame
         for name in ("leftHip", "rightHip", "leftAnkle", "rightAnkle"):
             kp = first["keypoints"][name]

@@ -195,7 +195,17 @@
       "colMet": "الحالة",
       "metYes": "مستوفى",
       "metNo": "غير مستوفى",
-      "disclaimer": "يُعد هذا الاستنتاج العكسي مرجعًا للفحص الكينماتيكي فقط ولا يحل محل التشخيص السريري أو الأجهزة الطبية المعتمدة. استشر طبيب الأعصاب أو الطب الطبيعي والتأهيل أو جراحة العظام للتقييم الرسمي."
+      "disclaimer": "يُعد هذا الاستنتاج العكسي مرجعًا للفحص الكينماتيكي فقط ولا يحل محل التشخيص السريري أو الأجهزة الطبية المعتمدة. استشر طبيب الأعصاب أو الطب الطبيعي والتأهيل أو جراحة العظام للتقييم الرسمي.",
+      "copySoapBtn": "Copy SOAP",
+      "copiedSoap": "Copied",
+      "tierHousehold": "Household",
+      "tierLimited": "Limited Comm.",
+      "tierCommunity": "Community",
+      "tierFull": "Full Comm.",
+      "mapHeading": "MAP 6-Joint Deviation (Baker 2009 · GVS)",
+      "mapHip": "Hip",
+      "mapKnee": "Knee",
+      "mapAnkle": "Ankle"
     },
     "correction": {
       "sectionAria": "المسار الطبيعي المستهدف ودليل التصحيح",
@@ -349,7 +359,21 @@
       "frontalHeading": "مقاييس المستوى الجبهي",
       "frontalObliq": "مدى ميل الحوض الجانبي",
       "frontalSway": "التمايل الجانبي للجذع",
-      "frontalStepWidth": "متوسط عرض الخطوة"
+      "frontalStepWidth": "متوسط عرض الخطوة",
+      "nonSagittalNotice": "Non-sagittal video: frontal metrics (obliquity, sway, step width) are reliable; verify sagittal angles/MTC against a pure side-view clip.",
+      "milestoneHeading": "PT Phase-Specific Joint Milestones (Perry & Burnfield 2010)",
+      "milestoneWindow": "Phase",
+      "msIcKnee": "IC Knee Flexion",
+      "msStanceMinKnee": "Stance Min Knee",
+      "msSwingPeakKnee": "Swing Peak Knee",
+      "msTstMinHip": "TSt Max Hip Ext.",
+      "msSwingAnkleDorsi": "Swing Ankle Dorsi.",
+      "msPushoffAnkle": "PSw Push-off Ankle",
+      "mcidHeading": "Pre/Post MCID Comparison",
+      "mcidSaveBtn": "Save Baseline",
+      "mcidClearBtn": "Clear",
+      "mcidDeltaLabel": "vs Baseline",
+      "mcidBadge": "MCID"
     },
     "findings": {
       "sectionAria": "ملخص الملاحظات السريرية",

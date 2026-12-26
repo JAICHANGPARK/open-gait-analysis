@@ -195,7 +195,17 @@
       "colMet": "符合",
       "metYes": "符合",
       "metNo": "未符合",
-      "disclaimer": "本结果仅基于运动学指标用于模式筛查与教学参考，不构成医疗诊断或替代获批医疗器械。请咨询神经内科、康复医学科或骨科医师进行确诊。"
+      "disclaimer": "本结果仅基于运动学指标用于模式筛查与教学参考，不构成医疗诊断或替代获批医疗器械。请咨询神经内科、康复医学科或骨科医师进行确诊。",
+      "copySoapBtn": "复制SOAP",
+      "copiedSoap": "已复制",
+      "tierHousehold": "室内步行",
+      "tierLimited": "受限社区",
+      "tierCommunity": "社区步行",
+      "tierFull": "完全社区",
+      "mapHeading": "6关节偏差谱 MAP · GVS (Baker 2009)",
+      "mapHip": "髋关节",
+      "mapKnee": "膝关节",
+      "mapAnkle": "踝关节"
     },
     "correction": {
       "sectionAria": "正常目标轨迹与矫正指南",
@@ -349,7 +359,21 @@
       "frontalHeading": "冠状面 (Frontal) 指标",
       "frontalObliq": "骨盆倾斜范围",
       "frontalSway": "躯干左右晃动",
-      "frontalStepWidth": "平均步宽"
+      "frontalStepWidth": "平均步宽",
+      "nonSagittalNotice": "非侧面视频: 冠状面指标更可靠; 矢状面角度与MTC请结合纯侧面视频复核。",
+      "milestoneHeading": "物理治疗分期关键关节指标 (Perry & Burnfield 2010)",
+      "milestoneWindow": "时相",
+      "msIcKnee": "IC 膝屈曲",
+      "msStanceMinKnee": "支撑期最小膝屈曲",
+      "msSwingPeakKnee": "摆动期最大膝屈曲",
+      "msTstMinHip": "TSt 最大髋伸展",
+      "msSwingAnkleDorsi": "摆动期踝背屈",
+      "msPushoffAnkle": "PSw 踝跖屈蹬离",
+      "mcidHeading": "干预前后 MCID 对比",
+      "mcidSaveBtn": "保存基线",
+      "mcidClearBtn": "清除",
+      "mcidDeltaLabel": "较基线",
+      "mcidBadge": "MCID"
     },
     "findings": {
       "sectionAria": "临床观察摘要",

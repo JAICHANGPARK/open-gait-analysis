@@ -793,7 +793,7 @@ export function analyzeGaitFrames(
 			? computeRollingGroundFloor(
 					worldSmoothed.map((wkp) => Math.max(wkp.leftHeel.y, wkp.leftFootIndex.y)),
 					floorHalfWin,
-					90
+					82
 				)
 			: [];
 	const rightFloor3D =
@@ -801,7 +801,7 @@ export function analyzeGaitFrames(
 			? computeRollingGroundFloor(
 					worldSmoothed.map((wkp) => Math.max(wkp.rightHeel.y, wkp.rightFootIndex.y)),
 					floorHalfWin,
-					90
+					82
 				)
 			: [];
 
@@ -1056,11 +1056,23 @@ export function analyzeGaitFrames(
 			const dxPctH = use3DProjection
 				? 0
 				: (((pelvis.x - pelvisXs[i - 1]) * walkingDir) / bodyScale) * 100;
-			const stanceDelta = Math.max(
-				leftFootRel.y < 2.2 ? rawFramesOut[i - 1].leftFootRel.x - leftFootRel.x : 0,
-				rightFootRel.y < 2.2 ? rawFramesOut[i - 1].rightFootRel.x - rightFootRel.x : 0
-			);
-			cumProgressPctH += Math.abs(dxPctH) > 0.2 ? Math.max(0, dxPctH) : Math.max(0, stanceDelta);
+			const prevF = rawFramesOut[i - 1];
+			const lLow = Math.min(leftFootRel.y, leftHeelRel.y);
+			const rLow = Math.min(rightFootRel.y, rightHeelRel.y);
+			const lMidX = (leftFootRel.x + leftHeelRel.x) * 0.5;
+			const rMidX = (rightFootRel.x + rightHeelRel.x) * 0.5;
+			const prevLMidX = (prevF.leftFootRel.x + prevF.leftHeelRel.x) * 0.5;
+			const prevRMidX = (prevF.rightFootRel.x + prevF.rightHeelRel.x) * 0.5;
+			const stThresh = use3DProjection ? 4.5 : 2.5;
+			let lDelta = lLow < stThresh ? prevLMidX - lMidX : 0;
+			let rDelta = rLow < stThresh ? prevRMidX - rMidX : 0;
+			if (use3DProjection && lLow >= stThresh && rLow >= stThresh && Math.min(lLow, rLow) < 8.0) {
+				if (lLow <= rLow) lDelta = prevLMidX - lMidX;
+				else rDelta = prevRMidX - rMidX;
+			}
+			const rawStanceDelta = Math.max(lDelta, rDelta);
+			const stanceDelta = clamp(rawStanceDelta, 0, 8.0);
+			cumProgressPctH += Math.abs(dxPctH) > 0.2 ? Math.max(0, dxPctH) : stanceDelta;
 		}
 
 		const tc = rawFrames[i].terrainClearancePctH;
@@ -1401,7 +1413,33 @@ export function analyzeGaitFrames(
 	const strideTimeVariabilityCv =
 		strideIntervals.length >= 2 ? (stdDev(strideIntervals) / mean(strideIntervals)) * 100 : 0;
 
-	const strideLengthPctH = strideLengthsPctH.length > 0 ? mean(strideLengthsPctH) : 0;
+	let strideLengthPctH = strideLengthsPctH.length > 0 ? mean(strideLengthsPctH) : 0;
+	const rawLeftStepCheck =
+		leftHS.length > 0
+			? rawFramesOut
+					.filter((_, idx) => leftHS.some((h) => h.frameIndex === idx))
+					.map((f) => Math.abs(f.leftHeelRel.x - f.rightHeelRel.x))
+					.filter((v) => v > 4)
+			: [];
+	const rawRightStepCheck =
+		rightHS.length > 0
+			? rawFramesOut
+					.filter((_, idx) => rightHS.some((h) => h.frameIndex === idx))
+					.map((f) => Math.abs(f.leftHeelRel.x - f.rightHeelRel.x))
+					.filter((v) => v > 4)
+			: [];
+	if (
+		source === 'video' &&
+		use3DProjection &&
+		rawFrames[0]?.worldProgressPctH === undefined &&
+		rawLeftStepCheck.length > 0 &&
+		rawRightStepCheck.length > 0
+	) {
+		const estSum = mean(rawLeftStepCheck) + mean(rawRightStepCheck);
+		if (estSum > 20 && strideLengthPctH < estSum * 0.72) {
+			strideLengthPctH = estSum;
+		}
+	}
 	const strideLengthCm = (strideLengthPctH / 100) * heightCm;
 	const gaitSpeedMs = meanStrideSec > 0 ? strideLengthCm / 100 / meanStrideSec : 0;
 	const effectiveSlopeDeg = getEffectiveSlopeDeg(options.terrain);

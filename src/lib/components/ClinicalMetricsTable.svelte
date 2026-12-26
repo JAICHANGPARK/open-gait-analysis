@@ -1,4 +1,10 @@
 <script lang="ts">
+	import {
+		captureBaselineSnapshot,
+		compareWithBaseline,
+		extractClinicalMilestones,
+		type ClinicalBaselineSnapshot
+	} from '#lib/gait/clinicalReport';
 	import { getBmiCategoryKo, getClinicalNormsForTerrain } from '#lib/gait/normative';
 	import { getBmiCategoryLabel, getMessages, getViewpointCopy } from '#lib/i18n/messages';
 	import { i18n } from '#lib/i18n/state.svelte';
@@ -10,15 +16,40 @@
 
 	let { result }: Props = $props();
 	const t = $derived(getMessages(i18n.locale));
+	let baseline = $state<ClinicalBaselineSnapshot | null>(null);
+	const hasCycles = $derived(
+		result.cycleCurves.leftCycleCount > 0 || result.cycleCurves.rightCycleCount > 0
+	);
+	const milestones = $derived(extractClinicalMilestones(result));
+	const mcidDelta = $derived(baseline ? compareWithBaseline(result, baseline) : null);
+
+	function milestoneLabel(id: (typeof milestones)[number]['id']): string {
+		if (id === 'icKnee') return t.table.msIcKnee;
+		if (id === 'stanceMinKnee') return t.table.msStanceMinKnee;
+		if (id === 'swingPeakKnee') return t.table.msSwingPeakKnee;
+		if (id === 'tstMinHip') return t.table.msTstMinHip;
+		if (id === 'swingAnkleDorsi') return t.table.msSwingAnkleDorsi;
+		return t.table.msPushoffAnkle;
+	}
 
 	type Flag = 'normal' | 'low' | 'high';
 
-	function checkRange(val: number, range: readonly [number, number]): Flag {
-		if (!Number.isFinite(val) || val === 0) return 'normal';
+	function checkRange(val: number, range: readonly [number, number], allowZero = true): Flag {
+		if (!Number.isFinite(val)) return 'normal';
+		if (val === 0 && allowZero) return 'normal';
 		if (val < range[0]) return 'low';
 		if (val > range[1]) return 'high';
 		return 'normal';
 	}
+
+	const renderedMilestones = $derived(
+		milestones.map((ms) => ({
+			...ms,
+			label: milestoneLabel(ms.id),
+			lFlag: ms.leftDeg === null ? 'normal' : checkRange(ms.leftDeg, ms.norm, false),
+			rFlag: ms.rightDeg === null ? 'normal' : checkRange(ms.rightDeg, ms.norm, false)
+		}))
+	);
 
 	function flagLabel(f: Flag): { text: string; color: string } {
 		if (f === 'low') return { text: t.table.flagLow, color: 'var(--status-warn-text)' };
@@ -166,9 +197,9 @@
 				right: `${m.rightHipRomDeg.toFixed(1)}`,
 				norm: `${norms.hipRomDeg[0]}–${norms.hipRomDeg[1]}`,
 				flag:
-					checkRange(m.leftHipRomDeg, norms.hipRomDeg) !== 'normal'
-						? checkRange(m.leftHipRomDeg, norms.hipRomDeg)
-						: checkRange(m.rightHipRomDeg, norms.hipRomDeg)
+					checkRange(m.leftHipRomDeg, norms.hipRomDeg, !hasCycles) !== 'normal'
+						? checkRange(m.leftHipRomDeg, norms.hipRomDeg, !hasCycles)
+						: checkRange(m.rightHipRomDeg, norms.hipRomDeg, !hasCycles)
 			},
 			{
 				name: t.table.rowKneeRom,
@@ -176,9 +207,9 @@
 				right: `${m.rightKneeRomDeg.toFixed(1)}`,
 				norm: `${norms.kneeRomDeg[0]}–${norms.kneeRomDeg[1]}`,
 				flag:
-					checkRange(m.leftKneeRomDeg, norms.kneeRomDeg) !== 'normal'
-						? checkRange(m.leftKneeRomDeg, norms.kneeRomDeg)
-						: checkRange(m.rightKneeRomDeg, norms.kneeRomDeg)
+					checkRange(m.leftKneeRomDeg, norms.kneeRomDeg, !hasCycles) !== 'normal'
+						? checkRange(m.leftKneeRomDeg, norms.kneeRomDeg, !hasCycles)
+						: checkRange(m.rightKneeRomDeg, norms.kneeRomDeg, !hasCycles)
 			},
 			{
 				name: t.table.rowAnkleRom,
@@ -186,9 +217,9 @@
 				right: `${m.rightAnkleRomDeg.toFixed(1)}`,
 				norm: `${norms.ankleRomDeg[0]}–${norms.ankleRomDeg[1]}`,
 				flag:
-					checkRange(m.leftAnkleRomDeg, norms.ankleRomDeg) !== 'normal'
-						? checkRange(m.leftAnkleRomDeg, norms.ankleRomDeg)
-						: checkRange(m.rightAnkleRomDeg, norms.ankleRomDeg)
+					checkRange(m.leftAnkleRomDeg, norms.ankleRomDeg, !hasCycles) !== 'normal'
+						? checkRange(m.leftAnkleRomDeg, norms.ankleRomDeg, !hasCycles)
+						: checkRange(m.rightAnkleRomDeg, norms.ankleRomDeg, !hasCycles)
 			},
 			{
 				name: t.table.rowTrunkLean,
@@ -217,6 +248,15 @@
 			{t.table.heightLabel} {result.heightCm} cm{#if result.demographics?.weightKg} · {t.table.weightLabel} {result.demographics.weightKg} kg{#if m.hof.bmi !== null} (BMI {m.hof.bmi.toFixed(1)}){/if}{/if} {t.table.refLabel} {refCitation}
 		</span>
 	</div>
+
+	{#if result.source === 'video' && result.viewpoint.effectivePlane !== 'sagittal'}
+		<div
+			class="px-4 py-2 border-b text-[12px] font-medium"
+			style="border-color: rgba(180, 83, 9, 0.22); background: rgba(180, 83, 9, 0.07); color: #92400E;"
+		>
+			{t.table.nonSagittalNotice}
+		</div>
+	{/if}
 
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<div class="table-scroll-wrap" tabindex="0" role="region" aria-label={t.table.title}>
@@ -286,5 +326,108 @@
 			<span>{t.table.frontalSway} <strong style="color: var(--ink-primary);">{m.frontal.trunkSwayRangeDeg.toFixed(1)}°</strong></span>
 			<span>{t.table.frontalStepWidth} <strong style="color: var(--ink-primary);">{m.frontal.meanStepWidthCm.toFixed(1)} cm</strong></span>
 		</div>
+
+		<!-- Pre/Post MCID Baseline Comparison Bar -->
+		<div
+			class="pt-2 mt-1 border-t flex flex-wrap items-center justify-between gap-2 text-[12.5px]"
+			style="border-color: var(--border-hairline);"
+		>
+			<div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+				<span class="font-semibold" style="color: var(--ink-primary);">{t.table.mcidHeading}</span>
+				{#if baseline && mcidDelta}
+					<span class="text-[11.5px]" style="color: var(--ink-muted);">
+						{t.table.mcidDeltaLabel} ({baseline.label}):
+					</span>
+					<span style="color: {mcidDelta.speed.mcidMet ? (mcidDelta.speed.improved ? '#0F766E' : 'var(--status-alert-text)') : 'var(--ink-primary)'};">
+						Δ Speed <strong>{mcidDelta.speed.delta >= 0 ? '+' : ''}{mcidDelta.speed.delta.toFixed(2)} m/s</strong>
+						{#if mcidDelta.speed.mcidMet}<span class="ml-1 text-[10.5px] font-bold">[{t.table.mcidBadge} ✓]</span>{/if}
+					</span>
+					<span style="color: {mcidDelta.gps.mcidMet ? (mcidDelta.gps.improved ? '#0F766E' : 'var(--status-alert-text)') : 'var(--ink-primary)'};">
+						Δ GPS <strong>{mcidDelta.gps.delta >= 0 ? '+' : ''}{mcidDelta.gps.delta.toFixed(1)}°</strong>
+						{#if mcidDelta.gps.mcidMet}<span class="ml-1 text-[10.5px] font-bold">[{t.table.mcidBadge} ✓]</span>{/if}
+					</span>
+					<span style="color: {mcidDelta.si.mcidMet ? (mcidDelta.si.improved ? '#0F766E' : 'var(--status-alert-text)') : 'var(--ink-primary)'};">
+						Δ SI <strong>{mcidDelta.si.delta >= 0 ? '+' : ''}{mcidDelta.si.delta.toFixed(1)}%</strong>
+						{#if mcidDelta.si.mcidMet}<span class="ml-1 text-[10.5px] font-bold">[{t.table.mcidBadge} ✓]</span>{/if}
+					</span>
+					<span style="color: {mcidDelta.minMtc.mcidMet ? (mcidDelta.minMtc.improved ? '#0F766E' : 'var(--status-alert-text)') : 'var(--ink-primary)'};">
+						Δ MTC <strong>{mcidDelta.minMtc.delta >= 0 ? '+' : ''}{mcidDelta.minMtc.delta.toFixed(2)} cm</strong>
+						{#if mcidDelta.minMtc.mcidMet}<span class="ml-1 text-[10.5px] font-bold">[{t.table.mcidBadge} ✓]</span>{/if}
+					</span>
+				{/if}
+			</div>
+			<div class="flex items-center gap-1.5">
+				<button
+					type="button"
+					class="btn-ghost text-[12px] py-1 px-2.5 font-semibold"
+					onclick={() => {
+						baseline = captureBaselineSnapshot(
+							result,
+							result.source === 'video' ? 'Video' : (result.presetId ?? 'Sim')
+						);
+					}}
+				>
+					{t.table.mcidSaveBtn}
+				</button>
+				{#if baseline}
+					<button
+						type="button"
+						class="btn-ghost text-[12px] py-1 px-2"
+						onclick={() => (baseline = null)}
+					>
+						{t.table.mcidClearBtn}
+					</button>
+				{/if}
+			</div>
+		</div>
 	</div>
+
+	{#if hasCycles}
+		<div class="border-t" style="border-color: var(--border-hairline);">
+			<div
+				class="px-4 py-2 text-[12px] font-semibold"
+				style="background: var(--bg-surface); color: var(--ink-muted);"
+			>
+				{t.table.milestoneHeading}
+			</div>
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<div class="table-scroll-wrap" tabindex="0" role="region" aria-label={t.table.milestoneHeading}>
+				<table class="w-full min-w-[520px] text-left border-collapse text-sm-ui tabular-nums">
+					<thead>
+						<tr
+							class="border-y"
+							style="border-color: var(--border-hairline); background-color: var(--bg-subtle); color: var(--ink-muted);"
+						>
+							<th scope="col" class="py-1.5 px-4 font-semibold">{t.table.colMetric}</th>
+							<th scope="col" class="py-1.5 px-3 font-semibold text-center">{t.table.milestoneWindow}</th>
+							<th scope="col" class="py-1.5 px-3 font-semibold text-right" style="color: var(--color-left-text);">L (°)</th>
+							<th scope="col" class="py-1.5 px-3 font-semibold text-right" style="color: var(--color-right-text);">R (°)</th>
+							<th scope="col" class="py-1.5 px-4 font-semibold text-right">{t.table.colNorm}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each renderedMilestones as ms}
+							<tr class="border-b last:border-b-0" style="border-color: var(--border-hairline);">
+								<td class="py-1.5 px-4 font-medium" style="color: var(--ink-primary);">{ms.label}</td>
+								<td class="py-1.5 px-3 text-center" style="color: var(--ink-muted);">{ms.windowPct}</td>
+								<td
+									class="py-1.5 px-3 text-right font-semibold"
+									style="color: {ms.lFlag === 'normal' ? 'var(--ink-primary)' : 'var(--status-alert-text)'};"
+								>
+									{ms.leftDeg === null ? '—' : ms.leftDeg.toFixed(1)}
+								</td>
+								<td
+									class="py-1.5 px-3 text-right font-semibold"
+									style="color: {ms.rFlag === 'normal' ? 'var(--ink-primary)' : 'var(--status-alert-text)'};"
+								>
+									{ms.rightDeg === null ? '—' : ms.rightDeg.toFixed(1)}
+								</td>
+								<td class="py-1.5 px-4 text-right" style="color: var(--ink-muted);">{ms.norm[0]}–{ms.norm[1]}°</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	{/if}
 </section>

@@ -195,7 +195,17 @@
       "colMet": "一致",
       "metYes": "該当",
       "metNo": "非該当",
-      "disclaimer": "本結果は運動学的指標に基づくスクリーニング参考値であり、確定診断や承認医療機器の代替にはなりません。正確な鑑別は神経内科・リハビリテーション科・整形外科を受診してください。"
+      "disclaimer": "本結果は運動学的指標に基づくスクリーニング参考値であり、確定診断や承認医療機器の代替にはなりません。正確な鑑別は神経内科・リハビリテーション科・整形外科を受診してください。",
+      "copySoapBtn": "SOAPコピー",
+      "copiedSoap": "コピー済",
+      "tierHousehold": "屋内歩行",
+      "tierLimited": "制限付地域",
+      "tierCommunity": "地域歩行",
+      "tierFull": "自立地域",
+      "mapHeading": "関節別変位 MAP · 6関節 GVS (Baker 2009)",
+      "mapHip": "股関節",
+      "mapKnee": "膝関節",
+      "mapAnkle": "足関節"
     },
     "correction": {
       "sectionAria": "正常目標軌跡・矯正ガイド",
@@ -349,7 +359,21 @@
       "frontalHeading": "前額面(Frontal)指標",
       "frontalObliq": "骨盤傾斜範囲",
       "frontalSway": "体幹左右揺れ",
-      "frontalStepWidth": "平均歩隔"
+      "frontalStepWidth": "平均歩隔",
+      "nonSagittalNotice": "非側面映像: 前額面指標が優先的に信頼できます。矢状面角度とMTCは側面映像と照合してください。",
+      "milestoneHeading": "理学療法フェーズ別主要関節指標 (Perry & Burnfield 2010)",
+      "milestoneWindow": "区間",
+      "msIcKnee": "IC 膝屈曲",
+      "msStanceMinKnee": "立脚期 最小膝屈曲",
+      "msSwingPeakKnee": "遊脚期 最大膝屈曲",
+      "msTstMinHip": "TSt 最大股伸展",
+      "msSwingAnkleDorsi": "遊脚期 足背屈",
+      "msPushoffAnkle": "PSw 足底屈推進",
+      "mcidHeading": "介入前後 MCID 比較",
+      "mcidSaveBtn": "基準保存",
+      "mcidClearBtn": "解除",
+      "mcidDeltaLabel": "基準比",
+      "mcidBadge": "MCID"
     },
     "findings": {
       "sectionAria": "臨床観察サマリー",
