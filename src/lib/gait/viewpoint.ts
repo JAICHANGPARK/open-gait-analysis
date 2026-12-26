@@ -65,6 +65,17 @@ function percentile(values: number[], p: number): number {
 	return sorted[idx];
 }
 
+const LOWER_LIMB_JOINTS = new Set<KeypointName>([
+	'leftKnee',
+	'rightKnee',
+	'leftAnkle',
+	'rightAnkle',
+	'leftHeel',
+	'rightHeel',
+	'leftFootIndex',
+	'rightFootIndex'
+]);
+
 export function smoothWorldKeypoints(
 	rawWorld: PoseKeypoints3D[],
 	fps: number,
@@ -78,13 +89,20 @@ export function smoothWorldKeypoints(
 		const ry = rawWorld.map((f) => f[name].y);
 		const rz = rawWorld.map((f) => f[name].z);
 		const vis = rawWorld.map((f) => f[name].visibility ?? 1);
+		const hasValidSample = LOWER_LIMB_JOINTS.has(name) && vis.some((v) => v >= 0.2);
 
 		const ix = butterworthLowPassZeroPhase(interpolateLowVisibility(rx, vis, 0.2), fps, cutoffHz);
 		const iy = butterworthLowPassZeroPhase(interpolateLowVisibility(ry, vis, 0.2), fps, cutoffHz);
 		const iz = butterworthLowPassZeroPhase(interpolateLowVisibility(rz, vis, 0.2), fps, cutoffHz);
 
 		for (let i = 0; i < n; i++) {
-			smoothed[i][name] = { x: ix[i], y: iy[i], z: iz[i], visibility: vis[i] };
+			const isFinitePt = Number.isFinite(ix[i]) && Number.isFinite(iy[i]) && Number.isFinite(iz[i]);
+			smoothed[i][name] = {
+				x: ix[i],
+				y: iy[i],
+				z: iz[i],
+				visibility: hasValidSample && isFinitePt ? Math.max(vis[i], 0.45) : vis[i]
+			};
 		}
 	}
 

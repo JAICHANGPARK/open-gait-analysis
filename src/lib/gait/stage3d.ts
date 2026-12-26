@@ -455,7 +455,8 @@ export function renderStage3D(
 		const drawTrail3D = (
 			getter: (p: PoseKeypoints3D) => { x: number; y: number; z: number; visibility?: number } | null,
 			rgb: string,
-			baseWidth: number
+			baseWidth: number,
+			maxY?: number
 		) => {
 			let prevRaw: { x: number; y: number; z: number } | null = null;
 			let prevProj: Projected3D | null = null;
@@ -473,7 +474,12 @@ export function renderStage3D(
 					prevProj = null;
 					continue;
 				}
-				if (prevRaw && Math.hypot(pt.x - prevRaw.x, pt.y - prevRaw.y, pt.z - prevRaw.z) > 0.65) {
+				if (maxY !== undefined && pt.y > maxY) {
+					prevRaw = null;
+					prevProj = null;
+					continue;
+				}
+				if (prevRaw && Math.hypot(pt.x - prevRaw.x, pt.y - prevRaw.y, pt.z - prevRaw.z) > 0.28) {
 					prevRaw = pt;
 					prevProj = proj(pt);
 					continue;
@@ -494,13 +500,14 @@ export function renderStage3D(
 			}
 		};
 
+		const videoFootMaxY = result.source === 'video' ? heightM * 0.42 : undefined;
 		drawTrail3D(
 			(p) => (isVisible(p.leftHip) && isVisible(p.rightHip) ? { ...midPt(p.leftHip, p.rightHip), visibility: 1 } : null),
 			'16, 185, 129',
 			2.0
 		);
-		drawTrail3D((p) => p.leftFootIndex, '56, 189, 248', 2.4);
-		drawTrail3D((p) => p.rightFootIndex, '251, 146, 60', 2.4);
+		drawTrail3D((p) => p.leftFootIndex, '56, 189, 248', 2.4, videoFootMaxY);
+		drawTrail3D((p) => p.rightFootIndex, '251, 146, 60', 2.4, videoFootMaxY);
 	}
 
 	// 6. Depth-sorted 3D Skeleton (Painter's Algorithm)

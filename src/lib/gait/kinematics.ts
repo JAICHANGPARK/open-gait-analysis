@@ -552,6 +552,109 @@ export interface AnalyzeOptions {
 	floorCalibration?: FloorCalibration | null;
 }
 
+/**
+ * Enforces anatomical segment lengths and forward-facing foot geometry on monocular
+ * video-reconstructed 3D poses (+X forward, +Y up from floor, +Z subject right).
+ */
+export function sanitizeVideoPose3D(pose: PoseKeypoints3D, heightM: number): PoseKeypoints3D {
+	const out = {} as PoseKeypoints3D;
+	for (const name of KEYPOINT_NAMES) {
+		out[name] = { ...pose[name] };
+	}
+
+	const thighLen = 0.245 * heightM;
+	const shankLen = 0.246 * heightM;
+	const minHipAnkleDrop = 0.16 * heightM;
+
+	for (const side of ['left', 'right'] as const) {
+		const hip = out[side === 'left' ? 'leftHip' : 'rightHip'];
+		const knee = out[side === 'left' ? 'leftKnee' : 'rightKnee'];
+		const ankle = out[side === 'left' ? 'leftAnkle' : 'rightAnkle'];
+		const heel = out[side === 'left' ? 'leftHeel' : 'rightHeel'];
+		const toe = out[side === 'left' ? 'leftFootIndex' : 'rightFootIndex'];
+
+		if (
+			!Number.isFinite(hip.x) ||
+			!Number.isFinite(hip.y) ||
+			!Number.isFinite(hip.z)
+		) {
+			continue;
+		}
+
+		// Thigh guard: prevent collapsed thighs, knees above hips, or sideways 70° occluded sticks
+		let dtx = knee.x - hip.x;
+		let dty = knee.y - hip.y;
+		let dtz = knee.z - hip.z;
+		const lenTh = Math.hypot(dtx, dty, dtz);
+		if (!Number.isFinite(lenTh) || lenTh < 0.55 * thighLen || knee.y > hip.y - 0.12 * thighLen) {
+			if (!Number.isFinite(lenTh) || lenTh < 1e-4) {
+				dtx = 0.08;
+				dty = -0.98;
+				dtz = 0;
+			} else {
+				dtx /= lenTh;
+				dty /= lenTh;
+				dtz /= lenTh;
+				if (dty > -0.68) {
+					dtz = clamp(dtz, -0.28, 0.28);
+					dty = -0.68;
+					const rem = Math.sqrt(Math.max(0.01, 1 - dty * dty - dtz * dtz));
+					dtx = (dtx >= 0 ? 1 : -1) * Math.min(Math.abs(dtx), rem);
+					const m = Math.hypot(dtx, dty, dtz) || 1;
+					dtx /= m;
+					dty /= m;
+					dtz /= m;
+				}
+			}
+			knee.x = hip.x + dtx * (0.8 * thighLen);
+			knee.y = hip.y + dty * (0.8 * thighLen);
+			knee.z = hip.z + dtz * (0.8 * thighLen);
+		}
+
+		// Shank guard: prevent collapsed shins or horizontal Z-folded ankles near hips
+		let dsx = ankle.x - knee.x;
+		let dsy = ankle.y - knee.y;
+		let dsz = ankle.z - knee.z;
+		const lenSh = Math.hypot(dsx, dsy, dsz);
+		if (
+			!Number.isFinite(lenSh) ||
+			lenSh < 0.55 * shankLen ||
+			ankle.y > hip.y - minHipAnkleDrop
+		) {
+			if (!Number.isFinite(lenSh) || lenSh < 1e-4) {
+				dsx = -0.08;
+				dsy = -0.99;
+				dsz = 0;
+			} else {
+				dsx /= lenSh;
+				dsy /= lenSh;
+				dsz /= lenSh;
+				if (dsy > -0.65) {
+					const horiz = Math.hypot(dsx, dsz) || 1;
+					const targetH = Math.sqrt(1 - 0.65 * 0.65);
+					dsx = (dsx / horiz) * targetH;
+					dsz = (dsz / horiz) * targetH;
+					dsy = -0.65;
+				}
+			}
+			ankle.x = knee.x + dsx * (0.82 * shankLen);
+			ankle.y = Math.min(hip.y - minHipAnkleDrop, knee.y + dsy * (0.82 * shankLen));
+			ankle.z = knee.z + dsz * (0.82 * shankLen);
+		}
+
+		// Anatomical foot wedge guard (prevents inverted backward-pointing 33 cm feet)
+		heel.x = clamp(Number.isFinite(heel.x) ? heel.x : ankle.x - 0.03 * heightM, ankle.x - 0.06 * heightM, ankle.x + 0.015 * heightM);
+		heel.y = clamp(Number.isFinite(heel.y) ? heel.y : ankle.y - 0.035 * heightM, ankle.y - 0.055 * heightM, ankle.y + 0.015 * heightM);
+		heel.z = clamp(Number.isFinite(heel.z) ? heel.z : ankle.z, ankle.z - 0.04 * heightM, ankle.z + 0.04 * heightM);
+
+		toe.x = clamp(Number.isFinite(toe.x) ? toe.x : heel.x + 0.14 * heightM, heel.x + 0.1 * heightM, heel.x + 0.175 * heightM);
+		toe.y = clamp(Number.isFinite(toe.y) ? toe.y : heel.y, heel.y - 0.06 * heightM, heel.y + 0.08 * heightM);
+		toe.z = clamp(Number.isFinite(toe.z) ? toe.z : heel.z, heel.z - 0.05 * heightM, heel.z + 0.05 * heightM);
+	}
+
+	return out;
+}
+
 export function analyzeGaitFrames(
 	rawFrames: RawPoseFrame[],
 	options: AnalyzeOptions
@@ -837,6 +940,25 @@ export function analyzeGaitFrames(
 
 	const pelvisYs = smoothed.map((kp) => (kp.leftHip.y + kp.rightHip.y) / 2);
 	const pelvisXs = smoothed.map((kp) => (kp.leftHip.x + kp.rightHip.x) / 2);
+	// Compute median toe-minus-heel vertical offset on non-sagittal 3D videos so elevated
+	// rear/front perspective (toe projecting above heel) doesn't peg ankle angles at +35°.
+	let footDownOffsetL = 0;
+	let footDownOffsetR = 0;
+	if (use3DProjection && worldSmoothed && source === 'video' && viewpoint.effectivePlane !== 'sagittal') {
+		const diffL: number[] = [];
+		const diffR: number[] = [];
+		for (const wkp of worldSmoothed) {
+			if ((wkp.leftHeel.visibility ?? 1) >= 0.25 && (wkp.leftFootIndex.visibility ?? 1) >= 0.25) {
+				diffL.push(wkp.leftFootIndex.y - wkp.leftHeel.y);
+			}
+			if ((wkp.rightHeel.visibility ?? 1) >= 0.25 && (wkp.rightFootIndex.visibility ?? 1) >= 0.25) {
+				diffR.push(wkp.rightFootIndex.y - wkp.rightHeel.y);
+			}
+		}
+		if (diffL.length > 0) footDownOffsetL = clamp(median(diffL), -0.08, 0.08);
+		if (diffR.length > 0) footDownOffsetR = clamp(median(diffR), -0.08, 0.08);
+	}
+
 	const meanPelvisY = mean(pelvisYs);
 	const meanPelvisX = mean(pelvisXs);
 
@@ -898,18 +1020,19 @@ export function analyzeGaitFrames(
 
 			leftThigh = segAngleInPlane(wkp.leftHip, wkp.leftKnee, tr.forward, tr.down);
 			const leftShank = segAngleInPlane(wkp.leftKnee, wkp.leftAnkle, tr.forward, tr.down);
-			const leftFootAngle = (heel: Vec3, toe: Vec3) => {
+			const leftFootAngle = (heel: Vec3, toe: Vec3, downOffset: number) => {
 				const d = sub3(toe, heel);
 				const fFwd = dot3(d, tr.forward);
-				const fDown = dot3(d, tr.down);
-				const effFwd = source === 'video' && fFwd < 0.02 ? Math.max(0.06, Math.abs(fFwd)) : fFwd;
+				const fDown = dot3(d, tr.down) - downOffset;
+				const minFootFwd = 0.13 * Math.max(0.5, heightCm / 100);
+				const effFwd = source === 'video' ? Math.max(minFootFwd, fFwd) : fFwd;
 				return Math.atan2(effFwd, fDown) * RAD2DEG;
 			};
-			const leftFoot = leftFootAngle(wkp.leftHeel, wkp.leftFootIndex);
+			const leftFoot = leftFootAngle(wkp.leftHeel, wkp.leftFootIndex, footDownOffsetL);
 
 			rightThigh = segAngleInPlane(wkp.rightHip, wkp.rightKnee, tr.forward, tr.down);
 			const rightShank = segAngleInPlane(wkp.rightKnee, wkp.rightAnkle, tr.forward, tr.down);
-			const rightFoot = leftFootAngle(wkp.rightHeel, wkp.rightFootIndex);
+			const rightFoot = leftFootAngle(wkp.rightHeel, wkp.rightFootIndex, footDownOffsetR);
 
 			leftHip = leftThigh + trunkLean;
 			rightHip = rightThigh + trunkLean;
@@ -1147,6 +1270,14 @@ export function analyzeGaitFrames(
 					z: clamp(dot3(rel, tr.right), -0.75, 0.75),
 					visibility: pt.visibility
 				};
+			}
+
+			let finalPose3D = pose3D;
+			if (source === 'video') {
+				finalPose3D = sanitizeVideoPose3D(pose3D, heightM);
+				for (const name of KEYPOINT_NAMES) {
+					pose3D[name] = finalPose3D[name];
+				}
 			}
 
 			if (!tc) {

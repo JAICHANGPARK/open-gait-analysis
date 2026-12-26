@@ -24,7 +24,7 @@ import { inferGaitDisorders } from './classifier';
 import { buildTriads } from './viewpoint';
 import { butterworthLowPassZeroPhase, interpolateLowVisibility } from './filter';
 import { buildGaitCorrectionPlan } from './guidance';
-import { analyzeGaitFrames } from './kinematics';
+import { analyzeGaitFrames, sanitizeVideoPose3D } from './kinematics';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getAgeSexSpeedNorm } from './normative';
@@ -33,6 +33,7 @@ import { POSE_MODELS, formatBytesMb } from './modelStore';
 import {
 	RTMW3D_H,
 	RTMW3D_W,
+	alignRtmw3dCameraPitch,
 	computePersonCropRect,
 	mapRtmw3dOutputToPose,
 	rgbaToRtmw3dTensor
@@ -1365,5 +1366,167 @@ describe('hospital pilot calibration, reliability masking, session store, and A4
 		expect(html).toContain('Longitudinal Progress');
 		expect(html).toContain('Non-Diagnostic Disclaimer');
 		expect(html).not.toContain('https://');
+	});
+});
+
+describe('RTMW3D-L camera pitch alignment, off-screen/thigh guards, and rear-view pose3D sanitization', () => {
+	const makeWorldPose = (pitchDeg: number, upperExtraDeg = 0): PoseKeypoints3D => {
+		const rad = (pitchDeg * Math.PI) / 180;
+		const urad = ((pitchDeg + upperExtraDeg) * Math.PI) / 180;
+		const shY = -0.46 * Math.cos(urad);
+		const shZ = -0.46 * Math.sin(urad);
+		const ankY = 0.84 * Math.cos(rad);
+		const ankZ = 0.84 * Math.sin(rad);
+		const kneeY = 0.42 * Math.cos(rad);
+		const kneeZ = 0.42 * Math.sin(rad);
+		return {
+			nose: { x: 0, y: shY - 0.2, z: shZ, visibility: 0.95 },
+			leftShoulder: { x: -0.17, y: shY, z: shZ, visibility: 0.95 },
+			rightShoulder: { x: 0.17, y: shY, z: shZ, visibility: 0.95 },
+			leftElbow: { x: -0.22, y: shY + 0.22, z: shZ, visibility: 0.9 },
+			rightElbow: { x: 0.22, y: shY + 0.22, z: shZ, visibility: 0.9 },
+			leftWrist: { x: -0.24, y: shY + 0.44, z: shZ, visibility: 0.9 },
+			rightWrist: { x: 0.24, y: shY + 0.44, z: shZ, visibility: 0.9 },
+			leftHip: { x: -0.1, y: 0, z: 0, visibility: 0.95 },
+			rightHip: { x: 0.1, y: 0, z: 0, visibility: 0.95 },
+			leftKnee: { x: -0.1, y: kneeY, z: kneeZ, visibility: 0.95 },
+			rightKnee: { x: 0.1, y: kneeY, z: kneeZ, visibility: 0.95 },
+			leftAnkle: { x: -0.1, y: ankY, z: ankZ, visibility: 0.95 },
+			rightAnkle: { x: 0.1, y: ankY, z: ankZ, visibility: 0.95 },
+			leftHeel: { x: -0.1, y: ankY + 0.05, z: ankZ - 0.02, visibility: 0.9 },
+			rightHeel: { x: 0.1, y: ankY + 0.05, z: ankZ - 0.02, visibility: 0.9 },
+			leftFootIndex: { x: -0.1, y: ankY + 0.05, z: ankZ + 0.14, visibility: 0.9 },
+			rightFootIndex: { x: 0.1, y: ankY + 0.05, z: ankZ + 0.14, visibility: 0.9 }
+		};
+	};
+
+	const empty2D = (): RawPoseFrame['keypoints'] => {
+		const kp = {} as RawPoseFrame['keypoints'];
+		for (const name of KEYPOINT_NAMES) kp[name] = { x: 0.5, y: 0.5, visibility: 0.9 };
+		return kp;
+	};
+
+	test('alignRtmw3dCameraPitch removes rigid 10° camera pitch but preserves Parkinsonian forward stoop', () => {
+		const pitched: RawPoseFrame[] = Array.from({ length: 6 }, (_, i) => ({
+			frameIndex: i,
+			timeSec: i / 15,
+			keypoints: empty2D(),
+			worldKeypoints: makeWorldPose(10, 0)
+		}));
+		const aligned = alignRtmw3dCameraPitch(pitched);
+		const aw = aligned[2].worldKeypoints!;
+		const ankMidZ = (aw.leftAnkle.z + aw.rightAnkle.z) / 2;
+		const shMidZ = (aw.leftShoulder.z + aw.rightShoulder.z) / 2;
+		expect(Math.abs(ankMidZ)).toBeLessThan(0.02);
+		expect(Math.abs(shMidZ)).toBeLessThan(0.02);
+
+		// Genuine Parkinsonian stoop (vertical legs pitchLower=0, forward-bent trunk) must be preserved
+		const stooped: RawPoseFrame[] = Array.from({ length: 6 }, (_, i) => ({
+			frameIndex: i,
+			timeSec: i / 15,
+			keypoints: empty2D(),
+			worldKeypoints: makeWorldPose(0, 18)
+		}));
+		const kept = alignRtmw3dCameraPitch(stooped);
+		const kw = kept[2].worldKeypoints!;
+		const stoopShZ = (kw.leftShoulder.z + kw.rightShoulder.z) / 2;
+		expect(Math.abs(stoopShZ)).toBeGreaterThan(0.12);
+	});
+
+	test('mapRtmw3dOutputToPose zeroes visibility on off-screen nose and upper-thigh occluded ankle', () => {
+		const pts = new Float32Array(133 * 3);
+		const scs = new Float32Array(133).fill(0.9);
+		const setPt = (i: number, x: number, y: number, z: number) => {
+			pts[i * 3] = x;
+			pts[i * 3 + 1] = y;
+			pts[i * 3 + 2] = z;
+		};
+		// Crop matches full 640x480 frame at top edge so nose at y=-20 is off-screen
+		setPt(0, 144, -20, 0);
+		setPt(5, 120, 90, 0);
+		setPt(6, 168, 90, 0);
+		setPt(11, 128, 190, 0);
+		setPt(12, 160, 190, 0);
+		setPt(13, 126, 270, 0);
+		setPt(14, 162, 198, 0); // Occluded rear-view right knee teleported near/above hip (pelvis=190)
+		setPt(15, 126, 350, 0); // Normal visible left ankle
+		setPt(16, 162, 200, 0); // Occluded right ankle teleported just 10px below hip (upper thigh!)
+		setPt(17, 120, 365, 0);
+		setPt(18, 130, 365, 0);
+		setPt(19, 126, 362, 0);
+		setPt(20, 162, 205, 0);
+		setPt(21, 168, 205, 0);
+		setPt(22, 162, 202, 0);
+
+		const out = mapRtmw3dOutputToPose(
+			pts,
+			scs,
+			{ cx: 320, cy: 192, cropW: 288, cropH: 384 },
+			640,
+			480,
+			164
+		);
+		expect(out.keypoints.nose.visibility).toBe(0);
+		expect(out.worldKeypoints.nose.visibility).toBe(0);
+		expect(out.keypoints.rightKnee.visibility).toBe(0);
+		expect(out.worldKeypoints.rightKnee.visibility).toBe(0);
+		expect(out.keypoints.rightAnkle.visibility).toBe(0);
+		expect(out.worldKeypoints.rightAnkle.visibility).toBe(0);
+		expect(out.keypoints.leftAnkle.visibility).toBeGreaterThan(0.5);
+	});
+
+	test('sanitizeVideoPose3D and rear-view ankle offset prevent inverted feet, collapsed legs, and +35° pegged ankles', () => {
+		const heightM = 1.64;
+		const corrupted = makeWorldPose(0, 0);
+		// Flip right leg to upright origin and invert toe backward by 33 cm
+		corrupted.rightHip = { x: 0, y: 0.85, z: 0.1, visibility: 0.95 };
+		corrupted.rightKnee = { x: 0.01, y: 0.88, z: 0.1, visibility: 0.9 }; // above hip!
+		corrupted.rightAnkle = { x: -0.02, y: 0.82, z: 0.1, visibility: 0.9 }; // collapsed near hip!
+		corrupted.rightHeel = { x: 0.15, y: 0.95, z: 0.25, visibility: 0.9 };
+		corrupted.rightFootIndex = { x: -0.18, y: 0.95, z: -0.05, visibility: 0.9 }; // backward 33 cm!
+
+		const fixed = sanitizeVideoPose3D(corrupted, heightM);
+		expect(fixed.rightKnee.y).toBeLessThan(fixed.rightHip.y - 0.1);
+		expect(
+			Math.abs(fixed.rightKnee.z - fixed.rightHip.z) /
+				Math.max(1e-4, Math.abs(fixed.rightKnee.y - fixed.rightHip.y))
+		).toBeLessThan(0.5);
+		expect(fixed.rightAnkle.y).toBeLessThan(fixed.rightHip.y - 0.15 * heightM);
+		expect(fixed.rightFootIndex.x - fixed.rightHeel.x).toBeGreaterThanOrEqual(0.095 * heightM);
+		expect(fixed.rightFootIndex.x - fixed.rightHeel.x).toBeLessThanOrEqual(0.18 * heightM);
+		expect(Math.abs(fixed.rightFootIndex.z - fixed.rightHeel.z)).toBeLessThanOrEqual(0.055 * heightM);
+
+		// Rear-view elevated camera where toe projects 4 cm above heel (negative y diff in Y-down coords)
+		const fps = 15;
+		const rawRear: RawPoseFrame[] = [];
+		for (let i = 0; i < 60; i++) {
+			const t = i / fps;
+			const ph = Math.sin(2 * Math.PI * 0.9 * t);
+			const w = makeWorldPose(0, 0);
+			w.leftKnee.z = ph * 0.08;
+			w.rightKnee.z = -ph * 0.08;
+			w.leftAnkle.z = ph * 0.14;
+			w.rightAnkle.z = -ph * 0.14;
+			w.leftHeel.z = w.leftAnkle.z - 0.03;
+			w.rightHeel.z = w.rightAnkle.z - 0.03;
+			w.leftFootIndex.z = w.leftAnkle.z + 0.02;
+			w.rightFootIndex.z = w.rightAnkle.z + 0.02;
+			// Elevated rear perspective puts toe 4 cm HIGHER (smaller Y) than heel
+			w.leftFootIndex.y = w.leftHeel.y - 0.04;
+			w.rightFootIndex.y = w.rightHeel.y - 0.04;
+			const kp2D = {} as RawPoseFrame['keypoints'];
+			for (const name of KEYPOINT_NAMES) {
+				kp2D[name] = { x: 0.5 + w[name].x * 0.3, y: 0.5 + w[name].y * 0.35, visibility: 0.95 };
+			}
+			rawRear.push({ frameIndex: i, timeSec: t, keypoints: kp2D, worldKeypoints: w });
+		}
+		const res = analyzeGaitFrames(rawRear, {
+			fps,
+			source: 'video',
+			cameraView: 'posterior',
+			heightCm: 164
+		});
+		const maxAnk = Math.max(...res.frames.map((f) => Math.max(f.angles.leftAnkle, f.angles.rightAnkle)));
+		expect(maxAnk).toBeLessThan(20);
 	});
 });

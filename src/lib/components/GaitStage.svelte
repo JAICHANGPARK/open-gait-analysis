@@ -695,12 +695,20 @@
 			ctx.setLineDash([]);
 		}
 
+		// Clip 2D video overlays (trails, skeleton, target loop, on-body arcs) strictly to video rect
+		ctx.save();
+		if (!isSim) {
+			ctx.beginPath();
+			ctx.rect(rect.x, rect.y, rect.w, rect.h);
+			ctx.clip();
+		}
+
 		// Real-time motion trails
 		if (showTrails && clampedFrame > 1) {
 			const trailFrames = Math.max(8, Math.round(result.fps * trailSeconds));
 			const startIdx = Math.max(0, clampedFrame - trailFrames);
 
-			const maxJumpPx = Math.max(48, rect.h * 0.16);
+			const maxJumpPx = isSim ? Math.max(48, rect.h * 0.16) : 0.16 * Math.max(rect.w, rect.h);
 			const drawTrail = (
 				getPos: (idx: number) => { x: number; y: number },
 				rgb: string,
@@ -747,6 +755,16 @@
 				return { x: p.x - (currProgPx - fProgPx), y: p.y + (currCamElevPx - fCamElevPx) };
 			};
 
+			const footTrailValid = (i: number, side: 'left' | 'right') => {
+				if (isSim) return true;
+				const f = result.frames[i];
+				const kpFoot = side === 'left' ? f.keypoints.leftFootIndex : f.keypoints.rightFootIndex;
+				if ((kpFoot.visibility ?? 1) < 0.25) return false;
+				const pelPx = mapPoint(f.pelvis.x, f.pelvis.y, rect);
+				const footPx = mapPoint(kpFoot.x, kpFoot.y, rect);
+				return footPx.y >= pelPx.y + 0.08 * (result.bodyScale * rect.h);
+			};
+
 			drawTrail(
 				(i) => toStage(i, result.frames[i].pelvis.x, result.frames[i].pelvis.y),
 				'16, 185, 129',
@@ -756,13 +774,13 @@
 				(i) => toStage(i, result.frames[i].keypoints.leftFootIndex.x, result.frames[i].keypoints.leftFootIndex.y),
 				'56, 189, 248',
 				3.0,
-				(i) => isSim || (result.frames[i].keypoints.leftFootIndex.visibility ?? 1) >= 0.25
+				(i) => footTrailValid(i, 'left')
 			);
 			drawTrail(
 				(i) => toStage(i, result.frames[i].keypoints.rightFootIndex.x, result.frames[i].keypoints.rightFootIndex.y),
 				'251, 146, 60',
 				3.0,
-				(i) => isSim || (result.frames[i].keypoints.rightFootIndex.visibility ?? 1) >= 0.25
+				(i) => footTrailValid(i, 'right')
 			);
 		}
 
@@ -958,7 +976,9 @@
 				drawBone(leftAnkle, leftHeel, '#38BDF8', 2.2, kp.leftAnkle.visibility, kp.leftHeel.visibility);
 				drawBone(leftHeel, leftToe, '#38BDF8', 2.4, kp.leftHeel.visibility, kp.leftFootIndex.visibility);
 				drawBone(pelvis, midSh, '#E2E8F0', 2.8);
-				drawBone(midSh, nose, '#CBD5E1', 2.0, undefined, kp.nose.visibility);
+				if (result.viewpoint.detectedView !== 'back') {
+					drawBone(midSh, nose, '#CBD5E1', 2.0, undefined, kp.nose.visibility);
+				}
 				drawBone(rightHip, rightKnee, '#F97316', 3.2, kp.rightHip.visibility, kp.rightKnee.visibility);
 				drawBone(rightKnee, rightAnkle, '#F97316', 2.9, kp.rightKnee.visibility, kp.rightAnkle.visibility);
 				drawBone(rightAnkle, rightHeel, '#FB923C', 2.2, kp.rightAnkle.visibility, kp.rightHeel.visibility);
@@ -986,7 +1006,13 @@
 		}
 
 		// Target Normal Gait Foot Trajectory Loop overlay (emerald dashed)
-		if (showNormalTarget && tType === 'level' && Number.isFinite(pelvis.x) && Number.isFinite(pelvis.y)) {
+		if (
+			showNormalTarget &&
+			tType === 'level' &&
+			(isSim || result.viewpoint.effectivePlane === 'sagittal') &&
+			Number.isFinite(pelvis.x) &&
+			Number.isFinite(pelvis.y)
+		) {
 			const midAnkPx = { x: (leftAnkle.x + rightAnkle.x) / 2, y: (leftAnkle.y + rightAnkle.y) / 2 };
 			const videoLocalH = Math.hypot(midAnkPx.x - midSh.x, midAnkPx.y - midSh.y) / 0.75;
 			const scalePxY = isSim
@@ -1092,6 +1118,8 @@
 				drawAngleArc(ctx, rightAnkle, rightKnee, rightToe, `${t.stage.ankle} ${ang.rightAnkle.toFixed(0)}°`, '#A78BFA', 15, 18, placedLabels);
 			}
 		}
+
+		ctx.restore();
 
 		// Draw 2-point real-world floor calibration ruler overlay on 2D video
 		if (!isSim && (calPointA || floorCalibration)) {

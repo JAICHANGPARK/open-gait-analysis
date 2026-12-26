@@ -255,16 +255,39 @@ export function mapRtmw3dOutputToPose(
 	const spanPx = Math.max(40, Math.abs(midAnkPxY - midShPxY) / 0.75);
 	const mPerPx = Math.max(1.0, heightCm / 100) / spanPx;
 
-	const safeVis = (p: { py: number; score: number }, distal: boolean): number => {
+	type SafeVisRole = 'other' | 'knee' | 'distal';
+	const safeVis = (
+		p: { px: number; py: number; score: number },
+		role: SafeVisRole = 'other',
+		kneePy?: number
+	): number => {
 		if (!Number.isFinite(p.score) || p.score < 0.14) return 0;
-		if (distal && p.py < pelvisPxY) return 0; // Occluded foot/ankle teleported above hips
+		if (
+			p.px < -0.02 * safeW ||
+			p.px > 1.02 * safeW ||
+			p.py < 0.005 * safeH ||
+			p.py > 1.02 * safeH
+		) {
+			return 0; // Reject cropped/off-screen keypoints (e.g., nose above top frame border)
+		}
+		if (role === 'knee' && p.py < pelvisPxY + 0.09 * spanPx) {
+			return 0; // Occluded rear-view knee teleported onto or above the hip
+		}
+		if (role === 'distal') {
+			if (p.py < pelvisPxY + 0.2 * spanPx) return 0; // Occluded foot/ankle near hip or upper thigh
+			if (kneePy !== undefined && p.py < kneePy + 0.06 * spanPx) return 0; // Z-folded ankle collapsed onto knee
+		}
 		return normVis(p.score);
 	};
 
-	const to2DG = (p: { px: number; py: number; score: number }, distal = false): Landmark2D => ({
+	const to2DG = (
+		p: { px: number; py: number; score: number },
+		role: SafeVisRole = 'other',
+		kneePy?: number
+	): Landmark2D => ({
 		x: p.px / safeW,
 		y: p.py / safeH,
-		visibility: safeVis(p, distal)
+		visibility: safeVis(p, role, kneePy)
 	});
 
 	const keypointsG: PoseKeypoints = {
@@ -277,18 +300,20 @@ export function mapRtmw3dOutputToPose(
 		rightWrist: to2DG(mapped.rightWrist),
 		leftHip: to2DG(mapped.leftHip),
 		rightHip: to2DG(mapped.rightHip),
-		leftKnee: to2DG(mapped.leftKnee),
-		rightKnee: to2DG(mapped.rightKnee),
-		leftAnkle: to2DG(mapped.leftAnkle, true),
-		rightAnkle: to2DG(mapped.rightAnkle, true),
-		leftHeel: to2DG(mapped.leftHeel, true),
-		rightHeel: to2DG(mapped.rightHeel, true),
-		leftFootIndex: to2DG(mapped.leftFootIndex, true),
-		rightFootIndex: to2DG(mapped.rightFootIndex, true)
+		leftKnee: to2DG(mapped.leftKnee, 'knee'),
+		rightKnee: to2DG(mapped.rightKnee, 'knee'),
+		leftAnkle: to2DG(mapped.leftAnkle, 'distal', mapped.leftKnee.py),
+		rightAnkle: to2DG(mapped.rightAnkle, 'distal', mapped.rightKnee.py),
+		leftHeel: to2DG(mapped.leftHeel, 'distal', mapped.leftKnee.py),
+		rightHeel: to2DG(mapped.rightHeel, 'distal', mapped.rightKnee.py),
+		leftFootIndex: to2DG(mapped.leftFootIndex, 'distal', mapped.leftKnee.py),
+		rightFootIndex: to2DG(mapped.rightFootIndex, 'distal', mapped.rightKnee.py)
 	};
 
+	const heightScale = Math.max(0.55, Math.min(1.4, heightCm / 170));
 	const clampZ = (z: number, ref: number, span: number) => Math.min(ref + span, Math.max(ref - span, z));
-	const relZ = (p: { pz: number }) => Math.min(0.85, Math.max(-0.85, p.pz - pelvisZ));
+	const relZ = (p: { pz: number }) =>
+		Math.min(0.85, Math.max(-0.85, (p.pz - pelvisZ) * heightScale));
 
 	// Hierarchical anatomical depth bounds prevent single-frame occluded foot Z spikes (e.g., 0.94m heel error)
 	const lHipZ = clampZ(relZ(mapped.leftHip), 0, 0.35);
@@ -311,14 +336,15 @@ export function mapRtmw3dOutputToPose(
 
 	const to3D = (
 		p: { px: number; py: number; pz: number; score: number },
-		distal = false,
+		role: SafeVisRole = 'other',
 		overrideZ?: number,
-		visCap?: number
+		visCap?: number,
+		kneePy?: number
 	): Landmark3D => ({
 		x: (p.px - pelvisPxX) * mPerPx,
 		y: (p.py - pelvisPxY) * mPerPx,
 		z: overrideZ !== undefined ? overrideZ : relZ(p),
-		visibility: visCap !== undefined ? visCap : safeVis(p, distal)
+		visibility: visCap !== undefined ? visCap : safeVis(p, role, kneePy)
 	});
 
 	const worldKeypoints: PoseKeypoints3D = {
@@ -329,35 +355,39 @@ export function mapRtmw3dOutputToPose(
 		rightElbow: to3D(mapped.rightElbow),
 		leftWrist: to3D(mapped.leftWrist),
 		rightWrist: to3D(mapped.rightWrist),
-		leftHip: to3D(mapped.leftHip, false, lHipZ),
-		rightHip: to3D(mapped.rightHip, false, rHipZ),
-		leftKnee: to3D(mapped.leftKnee, false, lKneeZ),
-		rightKnee: to3D(mapped.rightKnee, false, rKneeZ),
-		leftAnkle: to3D(mapped.leftAnkle, true, lAnkZ),
-		rightAnkle: to3D(mapped.rightAnkle, true, rAnkZ),
+		leftHip: to3D(mapped.leftHip, 'other', lHipZ),
+		rightHip: to3D(mapped.rightHip, 'other', rHipZ),
+		leftKnee: to3D(mapped.leftKnee, 'knee', lKneeZ),
+		rightKnee: to3D(mapped.rightKnee, 'knee', rKneeZ),
+		leftAnkle: to3D(mapped.leftAnkle, 'distal', lAnkZ, undefined, mapped.leftKnee.py),
+		rightAnkle: to3D(mapped.rightAnkle, 'distal', rAnkZ, undefined, mapped.rightKnee.py),
 		leftHeel: to3D(
 			mapped.leftHeel,
-			true,
+			'distal',
 			lHeelZ,
-			footVisCap(safeVis(mapped.leftHeel, true), lHeelRawZ, lAnkZ, 0.32)
+			footVisCap(safeVis(mapped.leftHeel, 'distal', mapped.leftKnee.py), lHeelRawZ, lAnkZ, 0.32),
+			mapped.leftKnee.py
 		),
 		rightHeel: to3D(
 			mapped.rightHeel,
-			true,
+			'distal',
 			rHeelZ,
-			footVisCap(safeVis(mapped.rightHeel, true), rHeelRawZ, rAnkZ, 0.32)
+			footVisCap(safeVis(mapped.rightHeel, 'distal', mapped.rightKnee.py), rHeelRawZ, rAnkZ, 0.32),
+			mapped.rightKnee.py
 		),
 		leftFootIndex: to3D(
 			mapped.leftFootIndex,
-			true,
+			'distal',
 			lToeZ,
-			footVisCap(safeVis(mapped.leftFootIndex, true), lToeRawZ, lAnkZ, 0.4)
+			footVisCap(safeVis(mapped.leftFootIndex, 'distal', mapped.leftKnee.py), lToeRawZ, lAnkZ, 0.4),
+			mapped.leftKnee.py
 		),
 		rightFootIndex: to3D(
 			mapped.rightFootIndex,
-			true,
+			'distal',
 			rToeZ,
-			footVisCap(safeVis(mapped.rightFootIndex, true), rToeRawZ, rAnkZ, 0.4)
+			footVisCap(safeVis(mapped.rightFootIndex, 'distal', mapped.rightKnee.py), rToeRawZ, rAnkZ, 0.4),
+			mapped.rightKnee.py
 		)
 	};
 
@@ -484,6 +514,88 @@ function emptyKeypoints(): PoseKeypoints {
 		leftFootIndex: { ...zero },
 		rightFootIndex: { ...zero }
 	};
+}
+
+function medianVal(values: number[]): number {
+	const sorted = values.filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
+	if (sorted.length === 0) return 0;
+	const mid = Math.floor(sorted.length / 2);
+	return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+}
+
+/**
+ * Estimates and removes rigid camera pitch from RTMW3D-L camera-space worldKeypoints.
+ * Only rotates when both upper body (pelvis -> midShoulder) and lower body (pelvis -> midAnkle)
+ * share the same pitch sign, preserving genuine Parkinsonian forward stoop.
+ */
+export function alignRtmw3dCameraPitch(frames: RawPoseFrame[]): RawPoseFrame[] {
+	const lowerDz: number[] = [];
+	const lowerDy: number[] = [];
+	const upperDz: number[] = [];
+	const upperDy: number[] = [];
+
+	for (const f of frames) {
+		const w = f.worldKeypoints;
+		if (!w) continue;
+		const req = [
+			w.leftHip,
+			w.rightHip,
+			w.leftShoulder,
+			w.rightShoulder,
+			w.leftAnkle,
+			w.rightAnkle
+		];
+		if (req.some((p) => (p.visibility ?? 1) < 0.35 || !Number.isFinite(p.y) || !Number.isFinite(p.z))) {
+			continue;
+		}
+		const pelY = (w.leftHip.y + w.rightHip.y) * 0.5;
+		const pelZ = (w.leftHip.z + w.rightHip.z) * 0.5;
+		const shY = (w.leftShoulder.y + w.rightShoulder.y) * 0.5;
+		const shZ = (w.leftShoulder.z + w.rightShoulder.z) * 0.5;
+		const ankY = (w.leftAnkle.y + w.rightAnkle.y) * 0.5;
+		const ankZ = (w.leftAnkle.z + w.rightAnkle.z) * 0.5;
+
+		lowerDz.push(ankZ - pelZ);
+		lowerDy.push(ankY - pelY);
+		upperDz.push(pelZ - shZ);
+		upperDy.push(pelY - shY);
+	}
+
+	if (lowerDz.length < 3) return frames;
+
+	const pitchLower = Math.atan2(medianVal(lowerDz), Math.max(0.2, medianVal(lowerDy)));
+	const pitchUpper = Math.atan2(medianVal(upperDz), Math.max(0.15, medianVal(upperDy)));
+
+	if (pitchLower * pitchUpper <= 0) return frames;
+
+	const pitchRad =
+		Math.sign(pitchLower) *
+		Math.min(Math.abs(pitchLower), Math.abs(pitchUpper), (20 * Math.PI) / 180);
+
+	if (Math.abs(pitchRad) < (1.5 * Math.PI) / 180) return frames;
+
+	const cosP = Math.cos(pitchRad);
+	const sinP = Math.sin(pitchRad);
+
+	return frames.map((f) => {
+		const w = f.worldKeypoints;
+		if (!w) return f;
+		const pelY = (w.leftHip.y + w.rightHip.y) * 0.5;
+		const pelZ = (w.leftHip.z + w.rightHip.z) * 0.5;
+		const rotated = {} as PoseKeypoints3D;
+		for (const key of Object.keys(w) as Array<keyof PoseKeypoints3D>) {
+			const pt = w[key];
+			const ry = pt.y - pelY;
+			const rz = pt.z - pelZ;
+			rotated[key] = {
+				x: pt.x,
+				y: pelY + ry * cosP + rz * sinP,
+				z: pelZ - ry * sinP + rz * cosP,
+				visibility: pt.visibility
+			};
+		}
+		return { ...f, worldKeypoints: rotated };
+	});
 }
 
 export async function extractPoseWithRtmw3d(
@@ -725,8 +837,9 @@ export async function extractPoseWithRtmw3d(
 			);
 		}
 
+		const alignedFrames = alignRtmw3dCameraPitch(frames);
 		onProgress?.(100, `RTMW3D-L (${backendLabel}) 다각도 보행 지표 계산 완료`);
-		return { frames, fps: sampleFps, durationSec, width, height, backend: runtime.backend };
+		return { frames: alignedFrames, fps: sampleFps, durationSec, width, height, backend: runtime.backend };
 	} finally {
 		locator?.close();
 		video.pause();
