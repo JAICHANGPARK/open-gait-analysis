@@ -1052,7 +1052,7 @@
 							{t.upload.samplesSub}
 						</span>
 					</div>
-					<div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+					<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
 						{#each localizedSamples as sample}
 							<button
 								type="button"

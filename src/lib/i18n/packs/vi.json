@@ -473,6 +473,26 @@
       "title": "NIH Lab · Dáng đi khom gối (R → L)",
       "subtitle": "Lượt đi ngược chiều để kiểm tra chéo đối xứng trái/phải",
       "angle": "Nghiêng (R → L)"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "Dáng đi loạn động Parkinson · Ngoài trời",
+      "subtitle": "Bệnh nhân Parkinson kèm loạn động do levodopa",
+      "angle": "Phía sau"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "Parkinson gợi ý âm thanh · Trong nhà",
+      "subtitle": "Đi bộ với kích thích thính giác theo nhịp (RAS)",
+      "angle": "Ngang · Chéo · Trước"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "Hội chứng Parkinson (POLG1) khung tập đi",
+      "subtitle": "Người cao tuổi gù lưng đi với khung tập đi ở hành lang",
+      "angle": "Sau → Trước"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "Dáng đi hỗ trợ khung xương ngoài · Trong nhà",
+      "subtitle": "Tập đi với robot khung xương ngoài chi dưới",
+      "angle": "Chéo · Ngang"
     }
   },
   "viewpoints": {

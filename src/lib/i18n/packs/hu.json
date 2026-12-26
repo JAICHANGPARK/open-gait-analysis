@@ -473,6 +473,26 @@
       "title": "NIH Lab · Guggoló járás (R → L)",
       "subtitle": "Ellentétes irányú áthaladás a bal/jobb szimmetria keresztellenőrzéséhez",
       "angle": "Oldal (R → L)"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "Parkinson diszkinétikus járás · Kültér",
+      "subtitle": "Levodopa okozta diszkinéziás Parkinson-járás",
+      "angle": "Hátulról"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "Parkinson akusztikus jelzéssel · Beltér",
+      "subtitle": "Járás ritmusos hanginger (RAS) mellett fordulással",
+      "angle": "Oldal · Ferde · Elöl"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "Parkinsonizmus (POLG1) járókeret · Folyosó",
+      "subtitle": "Idős, görnyedt tartású beteg járókerettel",
+      "angle": "Hátulról → Elölről"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "Exoskeleton-asszisztált járás · Beltér",
+      "subtitle": "Alsó végtagi robotos exoskeleton rehabilitációs járás",
+      "angle": "Ferde · Oldal"
     }
   },
   "viewpoints": {

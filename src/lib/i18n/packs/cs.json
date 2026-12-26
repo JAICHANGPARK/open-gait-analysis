@@ -473,6 +473,26 @@
       "title": "NIH Lab · Crouch chůze (P → L)",
       "subtitle": "Průchod v opačném směru pro křížovou kontrolu symetrie L/P",
       "angle": "Bok (P → L)"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "Dyskinetická chůze (Parkinson) · Venku",
+      "subtitle": "Pacient s Parkinsonovou nemocí a dyskinezí",
+      "angle": "Zezadu"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "Parkinson s akustickým podnětem · Uvnitř",
+      "subtitle": "Chůze s rytmickou sluchovou stimulací (RAS)",
+      "angle": "Bok · Šikmo · Vpředu"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "Parkinsonismus (POLG1) chodítko · Chodba",
+      "subtitle": "Starší pacient v předklonu s chodítkem",
+      "angle": "Zezadu → Zepředu"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "Chůze v exoskeletu · Uvnitř",
+      "subtitle": "Rehabilitační chůze s robotickým exoskeletem nohou",
+      "angle": "Šikmo · Bok"
     }
   },
   "viewpoints": {

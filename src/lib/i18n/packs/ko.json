@@ -473,6 +473,26 @@
       "title": "NIH 임상 보행실 · 웅크림 보행 (우→좌)",
       "subtitle": "반대 방향 측면 통과 — 좌·우 관절 대칭성 교차 비교",
       "angle": "측면 (우 → 좌)"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "파킨슨병 이상운동성 보행 · 실외 후면",
+      "subtitle": "레보도파 유발 이상운동증 동반 파킨슨 환자 보행",
+      "angle": "후면"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "파킨슨병 청각 큐잉 보행 · 실내",
+      "subtitle": "음악 리듬 자극(RAS) 중 보행 전환 및 방향 회전",
+      "angle": "측면 · 사선 · 정면"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "파킨슨증(POLG1) 보행기 보행 · 복도",
+      "subtitle": "고령 환자의 전방 숙임 자세 및 워커 사용 후면→정면 보행",
+      "angle": "후면 → 정면"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "하지 외골격 보조 보행 · 실내",
+      "subtitle": "웨어러블 로봇 외골격 착용 재활 보행 (사선→측면)",
+      "angle": "사선 · 측면"
     }
   },
   "viewpoints": {

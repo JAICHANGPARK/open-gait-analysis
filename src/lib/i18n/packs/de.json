@@ -473,6 +473,26 @@
       "title": "NIH Labor · Kauerstellung (R → L)",
       "subtitle": "Gegenrichtungs-Durchgang zur Kreuzprüfung der L/R-Symmetrie",
       "angle": "Seite (R → L)"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "Parkinson-Dyskinesie-Gang · Außen (hinten)",
+      "subtitle": "Parkinson-Gang mit Levodopa-induzierter Dyskinesie",
+      "angle": "Hinten"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "Parkinson Akustisches Cueing · Innen",
+      "subtitle": "Rhythmisches akustisches Cueing (RAS) mit Drehung",
+      "angle": "Seitlich · Schräg · Vorne"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "Parkinsonismus (POLG1) Rollator · Flur",
+      "subtitle": "Älterer Patient mit gebeugter Haltung und Rollator",
+      "angle": "Hinten → Vorne"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "Exoskelett-assistierter Gang · Innen",
+      "subtitle": "Gehen mit robotischem Bein-Exoskelett im Innenraum",
+      "angle": "Schräg · Seitlich"
     }
   },
   "viewpoints": {

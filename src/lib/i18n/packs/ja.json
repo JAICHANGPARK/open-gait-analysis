@@ -473,6 +473,26 @@
       "title": "NIH 臨床歩行室・クラウチ歩行（右→左）",
       "subtitle": "逆方向側面通過による左右対称性の交差比較",
       "angle": "側面（右→左）"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "パーキンソン病ジスキネジア歩行・屋外後面",
+      "subtitle": "レボドパ誘発ジスキネジアを伴うパーキンソン歩行",
+      "angle": "後面"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "パーキンソン病聴覚キュー歩行・屋内",
+      "subtitle": "リズム聴覚刺激（RAS）下の方向転換と歩行",
+      "angle": "側面・斜め・正面"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "パーキンソニズム(POLG1) 歩行器・廊下",
+      "subtitle": "前傾姿勢の高齢者による歩行器使用（後面→正面）",
+      "angle": "後面 → 正面"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "下肢外骨格アシスト歩行・屋内",
+      "subtitle": "装着型ロボット外骨格によるリハビリ歩行",
+      "angle": "斜め・側面"
     }
   },
   "viewpoints": {

@@ -473,6 +473,26 @@
       "title": "NIH Lab · Hukgång (H → V)",
       "subtitle": "Passage i motsatt riktning för korskontroll av vänster/höger symmetri",
       "angle": "Sida (H → V)"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "Parkinson dyskinetisk gång · Utomhus",
+      "subtitle": "Parkinsonpatient med levodopa-inducerad dyskinesi",
+      "angle": "Bakifrån"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "Parkinson akustisk cueing · Inomhus",
+      "subtitle": "Gång med rytmisk ljudstimulering (RAS) och vändning",
+      "angle": "Sida · Sned · Fram"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "Parkinsonism (POLG1) rollator · Korridor",
+      "subtitle": "Äldre patient med framåtlutad hållning och rollator",
+      "angle": "Bak → Fram"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "Exoskelett-assisterad gång · Inomhus",
+      "subtitle": "Gångträning med robotiskt benexoskelett",
+      "angle": "Sned · Sida"
     }
   },
   "viewpoints": {

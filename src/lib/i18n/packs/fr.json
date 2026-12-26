@@ -473,6 +473,26 @@
       "title": "Labo NIH · Marche en flexion (D → G)",
       "subtitle": "Passage inverse pour contrôle croisé de la symétrie gauche/droite",
       "angle": "Profil (D → G)"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "Marche dyskinétique Parkinson · Extérieur",
+      "subtitle": "Patient parkinsonien avec dyskinésies à la lévodopa",
+      "angle": "Postérieur"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "Parkinson avec indiçage auditif · Intérieur",
+      "subtitle": "Marche sous stimulation auditive rythmique (RAS)",
+      "angle": "Latéral · Oblique · Face"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "Parkinsonisme (POLG1) déambulateur · Couloir",
+      "subtitle": "Patient âgé voûté marchant avec déambulateur",
+      "angle": "Arrière → Face"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "Marche assistée par exosquelette · Intérieur",
+      "subtitle": "Rééducation à la marche avec exosquelette robotisé",
+      "angle": "Oblique · Latéral"
     }
   },
   "viewpoints": {

@@ -17,7 +17,13 @@ export interface LocalePack {
 	phases: Record<GaitPhaseId, { name: string; task: string }>;
 	bmi: Record<BmiCategory['level'], string>;
 	samples: Record<
-		'outdoor-multiangle' | 'nih-crouch-gait-lr' | 'nih-crouch-gait-rl',
+		| 'outdoor-multiangle'
+		| 'nih-crouch-gait-lr'
+		| 'nih-crouch-gait-rl'
+		| 'parkinson-outdoor-rear'
+		| 'parkinson-acoustic-cue'
+		| 'parkinsonism-walker-hallway'
+		| 'exoskeleton-rehab-gait',
 		{ title: string; subtitle: string; angle: string }
 	>;
 	viewpoints: {

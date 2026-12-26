@@ -473,6 +473,26 @@
       "title": "NIH Lab · Mers crouch (D → S)",
       "subtitle": "Trecere în sens opus pentru verificarea încrucișată a simetriei S/D",
       "angle": "Lateral (D → S)"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "Mers dischinetic Parkinson · Exterior",
+      "subtitle": "Pacient cu Parkinson și dischinezie indusă de levodopa",
+      "angle": "Posterior"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "Parkinson cu reper acustic · Interior",
+      "subtitle": "Mers cu stimulare auditivă ritmică (RAS) și întoarcere",
+      "angle": "Lateral · Oblic · Față"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "Parkinsonism (POLG1) cu cadru · Hol",
+      "subtitle": "Pacient vârstnic cu postură aplecată și cadru",
+      "angle": "Spate → Față"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "Mers asistat cu exoschelet · Interior",
+      "subtitle": "Recuperare cu exoschelet robotic pentru membrele inferioare",
+      "angle": "Oblic · Lateral"
     }
   },
   "viewpoints": {

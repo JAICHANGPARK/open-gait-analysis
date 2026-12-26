@@ -473,6 +473,26 @@
       "title": "Lab. NIH · Marcha en cuclillas (D → I)",
       "subtitle": "Pase en dirección opuesta para verificación cruzada de simetría izq./der.",
       "angle": "Lateral (D → I)"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "Marcha discinética en Parkinson · Exterior",
+      "subtitle": "Paciente con enfermedad de Parkinson y discinesia",
+      "angle": "Posterior"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "Parkinson con señal acústica · Interior",
+      "subtitle": "Marcha con estímulo auditivo rítmico (RAS) y giro",
+      "angle": "Lateral · Oblicuo · Frontal"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "Parkinsonismo (POLG1) con andador · Pasillo",
+      "subtitle": "Adulto mayor con postura encorvada y andador",
+      "angle": "Posterior → Frontal"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "Marcha asistida por exoesqueleto · Interior",
+      "subtitle": "Caminata con exoesqueleto robótico de miembro inferior",
+      "angle": "Oblicuo · Lateral"
     }
   },
   "viewpoints": {

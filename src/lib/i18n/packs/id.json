@@ -473,6 +473,26 @@
       "title": "NIH Lab · Gaya Berjalan Crouch (R → L)",
       "subtitle": "Arah berlawanan untuk pemeriksaan silang simetri kiri/kanan",
       "angle": "Samping (R → L)"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "Gaya Jalan Diskinetik Parkinson · Luar",
+      "subtitle": "Pasien Parkinson dengan diskinesia akibat levodopa",
+      "angle": "Belakang"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "Parkinson Isyarat Akustik · Dalam Ruang",
+      "subtitle": "Berjalan dengan stimulasi auditori ritmis (RAS)",
+      "angle": "Samping · Serong · Depan"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "Parkinsonisme (POLG1) Walker · Lorong",
+      "subtitle": "Lansia membungkuk berjalan dengan alat bantu walker",
+      "angle": "Belakang → Depan"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "Jalan Berbantuan Eksoskeleton · Dalam",
+      "subtitle": "Rehabilitasi berjalan dengan eksoskeleton robotik kaki",
+      "angle": "Serong · Samping"
     }
   },
   "viewpoints": {

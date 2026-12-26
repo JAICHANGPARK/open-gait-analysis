@@ -473,6 +473,26 @@
       "title": "NIH Lab · Crouch-gang (H → V)",
       "subtitle": "Passage i modsat retning til krydstjek af venstre/højre symmetri",
       "angle": "Side (H → V)"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "Parkinson dyskinetisk gang · Udendørs",
+      "subtitle": "Parkinsonpatient med levodopa-dyskinesi",
+      "angle": "Bagfra"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "Parkinson akustisk cueing · Indendørs",
+      "subtitle": "Gang med rytmisk lydstimulering (RAS) og vending",
+      "angle": "Side · Skrå · Forfra"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "Parkinsonisme (POLG1) rollator · Gang",
+      "subtitle": "Ældre patient med foroverbøjet holdning og rollator",
+      "angle": "Bagfra → Forfra"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "Eksoskelet-assisteret gang · Indendørs",
+      "subtitle": "Genoptræning med robotisk ben-eksoskelet",
+      "angle": "Skrå · Side"
     }
   },
   "viewpoints": {

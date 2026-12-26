@@ -473,6 +473,26 @@
       "title": "NIH Lab · Marcha Agachada (D → E)",
       "subtitle": "Passagem no sentido oposto para verificação cruzada de simetria esquerda/direita",
       "angle": "Lateral (D → E)"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "Marcha discinética no Parkinson · Exterior",
+      "subtitle": "Paciente com doença de Parkinson e discinesia",
+      "angle": "Posterior"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "Parkinson com pista acústica · Interior",
+      "subtitle": "Marcha com estímulo auditivo rítmico (RAS) e giro",
+      "angle": "Lateral · Oblíquo · Frontal"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "Parkinsonismo (POLG1) andador · Corredor",
+      "subtitle": "Idoso com postura curvada usando andador",
+      "angle": "Trás → Frente"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "Marcha com exoesqueleto · Interior",
+      "subtitle": "Caminhada assistida por exoesqueleto robótico",
+      "angle": "Oblíquo · Lateral"
     }
   },
   "viewpoints": {

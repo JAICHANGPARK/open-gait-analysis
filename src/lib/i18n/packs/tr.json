@@ -473,6 +473,26 @@
       "title": "NIH Lab · Çömelme Yürüyüşü (R → L)",
       "subtitle": "Sol/sağ simetri çapraz kontrolü için ters yön geçişi",
       "angle": "Yan (R → L)"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "Parkinson Diskinetik Yürüyüş · Dış Mekan",
+      "subtitle": "Levodopa kaynaklı diskinezili Parkinson yürüyüşü",
+      "angle": "Arka"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "Parkinson Akustik İpucu · İç Mekan",
+      "subtitle": "Ritmik işitsel uyarı (RAS) ile yürüme ve dönüş",
+      "angle": "Yan · Çapraz · Ön"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "Parkinsonizm (POLG1) Yürüteç · Koridor",
+      "subtitle": "Öne eğik duruşlu yaşlı hastanın yürüteçle yürüyüşü",
+      "angle": "Arka → Ön"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "Dış İskelet Destekli Yürüyüş · İç Mekan",
+      "subtitle": "Alt ekstremite robotik dış iskelet rehabilitasyonu",
+      "angle": "Çapraz · Yan"
     }
   },
   "viewpoints": {

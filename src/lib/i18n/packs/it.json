@@ -473,6 +473,26 @@
       "title": "Lab NIH · Cammino crouch (D → S)",
       "subtitle": "Passaggio in direzione opposta per controllo crociato simmetria sin./des.",
       "angle": "Laterale (D → S)"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "Cammino discinetico Parkinson · Esterno",
+      "subtitle": "Paziente con Parkinson e discinesia da levodopa",
+      "angle": "Posteriore"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "Parkinson con cue acustico · Interno",
+      "subtitle": "Marcia con stimolazione uditiva ritmica (RAS)",
+      "angle": "Laterale · Obliquo · Frontale"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "Parkinsonismo (POLG1) deambulatore · Corridoio",
+      "subtitle": "Anziano con postura curva e deambulatore",
+      "angle": "Retro → Fronte"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "Cammino assistito da esoscheletro · Interno",
+      "subtitle": "Deambulazione riabilitativa con esoscheletro robotico",
+      "angle": "Obliquo · Laterale"
     }
   },
   "viewpoints": {

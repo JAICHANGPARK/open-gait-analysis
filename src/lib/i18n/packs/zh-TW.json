@@ -473,6 +473,26 @@
       "title": "NIH 實驗室 · 蹲伏步態（右 → 左）",
       "subtitle": "反方向通過，用於左右對稱性交叉核對",
       "angle": "側面（右 → 左）"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "巴金森氏症異動步態 · 室外背面",
+      "subtitle": "伴隨左旋多巴誘發異動症之巴金森氏症步態",
+      "angle": "背面"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "巴金森氏症聽覺提示步態 · 室內",
+      "subtitle": "節奏聽覺刺激（RAS）下轉身與行走",
+      "angle": "側面 · 斜向 · 正面"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "巴金森症候群(POLG1) 助行器 · 走廊",
+      "subtitle": "高齡患者前傾姿勢使用助行器（背面→正面）",
+      "angle": "背面 → 正面"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "下肢外骨骼輔助步態 · 室內",
+      "subtitle": "穿戴式機器人外骨骼復健行走（斜向→側面）",
+      "angle": "斜向 · 側面"
     }
   },
   "viewpoints": {

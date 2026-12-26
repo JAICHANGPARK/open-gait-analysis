@@ -473,6 +473,26 @@
       "title": "NIH Lab · Kyykkykävely (O → V)",
       "subtitle": "Vastakkaissuuntainen ohitus vasen/oikea-symmetrian ristitarkistukseen",
       "angle": "Sivu (O → V)"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "Parkinsonin dyskineettinen kävely · Ulkona",
+      "subtitle": "Parkinson-potilas ja levodopa-dyskinesia",
+      "angle": "Takaa"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "Parkinson akustinen vihje · Sisällä",
+      "subtitle": "Kävely rytmisen kuulovihjeen (RAS) aikana",
+      "angle": "Sivu · Viisto · Edestä"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "Parkinsonismi (POLG1) rollaattori · Käytävä",
+      "subtitle": "Iäkäs potilas kumaryhdissä rollaattorin kanssa",
+      "angle": "Takaa → Edestä"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "Eksoskeleton-avusteinen kävely · Sisällä",
+      "subtitle": "Kuntoutuskävely robotti-eksoskeletonilla",
+      "angle": "Viisto · Sivu"
     }
   },
   "viewpoints": {

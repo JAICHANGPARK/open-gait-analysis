@@ -473,6 +473,26 @@
       "title": "NIH Lab · Chód kuczny (P → L)",
       "subtitle": "Przejście w przeciwnym kierunku do krzyżowej kontroli symetrii lewa/prawa",
       "angle": "Bok (P → L)"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "Chód dyskinetyczny (Parkinson) · Plener",
+      "subtitle": "Pacjent z chorobą Parkinsona i dyskinezą",
+      "angle": "Tył"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "Parkinson ze bodźcem akustycznym · Wnętrze",
+      "subtitle": "Chód z rytmiczną stymulacją słuchową (RAS)",
+      "angle": "Bok · Skos · Przód"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "Parkinsonizm (POLG1) balkonik · Korytarz",
+      "subtitle": "Starszy pacjent w pochylonej postawie z balkonikiem",
+      "angle": "Tył → Przód"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "Chód w egzoszkielecie · Wnętrze",
+      "subtitle": "Rehabilitacja chodu w zrobotyzowanym egzoszkielecie",
+      "angle": "Skos · Bok"
     }
   },
   "viewpoints": {

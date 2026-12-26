@@ -473,6 +473,26 @@
       "title": "NIH Lab · Crouch-gang (R → L)",
       "subtitle": "Tegengestelde looprichting voor kruiscontrole links/rechts-symmetrie",
       "angle": "Zij (R → L)"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "Parkinson dyskinetische gang · Buiten",
+      "subtitle": "Parkinsonpatiënt met levodopa-dyskinesie",
+      "angle": "Achterzijde"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "Parkinson akoestische cue · Binnen",
+      "subtitle": "Lopen met ritmische auditieve cueing (RAS)",
+      "angle": "Zij · Schuin · Voor"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "Parkinsonisme (POLG1) rollator · Gang",
+      "subtitle": "Oudere patiënt met gebogen houding en rollator",
+      "angle": "Achter → Voor"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "Exoskelet-ondersteunde gang · Binnen",
+      "subtitle": "Revalidatie met robotisch been-exoskelet",
+      "angle": "Schuin · Zij"
     }
   },
   "viewpoints": {

@@ -473,6 +473,26 @@
       "title": "NIH 临床实验室 · 蹲伏步态（右→左）",
       "subtitle": "反方向侧面通过，用于左右关节对称性交叉对比",
       "angle": "侧面（右→左）"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "帕金森病异动步态 · 室外背面",
+      "subtitle": "伴左旋多巴诱发异动症的帕金森患者步态",
+      "angle": "背面"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "帕金森病听觉提示步态 · 室内",
+      "subtitle": "节奏听觉刺激（RAS）下转身与行走",
+      "angle": "侧面 · 斜向 · 正面"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "帕金森综合征(POLG1) 助行器 · 走廊",
+      "subtitle": "老年患者前倾姿势使用助行器（背面→正面）",
+      "angle": "背面 → 正面"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "下肢外骨骼辅助步态 · 室内",
+      "subtitle": "可穿戴机器人外骨骼康复行走（斜向→侧面）",
+      "angle": "斜向 · 侧面"
     }
   },
   "viewpoints": {

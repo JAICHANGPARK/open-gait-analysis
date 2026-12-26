@@ -473,6 +473,26 @@
       "title": "NIH Lab · Crouch Gait (R → L)",
       "subtitle": "Opposite-direction pass for left/right symmetry cross-check",
       "angle": "Side (R → L)"
+    },
+    "parkinson-outdoor-rear": {
+      "title": "Parkinson's Dyskinetic Gait · Outdoor Rear",
+      "subtitle": "Parkinson's disease gait with levodopa-induced dyskinesia",
+      "angle": "Posterior"
+    },
+    "parkinson-acoustic-cue": {
+      "title": "Parkinson's Acoustic Cueing · Indoor",
+      "subtitle": "Rhythmic auditory cueing (RAS) pass with turning",
+      "angle": "Lateral · Oblique · Front"
+    },
+    "parkinsonism-walker-hallway": {
+      "title": "Parkinsonism (POLG1) Walker · Hallway",
+      "subtitle": "Older adult with stooped posture using rollator walker",
+      "angle": "Rear → Front"
+    },
+    "exoskeleton-rehab-gait": {
+      "title": "Exoskeleton-Assisted Gait · Indoor",
+      "subtitle": "Lower-limb robotic exoskeleton walking (oblique→lateral)",
+      "angle": "Oblique · Lateral"
     }
   },
   "viewpoints": {
