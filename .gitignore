@@ -12,6 +12,8 @@ node_modules
 # Generated MediaPipe & ONNX Runtime Web WASM assets (restored automatically by `bun install`)
 /static/wasm/
 /static/ort/
+__pycache__/
+*.pyc
 
 # OS
 .DS_Store
