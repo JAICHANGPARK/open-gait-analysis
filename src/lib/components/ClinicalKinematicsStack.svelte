@@ -800,21 +800,45 @@
 		<div
 			bind:this={stackWrapEl}
 			dir="ltr"
-			class="w-full flex flex-col cursor-crosshair"
-			role="region"
+			data-kb-interactive
+			role="slider"
+			tabindex="0"
 			aria-label={t.kinematics.chartAria}
+			aria-valuemin={0}
+			aria-valuemax={100}
+			aria-valuenow={hoverPct ?? 0}
+			aria-valuetext={hoverInfo ? `${hoverInfo.pct}% GC · ${hoverInfo.phaseLabel}` : t.kinematics.hoverHint}
+			class="w-full flex flex-col cursor-crosshair rounded-md"
 			onpointermove={handleStackHover}
 			onpointerleave={() => (hoverPct = null)}
+			onkeydown={(e) => {
+				if (e.key === 'ArrowRight') {
+					e.preventDefault();
+					hoverPct = hoverPct === null ? 0 : Math.min(100, hoverPct + 5);
+				} else if (e.key === 'ArrowLeft') {
+					e.preventDefault();
+					hoverPct = hoverPct === null ? 100 : Math.max(0, hoverPct - 5);
+				} else if (e.key === 'Home') {
+					e.preventDefault();
+					hoverPct = 0;
+				} else if (e.key === 'End') {
+					e.preventDefault();
+					hoverPct = 100;
+				} else if (e.key === 'Escape') {
+					hoverPct = null;
+				}
+			}}
 		>
-			<canvas bind:this={hipCanvas} class="w-full block" style="height: {JOINT_H}px;"></canvas>
-			<canvas bind:this={kneeCanvas} class="w-full block" style="height: {JOINT_H}px;"></canvas>
-			<canvas bind:this={ankleCanvas} class="w-full block" style="height: {JOINT_H + 14}px;"></canvas>
+			<canvas bind:this={hipCanvas} aria-hidden="true" class="w-full block" style="height: {JOINT_H}px;"></canvas>
+			<canvas bind:this={kneeCanvas} aria-hidden="true" class="w-full block" style="height: {JOINT_H}px;"></canvas>
+			<canvas bind:this={ankleCanvas} aria-hidden="true" class="w-full block" style="height: {JOINT_H + 14}px;"></canvas>
 		</div>
 
 		<!-- Live synchronized hover readout bar -->
 		<div
 			class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t text-sm-ui tabular-nums min-h-[28px]"
 			style="border-color: var(--border-hairline); color: var(--ink-muted);"
+			aria-live="polite"
 		>
 			{#if hoverInfo}
 				<span style="color: var(--ink-primary); font-weight: 600;">
@@ -822,18 +846,18 @@
 				</span>
 				<div class="flex flex-wrap items-center gap-x-4 gap-y-1">
 					<span>
-						{t.kinematics.hipShort}: <strong style="color: var(--color-left);">{hoverInfo.lHip.toFixed(1)}°</strong> /
-						<strong style="color: var(--color-right);">{hoverInfo.rHip.toFixed(1)}°</strong>
+						{t.kinematics.hipShort}: <strong style="color: var(--color-left-text);">{hoverInfo.lHip.toFixed(1)}°</strong> /
+						<strong style="color: var(--color-right-text);">{hoverInfo.rHip.toFixed(1)}°</strong>
 						({t.kinematics.normShort} {hoverInfo.nHip.toFixed(0)}°)
 					</span>
 					<span>
-						{t.kinematics.kneeShort}: <strong style="color: var(--color-left);">{hoverInfo.lKnee.toFixed(1)}°</strong> /
-						<strong style="color: var(--color-right);">{hoverInfo.rKnee.toFixed(1)}°</strong>
+						{t.kinematics.kneeShort}: <strong style="color: var(--color-left-text);">{hoverInfo.lKnee.toFixed(1)}°</strong> /
+						<strong style="color: var(--color-right-text);">{hoverInfo.rKnee.toFixed(1)}°</strong>
 						({t.kinematics.normShort} {hoverInfo.nKnee.toFixed(0)}°)
 					</span>
 					<span>
-						{t.kinematics.ankleShort}: <strong style="color: var(--color-left);">{hoverInfo.lAnk.toFixed(1)}°</strong> /
-						<strong style="color: var(--color-right);">{hoverInfo.rAnk.toFixed(1)}°</strong>
+						{t.kinematics.ankleShort}: <strong style="color: var(--color-left-text);">{hoverInfo.lAnk.toFixed(1)}°</strong> /
+						<strong style="color: var(--color-right-text);">{hoverInfo.rAnk.toFixed(1)}°</strong>
 						({t.kinematics.normShort} {hoverInfo.nAnk.toFixed(0)}°)
 					</span>
 				</div>
@@ -857,19 +881,26 @@
 					{isStairs ? t.kinematics.mtcSubStairs : t.kinematics.mtcSubLevel}
 				</span>
 			</div>
-			<div bind:this={mtcWrapEl} dir="ltr" class="w-full" style="height: {SUB_H}px;">
-				<canvas bind:this={mtcCanvas} class="w-full h-full block"></canvas>
+			<div
+				bind:this={mtcWrapEl}
+				dir="ltr"
+				role="img"
+				aria-label={`${t.kinematics.mtcTitle} · ${t.kinematics.leftShort} ${result.metrics.leftMtcCm.toFixed(2)} cm, ${t.kinematics.rightShort} ${result.metrics.rightMtcCm.toFixed(2)} cm`}
+				class="w-full"
+				style="height: clamp(200px, 30vw, 240px);"
+			>
+				<canvas bind:this={mtcCanvas} aria-hidden="true" class="w-full h-full block"></canvas>
 			</div>
 			<div class="flex flex-wrap items-center justify-between gap-2 text-sm-ui tabular-nums" style="color: var(--ink-muted);">
 				<span>
 					{#if isStairs}
 						{t.kinematics.mtcPeakLabel}
-						<strong style="color: var(--color-left);">{t.kinematics.leftShort} {result.metrics.leftPeakToeHeightCm.toFixed(1)} cm</strong> ·
-						<strong style="color: var(--color-right);">{t.kinematics.rightShort} {result.metrics.rightPeakToeHeightCm.toFixed(1)} cm</strong>
+						<strong style="color: var(--color-left-text);">{t.kinematics.leftShort} {result.metrics.leftPeakToeHeightCm.toFixed(1)} cm</strong> ·
+						<strong style="color: var(--color-right-text);">{t.kinematics.rightShort} {result.metrics.rightPeakToeHeightCm.toFixed(1)} cm</strong>
 					{:else}
 						{t.kinematics.mtcMidLabel}
-						<strong style="color: var(--color-left);">{t.kinematics.leftShort} {result.metrics.leftMtcCm.toFixed(2)} cm</strong> ·
-						<strong style="color: var(--color-right);">{t.kinematics.rightShort} {result.metrics.rightMtcCm.toFixed(2)} cm</strong>
+						<strong style="color: var(--color-left-text);">{t.kinematics.leftShort} {result.metrics.leftMtcCm.toFixed(2)} cm</strong> ·
+						<strong style="color: var(--color-right-text);">{t.kinematics.rightShort} {result.metrics.rightMtcCm.toFixed(2)} cm</strong>
 					{/if}
 				</span>
 				<span>{t.kinematics.refHeight} {result.heightCm} cm</span>
@@ -883,8 +914,15 @@
 				</h2>
 				<span class="text-sm-ui" style="color: var(--ink-muted);">{t.kinematics.cycloSub}</span>
 			</div>
-			<div bind:this={cycloWrapEl} dir="ltr" class="w-full" style="height: {SUB_H}px;">
-				<canvas bind:this={cycloCanvas} class="w-full h-full block"></canvas>
+			<div
+				bind:this={cycloWrapEl}
+				dir="ltr"
+				role="img"
+				aria-label={`${t.kinematics.cycloTitle} (${t.kinematics.cycloX} vs ${t.kinematics.cycloY})`}
+				class="w-full"
+				style="height: clamp(200px, 30vw, 240px);"
+			>
+				<canvas bind:this={cycloCanvas} aria-hidden="true" class="w-full h-full block"></canvas>
 			</div>
 			<div class="text-sm-ui" style="color: var(--ink-muted);">
 				{t.kinematics.cycloDesc}

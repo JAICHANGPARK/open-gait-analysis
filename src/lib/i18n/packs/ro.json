@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — Simulator de traiectorii pentru tulburările de mers",
     "header": {
+      "skipToContent": "Sari la conținutul principal",
       "language": "Limbă",
       "modeAria": "Mod de analiză",
       "simulator": "Simulare",

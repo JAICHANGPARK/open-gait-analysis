@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — Simulator Lintasan Gangguan Gaya Berjalan",
     "header": {
+      "skipToContent": "Lompat ke konten utama",
       "language": "Bahasa",
       "modeAria": "Mode analisis",
       "simulator": "Simulasi",

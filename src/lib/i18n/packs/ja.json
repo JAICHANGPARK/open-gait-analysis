@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — 歩行障害軌跡解析シミュレーター",
     "header": {
+      "skipToContent": "メインコンテンツへ移動",
       "language": "言語",
       "modeAria": "解析モード",
       "simulator": "シミュレーション",

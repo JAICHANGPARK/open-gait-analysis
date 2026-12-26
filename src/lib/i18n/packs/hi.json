@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — चाल विकार प्रक्षेपवक्र सिम्युलेटर",
     "header": {
+      "skipToContent": "मुख्य सामग्री पर जाएँ",
       "language": "भाषा",
       "modeAria": "विश्लेषण मोड",
       "simulator": "सिमुलेशन",

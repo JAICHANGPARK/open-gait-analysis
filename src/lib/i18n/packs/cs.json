@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — Simulátor trajektorií poruch chůze",
     "header": {
+      "skipToContent": "Přejít na hlavní obsah",
       "language": "Jazyk",
       "modeAria": "Režim analýzy",
       "simulator": "Simulace",

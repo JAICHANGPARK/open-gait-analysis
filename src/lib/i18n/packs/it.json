@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — Simulatore di Traiettorie dei Disturbi del Cammino",
     "header": {
+      "skipToContent": "Vai al contenuto principale",
       "language": "Lingua",
       "modeAria": "Modalità di analisi",
       "simulator": "Simulazione",

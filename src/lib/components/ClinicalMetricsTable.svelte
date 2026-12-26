@@ -21,8 +21,8 @@
 	}
 
 	function flagLabel(f: Flag): { text: string; color: string } {
-		if (f === 'low') return { text: t.table.flagLow, color: '#B45309' };
-		if (f === 'high') return { text: t.table.flagHigh, color: '#C2410C' };
+		if (f === 'low') return { text: t.table.flagLow, color: 'var(--status-warn-text)' };
+		if (f === 'high') return { text: t.table.flagHigh, color: 'var(--status-alert-text)' };
 		return { text: t.table.flagNormal, color: 'var(--accent-primary)' };
 	}
 
@@ -218,18 +218,19 @@
 		</span>
 	</div>
 
-	<div class="overflow-x-auto">
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+	<div class="table-scroll-wrap" tabindex="0" role="region" aria-label={t.table.title}>
 		<table class="w-full min-w-[540px] text-left border-collapse text-sm-ui tabular-nums">
 			<thead>
 				<tr
 					class="border-b"
 					style="border-color: var(--border-hairline); background-color: var(--bg-subtle); color: var(--ink-muted);"
 				>
-					<th class="py-2 px-4 font-semibold whitespace-nowrap">{t.table.colMetric}</th>
-					<th class="py-2 px-3 font-semibold text-right whitespace-nowrap" style="color: var(--color-left);">{t.table.colLeftAll}</th>
-					<th class="py-2 px-3 font-semibold text-right whitespace-nowrap" style="color: var(--color-right);">{t.table.colRight}</th>
-					<th class="py-2 px-3 font-semibold text-right whitespace-nowrap">{t.table.colNorm}</th>
-					<th class="py-2 px-4 font-semibold text-right whitespace-nowrap">{t.table.colFlag}</th>
+					<th scope="col" class="py-2 px-4 font-semibold whitespace-nowrap">{t.table.colMetric}</th>
+					<th scope="col" class="py-2 px-3 font-semibold text-right whitespace-nowrap" style="color: var(--color-left-text);">{t.table.colLeftAll}</th>
+					<th scope="col" class="py-2 px-3 font-semibold text-right whitespace-nowrap" style="color: var(--color-right-text);">{t.table.colRight}</th>
+					<th scope="col" class="py-2 px-3 font-semibold text-right whitespace-nowrap">{t.table.colNorm}</th>
+					<th scope="col" class="py-2 px-4 font-semibold text-right whitespace-nowrap">{t.table.colFlag}</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -269,7 +270,7 @@
 			{/if}
 			{#if m.hof.relativeKneeLoadFactor !== null}
 				<span
-					style="color: {m.hof.relativeKneeLoadFactor >= 1.35 ? '#C2410C' : m.hof.relativeKneeLoadFactor >= 1.15 ? '#B45309' : 'var(--ink-primary)'};"
+					style="color: {m.hof.relativeKneeLoadFactor >= 1.35 ? 'var(--status-alert-text)' : m.hof.relativeKneeLoadFactor >= 1.15 ? 'var(--status-warn-text)' : 'var(--ink-primary)'};"
 					title={t.table.hofKneeLoadTip}
 				>
 					{t.table.hofKneeLoad} <strong>{m.hof.relativeKneeLoadFactor.toFixed(2)}×</strong>

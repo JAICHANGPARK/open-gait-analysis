@@ -971,6 +971,9 @@
 		const s = sec % 60;
 		return `${String(m).padStart(2, '0')}:${s.toFixed(2).padStart(5, '0')}`;
 	}
+	const stageAriaLabel = $derived(
+		`${t.stage.title} · ${clampedFrame + 1}/${totalFrames}f (${formatTime(activeFrame?.timeSec ?? 0)}) · ${t.stage.leftShort} ${leftPhase ? leftPhase.id : activeFrame?.leftStance ? t.stage.stance : t.stage.swing} / ${t.stage.rightShort} ${rightPhase ? rightPhase.id : activeFrame?.rightStance ? t.stage.stance : t.stage.swing}`
+	);
 </script>
 
 <section class="panel-surface overflow-hidden" aria-label={t.stage.sectionAria}>
@@ -985,28 +988,28 @@
 			</h2>
 			<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm-ui" style="color: var(--ink-muted);">
 				<span class="inline-flex items-center gap-1.5 whitespace-nowrap">
-					<span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--color-left);"></span>
+					<span class="inline-block w-2.5 h-2.5 rounded-full" aria-hidden="true" style="background: var(--color-left);"></span>
 					{t.stage.leftLegend}
 				</span>
 				<span class="inline-flex items-center gap-1.5 whitespace-nowrap">
-					<span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--color-right);"></span>
+					<span class="inline-block w-2.5 h-2.5 rounded-full" aria-hidden="true" style="background: var(--color-right);"></span>
 					{t.stage.rightLegend}
 				</span>
 				<span class="inline-flex items-center gap-1.5 whitespace-nowrap">
-					<span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--color-com);"></span>
+					<span class="inline-block w-2.5 h-2.5 rounded-full" aria-hidden="true" style="background: var(--color-com);"></span>
 					{t.stage.comLegend}
 				</span>
 				{#if showNormalTarget && terrainType === 'level'}
 					<span class="inline-flex items-center gap-1.5 whitespace-nowrap">
-						<span class="inline-block w-3 h-0 border-t-2 border-dashed" style="border-color: #10B981;"></span>
+						<span class="inline-block w-3 h-0 border-t-2 border-dashed" aria-hidden="true" style="border-color: #10B981;"></span>
 						{t.stage.normalTargetLegend}
 					</span>
 				{/if}
 			</div>
 		</div>
 
-		<div class="flex flex-wrap items-center gap-2">
-			<div class="seg-group" role="group" aria-label={t.stage.layersAria}>
+		<div class="flex flex-wrap items-center gap-2 max-w-full">
+			<div class="seg-group seg-scroll flex-nowrap sm:flex-wrap" role="group" aria-label={t.stage.layersAria}>
 				<button type="button" class="seg-option" aria-pressed={showSkeleton} onclick={onToggleSkeleton}>
 					{t.stage.skeleton}
 				</button>
@@ -1050,7 +1053,7 @@
 		bind:this={containerEl}
 		dir="ltr"
 		class="relative w-full select-none"
-		style="background-color: var(--bg-stage); height: clamp(330px, 44vw, 470px);"
+		style="background-color: var(--bg-stage); height: clamp(280px, min(46vw, 52dvh), 500px);"
 	>
 		{#if result.source === 'video' && videoUrl}
 			<video
@@ -1061,7 +1064,12 @@
 				class="absolute inset-0 w-full h-full object-contain"
 			></video>
 		{/if}
-		<canvas bind:this={canvasEl} class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+		<canvas
+			bind:this={canvasEl}
+			aria-hidden="true"
+			class="absolute inset-0 w-full h-full pointer-events-none"
+		></canvas>
+		<span class="sr-only">{stageAriaLabel}</span>
 
 		{#if activeFrame}
 			<!-- Top-left Rancho phase HUD -->
@@ -1157,7 +1165,7 @@
 				title="{t.stage.prevFrame} (←)"
 				onclick={() => onStepFrame(-1)}
 			>
-				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<polygon points="19 20 9 12 19 4 19 20"></polygon>
 					<line x1="5" y1="19" x2="5" y2="5"></line>
 				</svg>
@@ -1170,13 +1178,13 @@
 				aria-label={isPlaying ? t.stage.pause : t.stage.play}
 			>
 				{#if isPlaying}
-					<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+					<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 						<rect x="6" y="4" width="4" height="16" rx="1"></rect>
 						<rect x="14" y="4" width="4" height="16" rx="1"></rect>
 					</svg>
 					{t.stage.pause}
 				{:else}
-					<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+					<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 						<polygon points="6 4 20 12 6 20 6 4"></polygon>
 					</svg>
 					{t.stage.play}
@@ -1190,7 +1198,7 @@
 				title="{t.stage.nextFrame} (→)"
 				onclick={() => onStepFrame(1)}
 			>
-				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<polygon points="5 4 15 12 5 20 5 4"></polygon>
 					<line x1="19" y1="5" x2="19" y2="19"></line>
 				</svg>
@@ -1203,6 +1211,7 @@
 			max={Math.max(0, totalFrames - 1)}
 			value={clampedFrame}
 			aria-label={t.stage.seekAria}
+			aria-valuetext={`${formatTime(activeFrame?.timeSec ?? 0)} / ${formatTime(result.durationSec)} (${clampedFrame + 1}/${totalFrames}f)`}
 			class="gait-range flex-1 min-w-[140px]"
 			oninput={(e) => onSeekFrame(Number((e.currentTarget as HTMLInputElement).value))}
 		/>

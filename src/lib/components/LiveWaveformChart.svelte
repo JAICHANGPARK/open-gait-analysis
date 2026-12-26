@@ -2,6 +2,7 @@
 	import { CLINICAL_NORMS } from '#lib/gait/normative';
 	import { getMessages } from '#lib/i18n/messages';
 	import { i18n } from '#lib/i18n/state.svelte';
+	import { handleRovingKeydown } from '#lib/ui/a11y';
 	import type { GaitAnalysisResult } from '#lib/gait/types';
 
 	interface Props {
@@ -262,6 +263,12 @@
 
 	const curSeries = $derived(getSeries(metric));
 	const clampedIdx = $derived(Math.min(Math.max(0, currentFrame), Math.max(0, result.frames.length - 1)));
+	const maxFrameIdx = $derived(Math.max(0, result.frames.length - 1));
+	const waveformValueText = $derived(
+		curSeries.single
+			? `${meta.label} ${(curSeries.left[clampedIdx] ?? 0).toFixed(1)} ${meta.unit} (${clampedIdx + 1}/${maxFrameIdx + 1}f)`
+			: `${meta.label} ${t.waveform.left} ${(curSeries.left[clampedIdx] ?? 0).toFixed(1)} / ${t.waveform.right} ${(curSeries.right[clampedIdx] ?? 0).toFixed(1)} ${meta.unit} (${clampedIdx + 1}/${maxFrameIdx + 1}f)`
+	);
 </script>
 
 <section class="panel-surface p-4 flex flex-col gap-3" aria-label={t.waveform.sectionAria}>
@@ -270,12 +277,19 @@
 			{t.waveform.title}
 		</h2>
 
-		<div class="seg-group" role="tablist" aria-label={t.waveform.tabsAria}>
+		<div
+			class="seg-group seg-scroll flex-nowrap sm:flex-wrap"
+			role="tablist"
+			tabindex="-1"
+			aria-label={t.waveform.tabsAria}
+			onkeydown={(e) => handleRovingKeydown(e, '[role="tab"]', 'horizontal')}
+		>
 			{#each METRICS as m}
 				<button
 					type="button"
 					role="tab"
 					aria-selected={metric === m.key}
+					tabindex={metric === m.key ? 0 : -1}
 					class="seg-option"
 					onclick={() => (metric = m.key)}
 				>
@@ -285,9 +299,44 @@
 		</div>
 	</div>
 
-	<div bind:this={wrapEl} dir="ltr" class="w-full touch-none cursor-ew-resize" style="height: 290px;">
+	<div
+		bind:this={wrapEl}
+		dir="ltr"
+		role="slider"
+		tabindex="0"
+		aria-label={`${t.waveform.title} (${meta.label})`}
+		aria-valuemin={0}
+		aria-valuemax={maxFrameIdx}
+		aria-valuenow={clampedIdx}
+		aria-valuetext={waveformValueText}
+		class="w-full touch-none cursor-ew-resize rounded-md"
+		style="height: clamp(230px, 34vw, 290px);"
+		onkeydown={(e) => {
+			const step = e.shiftKey ? 10 : 1;
+			if (e.key === 'ArrowLeft') {
+				e.preventDefault();
+				onSeekFrame(Math.max(0, clampedIdx - step));
+			} else if (e.key === 'ArrowRight') {
+				e.preventDefault();
+				onSeekFrame(Math.min(maxFrameIdx, clampedIdx + step));
+			} else if (e.key === 'PageDown') {
+				e.preventDefault();
+				onSeekFrame(Math.max(0, clampedIdx - 10));
+			} else if (e.key === 'PageUp') {
+				e.preventDefault();
+				onSeekFrame(Math.min(maxFrameIdx, clampedIdx + 10));
+			} else if (e.key === 'Home') {
+				e.preventDefault();
+				onSeekFrame(0);
+			} else if (e.key === 'End') {
+				e.preventDefault();
+				onSeekFrame(maxFrameIdx);
+			}
+		}}
+	>
 		<canvas
 			bind:this={canvasEl}
+			aria-hidden="true"
 			class="w-full h-full block"
 			onpointerdown={(e) => {
 				isDragging = true;
@@ -309,7 +358,7 @@
 		{#if curSeries.single}
 			<span>
 				{t.waveform.curCom}
-				<strong style="color: var(--color-com);">
+				<strong style="color: var(--color-com-text);">
 					{(curSeries.left[clampedIdx] ?? 0).toFixed(1)} {meta.unit}
 				</strong>
 			</span>
@@ -317,13 +366,13 @@
 			<div class="flex items-center gap-4">
 				<span>
 					{t.waveform.left}
-					<strong style="color: var(--color-left);">
+					<strong style="color: var(--color-left-text);">
 						{(curSeries.left[clampedIdx] ?? 0).toFixed(1)} {meta.unit}
 					</strong>
 				</span>
 				<span>
 					{t.waveform.right}
-					<strong style="color: var(--color-right);">
+					<strong style="color: var(--color-right-text);">
 						{(curSeries.right[clampedIdx] ?? 0).toFixed(1)} {meta.unit}
 					</strong>
 				</span>

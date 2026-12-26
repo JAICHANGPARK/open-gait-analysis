@@ -4,6 +4,7 @@
 	import { STAIR_NOSING_OFFSET, getTerrainSurfacePctH } from '#lib/gait/terrain';
 	import { getMessages } from '#lib/i18n/messages';
 	import { i18n } from '#lib/i18n/state.svelte';
+	import { handleRovingKeydown } from '#lib/ui/a11y';
 	import type { GaitAnalysisResult, Point2D } from '#lib/gait/types';
 
 	interface Props {
@@ -527,6 +528,11 @@
 	const curLeft = $derived(result.frames.length > 0 ? getRelPoint(curIdx, 'left') : { x: 0, y: 0 });
 	const curRight = $derived(result.frames.length > 0 ? getRelPoint(curIdx, 'right') : { x: 0, y: 0 });
 	const curFrameData = $derived(result.frames[curIdx]);
+	const chartAriaLabel = $derived(
+		mode === 'com'
+			? `${t.trajectory.title} (${t.trajectory.com}) · ${t.trajectory.comVert} ${((curFrameData?.comVerticalPctH ?? 0) * cmScale).toFixed(1)} cm`
+			: `${t.trajectory.title} (${mode === 'loop' ? t.trajectory.loop : t.trajectory.world}) · ${t.trajectory.leftLabel} X ${curLeft.x.toFixed(1)}, Y ${curLeft.y.toFixed(1)} cm · ${t.trajectory.rightLabel} X ${curRight.x.toFixed(1)}, Y ${curRight.y.toFixed(1)} cm`
+	);
 </script>
 
 <section class="panel-surface p-4 flex flex-col gap-3" aria-label={t.trajectory.sectionAria}>
@@ -535,7 +541,7 @@
 			{t.trajectory.title}
 		</h2>
 
-		<div class="flex flex-wrap items-center gap-2">
+		<div class="flex flex-wrap items-center gap-2 max-w-full">
 			{#if mode === 'loop'}
 				<div class="seg-group" role="group" aria-label={t.trajectory.trackPointAria}>
 					<button
@@ -557,11 +563,18 @@
 				</div>
 			{/if}
 
-			<div class="seg-group" role="tablist" aria-label={t.trajectory.modeAria}>
+			<div
+				class="seg-group seg-scroll"
+				role="tablist"
+				tabindex="-1"
+				aria-label={t.trajectory.modeAria}
+				onkeydown={(e) => handleRovingKeydown(e, '[role="tab"]', 'horizontal')}
+			>
 				<button
 					type="button"
 					role="tab"
 					aria-selected={mode === 'loop'}
+					tabindex={mode === 'loop' ? 0 : -1}
 					class="seg-option"
 					onclick={() => (mode = 'loop')}
 				>
@@ -571,6 +584,7 @@
 					type="button"
 					role="tab"
 					aria-selected={mode === 'world'}
+					tabindex={mode === 'world' ? 0 : -1}
 					class="seg-option"
 					onclick={() => (mode = 'world')}
 				>
@@ -580,6 +594,7 @@
 					type="button"
 					role="tab"
 					aria-selected={mode === 'com'}
+					tabindex={mode === 'com' ? 0 : -1}
 					class="seg-option"
 					onclick={() => (mode = 'com')}
 				>
@@ -589,8 +604,8 @@
 		</div>
 	</div>
 
-	<div bind:this={wrapEl} dir="ltr" class="w-full" style="height: 290px;">
-		<canvas bind:this={canvasEl} class="w-full h-full block"></canvas>
+	<div bind:this={wrapEl} dir="ltr" role="img" aria-label={chartAriaLabel} class="w-full" style="height: clamp(230px, 34vw, 290px);">
+		<canvas bind:this={canvasEl} aria-hidden="true" class="w-full h-full block"></canvas>
 	</div>
 
 	{#if curFrameData}
@@ -599,18 +614,18 @@
 			style="border-color: var(--border-hairline); color: var(--ink-muted);"
 		>
 			{#if mode === 'com'}
-				<span>{t.trajectory.comVert} <strong style="color: var(--color-com);">{(curFrameData.comVerticalPctH * cmScale).toFixed(1)} cm</strong></span>
+				<span>{t.trajectory.comVert} <strong style="color: var(--color-com-text);">{(curFrameData.comVerticalPctH * cmScale).toFixed(1)} cm</strong></span>
 				<span>{t.trajectory.comLat} <strong style="color: var(--ink-primary);">{(curFrameData.comLateralPctH * cmScale).toFixed(1)} cm</strong></span>
 			{:else}
 				<span>
 					{t.trajectory.leftLabel} {trackPoint === 'toe' ? t.trajectory.toe : t.trajectory.ankle}:
-					<strong style="color: var(--color-left);">
+					<strong style="color: var(--color-left-text);">
 						X {curLeft.x.toFixed(1)} · Y {curLeft.y.toFixed(1)} cm
 					</strong>
 				</span>
 				<span>
 					{t.trajectory.rightLabel} {trackPoint === 'toe' ? t.trajectory.toe : t.trajectory.ankle}:
-					<strong style="color: var(--color-right);">
+					<strong style="color: var(--color-right-text);">
 						X {curRight.x.toFixed(1)} · Y {curRight.y.toFixed(1)} cm
 					</strong>
 				</span>

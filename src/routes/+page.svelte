@@ -22,14 +22,9 @@
 	import { generateSimulatedGait } from '#lib/gait/simulator';
 	import { getEffectiveSlopeDeg, getSlopeGradePct } from '#lib/gait/terrain';
 	import { buildLocalizedFindings } from '#lib/i18n/clinical';
-	import {
-		getBmiCategoryLabel,
-		getMessages,
-		getPresetCopy,
-		getSampleCopy,
-		getViewpointCopy
-	} from '#lib/i18n/messages';
+	import { getMessages, getPresetCopy, getSampleCopy, getViewpointCopy, getBmiCategoryLabel } from '#lib/i18n/messages';
 	import { LOCALES, i18n, type Locale } from '#lib/i18n/state.svelte';
+	import { handleRovingKeydown } from '#lib/ui/a11y';
 	import { BUNDLED_SAMPLES, type BundledSampleVideo } from '#lib/gait/samples';
 	import type {
 		BiologicalSex,
@@ -85,9 +80,10 @@
 	const liveBmiCat = $derived(getBmiCategoryKo(liveBmi));
 	const liveBmiTone = $derived.by(() => {
 		const lv = liveBmiCat?.level;
-		if (lv === 'obese2' || lv === 'obese3') return { color: '#C2410C', bg: 'rgba(194, 65, 12, 0.10)' };
+		if (lv === 'obese2' || lv === 'obese3')
+			return { color: 'var(--status-alert-text)', bg: 'rgba(194, 65, 12, 0.10)' };
 		if (lv === 'overweight' || lv === 'obese1' || lv === 'underweight')
-			return { color: '#B45309', bg: 'rgba(180, 83, 9, 0.10)' };
+			return { color: 'var(--status-warn-text)', bg: 'rgba(180, 83, 9, 0.10)' };
 		return { color: 'var(--accent-primary)', bg: 'var(--accent-soft)' };
 	});
 	const activeSpeedNorm = $derived(getAgeSexSpeedNorm(activeDemographics, heightCm));
@@ -226,16 +222,28 @@
 
 	$effect(() => {
 		const onKey = (e: KeyboardEvent) => {
-			const tag = (e.target as HTMLElement | null)?.tagName;
-			if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || guideOpen) return;
+			if (guideOpen) return;
+			const target = e.target as HTMLElement | null;
+			const tag = target?.tagName;
+			if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+			const inInteractiveGroup = Boolean(
+				target?.closest(
+					'[role="tablist"], [role="radiogroup"], [role="slider"], [role="dialog"], [data-kb-interactive]'
+				)
+			);
 			if (e.code === 'Space') {
+				if (tag === 'BUTTON' || tag === 'A' || target?.getAttribute('role') || inInteractiveGroup) {
+					return;
+				}
 				e.preventDefault();
 				isPlaying = !isPlaying;
 			} else if (e.code === 'ArrowLeft') {
+				if (inInteractiveGroup) return;
 				e.preventDefault();
 				isPlaying = false;
 				currentFrame = Math.max(0, currentFrame - 1);
 			} else if (e.code === 'ArrowRight') {
+				if (inInteractiveGroup) return;
 				e.preventDefault();
 				isPlaying = false;
 				currentFrame = Math.min(Math.max(0, activeResult.frames.length - 1), currentFrame + 1);
@@ -361,39 +369,48 @@
 	const m = $derived(activeResult.metrics);
 	const symTone = $derived(
 		m.symmetryIndexPct >= 14
-			? '#C2410C'
+			? 'var(--status-alert-text)'
 			: m.symmetryIndexPct >= 6
-				? '#B45309'
+				? 'var(--status-warn-text)'
 				: 'var(--accent-primary)'
 	);
 	const mtcTone = $derived(
 		Math.min(m.leftMtcCm, m.rightMtcCm) < 1.0
-			? '#C2410C'
+			? 'var(--status-alert-text)'
 			: Math.max(m.leftMtcCm, m.rightMtcCm) >= 3.2
-				? '#B45309'
+				? 'var(--status-warn-text)'
 				: 'var(--ink-primary)'
 	);
 </script>
 
-<div class="min-h-screen flex flex-col" style="background-color: var(--bg-page);">
+<div class="min-h-dvh flex flex-col pb-[env(safe-area-inset-bottom)]" style="background-color: var(--bg-page);">
+	<a href="#main-content" class="skip-link">{t.header.skipToContent}</a>
+
 	<header
 		class="sticky top-0 z-30 border-b backdrop-blur-md"
 		style="background-color: rgba(255, 255, 255, 0.94); border-color: var(--border-hairline);"
 	>
-		<div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-2 sm:py-0 sm:h-14 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-4">
+		<div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-2 sm:py-0 sm:min-h-14 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-4">
 			<div class="flex items-center gap-3 sm:gap-4 min-w-0">
-				<span
-					class="text-[18px] font-bold tracking-[-0.03em] whitespace-nowrap shrink-0"
+				<h1
+					class="text-[18px] font-bold tracking-[-0.03em] whitespace-nowrap shrink-0 m-0"
 					style="color: var(--ink-primary);"
 				>
 					GaitLab
-				</span>
+				</h1>
 
-				<div class="seg-group" role="tablist" aria-label={t.header.modeAria}>
+				<div
+					class="seg-group"
+					role="tablist"
+					tabindex="-1"
+					aria-label={t.header.modeAria}
+					onkeydown={(e) => handleRovingKeydown(e, '[role="tab"]', 'horizontal')}
+				>
 					<button
 						type="button"
 						role="tab"
 						aria-selected={mode === 'simulator'}
+						tabindex={mode === 'simulator' ? 0 : -1}
 						class="seg-option"
 						onclick={() => switchMode('simulator')}
 					>
@@ -403,6 +420,7 @@
 						type="button"
 						role="tab"
 						aria-selected={mode === 'upload'}
+						tabindex={mode === 'upload' ? 0 : -1}
 						class="seg-option"
 						onclick={() => switchMode('upload')}
 					>
@@ -411,7 +429,7 @@
 				</div>
 			</div>
 
-			<div class="flex items-center gap-2 shrink-0">
+			<div class="flex flex-wrap items-center gap-2 shrink-0 max-w-full">
 				<select
 					aria-label={t.header.language}
 					value={i18n.locale}
@@ -440,7 +458,11 @@
 		</div>
 	</header>
 
-	<main class="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 py-4 flex flex-col gap-4">
+	<main
+		id="main-content"
+		tabindex="-1"
+		class="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 py-4 flex flex-col gap-4"
+	>
 		<!-- Mode Control Strip -->
 		{#if mode === 'simulator'}
 			<section
@@ -448,14 +470,21 @@
 				aria-label={t.controls.patternAria}
 			>
 				<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-					<div class="flex flex-col gap-1.5">
-						<div class="flex flex-wrap items-center gap-2">
-							<div class="seg-group flex-wrap" role="tablist" aria-label={t.controls.presetTabsAria}>
+					<div class="flex flex-col gap-1.5 min-w-0">
+						<div class="flex flex-wrap items-center gap-2 min-w-0">
+							<div
+								class="seg-group seg-scroll flex-nowrap sm:flex-wrap"
+								role="tablist"
+								tabindex="-1"
+								aria-label={t.controls.presetTabsAria}
+								onkeydown={(e) => handleRovingKeydown(e, '[role="tab"]', 'horizontal')}
+							>
 								{#each GAIT_PRESETS as p}
 									<button
 										type="button"
 										role="tab"
 										aria-selected={presetId === p.id}
+										tabindex={presetId === p.id ? 0 : -1}
 										class="seg-option"
 										onclick={() => selectPreset(p.id)}
 									>
@@ -593,11 +622,18 @@
 						<span class="text-sm-ui font-medium whitespace-nowrap" style="color: var(--ink-muted);">
 							{t.controls.terrain}
 						</span>
-						<div class="seg-group" role="tablist" aria-label={t.controls.terrainAria}>
+						<div
+							class="seg-group seg-scroll"
+							role="tablist"
+							tabindex="-1"
+							aria-label={t.controls.terrainAria}
+							onkeydown={(e) => handleRovingKeydown(e, '[role="tab"]', 'horizontal')}
+						>
 							<button
 								type="button"
 								role="tab"
 								aria-selected={terrainType === 'level'}
+								tabindex={terrainType === 'level' ? 0 : -1}
 								class="seg-option"
 								onclick={() => {
 									terrainType = 'level';
@@ -610,6 +646,7 @@
 								type="button"
 								role="tab"
 								aria-selected={terrainType === 'incline'}
+								tabindex={terrainType === 'incline' ? 0 : -1}
 								class="seg-option"
 								onclick={() => {
 									terrainType = 'incline';
@@ -622,6 +659,7 @@
 								type="button"
 								role="tab"
 								aria-selected={terrainType === 'stairs'}
+								tabindex={terrainType === 'stairs' ? 0 : -1}
 								class="seg-option"
 								onclick={() => {
 									terrainType = 'stairs';
@@ -791,6 +829,7 @@
 					bind:this={fileInputEl}
 					type="file"
 					accept="video/*"
+					aria-label={t.upload.pickVideo}
 					class="hidden"
 					onchange={(e) => {
 						const f = (e.currentTarget as HTMLInputElement).files?.[0];
@@ -799,7 +838,7 @@
 				/>
 
 				{#if isExtracting}
-					<div class="flex flex-col gap-2.5 py-2">
+					<div class="flex flex-col gap-2.5 py-2" aria-live="polite">
 						<div class="flex items-center justify-between gap-3">
 							<span class="text-body font-medium" style="color: var(--ink-primary);">
 								{extractStatus}
@@ -811,7 +850,15 @@
 								<button type="button" class="btn-ghost" onclick={cancelExtraction}>{t.upload.cancel}</button>
 							</div>
 						</div>
-						<div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--bg-subtle);">
+						<div
+							class="w-full h-2 rounded-full overflow-hidden"
+							style="background: var(--bg-subtle);"
+							role="progressbar"
+							aria-valuenow={extractPct}
+							aria-valuemin={0}
+							aria-valuemax={100}
+							aria-label={extractStatus}
+						>
 							<div
 								class="h-full rounded-full"
 								style="width: {extractPct}%; background: var(--accent-primary); transition: width 180ms var(--ease-out);"
@@ -912,7 +959,7 @@
 								{/if}
 							</div>
 
-							<div class="seg-group flex-wrap" role="group" aria-label={t.upload.viewAria}>
+							<div class="seg-group seg-scroll flex-nowrap sm:flex-wrap" role="group" aria-label={t.upload.viewAria}>
 								<button
 									type="button"
 									class="seg-option"
@@ -990,7 +1037,7 @@
 				{/if}
 
 				{#if extractError}
-					<p class="m-0 text-sm-ui font-medium" style="color: #B91C1C;">
+					<p class="m-0 text-sm-ui font-medium" role="alert" aria-live="assertive" style="color: #B91C1C;">
 						{extractError}
 					</p>
 				{/if}
@@ -1047,7 +1094,7 @@
 								<span style="color: var(--ink-muted);">{t.upload.world3dApplied}</span>
 							{/if}
 							{#if videoResult.validFrameRatio < 0.7}
-								<span class="font-semibold" style="color: #B45309;">
+								<span class="font-semibold" style="color: var(--status-warn-text);">
 									{t.upload.lowVisibility} {Math.round(videoResult.validFrameRatio * 100)}%
 								</span>
 							{/if}
@@ -1098,11 +1145,11 @@
 
 		<!-- Primary 4 Clinical KPI Strip -->
 		<section
-			class="panel-surface grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x"
-			style="border-color: var(--border-hairline);"
+			class="panel-surface overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px"
+			style="background-color: var(--border-hairline);"
 			aria-label={t.kpi.sectionAria}
 		>
-			<div class="p-4 flex flex-col gap-1" style="border-color: var(--border-hairline);">
+			<div class="p-4 flex flex-col gap-1" style="background-color: var(--bg-surface);">
 				<span class="text-sm-ui" style="color: var(--ink-muted);">
 					{mode === 'simulator' && terrainType !== 'level' ? t.kpi.horizSpeed : t.kpi.speed}
 				</span>
@@ -1119,12 +1166,12 @@
 				</span>
 			</div>
 
-			<div class="p-4 flex flex-col gap-1" style="border-color: var(--border-hairline);">
+			<div class="p-4 flex flex-col gap-1" style="background-color: var(--bg-surface);">
 				<span class="text-sm-ui" style="color: var(--ink-muted);">{t.kpi.stanceRatio}</span>
 				<span class="text-[24px] font-bold tracking-[-0.02em] tabular-nums" style="color: var(--ink-primary);">
-					<span style="color: var(--color-left);">{m.leftStancePct.toFixed(0)}</span>
+					<span style="color: var(--color-left-text);">{m.leftStancePct.toFixed(0)}</span>
 					<span style="color: var(--ink-muted);" class="font-normal mx-1">/</span>
-					<span style="color: var(--color-right);">{m.rightStancePct.toFixed(0)}</span>
+					<span style="color: var(--color-right-text);">{m.rightStancePct.toFixed(0)}</span>
 					<span class="text-sm-ui font-normal ml-0.5" style="color: var(--ink-muted);">%</span>
 				</span>
 				<span class="text-sm-ui tabular-nums" style="color: var(--ink-muted);">
@@ -1132,15 +1179,15 @@
 				</span>
 			</div>
 
-			<div class="p-4 flex flex-col gap-1" style="border-color: var(--border-hairline);">
+			<div class="p-4 flex flex-col gap-1" style="background-color: var(--bg-surface);">
 				<span class="text-sm-ui" style="color: var(--ink-muted);">
 					{mode === 'simulator' && terrainType === 'stairs' ? t.kpi.maxKneeFlex : t.kpi.mtc}
 				</span>
 				{#if mode === 'simulator' && terrainType === 'stairs'}
 					<span class="text-[24px] font-bold tracking-[-0.02em] tabular-nums" style="color: var(--ink-primary);">
-						<span style="color: var(--color-left);">{m.leftPeakKneeFlexDeg.toFixed(0)}</span>
+						<span style="color: var(--color-left-text);">{m.leftPeakKneeFlexDeg.toFixed(0)}</span>
 						<span style="color: var(--ink-muted);" class="font-normal mx-1">/</span>
-						<span style="color: var(--color-right);">{m.rightPeakKneeFlexDeg.toFixed(0)}</span>
+						<span style="color: var(--color-right-text);">{m.rightPeakKneeFlexDeg.toFixed(0)}</span>
 						<span class="text-sm-ui font-normal ml-0.5" style="color: var(--ink-muted);">°</span>
 					</span>
 					<span class="text-sm-ui tabular-nums" style="color: var(--ink-muted);">
@@ -1159,7 +1206,7 @@
 				{/if}
 			</div>
 
-			<div class="p-4 flex flex-col gap-1" style="border-color: var(--border-hairline);">
+			<div class="p-4 flex flex-col gap-1" style="background-color: var(--bg-surface);">
 				<span class="text-sm-ui" style="color: var(--ink-muted);">{t.kpi.symmetryIndex}</span>
 				<span class="text-[24px] font-bold tracking-[-0.02em] tabular-nums" style="color: {symTone};">
 					{m.symmetryIndexPct.toFixed(1)}

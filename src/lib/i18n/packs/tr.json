@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — Yürüyüş Bozukluğu Yörünge Simülatörü",
     "header": {
+      "skipToContent": "Ana içeriğe geç",
       "language": "Dil",
       "modeAria": "Analiz modu",
       "simulator": "Simülasyon",

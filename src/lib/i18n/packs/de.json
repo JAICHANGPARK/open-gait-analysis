@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — Trajektorien-Simulator für Gangstörungen",
     "header": {
+      "skipToContent": "Zum Hauptinhalt springen",
       "language": "Sprache",
       "modeAria": "Analysemodus",
       "simulator": "Simulation",

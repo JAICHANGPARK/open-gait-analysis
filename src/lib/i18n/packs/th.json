@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — โปรแกรมจำลองวิถีความผิดปกติของการเดิน",
     "header": {
+      "skipToContent": "ข้ามไปยังเนื้อหาหลัก",
       "language": "ภาษา",
       "modeAria": "โหมดการวิเคราะห์",
       "simulator": "การจำลอง",

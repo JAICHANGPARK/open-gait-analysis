@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — 步態障礙軌跡分析模擬器",
     "header": {
+      "skipToContent": "跳至主要內容",
       "language": "語言",
       "modeAria": "分析模式",
       "simulator": "模擬",

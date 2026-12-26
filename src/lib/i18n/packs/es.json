@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — Simulador de Trayectorias de Trastornos de la Marcha",
     "header": {
+      "skipToContent": "Ir al contenido principal",
       "language": "Idioma",
       "modeAria": "Modo de análisis",
       "simulator": "Simulación",

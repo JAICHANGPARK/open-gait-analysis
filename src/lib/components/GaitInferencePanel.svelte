@@ -3,6 +3,7 @@
 	import { localizeInferenceReport } from '#lib/i18n/clinical';
 	import { getBmiCategoryLabel, getMessages } from '#lib/i18n/messages';
 	import { i18n } from '#lib/i18n/state.svelte';
+	import { handleRovingKeydown } from '#lib/ui/a11y';
 	import type { GaitAnalysisResult, GaitDisorderPatternId } from '#lib/gait/types';
 
 	interface Props {
@@ -43,22 +44,22 @@
 	const confStyle = $derived.by(() => {
 		const c = inf?.confidence ?? 'low';
 		if (c === 'high') return { label: t.inference.confHigh, color: '#0F766E', bg: 'rgba(15, 118, 110, 0.10)' };
-		if (c === 'medium') return { label: t.inference.confMed, color: '#B45309', bg: 'rgba(180, 83, 9, 0.10)' };
-		return { label: t.inference.confLow, color: '#C2410C', bg: 'rgba(194, 65, 12, 0.10)' };
+		if (c === 'medium') return { label: t.inference.confMed, color: 'var(--status-warn-text)', bg: 'rgba(180, 83, 9, 0.10)' };
+		return { label: t.inference.confLow, color: 'var(--status-alert-text)', bg: 'rgba(194, 65, 12, 0.10)' };
 	});
 
 	const fallStyle = $derived.by(() => {
 		const f = inf?.fallRiskLevel ?? 'low';
-		if (f === 'high') return { label: t.inference.fallHigh, color: '#C2410C', bg: 'rgba(194, 65, 12, 0.10)' };
-		if (f === 'moderate') return { label: t.inference.fallMed, color: '#B45309', bg: 'rgba(180, 83, 9, 0.10)' };
+		if (f === 'high') return { label: t.inference.fallHigh, color: 'var(--status-alert-text)', bg: 'rgba(194, 65, 12, 0.10)' };
+		if (f === 'moderate') return { label: t.inference.fallMed, color: 'var(--status-warn-text)', bg: 'rgba(180, 83, 9, 0.10)' };
 		return { label: t.inference.fallLow, color: '#0F766E', bg: 'rgba(15, 118, 110, 0.10)' };
 	});
 
 	const gpsTone = $derived(
 		(inf?.gps.gpsDeg ?? 0) >= 10
-			? '#C2410C'
+			? 'var(--status-alert-text)'
 			: (inf?.gps.gpsDeg ?? 0) >= 7
-				? '#B45309'
+				? 'var(--status-warn-text)'
 				: 'var(--accent-primary)'
 	);
 
@@ -111,12 +112,12 @@
 		<!-- Body: Primary summary + Top 4 ranked candidates -->
 		<div class="p-4 grid grid-cols-1 lg:grid-cols-[1.08fr_1fr] gap-5">
 			<!-- Left: Primary inferred pattern & clinical recommendations -->
-			<div class="flex flex-col gap-3">
+			<div class="flex flex-col gap-3" aria-live="polite">
 				<div class="flex flex-col gap-1">
 					<div class="flex flex-wrap items-center gap-2">
 						<span
 							class="text-[12px] font-semibold"
-							style="color: {inf.primary.id === 'normal' ? 'var(--accent-primary)' : '#C2410C'};"
+							style="color: {inf.primary.id === 'normal' ? 'var(--accent-primary)' : 'var(--status-alert-text)'};"
 						>
 							{inf.primary.categoryKo} · {sideLabel(inf.primary.affectedSide)}
 						</span>
@@ -203,12 +204,19 @@
 					</span>
 				</div>
 
-				<div class="flex flex-col gap-1.5" role="radiogroup" aria-label={t.inference.candidatesAria}>
+				<div
+					class="flex flex-col gap-1.5"
+					role="radiogroup"
+					tabindex="-1"
+					aria-label={t.inference.candidatesAria}
+					onkeydown={(e) => handleRovingKeydown(e, '[role="radio"]', 'vertical')}
+				>
 					{#each inf.candidates as cand, idx}
 						<button
 							type="button"
 							role="radio"
 							aria-checked={activeCandidate.id === cand.id}
+							tabindex={activeCandidate.id === cand.id ? 0 : -1}
 							onclick={() => (selectedId = cand.id)}
 							class="w-full text-left px-3 py-2.5 rounded-lg border cursor-pointer flex flex-col gap-1.5"
 							style="background: {activeCandidate.id === cand.id ? 'var(--accent-soft)' : 'var(--bg-surface)'}; border-color: {activeCandidate.id === cand.id ? 'var(--accent-primary)' : 'var(--border-hairline)'}; transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);"
@@ -217,7 +225,7 @@
 								<span class="font-semibold truncate" style="color: var(--ink-primary);">
 									{idx + 1}. {cand.nameKo}
 								</span>
-								<span class="font-bold tabular-nums shrink-0" style="color: {idx === 0 && cand.id !== 'normal' ? '#C2410C' : 'var(--ink-primary)'};">
+								<span class="font-bold tabular-nums shrink-0" style="color: {idx === 0 && cand.id !== 'normal' ? 'var(--status-alert-text)' : 'var(--ink-primary)'};">
 									{cand.matchPct.toFixed(1)}%
 								</span>
 							</div>
@@ -246,14 +254,15 @@
 					{inf.confidenceReason}
 				</span>
 			</div>
-			<div class="overflow-x-auto">
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<div class="table-scroll-wrap" tabindex="0" role="region" aria-label={t.inference.checklistTitle}>
 				<table class="w-full min-w-[520px] text-left border-collapse text-sm-ui tabular-nums">
 					<thead>
 						<tr class="border-b" style="border-color: var(--border-hairline); color: var(--ink-muted);">
-							<th class="py-1.5 px-4 font-semibold">{t.inference.colMetric}</th>
-							<th class="py-1.5 px-3 font-semibold text-right">{t.inference.colObserved}</th>
-							<th class="py-1.5 px-3 font-semibold text-right">{t.inference.colThreshold}</th>
-							<th class="py-1.5 px-4 font-semibold text-right">{t.inference.colMet}</th>
+							<th scope="col" class="py-1.5 px-4 font-semibold">{t.inference.colMetric}</th>
+							<th scope="col" class="py-1.5 px-3 font-semibold text-right">{t.inference.colObserved}</th>
+							<th scope="col" class="py-1.5 px-3 font-semibold text-right">{t.inference.colThreshold}</th>
+							<th scope="col" class="py-1.5 px-4 font-semibold text-right">{t.inference.colMet}</th>
 						</tr>
 					</thead>
 					<tbody>

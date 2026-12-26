@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — 보행 장애 궤적 분석 시뮬레이터",
     "header": {
+      "skipToContent": "본문으로 건너뛰기",
       "language": "언어 선택",
       "modeAria": "분석 모드",
       "simulator": "시뮬레이션",

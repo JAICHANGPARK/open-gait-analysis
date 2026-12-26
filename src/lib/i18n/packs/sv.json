@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — Simulator för gångrubbningsbanor",
     "header": {
+      "skipToContent": "Hoppa till huvudinnehåll",
       "language": "Språk",
       "modeAria": "Analysläge",
       "simulator": "Simulering",

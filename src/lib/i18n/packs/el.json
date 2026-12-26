@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — Προσομοιωτής Τροχιάς Διαταραχών Βάδισης",
     "header": {
+      "skipToContent": "Μετάβαση στο κύριο περιεχόμενο",
       "language": "Γλώσσα",
       "modeAria": "Λειτουργία ανάλυσης",
       "simulator": "Προσομοίωση",

@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — Simulator Trajektori Gangguan Gaya Berjalan",
     "header": {
+      "skipToContent": "Langkau ke kandungan utama",
       "language": "Bahasa",
       "modeAria": "Mod analisis",
       "simulator": "Simulasi",

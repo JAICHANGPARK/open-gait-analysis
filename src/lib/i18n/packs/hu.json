@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — Járászavar-pálya szimulátor",
     "header": {
+      "skipToContent": "Ugrás a fő tartalomhoz",
       "language": "Nyelv",
       "modeAria": "Elemzési mód",
       "simulator": "Szimuláció",

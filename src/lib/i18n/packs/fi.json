@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — Kävelyhäiriöiden liikeratasimulaattori",
     "header": {
+      "skipToContent": "Siirry pääsisältöön",
       "language": "Kieli",
       "modeAria": "Analyysitila",
       "simulator": "Simulaatio",

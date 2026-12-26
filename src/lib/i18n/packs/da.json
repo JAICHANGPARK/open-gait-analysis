@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — Simulator til gangforstyrrelsesbaner",
     "header": {
+      "skipToContent": "Spring til hovedindhold",
       "language": "Sprog",
       "modeAria": "Analysetilstand",
       "simulator": "Simulering",

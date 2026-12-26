@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — محاكي مسار اضطرابات المشي",
     "header": {
+      "skipToContent": "الانتقال إلى المحتوى الرئيسي",
       "language": "اللغة",
       "modeAria": "وضع التحليل",
       "simulator": "المحاكاة",

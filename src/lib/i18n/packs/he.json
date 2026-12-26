@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — סימולטור מסלולי הפרעות הליכה",
     "header": {
+      "skipToContent": "דלג לתוכן הראשי",
       "language": "שפה",
       "modeAria": "מצב ניתוח",
       "simulator": "סימולציה",

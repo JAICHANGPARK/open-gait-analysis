@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — Symulator trajektorii zaburzeń chodu",
     "header": {
+      "skipToContent": "Przejdź do głównej treści",
       "language": "Język",
       "modeAria": "Tryb analizy",
       "simulator": "Symulacja",

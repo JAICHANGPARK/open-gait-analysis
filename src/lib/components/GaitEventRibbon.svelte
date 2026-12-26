@@ -17,6 +17,7 @@
 	const total = $derived(Math.max(1, result.frames.length - 1));
 	const t = $derived(getMessages(i18n.locale));
 	const playheadPct = $derived(Math.min(100, Math.max(0, (currentFrame / total) * 100)));
+	const currentTimeSec = $derived(result.frames[Math.min(currentFrame, total)]?.timeSec ?? 0);
 
 	interface Segment {
 		startPct: number;
@@ -106,18 +107,37 @@
 		aria-valuemin={0}
 		aria-valuemax={total}
 		aria-valuenow={currentFrame}
+		aria-valuetext={`${currentTimeSec.toFixed(2)}s (${currentFrame + 1}/${total + 1}f)`}
 		onpointerdown={handlePointerDown}
 		onpointermove={handlePointerMove}
 		onpointerup={handlePointerUp}
 		onpointercancel={handlePointerUp}
 		onkeydown={(e) => {
-			if (e.key === 'ArrowLeft') onSeekFrame(Math.max(0, currentFrame - 1));
-			if (e.key === 'ArrowRight') onSeekFrame(Math.min(total, currentFrame + 1));
+			const step = e.shiftKey ? 10 : 1;
+			if (e.key === 'ArrowLeft') {
+				e.preventDefault();
+				onSeekFrame(Math.max(0, currentFrame - step));
+			} else if (e.key === 'ArrowRight') {
+				e.preventDefault();
+				onSeekFrame(Math.min(total, currentFrame + step));
+			} else if (e.key === 'PageDown') {
+				e.preventDefault();
+				onSeekFrame(Math.max(0, currentFrame - 10));
+			} else if (e.key === 'PageUp') {
+				e.preventDefault();
+				onSeekFrame(Math.min(total, currentFrame + 10));
+			} else if (e.key === 'Home') {
+				e.preventDefault();
+				onSeekFrame(0);
+			} else if (e.key === 'End') {
+				e.preventDefault();
+				onSeekFrame(total);
+			}
 		}}
 	>
 		<!-- Left Track -->
 		<div class="flex items-center gap-2.5 mb-2.5">
-			<span class="text-sm-ui font-semibold w-10 shrink-0" style="color: var(--color-left);">
+			<span class="text-sm-ui font-semibold w-10 shrink-0" style="color: var(--color-left-text);">
 				{t.ribbon.left}
 			</span>
 			<div class="relative flex-1 h-5 rounded-sm" style="background: var(--bg-subtle);">
@@ -139,7 +159,7 @@
 
 		<!-- Right Track -->
 		<div class="flex items-center gap-2.5">
-			<span class="text-sm-ui font-semibold w-10 shrink-0" style="color: var(--color-right);">
+			<span class="text-sm-ui font-semibold w-10 shrink-0" style="color: var(--color-right-text);">
 				{t.ribbon.right}
 			</span>
 			<div class="relative flex-1 h-5 rounded-sm" style="background: var(--bg-subtle);">

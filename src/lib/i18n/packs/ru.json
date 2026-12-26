@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — Симулятор траекторий нарушений походки",
     "header": {
+      "skipToContent": "Перейти к основному содержимому",
       "language": "Язык",
       "modeAria": "Режим анализа",
       "simulator": "Симуляция",

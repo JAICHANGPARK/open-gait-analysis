@@ -6,6 +6,7 @@ import { getLoadedPack } from './registry';
 export interface Messages {
 	appTitle: string;
 	header: {
+		skipToContent: string;
 		language: string;
 		modeAria: string;
 		simulator: string;

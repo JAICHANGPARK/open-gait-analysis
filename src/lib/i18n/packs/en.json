@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — Gait Disorder Trajectory Simulator",
     "header": {
+      "skipToContent": "Skip to main content",
       "language": "Language",
       "modeAria": "Analysis mode",
       "simulator": "Simulation",

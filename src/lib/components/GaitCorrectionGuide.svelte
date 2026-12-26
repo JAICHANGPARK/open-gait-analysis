@@ -20,14 +20,14 @@
 			return { text: t.correction.overallOptimal, color: '#0F766E', bg: 'rgba(15, 118, 110, 0.10)' };
 		}
 		if (plan.overallStatus === 'mild_gap') {
-			return { text: t.correction.overallMild, color: '#B45309', bg: 'rgba(180, 83, 9, 0.10)' };
+			return { text: t.correction.overallMild, color: 'var(--status-warn-text)', bg: 'rgba(180, 83, 9, 0.10)' };
 		}
-		return { text: t.correction.overallPriority, color: '#C2410C', bg: 'rgba(194, 65, 12, 0.10)' };
+		return { text: t.correction.overallPriority, color: 'var(--status-alert-text)', bg: 'rgba(194, 65, 12, 0.10)' };
 	});
 
 	function statusBadge(s: 'ok' | 'adjust' | 'priority') {
-		if (s === 'priority') return { color: '#C2410C' };
-		if (s === 'adjust') return { color: '#B45309' };
+		if (s === 'priority') return { color: 'var(--status-alert-text)' };
+		if (s === 'adjust') return { color: 'var(--status-warn-text)' };
 		return { color: '#0F766E' };
 	}
 </script>
@@ -65,25 +65,26 @@
 		</div>
 
 		<!-- Quantified target correction table -->
-		<div class="overflow-x-auto">
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div class="table-scroll-wrap" tabindex="0" role="region" aria-label={t.correction.title}>
 			<table class="w-full min-w-[600px] text-left border-collapse text-sm-ui tabular-nums">
 				<thead>
 					<tr
 						class="border-b"
 						style="border-color: var(--border-hairline); background: var(--bg-subtle); color: var(--ink-muted);"
 					>
-						<th class="py-2 px-4 font-semibold whitespace-nowrap">{t.correction.colArea}</th>
-						<th class="py-2 px-3 font-semibold text-right whitespace-nowrap">{t.correction.colCurrent}</th>
-						<th class="py-2 px-3 font-semibold text-right whitespace-nowrap">{t.correction.colTarget}</th>
-						<th class="py-2 px-3 font-semibold text-right whitespace-nowrap">{t.correction.colDelta}</th>
-						<th class="py-2 px-4 font-semibold whitespace-nowrap">{t.correction.colGuide}</th>
+						<th scope="col" class="py-2 px-4 font-semibold whitespace-nowrap">{t.correction.colArea}</th>
+						<th scope="col" class="py-2 px-3 font-semibold text-right whitespace-nowrap">{t.correction.colCurrent}</th>
+						<th scope="col" class="py-2 px-3 font-semibold text-right whitespace-nowrap">{t.correction.colTarget}</th>
+						<th scope="col" class="py-2 px-3 font-semibold text-right whitespace-nowrap">{t.correction.colDelta}</th>
+						<th scope="col" class="py-2 px-4 font-semibold whitespace-nowrap">{t.correction.colGuide}</th>
 					</tr>
 				</thead>
 				<tbody>
 					{#each plan.targets as tg}
 						<tr class="border-b last:border-b-0" style="border-color: var(--border-hairline);">
 							<td class="py-2 px-4 font-semibold whitespace-nowrap" style="color: var(--ink-primary);">
-								<span class="inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle" style="background: {statusBadge(tg.status).color};"></span>
+								<span class="inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle" aria-hidden="true" style="background: {statusBadge(tg.status).color};"></span>
 								{tg.areaKo}
 							</td>
 							<td class="py-2 px-3 text-right whitespace-nowrap" style="color: var(--ink-primary);">

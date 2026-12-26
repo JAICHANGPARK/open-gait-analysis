@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — Trajectsimulator voor Loopstoornissen",
     "header": {
+      "skipToContent": "Ga naar hoofdinhoud",
       "language": "Taal",
       "modeAria": "Analysemodus",
       "simulator": "Simulatie",

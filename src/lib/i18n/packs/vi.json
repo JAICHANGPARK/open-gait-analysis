@@ -2,6 +2,7 @@
   "messages": {
     "appTitle": "GaitLab — Trình mô phỏng quỹ đạo rối loạn dáng đi",
     "header": {
+      "skipToContent": "Chuyển đến nội dung chính",
       "language": "Ngôn ngữ",
       "modeAria": "Chế độ phân tích",
       "simulator": "Mô phỏng",

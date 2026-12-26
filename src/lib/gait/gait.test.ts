@@ -11,6 +11,7 @@ import { buildLocalizedFindings, localizeCorrectionPlan, localizeInferenceReport
 import { LOCALES } from '../i18n/locales';
 import { registerLocalePack } from '../i18n/registry';
 import type { LocalePack } from '../i18n/schema';
+import { computeRovingIndex } from '../ui/a11y';
 import { KEYPOINT_NAMES, type PoseKeypoints3D, type RawPoseFrame } from './types';
 
 describe('signal filter', () => {
@@ -621,5 +622,25 @@ describe('multilingual i18n (30 languages, key/placeholder parity & RTL)', () =>
 			expect(JSON.stringify(cp)).not.toMatch(/[가-힣]/);
 			expect(JSON.stringify(findings)).not.toMatch(/[가-힣]/);
 		}
+	});
+});
+
+describe('accessibility roving tabindex navigation', () => {
+	test('handles horizontal LTR and RTL arrows with wrap-around', () => {
+		expect(computeRovingIndex(0, 4, 'ArrowRight', { orientation: 'horizontal' })).toBe(1);
+		expect(computeRovingIndex(3, 4, 'ArrowRight', { orientation: 'horizontal' })).toBe(0);
+		expect(computeRovingIndex(0, 4, 'ArrowLeft', { orientation: 'horizontal' })).toBe(3);
+		expect(computeRovingIndex(0, 4, 'ArrowRight', { orientation: 'horizontal', rtl: true })).toBe(3);
+		expect(computeRovingIndex(0, 4, 'ArrowLeft', { orientation: 'horizontal', rtl: true })).toBe(1);
+	});
+
+	test('handles vertical arrows, Home/End, and ignores unrelated keys', () => {
+		expect(computeRovingIndex(1, 4, 'ArrowDown', { orientation: 'vertical' })).toBe(2);
+		expect(computeRovingIndex(0, 4, 'ArrowUp', { orientation: 'vertical' })).toBe(3);
+		expect(computeRovingIndex(2, 4, 'Home', { orientation: 'vertical' })).toBe(0);
+		expect(computeRovingIndex(1, 4, 'End', { orientation: 'vertical' })).toBe(3);
+		expect(computeRovingIndex(1, 4, 'ArrowRight', { orientation: 'vertical' })).toBeNull();
+		expect(computeRovingIndex(1, 4, 'Enter', { orientation: 'horizontal' })).toBeNull();
+		expect(computeRovingIndex(0, 0, 'ArrowRight', { orientation: 'horizontal' })).toBeNull();
 	});
 });
