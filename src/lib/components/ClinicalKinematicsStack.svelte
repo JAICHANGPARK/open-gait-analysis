@@ -1,5 +1,12 @@
 <script lang="ts">
 	import {
+		buildAxisTicks,
+		clampToPlot,
+		computeSafeAxisBounds,
+		getCyclogramLivePoint,
+		interpCycleValue
+	} from '#lib/gait/chartBounds';
+	import {
 		CLINICAL_NORMS,
 		NORMATIVE_ANKLE,
 		NORMATIVE_HIP,
@@ -62,13 +69,36 @@
 			ankle: NORMATIVE_ANKLE
 		};
 	});
-	const hipRange = $derived<[number, number]>(
-		isStairs ? [-10, 85] : isIncline ? [-15, 80] : [-25, 65]
-	);
-	const kneeRange = $derived<[number, number]>(isStairs ? [0, 105] : [-5, 95]);
-	const ankleRange = $derived<[number, number]>(
-		isStairs ? [-35, 35] : isIncline ? [-30, 35] : [-35, 25]
-	);
+	const hipRange = $derived.by<[number, number]>(() => {
+		const def: [number, number] = isStairs ? [-10, 85] : isIncline ? [-15, 80] : [-25, 65];
+		const vals: number[] = [];
+		for (let i = 0; i < normBundle.hip.mean.length; i++) {
+			vals.push(normBundle.hip.mean[i] - normBundle.hip.sd[i], normBundle.hip.mean[i] + normBundle.hip.sd[i]);
+		}
+		if (result.cycleCurves.leftCycleCount > 0) vals.push(...result.cycleCurves.leftHip);
+		if (result.cycleCurves.rightCycleCount > 0) vals.push(...result.cycleCurves.rightHip);
+		return computeSafeAxisBounds(vals, def[0], def[1], { absMin: -45, absMax: 100, step: 15, pad: 4 });
+	});
+	const kneeRange = $derived.by<[number, number]>(() => {
+		const def: [number, number] = isStairs ? [0, 105] : [-5, 95];
+		const vals: number[] = [];
+		for (let i = 0; i < normBundle.knee.mean.length; i++) {
+			vals.push(normBundle.knee.mean[i] - normBundle.knee.sd[i], normBundle.knee.mean[i] + normBundle.knee.sd[i]);
+		}
+		if (result.cycleCurves.leftCycleCount > 0) vals.push(...result.cycleCurves.leftKnee);
+		if (result.cycleCurves.rightCycleCount > 0) vals.push(...result.cycleCurves.rightKnee);
+		return computeSafeAxisBounds(vals, def[0], def[1], { absMin: -20, absMax: 130, step: 15, pad: 4 });
+	});
+	const ankleRange = $derived.by<[number, number]>(() => {
+		const def: [number, number] = isStairs ? [-35, 35] : isIncline ? [-30, 35] : [-35, 25];
+		const vals: number[] = [];
+		for (let i = 0; i < normBundle.ankle.mean.length; i++) {
+			vals.push(normBundle.ankle.mean[i] - normBundle.ankle.sd[i], normBundle.ankle.mean[i] + normBundle.ankle.sd[i]);
+		}
+		if (result.cycleCurves.leftCycleCount > 0) vals.push(...result.cycleCurves.leftAnkle);
+		if (result.cycleCurves.rightCycleCount > 0) vals.push(...result.cycleCurves.rightAnkle);
+		return computeSafeAxisBounds(vals, def[0], def[1], { absMin: -45, absMax: 45, step: 15, pad: 4 });
+	});
 	const stackTitle = $derived(
 		isStairs
 			? t.kinematics.titleStairs
@@ -159,8 +189,8 @@
 		ctx.fillStyle = '#525C6B';
 		ctx.textAlign = 'right';
 		ctx.textBaseline = 'middle';
-		const step = yMax - yMin > 80 ? 20 : 15;
-		for (let v = Math.ceil(yMin / step) * step; v <= yMax; v += step) {
+		const yTicks = buildAxisTicks(yMin, yMax);
+		for (const v of yTicks) {
 			const y = ty(v);
 			ctx.beginPath();
 			ctx.moveTo(pad.left, y);
@@ -371,31 +401,47 @@
 		drawSide(left, result.cycleCurves.leftCycleCount, '#0284C7');
 		drawSide(right, result.cycleCurves.rightCycleCount, '#EA580C');
 
-		// Live playback phase marker dots
+		// Live playback phase marker dots (clamped strictly inside plot frame)
 		if (leftCyclePct !== null && result.cycleCurves.leftCycleCount > 0) {
-			const pct = Math.round(Math.min(100, Math.max(0, leftCyclePct)));
-			ctx.beginPath();
-			ctx.arc(tx(pct), ty(left[pct]), 4.5, 0, Math.PI * 2);
-			ctx.fillStyle = '#0284C7';
-			ctx.fill();
-			ctx.strokeStyle = '#FFFFFF';
-			ctx.lineWidth = 1.6;
-			ctx.stroke();
+			const val = interpCycleValue(left, leftCyclePct);
+			if (Number.isFinite(val)) {
+				ctx.beginPath();
+				ctx.arc(
+					clampToPlot(tx(leftCyclePct), pad.left + 5, pad.left + pw - 5),
+					clampToPlot(ty(val), pad.top + 5, pad.top + ph - 5),
+					4.5,
+					0,
+					Math.PI * 2
+				);
+				ctx.fillStyle = '#0284C7';
+				ctx.fill();
+				ctx.strokeStyle = '#FFFFFF';
+				ctx.lineWidth = 1.6;
+				ctx.stroke();
+			}
 		}
 		if (rightCyclePct !== null && result.cycleCurves.rightCycleCount > 0) {
-			const pct = Math.round(Math.min(100, Math.max(0, rightCyclePct)));
-			ctx.beginPath();
-			ctx.arc(tx(pct), ty(right[pct]), 4.5, 0, Math.PI * 2);
-			ctx.fillStyle = '#EA580C';
-			ctx.fill();
-			ctx.strokeStyle = '#FFFFFF';
-			ctx.lineWidth = 1.6;
-			ctx.stroke();
+			const val = interpCycleValue(right, rightCyclePct);
+			if (Number.isFinite(val)) {
+				ctx.beginPath();
+				ctx.arc(
+					clampToPlot(tx(rightCyclePct), pad.left + 5, pad.left + pw - 5),
+					clampToPlot(ty(val), pad.top + 5, pad.top + ph - 5),
+					4.5,
+					0,
+					Math.PI * 2
+				);
+				ctx.fillStyle = '#EA580C';
+				ctx.fill();
+				ctx.strokeStyle = '#FFFFFF';
+				ctx.lineWidth = 1.6;
+				ctx.stroke();
+			}
 		}
 
 		ctx.restore();
 
-		// Synchronized hover crosshair
+		// Synchronized hover crosshair (dots clipped/clamped inside plot frame)
 		if (hoverPct !== null) {
 			const hx = tx(hoverPct);
 			ctx.strokeStyle = '#111827';
@@ -405,19 +451,24 @@
 			ctx.lineTo(hx, pad.top + ph);
 			ctx.stroke();
 
-			const pIdx = Math.round(hoverPct);
-			if (result.cycleCurves.leftCycleCount > 0) {
+			const pIdx = Math.round(Math.min(100, Math.max(0, hoverPct)));
+			ctx.save();
+			ctx.beginPath();
+			ctx.rect(pad.left, pad.top, pw, ph);
+			ctx.clip();
+			if (result.cycleCurves.leftCycleCount > 0 && Number.isFinite(left[pIdx])) {
 				ctx.beginPath();
-				ctx.arc(hx, ty(left[pIdx]), 3.5, 0, Math.PI * 2);
+				ctx.arc(hx, clampToPlot(ty(left[pIdx]), pad.top + 4, pad.top + ph - 4), 3.5, 0, Math.PI * 2);
 				ctx.fillStyle = '#0284C7';
 				ctx.fill();
 			}
-			if (result.cycleCurves.rightCycleCount > 0) {
+			if (result.cycleCurves.rightCycleCount > 0 && Number.isFinite(right[pIdx])) {
 				ctx.beginPath();
-				ctx.arc(hx, ty(right[pIdx]), 3.5, 0, Math.PI * 2);
+				ctx.arc(hx, clampToPlot(ty(right[pIdx]), pad.top + 4, pad.top + ph - 4), 3.5, 0, Math.PI * 2);
 				ctx.fillStyle = '#EA580C';
 				ctx.fill();
 			}
+			ctx.restore();
 		}
 
 		// Panel title + clinical sign direction label (compact on narrow mobile)
@@ -471,15 +522,17 @@
 
 		const leftH = result.cycleCurves.leftToeHeightCm;
 		const rightH = result.cycleCurves.rightToeHeightCm;
-		const allH = [...leftH, ...rightH].filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
-		const rawMax =
-			result.source === 'video' && allH.length > 0
-				? allH[Math.min(allH.length - 1, Math.round(0.98 * (allH.length - 1)))]
-				: Math.max(0, ...allH);
-		const yMax =
-			result.source === 'video'
-				? Math.min(35, Math.max(16, Math.ceil(rawMax + 2)))
-				: Math.ceil(Math.max(16, rawMax) + 2);
+		const activeH = [
+			...(result.cycleCurves.leftCycleCount > 0 ? leftH : []),
+			...(result.cycleCurves.rightCycleCount > 0 ? rightH : [])
+		];
+		const [, yMax] = computeSafeAxisBounds(activeH, 0, 16, {
+			absMin: 0,
+			absMax: 45,
+			step: 4,
+			pad: 2,
+			useQuantile: result.source === 'video'
+		});
 
 		const tx = (pct: number) => pad.left + (pct / 100) * pw;
 		const ty = (cm: number) => pad.top + ph - (cm / yMax) * ph;
@@ -543,6 +596,31 @@
 		};
 		drawSide(leftH, result.cycleCurves.leftCycleCount, '#0284C7');
 		drawSide(rightH, result.cycleCurves.rightCycleCount, '#EA580C');
+
+		// Live playback phase marker dots on MTC curve
+		const curF = result.frames[Math.min(Math.max(0, currentFrame), result.frames.length - 1)];
+		const drawMtcDot = (arr: number[], pct: number | null, count: number, color: string) => {
+			if (count === 0 || pct === null || !Number.isFinite(pct)) return;
+			const v = interpCycleValue(arr, pct);
+			if (!Number.isFinite(v)) return;
+			ctx.beginPath();
+			ctx.arc(
+				clampToPlot(tx(pct), pad.left + 5, pad.left + pw - 5),
+				clampToPlot(ty(v), pad.top + 5, pad.top + ph - 5),
+				4.5,
+				0,
+				Math.PI * 2
+			);
+			ctx.fillStyle = color;
+			ctx.fill();
+			ctx.strokeStyle = '#FFFFFF';
+			ctx.lineWidth = 1.6;
+			ctx.stroke();
+		};
+		if (curF) {
+			drawMtcDot(leftH, curF.leftCyclePct, result.cycleCurves.leftCycleCount, '#0284C7');
+			drawMtcDot(rightH, curF.rightCyclePct, result.cycleCurves.rightCycleCount, '#EA580C');
+		}
 		ctx.restore();
 
 		// Axis titles
@@ -580,17 +658,35 @@
 		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 		ctx.clearRect(0, 0, cw, ch);
 
-		const xMin = -20;
-		const xMax = isStairs ? 80 : isIncline ? 70 : 65;
-		const yMin = -5;
-		const yMax = isStairs ? 105 : 92;
+		const xVals = [
+			...normBundle.hip.mean,
+			...(result.cycleCurves.leftCycleCount > 0 ? result.cycleCurves.leftHip : []),
+			...(result.cycleCurves.rightCycleCount > 0 ? result.cycleCurves.rightHip : [])
+		];
+		const yVals = [
+			...normBundle.knee.mean,
+			...(result.cycleCurves.leftCycleCount > 0 ? result.cycleCurves.leftKnee : []),
+			...(result.cycleCurves.rightCycleCount > 0 ? result.cycleCurves.rightKnee : [])
+		];
+		const [xMin, xMax] = computeSafeAxisBounds(xVals, -20, isStairs ? 80 : isIncline ? 70 : 65, {
+			absMin: -45,
+			absMax: 100,
+			step: 20,
+			pad: 5
+		});
+		const [yMin, yMax] = computeSafeAxisBounds(yVals, -5, isStairs ? 105 : 92, {
+			absMin: -20,
+			absMax: 130,
+			step: 20,
+			pad: 5
+		});
 
 		const pad = { top: 18, right: 16, bottom: 34, left: 46 };
 		const pw = cw - pad.left - pad.right;
 		const ph = ch - pad.top - pad.bottom;
 
-		const tx = (hip: number) => pad.left + ((hip - xMin) / (xMax - xMin)) * pw;
-		const ty = (knee: number) => pad.top + ph - ((knee - yMin) / (yMax - yMin)) * ph;
+		const tx = (hip: number) => pad.left + ((hip - xMin) / Math.max(1e-6, xMax - xMin)) * pw;
+		const ty = (knee: number) => pad.top + ph - ((knee - yMin) / Math.max(1e-6, yMax - yMin)) * ph;
 
 		ctx.strokeStyle = '#E2E6EC';
 		ctx.lineWidth = 1;
@@ -599,7 +695,7 @@
 
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'top';
-		for (const v of [-20, 0, 20, 40, 60]) {
+		for (const v of buildAxisTicks(xMin, xMax, 20)) {
 			const x = tx(v);
 			ctx.beginPath();
 			ctx.moveTo(x, pad.top);
@@ -610,13 +706,28 @@
 
 		ctx.textAlign = 'right';
 		ctx.textBaseline = 'middle';
-		for (const v of [0, 20, 40, 60, 80]) {
+		for (const v of buildAxisTicks(yMin, yMax, 20)) {
 			const y = ty(v);
 			ctx.beginPath();
 			ctx.moveTo(pad.left, y);
 			ctx.lineTo(pad.left + pw, y);
 			ctx.stroke();
 			ctx.fillText(`${v}°`, pad.left - 7, y);
+		}
+
+		if (xMin < 0 && xMax > 0) {
+			ctx.strokeStyle = '#CBD3DF';
+			ctx.beginPath();
+			ctx.moveTo(tx(0), pad.top);
+			ctx.lineTo(tx(0), pad.top + ph);
+			ctx.stroke();
+		}
+		if (yMin < 0 && yMax > 0) {
+			ctx.strokeStyle = '#CBD3DF';
+			ctx.beginPath();
+			ctx.moveTo(pad.left, ty(0));
+			ctx.lineTo(pad.left + pw, ty(0));
+			ctx.stroke();
 		}
 
 		ctx.save();
@@ -630,22 +741,34 @@
 		ctx.strokeStyle = 'rgba(100, 116, 139, 0.72)';
 		ctx.lineWidth = 1.6;
 		ctx.beginPath();
+		let normStarted = false;
 		for (let p = 0; p <= 100; p++) {
-			if (p === 0) ctx.moveTo(tx(normBundle.hip.mean[p]), ty(normBundle.knee.mean[p]));
-			else ctx.lineTo(tx(normBundle.hip.mean[p]), ty(normBundle.knee.mean[p]));
+			const hx = normBundle.hip.mean[p];
+			const ky = normBundle.knee.mean[p];
+			if (!Number.isFinite(hx) || !Number.isFinite(ky)) continue;
+			if (!normStarted) {
+				ctx.moveTo(tx(hx), ty(ky));
+				normStarted = true;
+			} else ctx.lineTo(tx(hx), ty(ky));
 		}
-		ctx.closePath();
+		if (normStarted) ctx.closePath();
 		ctx.stroke();
 		ctx.restore();
 
 		const drawLoop = (hips: number[], knees: number[], count: number, color: string) => {
 			if (count === 0) return;
 			ctx.beginPath();
+			let started = false;
 			for (let p = 0; p <= 100; p++) {
-				if (p === 0) ctx.moveTo(tx(hips[p]), ty(knees[p]));
-				else ctx.lineTo(tx(hips[p]), ty(knees[p]));
+				const hx = hips[p];
+				const ky = knees[p];
+				if (!Number.isFinite(hx) || !Number.isFinite(ky)) continue;
+				if (!started) {
+					ctx.moveTo(tx(hx), ty(ky));
+					started = true;
+				} else ctx.lineTo(tx(hx), ty(ky));
 			}
-			ctx.closePath();
+			if (started) ctx.closePath();
 			ctx.strokeStyle = color;
 			ctx.lineWidth = 2.2;
 			ctx.stroke();
@@ -653,22 +776,42 @@
 		drawLoop(result.cycleCurves.leftHip, result.cycleCurves.leftKnee, result.cycleCurves.leftCycleCount, '#0284C7');
 		drawLoop(result.cycleCurves.rightHip, result.cycleCurves.rightKnee, result.cycleCurves.rightCycleCount, '#EA580C');
 
-		const f = result.frames[Math.min(Math.max(0, currentFrame), result.frames.length - 1)];
-		ctx.beginPath();
-		ctx.arc(tx(f.angles.leftHip), ty(f.angles.leftKnee), 5, 0, Math.PI * 2);
-		ctx.fillStyle = '#0284C7';
-		ctx.fill();
-		ctx.strokeStyle = '#FFFFFF';
-		ctx.lineWidth = 1.8;
-		ctx.stroke();
+		// Live playback markers riding smoothly ON the averaged cyclogram loop (clamped safely inside plot)
+		const safeIdx = Math.min(Math.max(0, currentFrame), result.frames.length - 1);
+		const lPt = getCyclogramLivePoint(result, safeIdx, 'left');
+		const rPt = getCyclogramLivePoint(result, safeIdx, 'right');
 
-		ctx.beginPath();
-		ctx.arc(tx(f.angles.rightHip), ty(f.angles.rightKnee), 5, 0, Math.PI * 2);
-		ctx.fillStyle = '#EA580C';
-		ctx.fill();
-		ctx.strokeStyle = '#FFFFFF';
-		ctx.lineWidth = 1.8;
-		ctx.stroke();
+		if (Number.isFinite(lPt.hip) && Number.isFinite(lPt.knee)) {
+			ctx.beginPath();
+			ctx.arc(
+				clampToPlot(tx(lPt.hip), pad.left + 6, pad.left + pw - 6),
+				clampToPlot(ty(lPt.knee), pad.top + 6, pad.top + ph - 6),
+				5,
+				0,
+				Math.PI * 2
+			);
+			ctx.fillStyle = '#0284C7';
+			ctx.fill();
+			ctx.strokeStyle = '#FFFFFF';
+			ctx.lineWidth = 1.8;
+			ctx.stroke();
+		}
+
+		if (Number.isFinite(rPt.hip) && Number.isFinite(rPt.knee)) {
+			ctx.beginPath();
+			ctx.arc(
+				clampToPlot(tx(rPt.hip), pad.left + 6, pad.left + pw - 6),
+				clampToPlot(ty(rPt.knee), pad.top + 6, pad.top + ph - 6),
+				5,
+				0,
+				Math.PI * 2
+			);
+			ctx.fillStyle = '#EA580C';
+			ctx.fill();
+			ctx.strokeStyle = '#FFFFFF';
+			ctx.lineWidth = 1.8;
+			ctx.stroke();
+		}
 
 		ctx.restore();
 

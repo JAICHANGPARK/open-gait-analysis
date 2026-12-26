@@ -1,4 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import {
+	buildAxisTicks,
+	computeSafeAxisBounds,
+	getCyclogramLivePoint,
+	getLoopLivePoint
+} from './chartBounds';
 import { inferGaitDisorders } from './classifier';
 import { butterworthLowPassZeroPhase, interpolateLowVisibility } from './filter';
 import { buildGaitCorrectionPlan } from './guidance';
@@ -1100,5 +1106,58 @@ describe('unified anatomical pose3D and pure 3D stage projection', () => {
 		const topZ = projectPoint3D({ x: 0, y: 0, z: 0.4 }, STAGE3D_PRESETS.top, cw, ch, 0.85);
 		expect(topX.x).toBeGreaterThan(topO.x + 20);
 		expect(Math.abs(topZ.y - topO.y)).toBeGreaterThan(20);
+	});
+});
+
+describe('safe chart axis bounds and averaged-loop live markers', () => {
+	test('computeSafeAxisBounds expands for real extremes, ignores NaN, and suppresses outlier spikes via useQuantile', () => {
+		const [lo, hi] = computeSafeAxisBounds([NaN, -12, 10, 75, 110], -5, 90, {
+			absMin: -20,
+			absMax: 130,
+			step: 15,
+			pad: 5
+		});
+		expect(lo).toBeLessThanOrEqual(-17);
+		expect(hi).toBeGreaterThanOrEqual(115);
+
+		// 100 normal values around 0..16 cm + 1 wild 90 cm tracking spike
+		const noisy = Array.from({ length: 100 }, (_, i) => (i / 99) * 16);
+		noisy.push(90);
+		const [qLo, qHi] = computeSafeAxisBounds(noisy, 0, 16, {
+			absMin: 0,
+			absMax: 45,
+			step: 4,
+			pad: 2,
+			useQuantile: true
+		});
+		expect(qLo).toBe(0);
+		expect(qHi).toBeLessThanOrEqual(20);
+
+		const ticks = buildAxisTicks(-20, 100, 20);
+		expect(ticks).toEqual([-20, 0, 20, 40, 60, 80, 100]);
+	});
+
+	test('getCyclogramLivePoint and getLoopLivePoint stay strictly on averaged cycle loops during valid cycles', () => {
+		const sim = generateSimulatedGait('normal', { heightCm: 170, fps: 30, durationSec: 5 });
+		const validIdx = sim.frames.findIndex((f) => f.leftCyclePct !== null && f.leftCyclePct > 20 && f.leftCyclePct < 80);
+		expect(validIdx).toBeGreaterThan(0);
+
+		// Mutate raw angle far outside the averaged curve to prove the live dot tracks the averaged loop
+		const cloned = structuredClone(sim);
+		cloned.frames[validIdx].angles.leftHip = 99;
+		cloned.frames[validIdx].angles.leftKnee = -35;
+		const pt = getCyclogramLivePoint(cloned, validIdx, 'left');
+		expect(pt.onCycle).toBe(true);
+		expect(pt.hip).not.toBe(99);
+		expect(pt.knee).not.toBe(-35);
+
+		// Video source tracks strictly ON averaged foot loop when inside valid cycle
+		const videoClone = structuredClone(sim);
+		videoClone.source = 'video';
+		videoClone.frames[validIdx].leftFootRel = { x: 250, y: 180 };
+		const lp = getLoopLivePoint(videoClone, validIdx, 'left', 'toe', 1.7);
+		expect(lp.onCycle).toBe(true);
+		expect(lp.x).toBeLessThan(120);
+		expect(lp.y).toBeLessThan(60);
 	});
 });

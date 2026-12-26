@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { clampToPlot, computeSafeAxisBounds, getLoopLivePoint } from '#lib/gait/chartBounds';
 	import { buildGaitCorrectionPlan } from '#lib/gait/guidance';
 	import { CLINICAL_NORMS, NORMATIVE_ANKLE_LOOP, NORMATIVE_FOOT_LOOP } from '#lib/gait/normative';
 	import { STAIR_NOSING_OFFSET, getTerrainSurfacePctH } from '#lib/gait/terrain';
@@ -156,16 +157,8 @@
 					}))
 				: [];
 
-			let minX = -38;
-			let maxX = 58;
-			let maxY = trackPoint === 'toe' ? 20 : 30;
-			const allXs: number[] = [];
-			const allYs: number[] = [];
-			for (const p of normLoop) {
-				minX = Math.min(minX, p.x);
-				maxX = Math.max(maxX, p.x);
-				maxY = Math.max(maxY, p.y);
-			}
+			const xVals: number[] = normLoop.map((p) => p.x);
+			const yVals: number[] = normLoop.map((p) => p.y);
 			if (result.source === 'video') {
 				const avgL =
 					trackPoint === 'toe'
@@ -176,40 +169,30 @@
 						? result.cycleCurves.rightFootLoop
 						: result.cycleCurves.rightAnkleLoop;
 				for (const p of [...avgL, ...avgR]) {
-					allXs.push(p.x * cmScale);
-					allYs.push(p.y * cmScale);
-				}
-				for (let i = 0; i < result.frames.length; i++) {
-					const l = getRelPoint(i, 'left');
-					const r = getRelPoint(i, 'right');
-					allXs.push(l.x, r.x);
-					allYs.push(l.y, r.y);
-				}
-				if (allXs.length > 0) {
-					const sX = allXs.filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
-					const p2X = sX[Math.max(0, Math.round(0.02 * (sX.length - 1)))];
-					const p98X = sX[Math.min(sX.length - 1, Math.round(0.98 * (sX.length - 1)))];
-					minX = Math.min(minX, p2X);
-					maxX = Math.max(maxX, p98X);
-				}
-				if (allYs.length > 0) {
-					const sY = allYs.filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
-					const p98Y = sY[Math.min(sY.length - 1, Math.round(0.98 * (sY.length - 1)))];
-					const videoCap = isLevel ? (trackPoint === 'toe' ? 36 : 44) : 60;
-					maxY = Math.min(videoCap, Math.max(maxY, p98Y));
-				}
-			} else {
-				for (let i = 0; i < result.frames.length; i++) {
-					const l = getRelPoint(i, 'left');
-					const r = getRelPoint(i, 'right');
-					minX = Math.min(minX, l.x, r.x);
-					maxX = Math.max(maxX, l.x, r.x);
-					maxY = Math.max(maxY, l.y, r.y);
+					xVals.push(p.x * cmScale);
+					yVals.push(p.y * cmScale);
 				}
 			}
-			minX = Math.floor((minX - 4) / 10) * 10;
-			maxX = Math.ceil((maxX + 4) / 10) * 10;
-			maxY = Math.ceil((maxY + 3) / 5) * 5;
+			for (let i = 0; i < result.frames.length; i++) {
+				const l = getRelPoint(i, 'left');
+				const r = getRelPoint(i, 'right');
+				xVals.push(l.x, r.x);
+				yVals.push(l.y, r.y);
+			}
+			const [minX, maxX] = computeSafeAxisBounds(xVals, -38, 58, {
+				absMin: -95,
+				absMax: 95,
+				step: 10,
+				pad: 4,
+				useQuantile: result.source === 'video'
+			});
+			const [, maxY] = computeSafeAxisBounds(yVals, 0, trackPoint === 'toe' ? 20 : 30, {
+				absMin: 0,
+				absMax: isLevel ? (trackPoint === 'toe' ? 40 : 48) : 65,
+				step: 5,
+				pad: 3,
+				useQuantile: result.source === 'video'
+			});
 
 			const { tx, ty } = drawAxes(
 				minX,
@@ -278,10 +261,10 @@
 					ctx.lineTo(x1 - Math.cos(ang + 0.45) * 7, y1 - Math.sin(ang + 0.45) * 7);
 					ctx.closePath();
 					ctx.fill();
-					const mx = (x0 + x1) / 2;
-					const my = (y0 + y1) / 2 - 10;
 					ctx.font = '600 10.5px Pretendard Variable, sans-serif';
 					const tw = ctx.measureText(label).width;
+					const mx = clampToPlot((x0 + x1) / 2, pad.left + tw / 2 + 6, pad.left + pw - tw / 2 - 6);
+					const my = clampToPlot((y0 + y1) / 2 - 10, pad.top + 10, pad.top + ph - 10);
 					ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
 					ctx.beginPath();
 					ctx.roundRect(mx - tw / 2 - 4, my - 7.5, tw + 8, 15, 4);
@@ -337,13 +320,22 @@
 						ctx.stroke();
 					}
 
-					// Short subtle recent trail (~0.8s) so live progression reads cleanly without spaghetti clutter
+					// Short subtle recent trail (~0.8s) with jump/NaN guard so live progression stays clean
 					const win = Math.max(8, Math.round(result.fps * 0.8));
 					const start = Math.max(0, idx - win);
 					for (let i = start + 1; i <= idx; i++) {
 						const u = (i - start) / Math.max(1, idx - start);
 						const p0 = getRelPoint(i - 1, side);
 						const p1 = getRelPoint(i, side);
+						if (
+							!Number.isFinite(p0.x) ||
+							!Number.isFinite(p0.y) ||
+							!Number.isFinite(p1.x) ||
+							!Number.isFinite(p1.y) ||
+							Math.hypot(p1.x - p0.x, p1.y - p0.y) > 25
+						) {
+							continue;
+						}
 						ctx.beginPath();
 						ctx.moveTo(tx(p0.x), ty(p0.y));
 						ctx.lineTo(tx(p1.x), ty(p1.y));
@@ -379,14 +371,22 @@
 					}
 				}
 
-				const cur = getRelPoint(idx, side);
-				ctx.beginPath();
-				ctx.arc(tx(cur.x), ty(cur.y), 5.5, 0, Math.PI * 2);
-				ctx.fillStyle = `rgb(${rgb})`;
-				ctx.fill();
-				ctx.strokeStyle = '#FFFFFF';
-				ctx.lineWidth = 2;
-				ctx.stroke();
+				const cur = getLoopLivePoint(result, idx, side, trackPoint, cmScale);
+				if (Number.isFinite(cur.x) && Number.isFinite(cur.y)) {
+					ctx.beginPath();
+					ctx.arc(
+						clampToPlot(tx(cur.x), pad.left + 6, pad.left + pw - 6),
+						clampToPlot(ty(cur.y), pad.top + 6, pad.top + ph - 6),
+						5.5,
+						0,
+						Math.PI * 2
+					);
+					ctx.fillStyle = `rgb(${rgb})`;
+					ctx.fill();
+					ctx.strokeStyle = '#FFFFFF';
+					ctx.lineWidth = 2;
+					ctx.stroke();
+				}
 			};
 
 			drawFootTrail('left', '2, 132, 199');
@@ -394,9 +394,9 @@
 
 			// Mark mean HS & TO positions on averaged loop for quick visual anchor
 			const drawAnchorDot = (p: Point2D | undefined, label: string, color: string) => {
-				if (!p) return;
-				const x = tx(p.x * cmScale);
-				const y = ty(p.y * cmScale);
+				if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
+				const x = clampToPlot(tx(p.x * cmScale), pad.left + 10, pad.left + pw - 10);
+				const y = clampToPlot(ty(p.y * cmScale), pad.top + 14, pad.top + ph - 6);
 				ctx.beginPath();
 				ctx.arc(x, y, 3, 0, Math.PI * 2);
 				ctx.fillStyle = color;
@@ -405,7 +405,7 @@
 				ctx.fillStyle = color;
 				ctx.textAlign = 'center';
 				ctx.textBaseline = 'bottom';
-				ctx.fillText(label, x, y - 4);
+				ctx.fillText(label, x, Math.max(pad.top + 10, y - 4));
 			};
 
 			const refLoop = trackPoint === 'toe' ? result.cycleCurves.rightFootLoop : result.cycleCurves.rightAnkleLoop;
@@ -453,10 +453,18 @@
 				yMin = Math.floor((Math.min(...ySamples) - 6) / 10) * 10;
 				maxY = Math.ceil((Math.max(...ySamples) + 12) / 10) * 10;
 			} else {
+				const ys: number[] = [];
 				for (const f of result.frames) {
-					maxY = Math.max(maxY, f.leftWorldFoot.y * cmScale, f.rightWorldFoot.y * cmScale);
+					ys.push(f.leftWorldFoot.y * cmScale, f.rightWorldFoot.y * cmScale);
 				}
-				maxY = Math.ceil((maxY + 3) / 5) * 5;
+				const [, safeMaxY] = computeSafeAxisBounds(ys, 0, 20, {
+					absMin: 0,
+					absMax: 45,
+					step: 5,
+					pad: 3,
+					useQuantile: result.source === 'video'
+				});
+				maxY = safeMaxY;
 			}
 
 			const { tx, ty } = drawAxes(
@@ -511,18 +519,24 @@
 			const drawWorldLine = (side: 'left' | 'right', color: string) => {
 				ctx.beginPath();
 				let started = false;
+				let prevPy: number | null = null;
 				for (let i = 0; i <= idx; i++) {
 					const raw =
 						side === 'left' ? result.frames[i].leftWorldFoot : result.frames[i].rightWorldFoot;
 					const px = raw.x * cmScale;
 					const py = raw.y * cmScale;
-					if (px < xMin - 30) continue;
-					if (!started) {
+					if (!Number.isFinite(px) || !Number.isFinite(py) || px < xMin - 30) {
+						started = false;
+						prevPy = null;
+						continue;
+					}
+					if (!started || (prevPy !== null && Math.abs(py - prevPy) > 30)) {
 						ctx.moveTo(tx(px), ty(py));
 						started = true;
 					} else {
 						ctx.lineTo(tx(px), ty(py));
 					}
+					prevPy = py;
 				}
 				ctx.strokeStyle = color;
 				ctx.lineWidth = 2.4;
@@ -530,27 +544,43 @@
 
 				const cur =
 					side === 'left' ? result.frames[idx].leftWorldFoot : result.frames[idx].rightWorldFoot;
-				ctx.beginPath();
-				ctx.arc(tx(cur.x * cmScale), ty(cur.y * cmScale), 5, 0, Math.PI * 2);
-				ctx.fillStyle = color;
-				ctx.fill();
-				ctx.strokeStyle = '#FFFFFF';
-				ctx.lineWidth = 2;
-				ctx.stroke();
+				if (Number.isFinite(cur.x) && Number.isFinite(cur.y)) {
+					ctx.beginPath();
+					ctx.arc(
+						clampToPlot(tx(cur.x * cmScale), pad.left + 6, pad.left + pw - 6),
+						clampToPlot(ty(cur.y * cmScale), pad.top + 6, pad.top + ph - 6),
+						5,
+						0,
+						Math.PI * 2
+					);
+					ctx.fillStyle = color;
+					ctx.fill();
+					ctx.strokeStyle = '#FFFFFF';
+					ctx.lineWidth = 2;
+					ctx.stroke();
+				}
 			};
 
 			drawWorldLine('left', '#0284C7');
 			drawWorldLine('right', '#EA580C');
 			ctx.restore();
 		} else {
-			let absX = 5;
-			let absY = 5;
-			for (const f of result.frames) {
-				absX = Math.max(absX, Math.abs(f.comLateralPctH * cmScale));
-				absY = Math.max(absY, Math.abs(f.comVerticalPctH * cmScale));
-			}
-			const limX = Math.ceil(absX + 1.5);
-			const limY = Math.ceil(absY + 1.5);
+			const cxs = result.frames.map((f) => Math.abs(f.comLateralPctH * cmScale));
+			const cys = result.frames.map((f) => Math.abs(f.comVerticalPctH * cmScale));
+			const [, limX] = computeSafeAxisBounds(cxs, 0, 5, {
+				absMin: 0,
+				absMax: 40,
+				step: 2,
+				pad: 1.5,
+				useQuantile: result.source === 'video'
+			});
+			const [, limY] = computeSafeAxisBounds(cys, 0, 5, {
+				absMin: 0,
+				absMax: 40,
+				step: 2,
+				pad: 1.5,
+				useQuantile: result.source === 'video'
+			});
 
 			const { tx, ty } = drawAxes(
 				-limX,
@@ -568,37 +598,54 @@
 			ctx.rect(pad.left, pad.top, pw, ph);
 			ctx.clip();
 
-			ctx.beginPath();
-			result.frames.forEach((f, i) => {
-				const x = tx(f.comLateralPctH * cmScale);
-				const y = ty(f.comVerticalPctH * cmScale);
-				if (i === 0) ctx.moveTo(x, y);
-				else ctx.lineTo(x, y);
-			});
-			ctx.strokeStyle = 'rgba(5, 150, 105, 0.18)';
-			ctx.lineWidth = 1.5;
-			ctx.stroke();
+			const traceCom = (endIdx: number, color: string, width: number) => {
+				ctx.beginPath();
+				let started = false;
+				let pxPrev = 0;
+				let pyPrev = 0;
+				for (let i = 0; i <= endIdx; i++) {
+					const f = result.frames[i];
+					const cx = f.comLateralPctH * cmScale;
+					const cy = f.comVerticalPctH * cmScale;
+					if (!Number.isFinite(cx) || !Number.isFinite(cy)) {
+						started = false;
+						continue;
+					}
+					if (!started || Math.hypot(cx - pxPrev, cy - pyPrev) > 18) {
+						ctx.moveTo(tx(cx), ty(cy));
+						started = true;
+					} else {
+						ctx.lineTo(tx(cx), ty(cy));
+					}
+					pxPrev = cx;
+					pyPrev = cy;
+				}
+				ctx.strokeStyle = color;
+				ctx.lineWidth = width;
+				ctx.stroke();
+			};
 
-			ctx.beginPath();
-			for (let i = 0; i <= idx; i++) {
-				const f = result.frames[i];
-				const x = tx(f.comLateralPctH * cmScale);
-				const y = ty(f.comVerticalPctH * cmScale);
-				if (i === 0) ctx.moveTo(x, y);
-				else ctx.lineTo(x, y);
-			}
-			ctx.strokeStyle = '#059669';
-			ctx.lineWidth = 2.4;
-			ctx.stroke();
+			traceCom(result.frames.length - 1, 'rgba(5, 150, 105, 0.18)', 1.5);
+			traceCom(idx, '#059669', 2.4);
 
 			const cur = result.frames[idx];
-			ctx.beginPath();
-			ctx.arc(tx(cur.comLateralPctH * cmScale), ty(cur.comVerticalPctH * cmScale), 5.5, 0, Math.PI * 2);
-			ctx.fillStyle = '#059669';
-			ctx.fill();
-			ctx.strokeStyle = '#FFFFFF';
-			ctx.lineWidth = 2;
-			ctx.stroke();
+			const curX = cur.comLateralPctH * cmScale;
+			const curY = cur.comVerticalPctH * cmScale;
+			if (Number.isFinite(curX) && Number.isFinite(curY)) {
+				ctx.beginPath();
+				ctx.arc(
+					clampToPlot(tx(curX), pad.left + 6, pad.left + pw - 6),
+					clampToPlot(ty(curY), pad.top + 6, pad.top + ph - 6),
+					5.5,
+					0,
+					Math.PI * 2
+				);
+				ctx.fillStyle = '#059669';
+				ctx.fill();
+				ctx.strokeStyle = '#FFFFFF';
+				ctx.lineWidth = 2;
+				ctx.stroke();
+			}
 
 			ctx.restore();
 		}

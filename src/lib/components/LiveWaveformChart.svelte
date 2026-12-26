@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { clampToPlot, computeSafeAxisBounds } from '#lib/gait/chartBounds';
 	import { CLINICAL_NORMS } from '#lib/gait/normative';
 	import { getMessages } from '#lib/i18n/messages';
 	import { i18n } from '#lib/i18n/state.svelte';
@@ -126,22 +127,37 @@
 		const idx = Math.min(Math.max(0, currentFrame), n - 1);
 
 		const series = getSeries(metric);
-		const allVals = series.single ? series.left : [...series.left, ...series.right];
-		let yMin = Math.min(...allVals);
-		let yMax = Math.max(...allVals);
+		const allVals = (series.single ? series.left : [...series.left, ...series.right]).filter((v) =>
+			Number.isFinite(v)
+		);
+		let yMin = 0;
+		let yMax = 16;
 		if (metric === 'toe') {
-			yMin = 0;
-			if (result.source === 'video' && allVals.length > 0) {
-				const sorted = [...allVals].filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
-				const p98 = sorted[Math.min(sorted.length - 1, Math.round(0.98 * (sorted.length - 1)))] ?? 16;
-				yMax = Math.min(35, Math.max(16, Math.ceil(p98 + 2)));
-			} else {
-				yMax = Math.max(16, Math.ceil(yMax + 2));
-			}
+			[yMin, yMax] = computeSafeAxisBounds(allVals, 0, 16, {
+				absMin: 0,
+				absMax: 45,
+				step: 4,
+				pad: 2,
+				useQuantile: result.source === 'video'
+			});
 		} else {
-			const span = Math.max(4, yMax - yMin);
-			yMin = Math.floor(yMin - span * 0.14);
-			yMax = Math.ceil(yMax + span * 0.14);
+			const caps: Record<Exclude<MetricKey, 'toe'>, [number, number, number]> = {
+				knee: [-25, 130, 15],
+				hip: [-50, 105, 15],
+				ankle: [-50, 45, 10],
+				com: [-25, 25, 2],
+				obliquity: [-25, 25, 5]
+			};
+			const [absMin, absMax, step] = caps[metric];
+			const defMin = metric === 'com' || metric === 'obliquity' ? -4 : metric === 'ankle' ? -20 : -5;
+			const defMax = metric === 'com' || metric === 'obliquity' ? 4 : metric === 'ankle' ? 20 : 40;
+			[yMin, yMax] = computeSafeAxisBounds(allVals, defMin, defMax, {
+				absMin,
+				absMax,
+				step,
+				pad: metric === 'com' ? 1.5 : 4,
+				useQuantile: result.source === 'video'
+			});
 		}
 
 		const tMax = Math.max(0.5, result.frames[n - 1].timeSec);
@@ -196,31 +212,42 @@
 
 		const drawTrace = (vals: number[], color: string, softColor: string) => {
 			if (vals.length === 0) return;
-			ctx.beginPath();
-			vals.forEach((v, i) => {
-				if (i === 0) ctx.moveTo(tx(i), ty(v));
-				else ctx.lineTo(tx(i), ty(v));
-			});
-			ctx.strokeStyle = softColor;
-			ctx.lineWidth = 1.5;
-			ctx.stroke();
+			const strokeRange = (endIdx: number, stroke: string, width: number) => {
+				ctx.beginPath();
+				let started = false;
+				for (let i = 0; i <= endIdx; i++) {
+					const v = vals[i];
+					if (!Number.isFinite(v)) {
+						started = false;
+						continue;
+					}
+					if (!started) {
+						ctx.moveTo(tx(i), ty(v));
+						started = true;
+					} else ctx.lineTo(tx(i), ty(v));
+				}
+				ctx.strokeStyle = stroke;
+				ctx.lineWidth = width;
+				ctx.stroke();
+			};
+			strokeRange(vals.length - 1, softColor, 1.5);
+			strokeRange(idx, color, 2.4);
 
-			ctx.beginPath();
-			for (let i = 0; i <= idx; i++) {
-				if (i === 0) ctx.moveTo(tx(i), ty(vals[i]));
-				else ctx.lineTo(tx(i), ty(vals[i]));
+			if (Number.isFinite(vals[idx])) {
+				ctx.beginPath();
+				ctx.arc(
+					clampToPlot(tx(idx), pad.left + 5, pad.left + pw - 5),
+					clampToPlot(ty(vals[idx]), pad.top + 5, pad.top + ph - 5),
+					4.5,
+					0,
+					Math.PI * 2
+				);
+				ctx.fillStyle = color;
+				ctx.fill();
+				ctx.strokeStyle = '#FFFFFF';
+				ctx.lineWidth = 1.8;
+				ctx.stroke();
 			}
-			ctx.strokeStyle = color;
-			ctx.lineWidth = 2.4;
-			ctx.stroke();
-
-			ctx.beginPath();
-			ctx.arc(tx(idx), ty(vals[idx]), 4.5, 0, Math.PI * 2);
-			ctx.fillStyle = color;
-			ctx.fill();
-			ctx.strokeStyle = '#FFFFFF';
-			ctx.lineWidth = 1.8;
-			ctx.stroke();
 		};
 
 		ctx.save();
