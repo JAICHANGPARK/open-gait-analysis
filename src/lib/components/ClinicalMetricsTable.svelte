@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { getClinicalNormsForTerrain } from '#lib/gait/normative';
+	import { getBmiCategoryKo, getClinicalNormsForTerrain } from '#lib/gait/normative';
+	import { getBmiCategoryLabel, getMessages, getViewpointCopy } from '#lib/i18n/messages';
+	import { i18n } from '#lib/i18n/state.svelte';
 	import type { GaitAnalysisResult } from '#lib/gait/types';
 
 	interface Props {
@@ -7,6 +9,7 @@
 	}
 
 	let { result }: Props = $props();
+	const t = $derived(getMessages(i18n.locale));
 
 	type Flag = 'normal' | 'low' | 'high';
 
@@ -18,9 +21,9 @@
 	}
 
 	function flagLabel(f: Flag): { text: string; color: string } {
-		if (f === 'low') return { text: '감소', color: '#B45309' };
-		if (f === 'high') return { text: '증가', color: '#C2410C' };
-		return { text: '정상 범위', color: 'var(--accent-primary)' };
+		if (f === 'low') return { text: t.table.flagLow, color: '#B45309' };
+		if (f === 'high') return { text: t.table.flagHigh, color: '#C2410C' };
+		return { text: t.table.flagNormal, color: 'var(--accent-primary)' };
 	}
 
 	interface Row {
@@ -37,13 +40,19 @@
 		getClinicalNormsForTerrain(result.terrain, result.demographics, result.heightCm)
 	);
 
+	const bmiCatLabel = $derived.by(() => {
+		const cat = getBmiCategoryKo(m.hof.bmi);
+		return cat ? getBmiCategoryLabel(cat.level, i18n.locale) : '';
+	});
+	const vpCopy = $derived(getViewpointCopy(result.viewpoint, i18n.locale));
+
 	const refCitation = $derived(
 		tType === 'stairs'
 			? 'McFadyen & Winter 1988 · Riener 2002'
 			: tType === 'incline'
 				? 'Lay 2006 · McIntosh 2006'
 				: result.demographics
-					? `Winter / Perry & Burnfield · Bohannon 2011 (${result.demographics.ageYears}세 ${result.demographics.sex === 'female' ? '여' : '남'})`
+					? `Winter / Perry & Burnfield · Bohannon 2011 (${result.demographics.ageYears}${t.controls.yearsUnit} ${result.demographics.sex === 'female' ? t.controls.female : t.controls.male})`
 					: 'Winter / Perry & Burnfield'
 	);
 
@@ -51,37 +60,37 @@
 		const list: Row[] = [];
 		if (tType !== 'level') {
 			list.push({
-				name: '수직 등반 속도 (m/s) · 경사각',
+				name: t.table.rowVertSpeedSlope,
 				left: `${m.verticalSpeedMs.toFixed(2)} m/s`,
 				right: `${m.effectiveSlopeDeg.toFixed(1)}°`,
-				norm: tType === 'stairs' ? '계단 오르기' : '경사 오르기',
+				norm: tType === 'stairs' ? t.table.normStairsLabel : t.table.normInclineLabel,
 				flag: 'normal'
 			});
 		}
 		list.push(
 			{
-				name: tType === 'level' ? '보행 속도 (m/s)' : '수평 전진 속도 (m/s)',
+				name: tType === 'level' ? t.table.rowSpeedLevel : t.table.rowSpeedHoriz,
 				left: `${m.gaitSpeedMs.toFixed(2)}`,
 				right: '—',
 				norm: `${norms.speedMs[0].toFixed(2)}–${norms.speedMs[1].toFixed(2)}`,
 				flag: checkRange(m.gaitSpeedMs, norms.speedMs)
 			},
 			{
-				name: '케이던스 (spm)',
+				name: t.table.rowCadence,
 				left: `${m.cadenceSpm.toFixed(1)}`,
 				right: '—',
 				norm: `${norms.cadenceSpm[0]}–${norms.cadenceSpm[1]}`,
 				flag: checkRange(m.cadenceSpm, norms.cadenceSpm)
 			},
 			{
-				name: '활보장 Stride (cm)',
+				name: t.table.rowStride,
 				left: `${m.strideLengthCm.toFixed(1)}`,
 				right: '—',
 				norm: `${norms.strideLengthCm[0]}–${norms.strideLengthCm[1]}`,
 				flag: checkRange(m.strideLengthCm, norms.strideLengthCm)
 			},
 			{
-				name: '보폭 Step (cm)',
+				name: t.table.rowStep,
 				left: `${m.leftStepLengthCm.toFixed(1)}`,
 				right: `${m.rightStepLengthCm.toFixed(1)}`,
 				norm: `${norms.stepLengthCm[0]}–${norms.stepLengthCm[1]}`,
@@ -91,7 +100,7 @@
 						: checkRange(m.rightStepLengthCm, norms.stepLengthCm)
 			},
 			{
-				name: '입각기 / 유각기 (%)',
+				name: t.table.rowStanceSwing,
 				left: `${m.leftStancePct.toFixed(1)} / ${m.leftSwingPct.toFixed(1)}`,
 				right: `${m.rightStancePct.toFixed(1)} / ${m.rightSwingPct.toFixed(1)}`,
 				norm: `${norms.stancePct[0]}–${norms.stancePct[1]} / ${norms.swingPct[0]}–${norms.swingPct[1]}`,
@@ -101,7 +110,7 @@
 						: checkRange((m.leftStancePct + m.rightStancePct) / 2, norms.stancePct)
 			},
 			{
-				name: '단하지 지지기 (%)',
+				name: t.table.rowSingleSupport,
 				left: `${m.leftSingleSupportPct.toFixed(1)}`,
 				right: `${m.rightSingleSupportPct.toFixed(1)}`,
 				norm: `${norms.singleSupportPct[0]}–${norms.singleSupportPct[1]}`,
@@ -111,14 +120,14 @@
 						: checkRange(m.rightSingleSupportPct, norms.singleSupportPct)
 			},
 			{
-				name: '양하지 지지기 (%)',
+				name: t.table.rowDoubleSupport,
 				left: `${m.doubleSupportPct.toFixed(1)}`,
 				right: '—',
 				norm: `${norms.doubleSupportPct[0]}–${norms.doubleSupportPct[1]}`,
 				flag: checkRange(m.doubleSupportPct, norms.doubleSupportPct)
 			},
 			{
-				name: tType === 'stairs' ? '최대 수직 여유고 (cm)' : '최소 발끝 여유고 MTC (cm)',
+				name: tType === 'stairs' ? t.table.rowMtcStairs : t.table.rowMtcLevel,
 				left:
 					tType === 'stairs'
 						? `${m.leftPeakToeHeightCm.toFixed(1)}`
@@ -127,7 +136,7 @@
 					tType === 'stairs'
 						? `${m.rightPeakToeHeightCm.toFixed(1)}`
 						: `${m.rightMtcCm.toFixed(2)}`,
-				norm: tType === 'stairs' ? '계단면 기준' : `${norms.mtcCm[0].toFixed(2)}–${norms.mtcCm[1].toFixed(2)}`,
+				norm: tType === 'stairs' ? t.table.normStairSurface : `${norms.mtcCm[0].toFixed(2)}–${norms.mtcCm[1].toFixed(2)}`,
 				flag:
 					tType === 'stairs'
 						? 'normal'
@@ -138,21 +147,21 @@
 								: 'normal'
 			},
 			{
-				name: '비대칭 지수 SI (%)',
+				name: t.table.rowSi,
 				left: `${m.symmetryIndexPct.toFixed(1)}`,
 				right: '—',
 				norm: '< 5.0',
 				flag: m.symmetryIndexPct >= 5.0 ? 'high' : 'normal'
 			},
 			{
-				name: '주기 변동계수 CV (%)',
+				name: t.table.rowCv,
 				left: `${m.strideTimeVariabilityCv.toFixed(1)}`,
 				right: '—',
 				norm: '< 3.0',
 				flag: m.strideTimeVariabilityCv >= 3.0 ? 'high' : 'normal'
 			},
 			{
-				name: '고관절 ROM (°)',
+				name: t.table.rowHipRom,
 				left: `${m.leftHipRomDeg.toFixed(1)}`,
 				right: `${m.rightHipRomDeg.toFixed(1)}`,
 				norm: `${norms.hipRomDeg[0]}–${norms.hipRomDeg[1]}`,
@@ -162,7 +171,7 @@
 						: checkRange(m.rightHipRomDeg, norms.hipRomDeg)
 			},
 			{
-				name: '무릎 관절 ROM (°)',
+				name: t.table.rowKneeRom,
 				left: `${m.leftKneeRomDeg.toFixed(1)}`,
 				right: `${m.rightKneeRomDeg.toFixed(1)}`,
 				norm: `${norms.kneeRomDeg[0]}–${norms.kneeRomDeg[1]}`,
@@ -172,7 +181,7 @@
 						: checkRange(m.rightKneeRomDeg, norms.kneeRomDeg)
 			},
 			{
-				name: '발목 관절 ROM (°)',
+				name: t.table.rowAnkleRom,
 				left: `${m.leftAnkleRomDeg.toFixed(1)}`,
 				right: `${m.rightAnkleRomDeg.toFixed(1)}`,
 				norm: `${norms.ankleRomDeg[0]}–${norms.ankleRomDeg[1]}`,
@@ -182,7 +191,7 @@
 						: checkRange(m.rightAnkleRomDeg, norms.ankleRomDeg)
 			},
 			{
-				name: '체간 전방 숙임 (°)',
+				name: t.table.rowTrunkLean,
 				left: `${m.meanTrunkLeanDeg.toFixed(1)}`,
 				right: '—',
 				norm: `${norms.trunkLeanDeg[0].toFixed(1)}–${norms.trunkLeanDeg[1].toFixed(1)}`,
@@ -196,16 +205,16 @@
 	);
 </script>
 
-<section class="panel-surface overflow-hidden" aria-label="임상 시공간 및 ROM 리포트 표">
+<section class="panel-surface overflow-hidden" aria-label={t.table.sectionAria}>
 	<div
 		class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b"
 		style="border-color: var(--border-hairline);"
 	>
 		<h2 class="text-heading font-semibold m-0" style="color: var(--ink-primary);">
-			임상 시공간 · 관절 가동범위(ROM) 지표표
+			{t.table.title}
 		</h2>
 		<span class="text-sm-ui tabular-nums" style="color: var(--ink-muted);">
-			신장 {result.heightCm} cm{#if result.demographics?.weightKg} · 체중 {result.demographics.weightKg} kg{#if m.hof.bmi !== null} (BMI {m.hof.bmi.toFixed(1)}){/if}{/if} 보정 · 참조 기준: {refCitation}
+			{t.table.heightLabel} {result.heightCm} cm{#if result.demographics?.weightKg} · {t.table.weightLabel} {result.demographics.weightKg} kg{#if m.hof.bmi !== null} (BMI {m.hof.bmi.toFixed(1)}){/if}{/if} {t.table.refLabel} {refCitation}
 		</span>
 	</div>
 
@@ -216,11 +225,11 @@
 					class="border-b"
 					style="border-color: var(--border-hairline); background-color: var(--bg-subtle); color: var(--ink-muted);"
 				>
-					<th class="py-2 px-4 font-semibold whitespace-nowrap">임상 지표</th>
-					<th class="py-2 px-3 font-semibold text-right whitespace-nowrap" style="color: var(--color-left);">좌측 / 전체</th>
-					<th class="py-2 px-3 font-semibold text-right whitespace-nowrap" style="color: var(--color-right);">우측 (R)</th>
-					<th class="py-2 px-3 font-semibold text-right whitespace-nowrap">정상 참조</th>
-					<th class="py-2 px-4 font-semibold text-right whitespace-nowrap">판정</th>
+					<th class="py-2 px-4 font-semibold whitespace-nowrap">{t.table.colMetric}</th>
+					<th class="py-2 px-3 font-semibold text-right whitespace-nowrap" style="color: var(--color-left);">{t.table.colLeftAll}</th>
+					<th class="py-2 px-3 font-semibold text-right whitespace-nowrap" style="color: var(--color-right);">{t.table.colRight}</th>
+					<th class="py-2 px-3 font-semibold text-right whitespace-nowrap">{t.table.colNorm}</th>
+					<th class="py-2 px-4 font-semibold text-right whitespace-nowrap">{t.table.colFlag}</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -243,38 +252,38 @@
 	>
 		<div class="flex flex-wrap items-center gap-x-5 gap-y-1.5">
 			<span class="font-semibold" style="color: var(--ink-primary);">
-				Hof (1996) 무차원 정규화 · 신체 부하:
+				{t.table.hofHeading}
 			</span>
-			<span>하지장 l₀ <strong>{m.hof.legLengthM.toFixed(2)} m</strong></span>
-			<span>Froude 수 Fr <strong>{m.hof.froudeNumber.toFixed(2)}</strong> <span class="text-[11px]" style="color: var(--ink-muted);">(정상 0.14–0.25)</span></span>
-			<span>무차원 속도 v̂ <strong>{m.hof.dimensionlessSpeed.toFixed(2)}</strong> <span class="text-[11px]" style="color: var(--ink-muted);">(0.38–0.50)</span></span>
-			<span>무차원 활보장 ŝ <strong>{m.hof.dimensionlessStride.toFixed(2)}</strong> <span class="text-[11px]" style="color: var(--ink-muted);">(1.45–1.75)</span></span>
-			<span>무차원 케이던스 f̂ <strong>{m.hof.dimensionlessCadence.toFixed(2)}</strong> <span class="text-[11px]" style="color: var(--ink-muted);">(0.50–0.62)</span></span>
+			<span>{t.table.hofLeg} <strong>{m.hof.legLengthM.toFixed(2)} m</strong></span>
+			<span>{t.table.hofFr} <strong>{m.hof.froudeNumber.toFixed(2)}</strong> <span class="text-[11px]" style="color: var(--ink-muted);">({t.table.hofNormRange})</span></span>
+			<span>{t.table.hofSpeed} <strong>{m.hof.dimensionlessSpeed.toFixed(2)}</strong> <span class="text-[11px]" style="color: var(--ink-muted);">(0.38–0.50)</span></span>
+			<span>{t.table.hofStride} <strong>{m.hof.dimensionlessStride.toFixed(2)}</strong> <span class="text-[11px]" style="color: var(--ink-muted);">(1.45–1.75)</span></span>
+			<span>{t.table.hofCadence} <strong>{m.hof.dimensionlessCadence.toFixed(2)}</strong> <span class="text-[11px]" style="color: var(--ink-muted);">(0.50–0.62)</span></span>
 			{#if m.hof.bmi !== null}
 				<span>
 					BMI <strong>{m.hof.bmi.toFixed(1)}</strong>
-					{#if m.hof.bmiCategoryKo}
-						<span class="text-[11px]" style="color: var(--ink-muted);">({m.hof.bmiCategoryKo})</span>
+					{#if bmiCatLabel}
+						<span class="text-[11px]" style="color: var(--ink-muted);">({bmiCatLabel})</span>
 					{/if}
 				</span>
 			{/if}
 			{#if m.hof.relativeKneeLoadFactor !== null}
 				<span
 					style="color: {m.hof.relativeKneeLoadFactor >= 1.35 ? '#C2410C' : m.hof.relativeKneeLoadFactor >= 1.15 ? '#B45309' : 'var(--ink-primary)'};"
-					title="이상 체중(BMI 22) 및 속도 1.35 m/s 대비 추정 상대 슬관절 부하 지수 (Messier 2014 · Browning & Kram 2007)"
+					title={t.table.hofKneeLoadTip}
 				>
-					상대 슬관절 부하 <strong>{m.hof.relativeKneeLoadFactor.toFixed(2)}×</strong>
+					{t.table.hofKneeLoad} <strong>{m.hof.relativeKneeLoadFactor.toFixed(2)}×</strong>
 				</span>
 			{/if}
 		</div>
 
 		<div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12.5px]" style="color: var(--ink-muted);">
 			<span class="font-semibold" style="color: var(--ink-primary);">
-				관상면(Frontal) 지표 · {result.viewpoint.labelKo}:
+				{t.table.frontalHeading} · {vpCopy.label}:
 			</span>
-			<span>골반 기울기 범위 <strong style="color: var(--ink-primary);">{m.frontal.pelvicObliquityRangeDeg.toFixed(1)}°</strong></span>
-			<span>상체 좌우 흔들림 <strong style="color: var(--ink-primary);">{m.frontal.trunkSwayRangeDeg.toFixed(1)}°</strong></span>
-			<span>평균 보간 폭 <strong style="color: var(--ink-primary);">{m.frontal.meanStepWidthCm.toFixed(1)} cm</strong></span>
+			<span>{t.table.frontalObliq} <strong style="color: var(--ink-primary);">{m.frontal.pelvicObliquityRangeDeg.toFixed(1)}°</strong></span>
+			<span>{t.table.frontalSway} <strong style="color: var(--ink-primary);">{m.frontal.trunkSwayRangeDeg.toFixed(1)}°</strong></span>
+			<span>{t.table.frontalStepWidth} <strong style="color: var(--ink-primary);">{m.frontal.meanStepWidthCm.toFixed(1)} cm</strong></span>
 		</div>
 	</div>
 </section>

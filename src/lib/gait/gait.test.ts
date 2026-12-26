@@ -5,6 +5,8 @@ import { buildGaitCorrectionPlan } from './guidance';
 import { analyzeGaitFrames } from './kinematics';
 import { getAgeSexSpeedNorm } from './normative';
 import { generateSimulatedGait } from './simulator';
+import { buildLocalizedFindings, localizeCorrectionPlan, localizeInferenceReport } from '../i18n/clinical';
+import { MESSAGES } from '../i18n/messages';
 import { KEYPOINT_NAMES, type PoseKeypoints3D, type RawPoseFrame } from './types';
 
 describe('signal filter', () => {
@@ -538,5 +540,46 @@ describe('age, sex, BMI & Hof (1996) dimensionless biomechanics', () => {
 		expect(shortAdult.metrics.hof.froudeNumber).toBeLessThanOrEqual(0.28);
 		expect(tallAdult.metrics.hof.froudeNumber).toBeGreaterThanOrEqual(0.12);
 		expect(tallAdult.metrics.hof.froudeNumber).toBeLessThanOrEqual(0.28);
+	});
+});
+
+describe('multilingual i18n (ko / en / ja / zh)', () => {
+	function collectKeys(obj: Record<string, unknown>, prefix = ''): string[] {
+		const keys: string[] = [];
+		for (const [k, v] of Object.entries(obj)) {
+			const full = prefix ? `${prefix}.${k}` : k;
+			if (v && typeof v === 'object' && !Array.isArray(v)) {
+				keys.push(...collectKeys(v as Record<string, unknown>, full));
+			} else {
+				keys.push(full);
+			}
+		}
+		return keys.sort();
+	}
+
+	test('all 4 locales share identical message keys and non-empty strings', () => {
+		const baseKeys = collectKeys(MESSAGES.ko as unknown as Record<string, unknown>);
+		for (const loc of ['en', 'ja', 'zh'] as const) {
+			const keys = collectKeys(MESSAGES[loc] as unknown as Record<string, unknown>);
+			expect(keys).toEqual(baseKeys);
+			expect(JSON.stringify(MESSAGES[loc])).not.toMatch(/[가-힣]/);
+		}
+	});
+
+	test('localized inference, correction guide, and findings contain no Hangul in en/ja/zh', () => {
+		const sim = generateSimulatedGait('parkinson', {
+			heightCm: 170,
+			demographics: { ageYears: 70, sex: 'male', weightKg: 105 }
+		});
+		const plan = buildGaitCorrectionPlan(sim);
+		for (const loc of ['en', 'ja', 'zh'] as const) {
+			const inf = localizeInferenceReport(sim.inference!, sim, loc);
+			const cp = localizeCorrectionPlan(plan, sim, loc);
+			const findings = buildLocalizedFindings(sim, loc);
+			expect(findings.length).toBeGreaterThan(0);
+			expect(JSON.stringify(inf)).not.toMatch(/[가-힣]/);
+			expect(JSON.stringify(cp)).not.toMatch(/[가-힣]/);
+			expect(JSON.stringify(findings)).not.toMatch(/[가-힣]/);
+		}
 	});
 });

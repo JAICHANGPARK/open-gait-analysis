@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { getMessages } from '#lib/i18n/messages';
+	import { i18n } from '#lib/i18n/state.svelte';
 	import type { GaitAnalysisResult } from '#lib/gait/types';
 
 	interface Props {
@@ -13,6 +15,7 @@
 	let isDragging = $state(false);
 
 	const total = $derived(Math.max(1, result.frames.length - 1));
+	const t = $derived(getMessages(i18n.locale));
 	const playheadPct = $derived(Math.min(100, Math.max(0, (currentFrame / total) * 100)));
 
 	interface Segment {
@@ -77,19 +80,19 @@
 	}
 </script>
 
-<section class="panel-surface px-4 py-3" aria-label="보행 이벤트 타임라인">
+<section class="panel-surface px-4 py-3" aria-label={t.ribbon.sectionAria}>
 	<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
 		<div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 min-w-0">
 			<h2 class="text-heading font-semibold m-0 whitespace-nowrap shrink-0" style="color: var(--ink-primary);">
-				보행 이벤트 리본
+				{t.ribbon.title}
 			</h2>
 			<span class="text-sm-ui" style="color: var(--ink-muted);">
-				진한 막대 = 입각기(Stance), 얇은 선 = 유각기(Swing) · 클릭/드래그로 프레임 이동
+				{t.ribbon.legend}
 			</span>
 		</div>
 		<div class="flex items-center gap-3 text-sm-ui tabular-nums" style="color: var(--ink-muted);">
-			<span>HS: 발뒤꿈치 접지</span>
-			<span>TO: 발끝 이지</span>
+			<span>{t.ribbon.hsLegend}</span>
+			<span>{t.ribbon.toLegend}</span>
 		</div>
 	</div>
 
@@ -98,7 +101,7 @@
 		class="relative cursor-ew-resize select-none py-1 touch-none"
 		role="slider"
 		tabindex="0"
-		aria-label="보행 주기 타임라인 스크러버"
+		aria-label={t.ribbon.scrubberAria}
 		aria-valuemin={0}
 		aria-valuemax={total}
 		aria-valuenow={currentFrame}
@@ -114,7 +117,7 @@
 		<!-- Left Track -->
 		<div class="flex items-center gap-2.5 mb-2.5">
 			<span class="text-sm-ui font-semibold w-10 shrink-0" style="color: var(--color-left);">
-				좌측
+				{t.ribbon.left}
 			</span>
 			<div class="relative flex-1 h-5 rounded-sm" style="background: var(--bg-subtle);">
 				{#each leftSegments as seg}
@@ -127,7 +130,7 @@
 					<div
 						class="absolute -top-0.5 -translate-x-1/2 w-[2px] h-6"
 						style="left: {(ev.frameIndex / total) * 100}%; background: {ev.type === 'HS' ? '#0C4A6E' : '#38BDF8'};"
-						title="좌측 {ev.type} ({ev.timeSec.toFixed(2)}s)"
+						title="{t.ribbon.left} {ev.type} ({ev.timeSec.toFixed(2)}s)"
 					></div>
 				{/each}
 			</div>
@@ -136,7 +139,7 @@
 		<!-- Right Track -->
 		<div class="flex items-center gap-2.5">
 			<span class="text-sm-ui font-semibold w-10 shrink-0" style="color: var(--color-right);">
-				우측
+				{t.ribbon.right}
 			</span>
 			<div class="relative flex-1 h-5 rounded-sm" style="background: var(--bg-subtle);">
 				{#each rightSegments as seg}
@@ -149,7 +152,7 @@
 					<div
 						class="absolute -top-0.5 -translate-x-1/2 w-[2px] h-6"
 						style="left: {(ev.frameIndex / total) * 100}%; background: {ev.type === 'HS' ? '#7C2D12' : '#FB923C'};"
-						title="우측 {ev.type} ({ev.timeSec.toFixed(2)}s)"
+						title="{t.ribbon.right} {ev.type} ({ev.timeSec.toFixed(2)}s)"
 					></div>
 				{/each}
 			</div>

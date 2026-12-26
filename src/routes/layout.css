@@ -21,7 +21,7 @@
 	--text-heading: 1.0625rem; /* 17px */
 	--text-body: 0.9375rem; /* 15px */
 	--text-sm: 0.8125rem; /* 13px */
-	--font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', sans-serif;
+	--font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Hiragino Sans', 'Yu Gothic', 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
 	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 

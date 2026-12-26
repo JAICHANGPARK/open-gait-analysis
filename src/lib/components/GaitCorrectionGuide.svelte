@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { buildGaitCorrectionPlan } from '#lib/gait/guidance';
+	import { localizeCorrectionPlan } from '#lib/i18n/clinical';
+	import { getMessages } from '#lib/i18n/messages';
+	import { i18n } from '#lib/i18n/state.svelte';
 	import type { GaitAnalysisResult } from '#lib/gait/types';
 
 	interface Props {
@@ -8,28 +11,29 @@
 
 	let { result }: Props = $props();
 
-	const plan = $derived(buildGaitCorrectionPlan(result));
+	const t = $derived(getMessages(i18n.locale));
+	const plan = $derived(localizeCorrectionPlan(buildGaitCorrectionPlan(result), result, i18n.locale));
 	const isLevel = $derived((result.terrain?.type ?? 'level') === 'level');
 
 	const overallBadge = $derived.by(() => {
 		if (plan.overallStatus === 'optimal') {
-			return { text: '정상 궤적 범위', color: '#0F766E', bg: 'rgba(15, 118, 110, 0.10)' };
+			return { text: t.correction.overallOptimal, color: '#0F766E', bg: 'rgba(15, 118, 110, 0.10)' };
 		}
 		if (plan.overallStatus === 'mild_gap') {
-			return { text: '경도 교정 권장', color: '#B45309', bg: 'rgba(180, 83, 9, 0.10)' };
+			return { text: t.correction.overallMild, color: '#B45309', bg: 'rgba(180, 83, 9, 0.10)' };
 		}
-		return { text: '집중 궤적 교정 필요', color: '#C2410C', bg: 'rgba(194, 65, 12, 0.10)' };
+		return { text: t.correction.overallPriority, color: '#C2410C', bg: 'rgba(194, 65, 12, 0.10)' };
 	});
 
 	function statusBadge(s: 'ok' | 'adjust' | 'priority') {
-		if (s === 'priority') return { text: '집중 교정', color: '#C2410C' };
-		if (s === 'adjust') return { text: '보완', color: '#B45309' };
-		return { text: '유지', color: '#0F766E' };
+		if (s === 'priority') return { color: '#C2410C' };
+		if (s === 'adjust') return { color: '#B45309' };
+		return { color: '#0F766E' };
 	}
 </script>
 
 {#if isLevel}
-	<section class="panel-surface overflow-hidden" aria-label="정상 보행 목표 궤적 및 교정 가이드">
+	<section class="panel-surface overflow-hidden" aria-label={t.correction.sectionAria}>
 		<!-- Header -->
 		<div
 			class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b"
@@ -37,10 +41,10 @@
 		>
 			<div class="flex flex-wrap items-center gap-2.5">
 				<h2 class="text-heading font-semibold m-0" style="color: var(--ink-primary);">
-					정상 보행 목표 궤적 · 교정 가이드
+					{t.correction.title}
 				</h2>
 				<span class="text-sm-ui" style="color: var(--ink-muted);">
-					기준하지: {plan.focusSide === 'left' ? '좌측 (L)' : '우측 (R)'} · 정상 성인 목표(녹색 점선) 대비 변화량(Δ)
+					{plan.focusSide === 'left' ? t.correction.focusLeft : t.correction.focusRight} · {t.correction.subtitle}
 				</span>
 			</div>
 
@@ -68,34 +72,34 @@
 						class="border-b"
 						style="border-color: var(--border-hairline); background: var(--bg-subtle); color: var(--ink-muted);"
 					>
-						<th class="py-2 px-4 font-semibold whitespace-nowrap">교정 영역</th>
-						<th class="py-2 px-3 font-semibold text-right whitespace-nowrap">현재 측정</th>
-						<th class="py-2 px-3 font-semibold text-right whitespace-nowrap">정상 목표</th>
-						<th class="py-2 px-3 font-semibold text-right whitespace-nowrap">목표 변화량 (Δ)</th>
-						<th class="py-2 px-4 font-semibold whitespace-nowrap">정상 궤적 도달 가이드</th>
+						<th class="py-2 px-4 font-semibold whitespace-nowrap">{t.correction.colArea}</th>
+						<th class="py-2 px-3 font-semibold text-right whitespace-nowrap">{t.correction.colCurrent}</th>
+						<th class="py-2 px-3 font-semibold text-right whitespace-nowrap">{t.correction.colTarget}</th>
+						<th class="py-2 px-3 font-semibold text-right whitespace-nowrap">{t.correction.colDelta}</th>
+						<th class="py-2 px-4 font-semibold whitespace-nowrap">{t.correction.colGuide}</th>
 					</tr>
 				</thead>
 				<tbody>
-					{#each plan.targets as t}
+					{#each plan.targets as tg}
 						<tr class="border-b last:border-b-0" style="border-color: var(--border-hairline);">
 							<td class="py-2 px-4 font-semibold whitespace-nowrap" style="color: var(--ink-primary);">
-								<span class="inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle" style="background: {statusBadge(t.status).color};"></span>
-								{t.areaKo}
+								<span class="inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle" style="background: {statusBadge(tg.status).color};"></span>
+								{tg.areaKo}
 							</td>
 							<td class="py-2 px-3 text-right whitespace-nowrap" style="color: var(--ink-primary);">
-								{t.currentText}
+								{tg.currentText}
 							</td>
 							<td class="py-2 px-3 text-right whitespace-nowrap" style="color: var(--ink-muted);">
-								{t.targetText}
+								{tg.targetText}
 							</td>
 							<td
 								class="py-2 px-3 text-right font-semibold whitespace-nowrap"
-								style="color: {statusBadge(t.status).color};"
+								style="color: {statusBadge(tg.status).color};"
 							>
-								{t.deltaText}
+								{tg.deltaText}
 							</td>
 							<td class="py-2 px-4" style="color: var(--ink-primary);">
-								{t.guidanceKo}
+								{tg.guidanceKo}
 							</td>
 						</tr>
 					{/each}
@@ -109,7 +113,7 @@
 			style="border-color: var(--border-hairline); background: var(--bg-subtle);"
 		>
 			<span class="text-[12px] font-semibold" style="color: var(--ink-primary);">
-				정상 보행 회복을 위한 핵심 재활 포인트
+				{t.correction.tipsHeading}
 			</span>
 			<ul class="m-0 pl-5 flex flex-col gap-1 text-sm-ui" style="color: var(--ink-muted);">
 				{#each plan.rehabTips as tip}
@@ -117,7 +121,7 @@
 				{/each}
 			</ul>
 			<p class="m-0 mt-1 text-[11.5px]" style="color: var(--ink-muted);">
-				※ 실제 교정 훈련·보조기(AFO/GRAFO) 처방은 반드시 재활의학과 전문의 및 물리치료사 평가 하에 단계적으로 진행하세요.
+				{t.correction.note}
 			</p>
 		</div>
 	</section>

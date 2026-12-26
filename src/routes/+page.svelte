@@ -21,6 +21,15 @@
 	} from '#lib/gait/normative';
 	import { generateSimulatedGait } from '#lib/gait/simulator';
 	import { getEffectiveSlopeDeg, getSlopeGradePct } from '#lib/gait/terrain';
+	import { buildLocalizedFindings } from '#lib/i18n/clinical';
+	import {
+		getBmiCategoryLabel,
+		getMessages,
+		getPresetCopy,
+		getSampleCopy,
+		getViewpointCopy
+	} from '#lib/i18n/messages';
+	import { LOCALES, i18n, type Locale } from '#lib/i18n/state.svelte';
 	import { BUNDLED_SAMPLES, type BundledSampleVideo } from '#lib/gait/samples';
 	import type {
 		BiologicalSex,
@@ -134,7 +143,33 @@
 	let videoFileName = $state('');
 
 	const activeResult = $derived(mode === 'upload' && videoResult ? videoResult : simResult);
+	const t = $derived(getMessages(i18n.locale));
 	const activePresetMeta = $derived(getPresetMeta(presetId));
+	const activePresetCopy = $derived(getPresetCopy(presetId, i18n.locale));
+	const localizedFindings = $derived(buildLocalizedFindings(activeResult, i18n.locale));
+	const localizedSamples = $derived(
+		BUNDLED_SAMPLES.map((sample) => ({
+			...sample,
+			copy: getSampleCopy(sample.id, i18n.locale, {
+				title: sample.title,
+				subtitle: sample.subtitle,
+				angle: sample.angleKo
+			})
+		}))
+	);
+	const activeViewpointCopy = $derived(
+		videoResult ? getViewpointCopy(videoResult.viewpoint, i18n.locale) : null
+	);
+
+	$effect(() => {
+		i18n.initLocale();
+	});
+
+	$effect(() => {
+		if (typeof document !== 'undefined') {
+			document.title = t.appTitle;
+		}
+	});
 
 	// Playback state
 	let currentFrame = $state(0);
@@ -233,7 +268,7 @@
 
 	async function handleVideoFile(file: File) {
 		if (!file.type.startsWith('video/')) {
-			extractError = 'MP4, WebM, MOV 등 영상 파일을 선택해 주세요.';
+			extractError = t.upload.invalidFileError;
 			return;
 		}
 		extractError = '';
@@ -245,7 +280,7 @@
 		videoFileName = file.name;
 		isExtracting = true;
 		extractPct = 2;
-		extractStatus = '영상 준비 중...';
+		extractStatus = t.upload.preparingStatus;
 		isPlaying = false;
 
 		try {
@@ -271,12 +306,9 @@
 			isPlaying = true;
 		} catch (err) {
 			if ((err as Error)?.name === 'AbortError') {
-				extractStatus = '분석이 취소되었습니다.';
+				extractStatus = t.upload.cancelledStatus;
 			} else {
-				extractError =
-					err instanceof Error
-						? err.message
-						: '영상에서 관절을 추출하지 못했습니다. 전신이 잘 보이는 측면 영상을 사용해 주세요.';
+				extractError = err instanceof Error ? err.message : t.upload.extractError;
 			}
 		} finally {
 			isExtracting = false;
@@ -302,17 +334,17 @@
 		}
 		isExtracting = true;
 		extractPct = 2;
-		extractStatus = `샘플 영상 불러오는 중: ${sample.title}`;
+		extractStatus = `${t.upload.preparingStatus} ${getSampleCopy(sample.id, i18n.locale, { title: sample.title, subtitle: sample.subtitle, angle: sample.angleKo }).title}`;
 		isPlaying = false;
 		try {
 			const res = await fetch(sample.url);
-			if (!res.ok) throw new Error(`샘플 영상 로드 실패 (${res.status})`);
+			if (!res.ok) throw new Error(`${t.upload.loadSampleError} (${res.status})`);
 			const blob = await res.blob();
 			const file = new File([blob], sample.filename, { type: 'video/mp4' });
 			await handleVideoFile(file);
 		} catch (err) {
 			isExtracting = false;
-			extractError = err instanceof Error ? err.message : '샘플 영상을 불러오지 못했습니다.';
+			extractError = err instanceof Error ? err.message : t.upload.loadSampleError;
 		}
 	}
 
@@ -357,7 +389,7 @@
 					GaitLab
 				</span>
 
-				<div class="seg-group" role="tablist" aria-label="분석 모드">
+				<div class="seg-group" role="tablist" aria-label={t.header.modeAria}>
 					<button
 						type="button"
 						role="tab"
@@ -365,7 +397,7 @@
 						class="seg-option"
 						onclick={() => switchMode('simulator')}
 					>
-						시뮬레이션
+						{t.header.simulator}
 					</button>
 					<button
 						type="button"
@@ -374,15 +406,25 @@
 						class="seg-option"
 						onclick={() => switchMode('upload')}
 					>
-						영상 업로드
+						{t.header.upload}
 					</button>
 				</div>
 			</div>
 
 			<div class="flex items-center gap-2 shrink-0">
+				<select
+					aria-label={t.header.language}
+					value={i18n.locale}
+					onchange={(e) => i18n.setLocale((e.currentTarget as HTMLSelectElement).value as Locale)}
+					class="btn-ghost py-[5px] px-2 pr-6 text-[13px] cursor-pointer"
+				>
+					{#each LOCALES as loc}
+						<option value={loc.id}>{loc.label}</option>
+					{/each}
+				</select>
 				<button type="button" class="btn-ghost" onclick={() => (guideOpen = true)}>
-					<span class="sm:hidden">임상·가이드</span>
-					<span class="hidden sm:inline">임상 기준 · 가이드</span>
+					<span class="sm:hidden">{t.header.guideShort}</span>
+					<span class="hidden sm:inline">{t.header.guideFull}</span>
 				</button>
 				<button
 					type="button"
@@ -390,7 +432,7 @@
 					onclick={() => downloadGaitCsv(activeResult)}
 					disabled={activeResult.frames.length === 0}
 				>
-					CSV 저장
+					{t.header.saveCsv}
 				</button>
 			</div>
 		</div>
@@ -401,12 +443,12 @@
 		{#if mode === 'simulator'}
 			<section
 				class="panel-surface px-4 py-3 flex flex-col gap-3"
-				aria-label="보행 장애 패턴 선택"
+				aria-label={t.controls.patternAria}
 			>
 				<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
 					<div class="flex flex-col gap-1.5">
 						<div class="flex flex-wrap items-center gap-2">
-							<div class="seg-group flex-wrap" role="tablist" aria-label="보행 패턴 프리셋">
+							<div class="seg-group flex-wrap" role="tablist" aria-label={t.controls.presetTabsAria}>
 								{#each GAIT_PRESETS as p}
 									<button
 										type="button"
@@ -415,21 +457,21 @@
 										class="seg-option"
 										onclick={() => selectPreset(p.id)}
 									>
-										{p.nameKo}
+										{getPresetCopy(p.id, i18n.locale).name}
 									</button>
 								{/each}
 							</div>
 						</div>
 						<p class="m-0 text-sm-ui" style="color: var(--ink-muted);">
-							<strong style="color: var(--ink-primary);">{activePresetMeta.nameEn}</strong> · {activePresetMeta.summary}
+							<strong style="color: var(--ink-primary);">{activePresetMeta.nameEn}</strong> · {activePresetCopy.summary}
 						</p>
 						<p class="m-0 text-[12px]" style="color: var(--ink-muted);">
 							{#if terrainType === 'stairs'}
-								문헌 기반 계단 오르기 모델 (McFadyen &amp; Winter 1988 · Riener 2002 · Protopapadaki 2007)
+								{t.controls.modelStairs}
 							{:else if terrainType === 'incline'}
-								문헌 기반 경사 오르기 모델 (Lay 2006 · McIntosh 2006 · Leroux 2002)
+								{t.controls.modelIncline}
 							{:else}
-								문헌 기반 파라메트릭 모델 (Winter 2009 · Kadaba 1990 · Bovi 2011) · 실제 환자 영상 분석은 상단 「영상 업로드」 탭 사용
+								{t.controls.modelLevel}
 							{/if}
 						</p>
 					</div>
@@ -437,7 +479,7 @@
 					<div class="flex flex-wrap items-center gap-3 shrink-0">
 						<div class="flex items-center gap-1.5">
 							<label for="age-input" class="text-sm-ui font-medium whitespace-nowrap" style="color: var(--ink-muted);">
-								나이
+								{t.controls.age}
 							</label>
 							<input
 								id="age-input"
@@ -449,17 +491,17 @@
 								class="w-[56px] px-2 py-1 rounded-md border text-sm-ui font-semibold text-right tabular-nums"
 								style="border-color: var(--border-strong); color: var(--ink-primary); background: var(--bg-surface);"
 							/>
-							<span class="text-sm-ui" style="color: var(--ink-muted);">세</span>
+							<span class="text-sm-ui" style="color: var(--ink-muted);">{t.controls.yearsUnit}</span>
 						</div>
 
-						<div class="seg-group" role="group" aria-label="성별 선택">
+						<div class="seg-group" role="group" aria-label={t.controls.sexAria}>
 							<button
 								type="button"
 								class="seg-option"
 								aria-pressed={sex === 'male'}
 								onclick={() => (sex = 'male')}
 							>
-								남
+								{t.controls.male}
 							</button>
 							<button
 								type="button"
@@ -467,13 +509,13 @@
 								aria-pressed={sex === 'female'}
 								onclick={() => (sex = 'female')}
 							>
-								여
+								{t.controls.female}
 							</button>
 						</div>
 
 						<div class="flex items-center gap-1.5">
 							<label for="height-input" class="text-sm-ui font-medium whitespace-nowrap" style="color: var(--ink-muted);">
-								신장
+								{t.controls.height}
 							</label>
 							<input
 								id="height-input"
@@ -490,7 +532,7 @@
 
 						<div class="flex items-center gap-1.5">
 							<label for="weight-input" class="text-sm-ui font-medium whitespace-nowrap" style="color: var(--ink-muted);">
-								체중
+								{t.controls.weight}
 							</label>
 							<input
 								id="weight-input"
@@ -507,9 +549,9 @@
 								<span
 									class="px-2 py-0.5 rounded-md text-[11px] font-semibold whitespace-nowrap tabular-nums"
 									style="color: {liveBmiTone.color}; background: {liveBmiTone.bg};"
-									title="대한비만학회(KSSO) / WHO 아시아-태평양 BMI 분류"
+									title={t.controls.bmiTooltip}
 								>
-									BMI {liveBmi.toFixed(1)} · {liveBmiCat.label}
+									BMI {liveBmi.toFixed(1)} · {getBmiCategoryLabel(liveBmiCat.level, i18n.locale)}
 								</span>
 							{/if}
 						</div>
@@ -521,7 +563,7 @@
 									class="text-sm-ui font-medium whitespace-nowrap"
 									style="color: var(--ink-muted);"
 								>
-									중증도
+									{t.controls.severity}
 								</label>
 								<input
 									id="severity-slider"
@@ -547,9 +589,9 @@
 				>
 					<div class="flex flex-wrap items-center gap-2.5">
 						<span class="text-sm-ui font-medium whitespace-nowrap" style="color: var(--ink-muted);">
-							지형 환경
+							{t.controls.terrain}
 						</span>
-						<div class="seg-group" role="tablist" aria-label="지형 환경 선택">
+						<div class="seg-group" role="tablist" aria-label={t.controls.terrainAria}>
 							<button
 								type="button"
 								role="tab"
@@ -560,7 +602,7 @@
 									currentFrame = 0;
 								}}
 							>
-								평지
+								{t.controls.level}
 							</button>
 							<button
 								type="button"
@@ -572,7 +614,7 @@
 									currentFrame = 0;
 								}}
 							>
-								경사 오르기
+								{t.controls.incline}
 							</button>
 							<button
 								type="button"
@@ -584,7 +626,7 @@
 									currentFrame = 0;
 								}}
 							>
-								계단 오르기
+								{t.controls.stairs}
 							</button>
 						</div>
 					</div>
@@ -592,7 +634,7 @@
 					{#if terrainType === 'incline'}
 						<div class="flex flex-wrap items-center gap-3 flex-1 lg:max-w-md lg:justify-end">
 							<label for="slope-slider" class="text-sm-ui whitespace-nowrap" style="color: var(--ink-muted);">
-								경사각
+								{t.controls.slopeAngle}
 							</label>
 							<input
 								id="slope-slider"
@@ -611,7 +653,7 @@
 						<div class="flex flex-wrap items-center gap-x-4 gap-y-2 flex-1 lg:justify-end">
 							<div class="flex items-center gap-2 min-w-[180px]">
 								<label for="riser-slider" class="text-sm-ui whitespace-nowrap" style="color: var(--ink-muted);">
-									단높이
+									{t.controls.riser}
 								</label>
 								<input
 									id="riser-slider"
@@ -629,7 +671,7 @@
 
 							<div class="flex items-center gap-2 min-w-[170px]">
 								<label for="tread-slider" class="text-sm-ui whitespace-nowrap" style="color: var(--ink-muted);">
-									디딤판
+									{t.controls.tread}
 								</label>
 								<input
 									id="tread-slider"
@@ -647,10 +689,10 @@
 
 							<div class="flex items-center gap-2.5">
 								<span class="text-[12px] tabular-nums whitespace-nowrap" style="color: var(--ink-muted);">
-									경사 {stairPitchDeg.toFixed(1)}°
+									{t.controls.pitchLabel} {stairPitchDeg.toFixed(1)}°
 								</span>
 								<button type="button" class="btn-ghost text-[12px] py-1 px-2.5" onclick={resetStairs}>
-									표준 계단
+									{t.controls.standardStairs}
 								</button>
 							</div>
 						</div>
@@ -664,7 +706,7 @@
 				>
 					<div class="flex items-center gap-2.5">
 						<label for="thigh-slider" class="text-sm-ui whitespace-nowrap w-[68px]" style="color: var(--ink-muted);">
-							허벅지
+							{t.controls.thigh}
 						</label>
 						<input
 							id="thigh-slider"
@@ -686,7 +728,7 @@
 
 					<div class="flex items-center gap-2.5">
 						<label for="shank-slider" class="text-sm-ui whitespace-nowrap w-[68px]" style="color: var(--ink-muted);">
-							종아리
+							{t.controls.shank}
 						</label>
 						<input
 							id="shank-slider"
@@ -708,7 +750,7 @@
 
 					<div class="flex items-center gap-2.5">
 						<label for="foot-slider" class="text-sm-ui whitespace-nowrap w-[68px]" style="color: var(--ink-muted);">
-							발 사이즈
+							{t.controls.footSize}
 						</label>
 						<input
 							id="foot-slider"
@@ -730,10 +772,10 @@
 
 					<div class="flex items-center justify-between lg:justify-end gap-2.5">
 						<span class="text-[12px] tabular-nums whitespace-nowrap" style="color: var(--ink-muted);">
-							하지장 {(thighCm + shankCm).toFixed(1)} cm
+							{t.controls.legLength} {(thighCm + shankCm).toFixed(1)} cm
 						</span>
 						<button type="button" class="btn-ghost text-[12px] py-1 px-2.5" onclick={resetAnthropometry}>
-							표준 비율 복원
+							{t.controls.resetRatio}
 						</button>
 					</div>
 				</div>
@@ -741,7 +783,7 @@
 		{:else}
 			<section
 				class="panel-surface p-4 flex flex-col gap-3"
-				aria-label="영상 업로드 및 관절 분석"
+				aria-label={t.upload.sectionAria}
 			>
 				<input
 					bind:this={fileInputEl}
@@ -764,7 +806,7 @@
 								<span class="text-sm-ui font-semibold tabular-nums" style="color: var(--accent-primary);">
 									{extractPct}%
 								</span>
-								<button type="button" class="btn-ghost" onclick={cancelExtraction}>취소</button>
+								<button type="button" class="btn-ghost" onclick={cancelExtraction}>{t.upload.cancel}</button>
 							</div>
 						</div>
 						<div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--bg-subtle);">
@@ -777,7 +819,7 @@
 				{:else}
 					<div
 						role="region"
-						aria-label="영상 파일 드롭 영역"
+						aria-label={t.upload.dropAria}
 						class="rounded-lg px-5 py-5 flex flex-col lg:flex-row items-center justify-between gap-4 border-2 border-dashed"
 						style="border-color: {isDragOver ? 'var(--accent-primary)' : 'var(--border-strong)'}; background: {isDragOver ? 'var(--accent-soft)' : 'var(--bg-subtle)'}; transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);"
 						ondragover={(e) => {
@@ -789,16 +831,16 @@
 					>
 						<div class="flex flex-col gap-1 text-center lg:text-left">
 							<span class="text-heading font-semibold" style="color: var(--ink-primary);">
-								{videoResult ? `분석 완료: ${videoFileName}` : '보행 영상을 끌어다 놓거나 파일을 선택하세요'}
+								{videoResult ? `${t.upload.doneTitle} ${videoFileName}` : t.upload.readyTitle}
 							</span>
 							<span class="text-sm-ui" style="color: var(--ink-muted);">
-								브라우저 내 MediaPipe Pose 분석 (서버 전송 없음 · 최대 20초) · 신장(cm) 입력으로 SI 단위 보정.
+								{t.upload.subtitle}
 							</span>
 						</div>
 
 						<div class="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
 							<div class="flex items-center gap-1.5">
-								<label for="upload-age" class="text-sm-ui font-medium" style="color: var(--ink-muted);">나이</label>
+								<label for="upload-age" class="text-sm-ui font-medium" style="color: var(--ink-muted);">{t.controls.age}</label>
 								<input
 									id="upload-age"
 									type="number"
@@ -811,14 +853,14 @@
 								/>
 							</div>
 
-							<div class="seg-group" role="group" aria-label="대상자 성별">
+							<div class="seg-group" role="group" aria-label={t.controls.sexAria}>
 								<button
 									type="button"
 									class="seg-option"
 									aria-pressed={sex === 'male'}
 									onclick={() => (sex = 'male')}
 								>
-									남
+									{t.controls.male}
 								</button>
 								<button
 									type="button"
@@ -826,12 +868,12 @@
 									aria-pressed={sex === 'female'}
 									onclick={() => (sex = 'female')}
 								>
-									여
+									{t.controls.female}
 								</button>
 							</div>
 
 							<div class="flex items-center gap-1.5">
-								<label for="upload-height" class="text-sm-ui font-medium" style="color: var(--ink-muted);">신장</label>
+								<label for="upload-height" class="text-sm-ui font-medium" style="color: var(--ink-muted);">{t.controls.height}</label>
 								<input
 									id="upload-height"
 									type="number"
@@ -846,7 +888,7 @@
 							</div>
 
 							<div class="flex items-center gap-1.5">
-								<label for="upload-weight" class="text-sm-ui font-medium" style="color: var(--ink-muted);">체중</label>
+								<label for="upload-weight" class="text-sm-ui font-medium" style="color: var(--ink-muted);">{t.controls.weight}</label>
 								<input
 									id="upload-weight"
 									type="number"
@@ -868,14 +910,14 @@
 								{/if}
 							</div>
 
-							<div class="seg-group flex-wrap" role="group" aria-label="촬영 방향">
+							<div class="seg-group flex-wrap" role="group" aria-label={t.upload.viewAria}>
 								<button
 									type="button"
 									class="seg-option"
 									aria-pressed={cameraView === 'auto'}
 									onclick={() => (cameraView = 'auto')}
 								>
-									자동
+									{t.upload.viewAuto}
 								</button>
 								<button
 									type="button"
@@ -883,7 +925,7 @@
 									aria-pressed={cameraView === 'sagittal'}
 									onclick={() => (cameraView = 'sagittal')}
 								>
-									측면
+									{t.upload.viewSagittal}
 								</button>
 								<button
 									type="button"
@@ -891,7 +933,7 @@
 									aria-pressed={cameraView === 'frontal'}
 									onclick={() => (cameraView = 'frontal')}
 								>
-									정면
+									{t.upload.viewFrontal}
 								</button>
 								<button
 									type="button"
@@ -899,7 +941,7 @@
 									aria-pressed={cameraView === 'posterior'}
 									onclick={() => (cameraView = 'posterior')}
 								>
-									후면
+									{t.upload.viewPosterior}
 								</button>
 								<button
 									type="button"
@@ -907,11 +949,11 @@
 									aria-pressed={cameraView === 'oblique'}
 									onclick={() => (cameraView = 'oblique')}
 								>
-									사선
+									{t.upload.viewOblique}
 								</button>
 							</div>
 
-							<div class="seg-group" role="group" aria-label="모델 품질">
+							<div class="seg-group" role="group" aria-label={t.upload.modelQualityAria}>
 								<button
 									type="button"
 									class="seg-option"
@@ -939,7 +981,7 @@
 							</div>
 
 							<button type="button" class="btn-primary" onclick={() => fileInputEl?.click()}>
-								{videoResult ? '다른 영상' : '영상 선택'}
+								{videoResult ? t.upload.otherVideo : t.upload.pickVideo}
 							</button>
 						</div>
 					</div>
@@ -955,14 +997,14 @@
 				<div class="pt-3 border-t flex flex-col gap-2" style="border-color: var(--border-hairline);">
 					<div class="flex flex-wrap items-center justify-between gap-2">
 						<span class="text-sm-ui font-semibold" style="color: var(--ink-primary);">
-							실제 임상·다각도 샘플 영상 (클릭 즉시 분석)
+							{t.upload.samplesHeading}
 						</span>
 						<span class="text-sm-ui" style="color: var(--ink-muted);">
-							CC-BY 오픈 액세스 실제 촬영본 · MediaPipe 3D 관절 보정
+							{t.upload.samplesSub}
 						</span>
 					</div>
 					<div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-						{#each BUNDLED_SAMPLES as sample}
+						{#each localizedSamples as sample}
 							<button
 								type="button"
 								disabled={isExtracting}
@@ -972,17 +1014,17 @@
 							>
 								<div class="flex items-center justify-between gap-2 mb-1">
 									<span class="text-sm-ui font-semibold" style="color: var(--ink-primary);">
-										{sample.title}
+										{sample.copy.title}
 									</span>
 									<span class="text-[11px] font-semibold whitespace-nowrap tabular-nums" style="color: var(--accent-primary);">
 										{sample.durationSec}s
 									</span>
 								</div>
 								<div class="text-sm-ui mb-1" style="color: var(--ink-muted);">
-									{sample.subtitle}
+									{sample.copy.subtitle}
 								</div>
 								<div class="text-[11px]" style="color: var(--ink-muted);">
-									{sample.angleKo} · {sample.license} · {sample.sourceNote}
+									{sample.copy.angle} · {sample.license} · {sample.sourceNote}
 								</div>
 							</button>
 						{/each}
@@ -990,25 +1032,25 @@
 				</div>
 
 				<!-- Auto-detected viewpoint & reliability bar -->
-				{#if videoResult}
+				{#if videoResult && activeViewpointCopy}
 					<div
 						class="pt-3 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm-ui"
 						style="border-color: var(--border-hairline);"
 					>
 						<div class="flex flex-wrap items-center gap-2">
 							<span class="font-semibold" style="color: var(--accent-primary);">
-								감지 각도: {videoResult.viewpoint.labelKo}
+								{t.upload.detectedAngle} {activeViewpointCopy.label}
 							</span>
 							{#if videoResult.viewpoint.used3DWorld}
-								<span style="color: var(--ink-muted);">· 3D 해부학 좌표 보정 적용</span>
+								<span style="color: var(--ink-muted);">{t.upload.world3dApplied}</span>
 							{/if}
 							{#if videoResult.validFrameRatio < 0.7}
 								<span class="font-semibold" style="color: #B45309;">
-									· 관절 감지율 {Math.round(videoResult.validFrameRatio * 100)}% (가림 주의)
+									{t.upload.lowVisibility} {Math.round(videoResult.validFrameRatio * 100)}%
 								</span>
 							{/if}
 						</div>
-						<span style="color: var(--ink-muted);">{videoResult.viewpoint.guidanceNote}</span>
+						<span style="color: var(--ink-muted);">{activeViewpointCopy.guidance}</span>
 					</div>
 				{/if}
 			</section>
@@ -1056,11 +1098,11 @@
 		<section
 			class="panel-surface grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x"
 			style="border-color: var(--border-hairline);"
-			aria-label="핵심 임상 보행 지표"
+			aria-label={t.kpi.sectionAria}
 		>
 			<div class="p-4 flex flex-col gap-1" style="border-color: var(--border-hairline);">
 				<span class="text-sm-ui" style="color: var(--ink-muted);">
-					{mode === 'simulator' && terrainType !== 'level' ? '수평 전진 속도' : '보행 속도'}
+					{mode === 'simulator' && terrainType !== 'level' ? t.kpi.horizSpeed : t.kpi.speed}
 				</span>
 				<span class="text-[24px] font-bold tracking-[-0.02em] tabular-nums" style="color: var(--ink-primary);">
 					{m.gaitSpeedMs > 0 ? m.gaitSpeedMs.toFixed(2) : '-'}
@@ -1068,15 +1110,15 @@
 				</span>
 				<span class="text-sm-ui tabular-nums" style="color: var(--ink-muted);">
 					{#if mode === 'simulator' && terrainType !== 'level'}
-						수직 등반 {m.verticalSpeedMs.toFixed(2)} m/s · {m.cadenceSpm.toFixed(0)} spm
+						{t.kpi.verticalSpeed} {m.verticalSpeedMs.toFixed(2)} m/s · {m.cadenceSpm.toFixed(0)} spm
 					{:else}
-						케이던스 {m.cadenceSpm.toFixed(0)} spm · 정상 {activeSpeedNorm[0].toFixed(2)}–{activeSpeedNorm[1].toFixed(2)}
+						{t.kpi.cadence} {m.cadenceSpm.toFixed(0)} spm · {t.kpi.norm} {activeSpeedNorm[0].toFixed(2)}–{activeSpeedNorm[1].toFixed(2)}
 					{/if}
 				</span>
 			</div>
 
 			<div class="p-4 flex flex-col gap-1" style="border-color: var(--border-hairline);">
-				<span class="text-sm-ui" style="color: var(--ink-muted);">입각기 비율 (좌 / 우)</span>
+				<span class="text-sm-ui" style="color: var(--ink-muted);">{t.kpi.stanceRatio}</span>
 				<span class="text-[24px] font-bold tracking-[-0.02em] tabular-nums" style="color: var(--ink-primary);">
 					<span style="color: var(--color-left);">{m.leftStancePct.toFixed(0)}</span>
 					<span style="color: var(--ink-muted);" class="font-normal mx-1">/</span>
@@ -1084,13 +1126,13 @@
 					<span class="text-sm-ui font-normal ml-0.5" style="color: var(--ink-muted);">%</span>
 				</span>
 				<span class="text-sm-ui tabular-nums" style="color: var(--ink-muted);">
-					양하지 지지 {m.doubleSupportPct.toFixed(0)}% · {mode === 'simulator' && terrainType === 'stairs' ? '계단 정상 20–36%' : mode === 'simulator' && terrainType === 'incline' ? '경사 정상 18–32%' : '정상 18–22%'}
+					{t.kpi.doubleSupport} {m.doubleSupportPct.toFixed(0)}% · {mode === 'simulator' && terrainType === 'stairs' ? t.kpi.normStairsDs : mode === 'simulator' && terrainType === 'incline' ? t.kpi.normInclineDs : t.kpi.normLevelDs}
 				</span>
 			</div>
 
 			<div class="p-4 flex flex-col gap-1" style="border-color: var(--border-hairline);">
 				<span class="text-sm-ui" style="color: var(--ink-muted);">
-					{mode === 'simulator' && terrainType === 'stairs' ? '최대 무릎 굴곡 (좌 / 우)' : '최소 발끝 여유고 MTC (좌 / 우)'}
+					{mode === 'simulator' && terrainType === 'stairs' ? t.kpi.maxKneeFlex : t.kpi.mtc}
 				</span>
 				{#if mode === 'simulator' && terrainType === 'stairs'}
 					<span class="text-[24px] font-bold tracking-[-0.02em] tabular-nums" style="color: var(--ink-primary);">
@@ -1100,7 +1142,7 @@
 						<span class="text-sm-ui font-normal ml-0.5" style="color: var(--ink-muted);">°</span>
 					</span>
 					<span class="text-sm-ui tabular-nums" style="color: var(--ink-muted);">
-						계단 모서리 통과 · 정상 78–96°
+						{t.kpi.stairClearNote}
 					</span>
 				{:else}
 					<span class="text-[24px] font-bold tracking-[-0.02em] tabular-nums" style="color: {mtcTone};">
@@ -1110,19 +1152,19 @@
 						<span class="text-sm-ui font-normal ml-0.5" style="color: var(--ink-muted);">cm</span>
 					</span>
 					<span class="text-sm-ui tabular-nums" style="color: var(--ink-muted);">
-						{mode === 'simulator' && terrainType === 'incline' ? '경사면 기준 정상 1.00–2.80 cm' : '중간 유각기 정상 1.20–2.00 cm'}
+						{mode === 'simulator' && terrainType === 'incline' ? t.kpi.inclineMtcNote : t.kpi.levelMtcNote}
 					</span>
 				{/if}
 			</div>
 
 			<div class="p-4 flex flex-col gap-1" style="border-color: var(--border-hairline);">
-				<span class="text-sm-ui" style="color: var(--ink-muted);">좌·우 비대칭 지수 (SI)</span>
+				<span class="text-sm-ui" style="color: var(--ink-muted);">{t.kpi.symmetryIndex}</span>
 				<span class="text-[24px] font-bold tracking-[-0.02em] tabular-nums" style="color: {symTone};">
 					{m.symmetryIndexPct.toFixed(1)}
 					<span class="text-sm-ui font-normal ml-0.5" style="color: var(--ink-muted);">%</span>
 				</span>
 				<span class="text-sm-ui tabular-nums" style="color: var(--ink-muted);">
-					변동계수 CV {m.strideTimeVariabilityCv.toFixed(1)}% · 정상 &lt; 5%
+					{t.kpi.cvNote} {m.strideTimeVariabilityCv.toFixed(1)}% · {t.kpi.norm} &lt; 5%
 				</span>
 			</div>
 		</section>
@@ -1152,12 +1194,12 @@
 		<ClinicalMetricsTable result={activeResult} />
 
 		<!-- Clinical Findings & Medical Disclaimer -->
-		<section class="panel-surface p-4 flex flex-col gap-2" aria-label="임상 관찰 요약">
+		<section class="panel-surface p-4 flex flex-col gap-2" aria-label={t.findings.sectionAria}>
 			<h2 class="text-heading font-semibold m-0" style="color: var(--ink-primary);">
-				임상 관찰 요약
+				{t.findings.title}
 			</h2>
 			<ul class="m-0 pl-5 flex flex-col gap-1 text-body" style="color: var(--ink-primary);">
-				{#each m.findings as note}
+				{#each localizedFindings as note}
 					<li>{note}</li>
 				{/each}
 			</ul>
@@ -1165,7 +1207,7 @@
 				class="m-0 mt-2 pt-3 border-t text-sm-ui"
 				style="border-color: var(--border-hairline); color: var(--ink-muted);"
 			>
-				본 시뮬레이터와 영상 분석 결과는 연구·교육·임상 보조 참고용이며, 식약처/FDA 인허가 의료기기 또는 확정 의학적 진단을 대체하지 않습니다. 실제 환자 적용 전 마커 기반 3D 보행 분석실 데이터와의 교차 검증이 필요합니다.
+				{t.findings.disclaimer}
 			</p>
 		</section>
 	</main>

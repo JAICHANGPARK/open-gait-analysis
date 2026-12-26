@@ -11,6 +11,8 @@
 		getStairNormativeCurves,
 		getStairPhase
 	} from '#lib/gait/normative';
+	import { getMessages, getPhaseName } from '#lib/i18n/messages';
+	import { i18n } from '#lib/i18n/state.svelte';
 	import type { GaitAnalysisResult } from '#lib/gait/types';
 
 	interface Props {
@@ -44,6 +46,7 @@
 	const terrainType = $derived(result.terrain?.type ?? 'level');
 	const isStairs = $derived(terrainType === 'stairs');
 	const isIncline = $derived(terrainType === 'incline');
+	const t = $derived(getMessages(i18n.locale));
 
 	const activePhases = $derived(isStairs ? STAIR_ASCENT_PHASES : RANCHO_PHASES);
 	const normBundle = $derived.by(() => {
@@ -68,17 +71,17 @@
 	);
 	const stackTitle = $derived(
 		isStairs
-			? '임상 3관절 운동학 (McFadyen & Winter 계단 오르기 5단계 · 0–100% GC)'
+			? t.kinematics.titleStairs
 			: isIncline
-				? `임상 3관절 운동학 (경사 ${result.terrain?.slopeDeg.toFixed(0)}° 오르막 · 0–100% GC)`
-				: '임상 3관절 운동학 (Rancho Los Amigos 8단계 · 0–100% GC)'
+				? `${t.kinematics.titleIncline} (${result.terrain?.slopeDeg.toFixed(0)}°)`
+				: t.kinematics.titleLevel
 	);
 	const stackSubNote = $derived(
 		isStairs
-			? '음영: 계단 참조(McFadyen & Winter 1988 · Riener 2002) · 점선 세로: L/R-TO'
+			? t.kinematics.subStairs
 			: isIncline
-				? '음영: 경사 참조(Lay 2006 · McIntosh 2006) · 점선 세로: L/R-TO'
-				: '음영: 정상 참조 (±1SD) · 점선 세로: 실제 발끝 이지(L-TO / R-TO)'
+				? t.kinematics.subIncline
+				: t.kinematics.subLevel
 	);
 
 	$effect(() => {
@@ -205,7 +208,7 @@
 			ctx.lineTo(x, pad.top + ph);
 			ctx.stroke();
 			ctx.restore();
-			if (label && title.startsWith('고관절')) {
+			if (label && title === t.kinematics.hipTitle) {
 				ctx.font = '600 10px Pretendard Variable, sans-serif';
 				ctx.fillStyle = color;
 				ctx.textAlign = 'center';
@@ -217,7 +220,7 @@
 		if (closeTo) {
 			drawToLine(lTo, 'rgba(2, 132, 199, 0.65)', null);
 			drawToLine(rTo, 'rgba(234, 88, 12, 0.65)', null);
-			if (title.startsWith('고관절')) {
+			if (title === t.kinematics.hipTitle) {
 				const midX = tx((lTo + rTo) / 2);
 				ctx.font = '600 10px Pretendard Variable, sans-serif';
 				ctx.fillStyle = '#334155';
@@ -528,8 +531,8 @@
 		ctx.textBaseline = 'bottom';
 		ctx.fillText(
 			isStairs
-				? '보행 주기 (% GC) · 파란 구간: 계단 모서리 통과(FCl)'
-				: '보행 주기 (% GC) · 녹색 구간: 중간 유각기(MSw)',
+				? t.kinematics.mtcXStairs
+				: t.kinematics.mtcXLevel,
 			pad.left + pw / 2,
 			ch - 2
 		);
@@ -539,7 +542,7 @@
 		ctx.rotate(-Math.PI / 2);
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'middle';
-		ctx.fillText('발끝 높이 (cm)', 0, 0);
+		ctx.fillText(t.kinematics.mtcY, 0, 0);
 		ctx.restore();
 	}
 
@@ -645,14 +648,14 @@
 		ctx.fillStyle = '#525C6B';
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'bottom';
-		ctx.fillText('고관절 각도 (신전 − / 굴곡 +)', pad.left + pw / 2, ch - 2);
+		ctx.fillText(t.kinematics.cycloX, pad.left + pw / 2, ch - 2);
 
 		ctx.save();
 		ctx.translate(14, pad.top + ph / 2);
 		ctx.rotate(-Math.PI / 2);
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'middle';
-		ctx.fillText('무릎 각도 (°)', 0, 0);
+		ctx.fillText(t.kinematics.cycloY, 0, 0);
 		ctx.restore();
 	}
 
@@ -676,6 +679,7 @@
 		void stackW;
 		void mtcW;
 		void cycloW;
+		void i18n.locale;
 
 		const f = result.frames[Math.min(Math.max(0, currentFrame), Math.max(0, result.frames.length - 1))];
 		const lPct = f?.leftCyclePct ?? null;
@@ -683,9 +687,9 @@
 
 		drawJointPanel(
 			hipCanvas,
-			'고관절 (Hip Flexion / Extension)',
-			'굴곡 +',
-			'신전 −',
+			t.kinematics.hipTitle,
+			t.kinematics.flexPos,
+			t.kinematics.extNeg,
 			normBundle.hip,
 			result.cycleCurves.leftHip,
 			result.cycleCurves.rightHip,
@@ -697,9 +701,9 @@
 		);
 		drawJointPanel(
 			kneeCanvas,
-			'무릎 관절 (Knee Flexion / Extension)',
-			'굴곡 +',
-			'신전 −',
+			t.kinematics.kneeTitle,
+			t.kinematics.flexPos,
+			t.kinematics.extNeg,
 			normBundle.knee,
 			result.cycleCurves.leftKnee,
 			result.cycleCurves.rightKnee,
@@ -711,9 +715,9 @@
 		);
 		drawJointPanel(
 			ankleCanvas,
-			'발목 관절 (Ankle Dorsi / Plantarflexion)',
-			'배측굴곡 +',
-			'저측굴곡 −',
+			t.kinematics.ankleTitle,
+			t.kinematics.dorsiPos,
+			t.kinematics.plantarNeg,
 			normBundle.ankle,
 			result.cycleCurves.leftAnkle,
 			result.cycleCurves.rightAnkle,
@@ -733,7 +737,7 @@
 		const ph = isStairs ? getStairPhase(p) : getRanchoPhase(p);
 		return {
 			pct: p,
-			phaseLabel: ph ? `${ph.id} (${ph.nameKo})` : '',
+			phaseLabel: ph ? `${ph.id} (${getPhaseName(ph.id, i18n.locale)})` : '',
 			lHip: result.cycleCurves.leftHip[p] ?? 0,
 			rHip: result.cycleCurves.rightHip[p] ?? 0,
 			nHip: normBundle.hip.mean[p] ?? 0,
@@ -749,7 +753,7 @@
 
 <div class="flex flex-col gap-4">
 	<!-- Clinical 3-Joint Vertically Stacked Sagittal Kinematics -->
-	<section class="panel-surface p-4 flex flex-col gap-2" aria-label="임상 3관절 보행 주기 그래프">
+	<section class="panel-surface p-4 flex flex-col gap-2" aria-label={t.kinematics.sectionAria}>
 		<div class="flex flex-wrap items-center justify-between gap-2 pb-1">
 			<div class="flex flex-wrap items-center gap-3">
 				<h2 class="text-heading font-semibold m-0" style="color: var(--ink-primary);">
@@ -767,10 +771,10 @@
 					onclick={() => (showDeviation = !showDeviation)}
 					style={showDeviation ? 'border-color: var(--accent-primary); color: var(--accent-primary); background: var(--accent-soft);' : ''}
 				>
-					정상 교정 영역
+					{t.kinematics.deviationToggle}
 				</button>
 				<span class="text-sm-ui tabular-nums" style="color: var(--ink-muted);">
-					평균 주기: 좌 {result.cycleCurves.leftCycleCount}회 · 우 {result.cycleCurves.rightCycleCount}회
+					{t.kinematics.cycleCount} {t.kinematics.leftShort} {result.cycleCurves.leftCycleCount} · {t.kinematics.rightShort} {result.cycleCurves.rightCycleCount}
 				</span>
 			</div>
 		</div>
@@ -784,7 +788,7 @@
 				<div
 					class="text-center border-l first:border-l-0 py-1 {ph.id === 'IC' ? 'overflow-visible whitespace-nowrap' : 'truncate'}"
 					style="width: {ph.endPct - ph.startPct}%; min-width: {ph.id === 'IC' ? '22px' : '0'}; border-color: var(--border-hairline); background: {ph.startPct < (isStairs ? 64 : 60) ? 'rgba(241,245,249,0.75)' : 'rgba(236,253,245,0.65)'};"
-					title="{ph.nameEn} ({ph.nameKo}) · {ph.startPct}–{ph.endPct}% GC"
+					title="{ph.nameEn} ({getPhaseName(ph.id, i18n.locale)}) · {ph.startPct}–{ph.endPct}% GC"
 				>
 					{ph.id}
 				</div>
@@ -796,7 +800,7 @@
 			bind:this={stackWrapEl}
 			class="w-full flex flex-col cursor-crosshair"
 			role="region"
-			aria-label="고관절 무릎 발목 동기화 차트"
+			aria-label={t.kinematics.chartAria}
 			onpointermove={handleStackHover}
 			onpointerleave={() => (hoverPct = null)}
 		>
@@ -816,23 +820,23 @@
 				</span>
 				<div class="flex flex-wrap items-center gap-x-4 gap-y-1">
 					<span>
-						고관절: <strong style="color: var(--color-left);">{hoverInfo.lHip.toFixed(1)}°</strong> /
+						{t.kinematics.hipShort}: <strong style="color: var(--color-left);">{hoverInfo.lHip.toFixed(1)}°</strong> /
 						<strong style="color: var(--color-right);">{hoverInfo.rHip.toFixed(1)}°</strong>
-						(정상 {hoverInfo.nHip.toFixed(0)}°)
+						({t.kinematics.normShort} {hoverInfo.nHip.toFixed(0)}°)
 					</span>
 					<span>
-						무릎: <strong style="color: var(--color-left);">{hoverInfo.lKnee.toFixed(1)}°</strong> /
+						{t.kinematics.kneeShort}: <strong style="color: var(--color-left);">{hoverInfo.lKnee.toFixed(1)}°</strong> /
 						<strong style="color: var(--color-right);">{hoverInfo.rKnee.toFixed(1)}°</strong>
-						(정상 {hoverInfo.nKnee.toFixed(0)}°)
+						({t.kinematics.normShort} {hoverInfo.nKnee.toFixed(0)}°)
 					</span>
 					<span>
-						발목: <strong style="color: var(--color-left);">{hoverInfo.lAnk.toFixed(1)}°</strong> /
+						{t.kinematics.ankleShort}: <strong style="color: var(--color-left);">{hoverInfo.lAnk.toFixed(1)}°</strong> /
 						<strong style="color: var(--color-right);">{hoverInfo.rAnk.toFixed(1)}°</strong>
-						(정상 {hoverInfo.nAnk.toFixed(0)}°)
+						({t.kinematics.normShort} {hoverInfo.nAnk.toFixed(0)}°)
 					</span>
 				</div>
 			{:else}
-				<span>그래프 위에 마우스를 올리면 3개 관절의 %GC 각도와 정상 참조값을 동시에 비교합니다.</span>
+				<span>{t.kinematics.hoverHint}</span>
 				<span class="tabular-nums">
 					L-TO {result.cycleCurves.leftToeOffPct.toFixed(0)}% · R-TO {result.cycleCurves.rightToeOffPct.toFixed(0)}%
 				</span>
@@ -842,13 +846,13 @@
 
 	<!-- Foot Clearance (MTC) Cycle + Hip-Knee Cyclogram -->
 	<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-		<section class="panel-surface p-4 flex flex-col gap-2.5" aria-label="발끝 여유고 보행 주기">
+		<section class="panel-surface p-4 flex flex-col gap-2.5" aria-label={t.kinematics.mtcTitle}>
 			<div class="flex flex-wrap items-center justify-between gap-2">
 				<h2 class="text-heading font-semibold m-0" style="color: var(--ink-primary);">
-					발끝 여유고 주기 (Foot Clearance)
+					{t.kinematics.mtcTitle}
 				</h2>
 				<span class="text-sm-ui tabular-nums" style="color: var(--ink-muted);">
-					{isStairs ? '계단면 기준 수직 여유고' : '정상 MTC 1.2–2.0 cm'}
+					{isStairs ? t.kinematics.mtcSubStairs : t.kinematics.mtcSubLevel}
 				</span>
 			</div>
 			<div bind:this={mtcWrapEl} class="w-full" style="height: {SUB_H}px;">
@@ -857,31 +861,31 @@
 			<div class="flex flex-wrap items-center justify-between gap-2 text-sm-ui tabular-nums" style="color: var(--ink-muted);">
 				<span>
 					{#if isStairs}
-						최대 수직 여유고:
-						<strong style="color: var(--color-left);">좌 {result.metrics.leftPeakToeHeightCm.toFixed(1)} cm</strong> ·
-						<strong style="color: var(--color-right);">우 {result.metrics.rightPeakToeHeightCm.toFixed(1)} cm</strong>
+						{t.kinematics.mtcPeakLabel}
+						<strong style="color: var(--color-left);">{t.kinematics.leftShort} {result.metrics.leftPeakToeHeightCm.toFixed(1)} cm</strong> ·
+						<strong style="color: var(--color-right);">{t.kinematics.rightShort} {result.metrics.rightPeakToeHeightCm.toFixed(1)} cm</strong>
 					{:else}
-						중간 유각기 MTC:
-						<strong style="color: var(--color-left);">좌 {result.metrics.leftMtcCm.toFixed(2)} cm</strong> ·
-						<strong style="color: var(--color-right);">우 {result.metrics.rightMtcCm.toFixed(2)} cm</strong>
+						{t.kinematics.mtcMidLabel}
+						<strong style="color: var(--color-left);">{t.kinematics.leftShort} {result.metrics.leftMtcCm.toFixed(2)} cm</strong> ·
+						<strong style="color: var(--color-right);">{t.kinematics.rightShort} {result.metrics.rightMtcCm.toFixed(2)} cm</strong>
 					{/if}
 				</span>
-				<span>기준 신장 {result.heightCm} cm</span>
+				<span>{t.kinematics.refHeight} {result.heightCm} cm</span>
 			</div>
 		</section>
 
-		<section class="panel-surface p-4 flex flex-col gap-2.5" aria-label="고관절 무릎 사이클로그램">
+		<section class="panel-surface p-4 flex flex-col gap-2.5" aria-label={t.kinematics.cycloTitle}>
 			<div class="flex items-center justify-between gap-2">
 				<h2 class="text-heading font-semibold m-0" style="color: var(--ink-primary);">
-					관절 협응 루프 (Hip–Knee Cyclogram)
+					{t.kinematics.cycloTitle}
 				</h2>
-				<span class="text-sm-ui" style="color: var(--ink-muted);">점선: 정상 참조</span>
+				<span class="text-sm-ui" style="color: var(--ink-muted);">{t.kinematics.cycloSub}</span>
 			</div>
 			<div bind:this={cycloWrapEl} class="w-full" style="height: {SUB_H}px;">
 				<canvas bind:this={cycloCanvas} class="w-full h-full block"></canvas>
 			</div>
 			<div class="text-sm-ui" style="color: var(--ink-muted);">
-				좌·우 루프의 면적·대칭성으로 무릎 강직, 과굴곡 보상, 협응 저하를 즉시 판별합니다.
+				{t.kinematics.cycloDesc}
 			</div>
 		</section>
 	</div>

@@ -5,6 +5,8 @@
 		getEffectiveSlopeDeg,
 		getSlopeGradePct
 	} from '#lib/gait/terrain';
+	import { getMessages, getPhaseName } from '#lib/i18n/messages';
+	import { i18n } from '#lib/i18n/state.svelte';
 	import type { GaitAnalysisResult, PoseKeypoints } from '#lib/gait/types';
 
 	interface Props {
@@ -61,6 +63,7 @@
 	const clampedFrame = $derived(Math.min(Math.max(0, currentFrame), totalFrames - 1));
 	const activeFrame = $derived(result.frames[clampedFrame]);
 	const ang = $derived(activeFrame?.angles ?? null);
+	const t = $derived(getMessages(i18n.locale));
 	const terrainType = $derived(result.terrain?.type ?? 'level');
 	const isStairs = $derived(terrainType === 'stairs');
 	const isIncline = $derived(terrainType === 'incline');
@@ -466,7 +469,7 @@
 				ctx.textAlign = 'left';
 				ctx.textBaseline = 'middle';
 				ctx.fillText(
-					`경사 ${slopeDeg.toFixed(1)}° (${getSlopeGradePct(slopeDeg).toFixed(1)}%)`,
+					`${t.controls.incline} ${slopeDeg.toFixed(1)}° (${getSlopeGradePct(slopeDeg).toFixed(1)}%)`,
 					refX + refLen + 10,
 					refY - 6
 				);
@@ -534,7 +537,7 @@
 				}
 
 				// Bottom-left stair geometry readout
-				const stLabel = `계단 ${terrain.stairRiserCm.toFixed(1)}×${terrain.stairTreadCm.toFixed(0)}cm · 경사 ${getEffectiveSlopeDeg(terrain).toFixed(1)}°`;
+				const stLabel = `${t.controls.stairs} ${terrain.stairRiserCm.toFixed(1)}×${terrain.stairTreadCm.toFixed(0)}cm · ${t.controls.pitchLabel} ${getEffectiveSlopeDeg(terrain).toFixed(1)}°`;
 				ctx.save();
 				ctx.font = '600 11px Pretendard Variable, sans-serif';
 				const stLabelW = ctx.measureText(stLabel).width + 16;
@@ -919,7 +922,7 @@
 				pelvis,
 				upPt,
 				midSh,
-				`허리 ${ang.lumbarAngle.toFixed(0)}°`,
+				`${t.stage.lumbar} ${ang.lumbarAngle.toFixed(0)}°`,
 				'#FACC15',
 				22,
 				16,
@@ -932,16 +935,16 @@
 						const horizPt = { x: pelvis.x + 36, y: pelvis.y };
 						const pRad = (ang.pelvicTilt * Math.PI) / 180;
 						const tiltPt = { x: pelvis.x + Math.cos(pRad) * 36, y: pelvis.y + Math.sin(pRad) * 36 };
-						drawAngleArc(ctx, pelvis, horizPt, tiltPt, `골반 ${ang.pelvicTilt.toFixed(0)}°`, '#34D399', 26, 20, placedLabels);
+						drawAngleArc(ctx, pelvis, horizPt, tiltPt, `${t.stage.pelvis} ${ang.pelvicTilt.toFixed(0)}°`, '#34D399', 26, 20, placedLabels);
 					}
 
 					const downHip = { x: rightHip.x, y: rightHip.y + 42 };
-					drawAngleArc(ctx, rightHip, downHip, rightKnee, `고관절 ${ang.rightHip.toFixed(0)}°`, '#F472B6', 18, 22, placedLabels);
+					drawAngleArc(ctx, rightHip, downHip, rightKnee, `${t.stage.hip} ${ang.rightHip.toFixed(0)}°`, '#F472B6', 18, 22, placedLabels);
 					drawAngleArc(ctx, leftKnee, leftHip, leftAnkle, `L ${ang.leftKnee.toFixed(0)}°`, '#38BDF8', 14, 15, placedLabels);
 				}
 
-				drawAngleArc(ctx, rightKnee, rightHip, rightAnkle, `무릎 ${ang.rightKnee.toFixed(0)}°`, '#FB923C', 17, 18, placedLabels);
-				drawAngleArc(ctx, rightAnkle, rightKnee, rightToe, `발목 ${ang.rightAnkle.toFixed(0)}°`, '#A78BFA', 15, 18, placedLabels);
+				drawAngleArc(ctx, rightKnee, rightHip, rightAnkle, `${t.stage.knee} ${ang.rightKnee.toFixed(0)}°`, '#FB923C', 17, 18, placedLabels);
+				drawAngleArc(ctx, rightAnkle, rightKnee, rightToe, `${t.stage.ankle} ${ang.rightAnkle.toFixed(0)}°`, '#A78BFA', 15, 18, placedLabels);
 			}
 		}
 	}
@@ -956,6 +959,7 @@
 		void containerWidth;
 		void containerHeight;
 		void result;
+		void i18n.locale;
 		drawStage();
 	});
 
@@ -969,7 +973,7 @@
 	}
 </script>
 
-<section class="panel-surface overflow-hidden" aria-label="보행 분석 스테이지">
+<section class="panel-surface overflow-hidden" aria-label={t.stage.sectionAria}>
 	<!-- Stage header bar -->
 	<div
 		class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b"
@@ -977,40 +981,40 @@
 	>
 		<div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm-ui">
 			<h2 class="text-heading font-semibold m-0 whitespace-nowrap shrink-0" style="color: var(--ink-primary);">
-				모션 스테이지
+				{t.stage.title}
 			</h2>
 			<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm-ui" style="color: var(--ink-muted);">
 				<span class="inline-flex items-center gap-1.5 whitespace-nowrap">
 					<span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--color-left);"></span>
-					좌측 (L)
+					{t.stage.leftLegend}
 				</span>
 				<span class="inline-flex items-center gap-1.5 whitespace-nowrap">
 					<span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--color-right);"></span>
-					우측 (R)
+					{t.stage.rightLegend}
 				</span>
 				<span class="inline-flex items-center gap-1.5 whitespace-nowrap">
 					<span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--color-com);"></span>
-					골반 (CoM)
+					{t.stage.comLegend}
 				</span>
 				{#if showNormalTarget && terrainType === 'level'}
 					<span class="inline-flex items-center gap-1.5 whitespace-nowrap">
 						<span class="inline-block w-3 h-0 border-t-2 border-dashed" style="border-color: #10B981;"></span>
-						정상 목표
+						{t.stage.normalTargetLegend}
 					</span>
 				{/if}
 			</div>
 		</div>
 
 		<div class="flex flex-wrap items-center gap-2">
-			<div class="seg-group" role="group" aria-label="시각화 레이어">
+			<div class="seg-group" role="group" aria-label={t.stage.layersAria}>
 				<button type="button" class="seg-option" aria-pressed={showSkeleton} onclick={onToggleSkeleton}>
-					뼈대
+					{t.stage.skeleton}
 				</button>
 				<button type="button" class="seg-option" aria-pressed={showTrails} onclick={onToggleTrails}>
-					궤적 잔상
+					{t.stage.trails}
 				</button>
 				<button type="button" class="seg-option" aria-pressed={showAngles} onclick={onToggleAngles}>
-					관절 각도
+					{t.stage.angles}
 				</button>
 				{#if onToggleNormalTarget && terrainType === 'level'}
 					<button
@@ -1019,13 +1023,13 @@
 						aria-pressed={showNormalTarget}
 						onclick={onToggleNormalTarget}
 					>
-						정상 목표
+						{t.stage.normalTarget}
 					</button>
 				{/if}
 			</div>
 
 			{#if showTrails}
-				<div class="seg-group" role="group" aria-label="궤적 잔상 길이">
+				<div class="seg-group" role="group" aria-label={t.stage.trailLenAria}>
 					{#each trailOptions as sec}
 						<button
 							type="button"
@@ -1065,13 +1069,13 @@
 				style="background: rgba(15, 20, 25, 0.82); color: #F1F5F9; border: 1px solid rgba(148,163,184,0.22);"
 			>
 				<span>
-					<strong style="color: #38BDF8;">좌</strong>
-					{leftPhase ? `${leftPhase.id} (${leftPhase.nameKo})` : activeFrame.leftStance ? '입각기' : '유각기'}
+					<strong style="color: #38BDF8;">{t.stage.leftShort}</strong>
+					{leftPhase ? `${leftPhase.id} (${getPhaseName(leftPhase.id, i18n.locale)})` : activeFrame.leftStance ? t.stage.stance : t.stage.swing}
 				</span>
 				<span style="color: rgba(148,163,184,0.45);">|</span>
 				<span>
-					<strong style="color: #FB923C;">우</strong>
-					{rightPhase ? `${rightPhase.id} (${rightPhase.nameKo})` : activeFrame.rightStance ? '입각기' : '유각기'}
+					<strong style="color: #FB923C;">{t.stage.rightShort}</strong>
+					{rightPhase ? `${rightPhase.id} (${getPhaseName(rightPhase.id, i18n.locale)})` : activeFrame.rightStance ? t.stage.stance : t.stage.swing}
 				</span>
 			</div>
 
@@ -1082,37 +1086,37 @@
 					style="background: rgba(15, 20, 25, 0.84); color: #E2E8F0; border: 1px solid rgba(148,163,184,0.22); backdrop-filter: blur(6px);"
 				>
 					<div class="flex items-center justify-between gap-3">
-						<span style="color: #34D399;">골반 경사</span>
+						<span style="color: #34D399;">{t.stage.pelvicTilt}</span>
 						<span class="font-semibold">{ang.pelvicTilt.toFixed(1)}°</span>
 					</div>
 					<div class="flex items-center justify-between gap-3">
-						<span style="color: #FACC15;">허리 / 체간</span>
+						<span style="color: #FACC15;">{t.stage.lumbarTrunk}</span>
 						<span class="font-semibold">{ang.lumbarAngle.toFixed(1)}° / {ang.trunkLean.toFixed(1)}°</span>
 					</div>
 					<div class="h-px my-0.5" style="background: rgba(148,163,184,0.2);"></div>
 					<div class="flex items-center justify-between gap-3">
-						<span style="color: #CBD5E1;">허벅지 (L/R)</span>
+						<span style="color: #CBD5E1;">{t.stage.thigh} (L/R)</span>
 						<span class="font-semibold">
 							<span style="color: #38BDF8;">{ang.leftThigh.toFixed(0)}°</span> /
 							<span style="color: #FB923C;">{ang.rightThigh.toFixed(0)}°</span>
 						</span>
 					</div>
 					<div class="flex items-center justify-between gap-3">
-						<span style="color: #F472B6;">고관절 (L/R)</span>
+						<span style="color: #F472B6;">{t.stage.hip} (L/R)</span>
 						<span class="font-semibold">
 							<span style="color: #38BDF8;">{ang.leftHip.toFixed(0)}°</span> /
 							<span style="color: #FB923C;">{ang.rightHip.toFixed(0)}°</span>
 						</span>
 					</div>
 					<div class="flex items-center justify-between gap-3">
-						<span style="color: #CBD5E1;">무릎 (L/R)</span>
+						<span style="color: #CBD5E1;">{t.stage.knee} (L/R)</span>
 						<span class="font-semibold">
 							<span style="color: #38BDF8;">{ang.leftKnee.toFixed(0)}°</span> /
 							<span style="color: #FB923C;">{ang.rightKnee.toFixed(0)}°</span>
 						</span>
 					</div>
 					<div class="flex items-center justify-between gap-3">
-						<span style="color: #A78BFA;">발목 (L/R)</span>
+						<span style="color: #A78BFA;">{t.stage.ankle} (L/R)</span>
 						<span class="font-semibold">
 							<span style="color: #38BDF8;">{ang.leftAnkle.toFixed(0)}°</span> /
 							<span style="color: #FB923C;">{ang.rightAnkle.toFixed(0)}°</span>
@@ -1129,12 +1133,12 @@
 			class="flex md:hidden flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 border-t text-[12px] tabular-nums"
 			style="border-color: var(--border-hairline); background: var(--bg-subtle); color: var(--ink-primary);"
 		>
-			<span>골반 <strong>{ang.pelvicTilt.toFixed(1)}°</strong></span>
-			<span>허리 <strong>{ang.lumbarAngle.toFixed(1)}°</strong></span>
-			<span>허벅지 <strong>{ang.leftThigh.toFixed(0)}/{ang.rightThigh.toFixed(0)}°</strong></span>
-			<span>고관절 <strong>{ang.leftHip.toFixed(0)}/{ang.rightHip.toFixed(0)}°</strong></span>
-			<span>무릎 <strong>{ang.leftKnee.toFixed(0)}/{ang.rightKnee.toFixed(0)}°</strong></span>
-			<span>발목 <strong>{ang.leftAnkle.toFixed(0)}/{ang.rightAnkle.toFixed(0)}°</strong></span>
+			<span>{t.stage.pelvis} <strong>{ang.pelvicTilt.toFixed(1)}°</strong></span>
+			<span>{t.stage.lumbar} <strong>{ang.lumbarAngle.toFixed(1)}°</strong></span>
+			<span>{t.stage.thigh} <strong>{ang.leftThigh.toFixed(0)}/{ang.rightThigh.toFixed(0)}°</strong></span>
+			<span>{t.stage.hip} <strong>{ang.leftHip.toFixed(0)}/{ang.rightHip.toFixed(0)}°</strong></span>
+			<span>{t.stage.knee} <strong>{ang.leftKnee.toFixed(0)}/{ang.rightKnee.toFixed(0)}°</strong></span>
+			<span>{t.stage.ankle} <strong>{ang.leftAnkle.toFixed(0)}/{ang.rightAnkle.toFixed(0)}°</strong></span>
 		</div>
 	{/if}
 
@@ -1147,8 +1151,8 @@
 			<button
 				type="button"
 				class="btn-ghost"
-				aria-label="이전 프레임"
-				title="이전 프레임 (←)"
+				aria-label={t.stage.prevFrame}
+				title="{t.stage.prevFrame} (←)"
 				onclick={() => onStepFrame(-1)}
 			>
 				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1161,27 +1165,27 @@
 				type="button"
 				class="btn-primary min-w-[76px]"
 				onclick={onTogglePlay}
-				aria-label={isPlaying ? '일시정지' : '재생'}
+				aria-label={isPlaying ? t.stage.pause : t.stage.play}
 			>
 				{#if isPlaying}
 					<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
 						<rect x="6" y="4" width="4" height="16" rx="1"></rect>
 						<rect x="14" y="4" width="4" height="16" rx="1"></rect>
 					</svg>
-					정지
+					{t.stage.pause}
 				{:else}
 					<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
 						<polygon points="6 4 20 12 6 20 6 4"></polygon>
 					</svg>
-					재생
+					{t.stage.play}
 				{/if}
 			</button>
 
 			<button
 				type="button"
 				class="btn-ghost"
-				aria-label="다음 프레임"
-				title="다음 프레임 (→)"
+				aria-label={t.stage.nextFrame}
+				title="{t.stage.nextFrame} (→)"
 				onclick={() => onStepFrame(1)}
 			>
 				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1196,7 +1200,7 @@
 			min="0"
 			max={Math.max(0, totalFrames - 1)}
 			value={clampedFrame}
-			aria-label="보행 프레임 탐색"
+			aria-label={t.stage.seekAria}
 			class="gait-range flex-1 min-w-[140px]"
 			oninput={(e) => onSeekFrame(Number((e.currentTarget as HTMLInputElement).value))}
 		/>
@@ -1209,7 +1213,7 @@
 				</span>
 			</span>
 
-			<div class="seg-group" role="group" aria-label="재생 속도">
+			<div class="seg-group" role="group" aria-label={t.stage.speedAria}>
 				{#each speedOptions as spd}
 					<button
 						type="button"

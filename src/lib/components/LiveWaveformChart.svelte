@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { CLINICAL_NORMS } from '#lib/gait/normative';
+	import { getMessages } from '#lib/i18n/messages';
+	import { i18n } from '#lib/i18n/state.svelte';
 	import type { GaitAnalysisResult } from '#lib/gait/types';
 
 	interface Props {
@@ -12,20 +14,21 @@
 
 	type MetricKey = 'toe' | 'knee' | 'hip' | 'ankle' | 'com' | 'obliquity';
 	let metric = $state<MetricKey>('toe');
+	const t = $derived(getMessages(i18n.locale));
 
-	const BASE_METRICS: Array<{ key: MetricKey; label: string; unit: string; yTitle: string }> = [
-		{ key: 'toe', label: '발끝 높이', unit: 'cm', yTitle: '발끝 높이 (cm)' },
-		{ key: 'knee', label: '무릎', unit: '°', yTitle: '무릎 각도 (°)' },
-		{ key: 'hip', label: '고관절', unit: '°', yTitle: '고관절 각도 (°)' },
-		{ key: 'ankle', label: '발목', unit: '°', yTitle: '발목 각도 (°)' },
-		{ key: 'com', label: '골반', unit: 'cm', yTitle: '골반 이동 (cm)' }
-	];
+	const BASE_METRICS = $derived<Array<{ key: MetricKey; label: string; unit: string; yTitle: string }>>([
+		{ key: 'toe', label: t.waveform.toe, unit: 'cm', yTitle: t.waveform.yToe },
+		{ key: 'knee', label: t.waveform.knee, unit: '°', yTitle: t.waveform.yKnee },
+		{ key: 'hip', label: t.waveform.hip, unit: '°', yTitle: t.waveform.yHip },
+		{ key: 'ankle', label: t.waveform.ankle, unit: '°', yTitle: t.waveform.yAnkle },
+		{ key: 'com', label: t.waveform.com, unit: 'cm', yTitle: t.waveform.yCom }
+	]);
 
 	const METRICS = $derived(
 		result.viewpoint.effectivePlane !== 'sagittal'
 			? [
 					...BASE_METRICS,
-					{ key: 'obliquity' as MetricKey, label: '골반 기울기', unit: '°', yTitle: '골반 기울기 (°)' }
+					{ key: 'obliquity' as MetricKey, label: t.waveform.obliquity, unit: '°', yTitle: t.waveform.yObliquity }
 				]
 			: BASE_METRICS
 	);
@@ -244,6 +247,7 @@
 		void metric;
 		void cw;
 		void ch;
+		void i18n.locale;
 		drawWaveform();
 	});
 
@@ -260,13 +264,13 @@
 	const clampedIdx = $derived(Math.min(Math.max(0, currentFrame), Math.max(0, result.frames.length - 1)));
 </script>
 
-<section class="panel-surface p-4 flex flex-col gap-3" aria-label="실시간 보행 파형 그래프">
+<section class="panel-surface p-4 flex flex-col gap-3" aria-label={t.waveform.sectionAria}>
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<h2 class="text-heading font-semibold m-0" style="color: var(--ink-primary);">
-			실시간 시계열 파형
+			{t.waveform.title}
 		</h2>
 
-		<div class="seg-group" role="tablist" aria-label="시계열 지표 선택">
+		<div class="seg-group" role="tablist" aria-label={t.waveform.tabsAria}>
 			{#each METRICS as m}
 				<button
 					type="button"
@@ -304,7 +308,7 @@
 	>
 		{#if curSeries.single}
 			<span>
-				현재 골반 변위:
+				{t.waveform.curCom}
 				<strong style="color: var(--color-com);">
 					{(curSeries.left[clampedIdx] ?? 0).toFixed(1)} {meta.unit}
 				</strong>
@@ -312,19 +316,19 @@
 		{:else}
 			<div class="flex items-center gap-4">
 				<span>
-					좌측:
+					{t.waveform.left}
 					<strong style="color: var(--color-left);">
 						{(curSeries.left[clampedIdx] ?? 0).toFixed(1)} {meta.unit}
 					</strong>
 				</span>
 				<span>
-					우측:
+					{t.waveform.right}
 					<strong style="color: var(--color-right);">
 						{(curSeries.right[clampedIdx] ?? 0).toFixed(1)} {meta.unit}
 					</strong>
 				</span>
 			</div>
 		{/if}
-		<span>{metric === 'toe' ? '녹색 띠: 정상 MTC 1.2–2.0 cm · ' : ''}드래그로 프레임 동기화</span>
+		<span>{metric === 'toe' ? t.waveform.mtcBand : ''}{t.waveform.dragHint}</span>
 	</div>
 </section>

@@ -2,6 +2,8 @@
 	import { buildGaitCorrectionPlan } from '#lib/gait/guidance';
 	import { CLINICAL_NORMS, NORMATIVE_ANKLE_LOOP, NORMATIVE_FOOT_LOOP } from '#lib/gait/normative';
 	import { STAIR_NOSING_OFFSET, getTerrainSurfacePctH } from '#lib/gait/terrain';
+	import { getMessages } from '#lib/i18n/messages';
+	import { i18n } from '#lib/i18n/state.svelte';
 	import type { GaitAnalysisResult, Point2D } from '#lib/gait/types';
 
 	interface Props {
@@ -36,6 +38,7 @@
 
 	const cmScale = $derived(result.heightCm / 100);
 	const gap = $derived(buildGaitCorrectionPlan(result).trajectoryGap);
+	const t = $derived(getMessages(i18n.locale));
 
 	function getRelPoint(frameIdx: number, side: 'left' | 'right'): Point2D {
 		const f = result.frames[frameIdx];
@@ -176,12 +179,12 @@
 				maxX,
 				0,
 				maxY,
-				'골반 기준 전후 위치 (cm) — 앞쪽 +',
+				t.trajectory.xLoop,
 				tType === 'stairs'
-					? '계단면 기준 수직 높이 (cm)'
+					? t.trajectory.yStairs
 					: tType === 'incline'
-						? '경사면 기준 수직 높이 (cm)'
-						: '지면 기준 높이 (cm)',
+						? t.trajectory.yIncline
+						: t.trajectory.yLevel,
 				6,
 				4
 			);
@@ -336,9 +339,9 @@
 			ctx.fillText(
 				isLevel
 					? trackPoint === 'toe'
-						? '녹색 점선: 정상 목표 궤적 · 화살표: 교정 방향'
-						: '녹색 점선: 정상 발목 목표 궤적'
-					: '지형 표면 대비 수직 여유고 (cm)',
+						? t.trajectory.hintLoopToe
+						: t.trajectory.hintLoopAnkle
+					: t.trajectory.hintTerrain,
 				cw - pad.right,
 				pad.top - 15
 			);
@@ -376,8 +379,8 @@
 				xMax,
 				yMin,
 				maxY,
-				'수평 진행 거리 (cm)',
-				tType === 'level' ? '발끝 높이 (cm)' : '지면 절대 고도 (cm)',
+				t.trajectory.xWorld,
+				tType === 'level' ? t.trajectory.yWorldLevel : t.trajectory.yWorldElev,
 				6,
 				4
 			);
@@ -469,8 +472,8 @@
 				limX,
 				-limY,
 				limY,
-				'골반 수평 흔들림 (cm)',
-				'골반 상하 이동 (cm)',
+				t.trajectory.xCom,
+				t.trajectory.yCom,
 				4,
 				4
 			);
@@ -516,6 +519,7 @@
 		void trackPoint;
 		void cw;
 		void ch;
+		void i18n.locale;
 		drawChart();
 	});
 
@@ -525,22 +529,22 @@
 	const curFrameData = $derived(result.frames[curIdx]);
 </script>
 
-<section class="panel-surface p-4 flex flex-col gap-3" aria-label="실시간 보행 궤적 그래프">
+<section class="panel-surface p-4 flex flex-col gap-3" aria-label={t.trajectory.sectionAria}>
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<h2 class="text-heading font-semibold m-0" style="color: var(--ink-primary);">
-			실시간 발·골반 궤적 (cm)
+			{t.trajectory.title}
 		</h2>
 
 		<div class="flex flex-wrap items-center gap-2">
 			{#if mode === 'loop'}
-				<div class="seg-group" role="group" aria-label="추적 기준점">
+				<div class="seg-group" role="group" aria-label={t.trajectory.trackPointAria}>
 					<button
 						type="button"
 						class="seg-option"
 						aria-pressed={trackPoint === 'toe'}
 						onclick={() => (trackPoint = 'toe')}
 					>
-						발끝
+						{t.trajectory.toe}
 					</button>
 					<button
 						type="button"
@@ -548,12 +552,12 @@
 						aria-pressed={trackPoint === 'ankle'}
 						onclick={() => (trackPoint = 'ankle')}
 					>
-						발목
+						{t.trajectory.ankle}
 					</button>
 				</div>
 			{/if}
 
-			<div class="seg-group" role="tablist" aria-label="궤적 보기 전환">
+			<div class="seg-group" role="tablist" aria-label={t.trajectory.modeAria}>
 				<button
 					type="button"
 					role="tab"
@@ -561,7 +565,7 @@
 					class="seg-option"
 					onclick={() => (mode = 'loop')}
 				>
-					궤적 루프
+					{t.trajectory.loop}
 				</button>
 				<button
 					type="button"
@@ -570,7 +574,7 @@
 					class="seg-option"
 					onclick={() => (mode = 'world')}
 				>
-					공간 이동
+					{t.trajectory.world}
 				</button>
 				<button
 					type="button"
@@ -579,7 +583,7 @@
 					class="seg-option"
 					onclick={() => (mode = 'com')}
 				>
-					골반 CoM
+					{t.trajectory.com}
 				</button>
 			</div>
 		</div>
@@ -595,17 +599,17 @@
 			style="border-color: var(--border-hairline); color: var(--ink-muted);"
 		>
 			{#if mode === 'com'}
-				<span>골반 상하: <strong style="color: var(--color-com);">{(curFrameData.comVerticalPctH * cmScale).toFixed(1)} cm</strong></span>
-				<span>골반 수평: <strong style="color: var(--ink-primary);">{(curFrameData.comLateralPctH * cmScale).toFixed(1)} cm</strong></span>
+				<span>{t.trajectory.comVert} <strong style="color: var(--color-com);">{(curFrameData.comVerticalPctH * cmScale).toFixed(1)} cm</strong></span>
+				<span>{t.trajectory.comLat} <strong style="color: var(--ink-primary);">{(curFrameData.comLateralPctH * cmScale).toFixed(1)} cm</strong></span>
 			{:else}
 				<span>
-					좌측 {trackPoint === 'toe' ? '발끝' : '발목'}:
+					{t.trajectory.leftLabel} {trackPoint === 'toe' ? t.trajectory.toe : t.trajectory.ankle}:
 					<strong style="color: var(--color-left);">
 						X {curLeft.x.toFixed(1)} · Y {curLeft.y.toFixed(1)} cm
 					</strong>
 				</span>
 				<span>
-					우측 {trackPoint === 'toe' ? '발끝' : '발목'}:
+					{t.trajectory.rightLabel} {trackPoint === 'toe' ? t.trajectory.toe : t.trajectory.ankle}:
 					<strong style="color: var(--color-right);">
 						X {curRight.x.toFixed(1)} · Y {curRight.y.toFixed(1)} cm
 					</strong>
