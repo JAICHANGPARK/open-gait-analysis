@@ -1,0 +1,330 @@
+<script lang="ts">
+	import { CLINICAL_NORMS } from '#lib/gait/normative';
+	import type { GaitAnalysisResult } from '#lib/gait/types';
+
+	interface Props {
+		result: GaitAnalysisResult;
+		currentFrame: number;
+		onSeekFrame: (frame: number) => void;
+	}
+
+	let { result, currentFrame, onSeekFrame }: Props = $props();
+
+	type MetricKey = 'toe' | 'knee' | 'hip' | 'ankle' | 'com' | 'obliquity';
+	let metric = $state<MetricKey>('toe');
+
+	const BASE_METRICS: Array<{ key: MetricKey; label: string; unit: string; yTitle: string }> = [
+		{ key: 'toe', label: '발끝 높이', unit: 'cm', yTitle: '발끝 높이 (cm)' },
+		{ key: 'knee', label: '무릎', unit: '°', yTitle: '무릎 각도 (°)' },
+		{ key: 'hip', label: '고관절', unit: '°', yTitle: '고관절 각도 (°)' },
+		{ key: 'ankle', label: '발목', unit: '°', yTitle: '발목 각도 (°)' },
+		{ key: 'com', label: '골반', unit: 'cm', yTitle: '골반 이동 (cm)' }
+	];
+
+	const METRICS = $derived(
+		result.viewpoint.effectivePlane !== 'sagittal'
+			? [
+					...BASE_METRICS,
+					{ key: 'obliquity' as MetricKey, label: '골반 기울기', unit: '°', yTitle: '골반 기울기 (°)' }
+				]
+			: BASE_METRICS
+	);
+
+	const meta = $derived(METRICS.find((m) => m.key === metric) ?? METRICS[0]);
+	const cmScale = $derived(result.heightCm / 100);
+
+	$effect(() => {
+		if (metric === 'obliquity' && result.viewpoint.effectivePlane === 'sagittal') {
+			metric = 'toe';
+		}
+	});
+
+	let wrapEl: HTMLDivElement | undefined = $state();
+	let canvasEl: HTMLCanvasElement | undefined = $state();
+	let cw = $state(520);
+	let ch = $state(290);
+	let isDragging = $state(false);
+
+	const pad = { top: 20, right: 16, bottom: 36, left: 52 };
+
+	$effect(() => {
+		if (!wrapEl) return;
+		const ro = new ResizeObserver((entries) => {
+			for (const entry of entries) {
+				cw = Math.max(240, Math.round(entry.contentRect.width));
+				ch = Math.max(220, Math.round(entry.contentRect.height));
+			}
+		});
+		ro.observe(wrapEl);
+		return () => ro.disconnect();
+	});
+
+	function getSeries(key: MetricKey) {
+		const frames = result.frames;
+		if (key === 'toe') {
+			return {
+				left: frames.map((f) => f.leftFootRel.y * cmScale),
+				right: frames.map((f) => f.rightFootRel.y * cmScale),
+				single: false
+			};
+		}
+		if (key === 'knee') {
+			return {
+				left: frames.map((f) => f.angles.leftKnee),
+				right: frames.map((f) => f.angles.rightKnee),
+				single: false
+			};
+		}
+		if (key === 'hip') {
+			return {
+				left: frames.map((f) => f.angles.leftHip),
+				right: frames.map((f) => f.angles.rightHip),
+				single: false
+			};
+		}
+		if (key === 'ankle') {
+			return {
+				left: frames.map((f) => f.angles.leftAnkle),
+				right: frames.map((f) => f.angles.rightAnkle),
+				single: false
+			};
+		}
+		if (key === 'obliquity') {
+			return {
+				left: frames.map((f) => f.frontal.pelvicObliquityDeg),
+				right: [],
+				single: true
+			};
+		}
+		return {
+			left: frames.map((f) => f.comVerticalPctH * cmScale),
+			right: [],
+			single: true
+		};
+	}
+
+	function drawWaveform() {
+		if (!canvasEl || result.frames.length === 0) return;
+		const dpr = Math.min(window.devicePixelRatio || 1, 2);
+		if (canvasEl.width !== Math.round(cw * dpr) || canvasEl.height !== Math.round(ch * dpr)) {
+			canvasEl.width = Math.round(cw * dpr);
+			canvasEl.height = Math.round(ch * dpr);
+		}
+		const ctx = canvasEl.getContext('2d');
+		if (!ctx) return;
+
+		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+		ctx.clearRect(0, 0, cw, ch);
+
+		const pw = cw - pad.left - pad.right;
+		const ph = ch - pad.top - pad.bottom;
+		const n = result.frames.length;
+		const idx = Math.min(Math.max(0, currentFrame), n - 1);
+
+		const series = getSeries(metric);
+		const allVals = series.single ? series.left : [...series.left, ...series.right];
+		let yMin = Math.min(...allVals);
+		let yMax = Math.max(...allVals);
+		if (metric === 'toe') {
+			yMin = 0;
+			yMax = Math.max(16, Math.ceil(yMax + 2));
+		} else {
+			const span = Math.max(4, yMax - yMin);
+			yMin = Math.floor(yMin - span * 0.14);
+			yMax = Math.ceil(yMax + span * 0.14);
+		}
+
+		const tMax = Math.max(0.5, result.frames[n - 1].timeSec);
+		const tx = (i: number) => pad.left + (i / Math.max(1, n - 1)) * pw;
+		const ty = (v: number) => pad.top + ph - ((v - yMin) / Math.max(1e-6, yMax - yMin)) * ph;
+
+		// Grid
+		ctx.strokeStyle = '#E2E6EC';
+		ctx.lineWidth = 1;
+		ctx.font = '500 11px Pretendard Variable, sans-serif';
+		ctx.fillStyle = '#525C6B';
+
+		ctx.textAlign = 'right';
+		ctx.textBaseline = 'middle';
+		for (let k = 0; k <= 4; k++) {
+			const v = yMin + ((yMax - yMin) * k) / 4;
+			const y = ty(v);
+			ctx.beginPath();
+			ctx.moveTo(pad.left, y);
+			ctx.lineTo(pad.left + pw, y);
+			ctx.stroke();
+			ctx.fillText(v.toFixed(yMax - yMin < 10 ? 1 : 0), pad.left - 8, y);
+		}
+
+		ctx.textAlign = 'center';
+		ctx.textBaseline = 'top';
+		const xTicks = 5;
+		for (let k = 0; k <= xTicks; k++) {
+			const ratio = k / xTicks;
+			const x = pad.left + ratio * pw;
+			ctx.beginPath();
+			ctx.moveTo(x, pad.top);
+			ctx.lineTo(x, pad.top + ph);
+			ctx.stroke();
+			ctx.fillText(`${(ratio * tMax).toFixed(1)}s`, x, pad.top + ph + 6);
+		}
+
+		// Normal Mid-Swing MTC reference band (1.2 - 2.0 cm) on toe waveform
+		if (metric === 'toe') {
+			const [mtcLo, mtcHi] = CLINICAL_NORMS.mtcCm;
+			ctx.fillStyle = 'rgba(5, 150, 105, 0.16)';
+			ctx.fillRect(pad.left, ty(mtcHi), pw, Math.max(2, ty(mtcLo) - ty(mtcHi)));
+		}
+
+		if (yMin < 0 && yMax > 0) {
+			ctx.strokeStyle = '#CBD3DF';
+			ctx.beginPath();
+			ctx.moveTo(pad.left, ty(0));
+			ctx.lineTo(pad.left + pw, ty(0));
+			ctx.stroke();
+		}
+
+		const drawTrace = (vals: number[], color: string, softColor: string) => {
+			if (vals.length === 0) return;
+			ctx.beginPath();
+			vals.forEach((v, i) => {
+				if (i === 0) ctx.moveTo(tx(i), ty(v));
+				else ctx.lineTo(tx(i), ty(v));
+			});
+			ctx.strokeStyle = softColor;
+			ctx.lineWidth = 1.5;
+			ctx.stroke();
+
+			ctx.beginPath();
+			for (let i = 0; i <= idx; i++) {
+				if (i === 0) ctx.moveTo(tx(i), ty(vals[i]));
+				else ctx.lineTo(tx(i), ty(vals[i]));
+			}
+			ctx.strokeStyle = color;
+			ctx.lineWidth = 2.4;
+			ctx.stroke();
+
+			ctx.beginPath();
+			ctx.arc(tx(idx), ty(vals[idx]), 4.5, 0, Math.PI * 2);
+			ctx.fillStyle = color;
+			ctx.fill();
+			ctx.strokeStyle = '#FFFFFF';
+			ctx.lineWidth = 1.8;
+			ctx.stroke();
+		};
+
+		if (series.single) {
+			drawTrace(series.left, '#059669', 'rgba(5, 150, 105, 0.22)');
+		} else {
+			drawTrace(series.left, '#0284C7', 'rgba(2, 132, 199, 0.2)');
+			drawTrace(series.right, '#EA580C', 'rgba(234, 88, 12, 0.2)');
+		}
+
+		const px = tx(idx);
+		ctx.strokeStyle = '#111827';
+		ctx.lineWidth = 1.4;
+		ctx.beginPath();
+		ctx.moveTo(px, pad.top);
+		ctx.lineTo(px, pad.top + ph);
+		ctx.stroke();
+
+		ctx.save();
+		ctx.translate(15, pad.top + ph / 2);
+		ctx.rotate(-Math.PI / 2);
+		ctx.fillStyle = '#525C6B';
+		ctx.textAlign = 'center';
+		ctx.textBaseline = 'middle';
+		ctx.fillText(meta.yTitle, 0, 0);
+		ctx.restore();
+	}
+
+	$effect(() => {
+		void result;
+		void currentFrame;
+		void metric;
+		void cw;
+		void ch;
+		drawWaveform();
+	});
+
+	function scrubFromPointer(clientX: number) {
+		if (!canvasEl || result.frames.length === 0) return;
+		const rect = canvasEl.getBoundingClientRect();
+		const x = clientX - rect.left - pad.left;
+		const pw = Math.max(1, cw - pad.left - pad.right);
+		const ratio = Math.min(1, Math.max(0, x / pw));
+		onSeekFrame(Math.round(ratio * (result.frames.length - 1)));
+	}
+
+	const curSeries = $derived(getSeries(metric));
+	const clampedIdx = $derived(Math.min(Math.max(0, currentFrame), Math.max(0, result.frames.length - 1)));
+</script>
+
+<section class="panel-surface p-4 flex flex-col gap-3" aria-label="실시간 보행 파형 그래프">
+	<div class="flex flex-wrap items-center justify-between gap-2">
+		<h2 class="text-heading font-semibold m-0" style="color: var(--ink-primary);">
+			실시간 시계열 파형
+		</h2>
+
+		<div class="seg-group" role="tablist" aria-label="시계열 지표 선택">
+			{#each METRICS as m}
+				<button
+					type="button"
+					role="tab"
+					aria-selected={metric === m.key}
+					class="seg-option"
+					onclick={() => (metric = m.key)}
+				>
+					{m.label}
+				</button>
+			{/each}
+		</div>
+	</div>
+
+	<div bind:this={wrapEl} class="w-full touch-none cursor-ew-resize" style="height: 290px;">
+		<canvas
+			bind:this={canvasEl}
+			class="w-full h-full block"
+			onpointerdown={(e) => {
+				isDragging = true;
+				e.currentTarget.setPointerCapture(e.pointerId);
+				scrubFromPointer(e.clientX);
+			}}
+			onpointermove={(e) => {
+				if (isDragging) scrubFromPointer(e.clientX);
+			}}
+			onpointerup={() => (isDragging = false)}
+			onpointercancel={() => (isDragging = false)}
+		></canvas>
+	</div>
+
+	<div
+		class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t text-sm-ui tabular-nums"
+		style="border-color: var(--border-hairline); color: var(--ink-muted);"
+	>
+		{#if curSeries.single}
+			<span>
+				현재 골반 변위:
+				<strong style="color: var(--color-com);">
+					{(curSeries.left[clampedIdx] ?? 0).toFixed(1)} {meta.unit}
+				</strong>
+			</span>
+		{:else}
+			<div class="flex items-center gap-4">
+				<span>
+					좌측:
+					<strong style="color: var(--color-left);">
+						{(curSeries.left[clampedIdx] ?? 0).toFixed(1)} {meta.unit}
+					</strong>
+				</span>
+				<span>
+					우측:
+					<strong style="color: var(--color-right);">
+						{(curSeries.right[clampedIdx] ?? 0).toFixed(1)} {meta.unit}
+					</strong>
+				</span>
+			</div>
+		{/if}
+		<span>{metric === 'toe' ? '녹색 띠: 정상 MTC 1.2–2.0 cm · ' : ''}드래그로 프레임 동기화</span>
+	</div>
+</section>

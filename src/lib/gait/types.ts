@@ -1,0 +1,327 @@
+export interface Landmark2D {
+	x: number;
+	y: number;
+	visibility?: number;
+}
+
+export interface Landmark3D {
+	x: number;
+	y: number;
+	z: number;
+	visibility?: number;
+}
+
+export interface PoseKeypoints {
+	nose: Landmark2D;
+	leftShoulder: Landmark2D;
+	rightShoulder: Landmark2D;
+	leftElbow: Landmark2D;
+	rightElbow: Landmark2D;
+	leftWrist: Landmark2D;
+	rightWrist: Landmark2D;
+	leftHip: Landmark2D;
+	rightHip: Landmark2D;
+	leftKnee: Landmark2D;
+	rightKnee: Landmark2D;
+	leftAnkle: Landmark2D;
+	rightAnkle: Landmark2D;
+	leftHeel: Landmark2D;
+	rightHeel: Landmark2D;
+	leftFootIndex: Landmark2D;
+	rightFootIndex: Landmark2D;
+}
+
+export type PoseKeypoints3D = Record<keyof PoseKeypoints, Landmark3D>;
+
+export type KeypointName = keyof PoseKeypoints;
+
+export const KEYPOINT_NAMES: KeypointName[] = [
+	'nose',
+	'leftShoulder',
+	'rightShoulder',
+	'leftElbow',
+	'rightElbow',
+	'leftWrist',
+	'rightWrist',
+	'leftHip',
+	'rightHip',
+	'leftKnee',
+	'rightKnee',
+	'leftAnkle',
+	'rightAnkle',
+	'leftHeel',
+	'rightHeel',
+	'leftFootIndex',
+	'rightFootIndex'
+];
+
+export interface Anthropometry {
+	heightCm: number;
+	thighCm: number;
+	shankCm: number;
+	footMm: number;
+}
+
+export type TerrainType = 'level' | 'incline' | 'stairs';
+
+export interface TerrainConfig {
+	type: TerrainType;
+	slopeDeg: number;
+	stairRiserCm: number;
+	stairTreadCm: number;
+}
+
+export interface RawPoseFrame {
+	frameIndex: number;
+	timeSec: number;
+	keypoints: PoseKeypoints;
+	/** Optional 3D metric world landmarks (MediaPipe worldLandmarks, hip-centered meters) */
+	worldKeypoints?: PoseKeypoints3D;
+	/** Optional world-space horizontal pelvis displacement in %Height */
+	worldProgressPctH?: number;
+	/** Optional world-space vertical pelvis elevation in %Height */
+	worldElevationPctH?: number;
+	/** Optional smooth stage camera vertical anchor in %Height */
+	cameraElevPctH?: number;
+	/** Optional exact local clearances above the terrain surface in %Height */
+	terrainClearancePctH?: {
+		leftToe: number;
+		rightToe: number;
+		leftHeel: number;
+		rightHeel: number;
+		leftAnkle: number;
+		rightAnkle: number;
+	};
+	/** Optional world foot elevations in %Height (for climbing world trajectory chart) */
+	worldFootElevPctH?: {
+		leftToe: number;
+		rightToe: number;
+	};
+	/** Optional simulated sagittal pelvic tilt (anterior + deg) */
+	pelvicTiltDeg?: number;
+}
+
+export type LimbSide = 'left' | 'right';
+export type GaitEventType = 'HS' | 'TO';
+export type CameraView = 'auto' | 'sagittal' | 'frontal' | 'posterior' | 'oblique';
+export type DetectedViewMode = 'side_right' | 'side_left' | 'front' | 'back' | 'oblique';
+
+export interface ViewpointInfo {
+	detectedView: DetectedViewMode;
+	effectivePlane: 'sagittal' | 'frontal' | 'oblique';
+	/** Median angle between subject heading and camera optical axis (0=front, 90=side, 180=back) */
+	azimuthDeg: number;
+	/** True when subject turns substantially during the video clip */
+	isTurning: boolean;
+	/** True when 3D worldLandmarks anatomical projection was used */
+	used3DWorld: boolean;
+	labelKo: string;
+	sagittalReliability: 'high' | 'medium';
+	frontalReliability: 'high' | 'medium' | 'low';
+	guidanceNote: string;
+}
+export type GaitPresetId =
+	| 'normal'
+	| 'parkinson'
+	| 'hemiplegic'
+	| 'steppage'
+	| 'antalgic'
+	| 'ataxic';
+
+export type RanchoPhaseId = 'IC' | 'LR' | 'MSt' | 'TSt' | 'PSw' | 'ISw' | 'MSw' | 'TSw';
+export type StairPhaseId = 'WA' | 'PU' | 'FCn' | 'FCl' | 'FP';
+export type GaitPhaseId = RanchoPhaseId | StairPhaseId;
+
+export interface GaitPhaseSpec<T extends string = GaitPhaseId> {
+	id: T;
+	nameEn: string;
+	nameKo: string;
+	taskKo: string;
+	startPct: number;
+	endPct: number;
+}
+
+export type RanchoPhaseSpec = GaitPhaseSpec<RanchoPhaseId>;
+export type StairPhaseSpec = GaitPhaseSpec<StairPhaseId>;
+
+export interface GaitEvent {
+	type: GaitEventType;
+	side: LimbSide;
+	frameIndex: number;
+	timeSec: number;
+}
+
+export interface Point2D {
+	x: number;
+	y: number;
+}
+
+export interface GaitFrame {
+	frameIndex: number;
+	timeSec: number;
+	keypoints: PoseKeypoints;
+	pelvis: Point2D;
+	midShoulder: Point2D;
+	/** Clinical sagittal angles in degrees (ISB convention: flexion/dorsiflexion +) */
+	angles: {
+		pelvicTilt: number;
+		lumbarAngle: number;
+		leftThigh: number;
+		rightThigh: number;
+		leftHip: number;
+		rightHip: number;
+		leftKnee: number;
+		rightKnee: number;
+		leftAnkle: number;
+		rightAnkle: number;
+		trunkLean: number;
+	};
+	/** Frontal plane measurements (most reliable on front/back/3D views) */
+	frontal: {
+		pelvicObliquityDeg: number;
+		lateralTrunkSwayDeg: number;
+		stepWidthPctH: number;
+		leftKneeValgusDeg: number;
+		rightKneeValgusDeg: number;
+	};
+	/** Pelvis-relative foot index (toe) coordinates in %Height; +X forward, +Y above ground */
+	leftFootRel: Point2D;
+	rightFootRel: Point2D;
+	/** Pelvis-relative ankle coordinates in %Height */
+	leftAnkleRel: Point2D;
+	rightAnkleRel: Point2D;
+	/** Pelvis-relative heel coordinates in %Height */
+	leftHeelRel: Point2D;
+	rightHeelRel: Point2D;
+	/** Ground-relative forward progression coordinates in %Height */
+	leftWorldFoot: Point2D;
+	rightWorldFoot: Point2D;
+	pelvisWorld: Point2D;
+	/** Center of mass (pelvis) displacement from mean in %Height */
+	comVerticalPctH: number;
+	comLateralPctH: number;
+	/** Active gait phase flag */
+	leftStance: boolean;
+	rightStance: boolean;
+	/** Current cycle percentage (0-100) for each side, or null if outside complete cycle */
+	leftCyclePct: number | null;
+	rightCyclePct: number | null;
+	/** Active Rancho Los Amigos sub-phase */
+	leftPhase: RanchoPhaseId | null;
+	rightPhase: RanchoPhaseId | null;
+	/** Active McFadyen & Winter stair ascent sub-phase */
+	leftStairPhase?: StairPhaseId | null;
+	rightStairPhase?: StairPhaseId | null;
+	/** Smooth vertical camera elevation anchor in %Height for incline/stairs rendering */
+	cameraElevPctH?: number;
+}
+
+export interface GaitCycleCurves {
+	/** 101 points (0..100% Gait Cycle) */
+	leftHip: number[];
+	rightHip: number[];
+	leftKnee: number[];
+	rightKnee: number[];
+	leftAnkle: number[];
+	rightAnkle: number[];
+	leftFootLoop: Point2D[];
+	rightFootLoop: Point2D[];
+	leftAnkleLoop: Point2D[];
+	rightAnkleLoop: Point2D[];
+	leftToeHeightCm: number[];
+	rightToeHeightCm: number[];
+	leftToeOffPct: number;
+	rightToeOffPct: number;
+	leftCycleCount: number;
+	rightCycleCount: number;
+}
+
+export interface GaitMetricsSummary {
+	gaitSpeedMs: number;
+	cadenceSpm: number;
+	strideLengthCm: number;
+	strideLengthPctH: number;
+	leftStepLengthCm: number;
+	rightStepLengthCm: number;
+	leftStepLengthPctH: number;
+	rightStepLengthPctH: number;
+	leftStancePct: number;
+	rightStancePct: number;
+	leftSwingPct: number;
+	rightSwingPct: number;
+	leftSingleSupportPct: number;
+	rightSingleSupportPct: number;
+	doubleSupportPct: number;
+	/** Mid-Swing Minimum Toe Clearance (MTC) */
+	leftMtcCm: number;
+	rightMtcCm: number;
+	leftMtcPctH: number;
+	rightMtcPctH: number;
+	leftPeakToeClearancePctH: number;
+	rightPeakToeClearancePctH: number;
+	leftPeakToeHeightCm: number;
+	rightPeakToeHeightCm: number;
+	/** Cycle Range of Motion (deg) */
+	leftHipRomDeg: number;
+	rightHipRomDeg: number;
+	leftKneeRomDeg: number;
+	rightKneeRomDeg: number;
+	leftAnkleRomDeg: number;
+	rightAnkleRomDeg: number;
+	leftPeakKneeFlexDeg: number;
+	rightPeakKneeFlexDeg: number;
+	leftMinKneeStanceDeg: number;
+	rightMinKneeStanceDeg: number;
+	leftMinAnkleDeg: number;
+	rightMinAnkleDeg: number;
+	/** Robinson Symmetry Index (%) */
+	symmetryIndexPct: number;
+	stanceSymmetryPct: number;
+	stepSymmetryPct: number;
+	kneeSymmetryPct: number;
+	strideTimeVariabilityCv: number;
+	stepLengthVariabilityCv: number;
+	meanTrunkLeanDeg: number;
+	comVerticalRangeCm: number;
+	comVerticalRangePctH: number;
+	/** Vertical ascent velocity in m/s (0 on level ground) */
+	verticalSpeedMs: number;
+	/** Effective terrain inclination angle in degrees (0 on level ground) */
+	effectiveSlopeDeg: number;
+	frontal: {
+		pelvicObliquityRangeDeg: number;
+		trunkSwayRangeDeg: number;
+		meanStepWidthCm: number;
+	};
+	findings: string[];
+}
+
+export interface GaitAnalysisResult {
+	source: 'simulator' | 'video';
+	presetId?: GaitPresetId;
+	terrain?: TerrainConfig;
+	cameraView: CameraView;
+	viewpoint: ViewpointInfo;
+	anthropometry?: Anthropometry;
+	heightCm: number;
+	fps: number;
+	durationSec: number;
+	walkingDir: 1 | -1;
+	bodyScale: number;
+	groundY: number;
+	frames: GaitFrame[];
+	events: GaitEvent[];
+	cycleCurves: GaitCycleCurves;
+	metrics: GaitMetricsSummary;
+	videoWidth?: number;
+	videoHeight?: number;
+	validFrameRatio: number;
+}
+
+export interface GaitPresetMeta {
+	id: GaitPresetId;
+	nameKo: string;
+	nameEn: string;
+	summary: string;
+	clinicalCause: string;
+}

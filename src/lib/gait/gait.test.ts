@@ -1,0 +1,354 @@
+import { describe, expect, test } from 'bun:test';
+import { butterworthLowPassZeroPhase, interpolateLowVisibility } from './filter';
+import { analyzeGaitFrames } from './kinematics';
+import { generateSimulatedGait } from './simulator';
+import { KEYPOINT_NAMES, type PoseKeypoints3D, type RawPoseFrame } from './types';
+
+describe('signal filter', () => {
+	test('interpolates low visibility gaps cleanly', () => {
+		const vals = [0, 999, 999, 3, 4];
+		const vis = [0.9, 0.1, 0.1, 0.9, 0.9];
+		const out = interpolateLowVisibility(vals, vis, 0.3);
+		expect(out[1]).toBeCloseTo(1, 5);
+		expect(out[2]).toBeCloseTo(2, 5);
+		expect(out[3]).toBeCloseTo(3, 5);
+	});
+
+	test('zero-phase Butterworth reduces high-frequency noise without phase shift', () => {
+		const fps = 60;
+		const n = 240;
+		const clean: number[] = [];
+		const noisy: number[] = [];
+		for (let i = 0; i < n; i++) {
+			const t = i / fps;
+			clean.push(Math.sin(2 * Math.PI * 1.2 * t) * 20);
+			noisy.push(Math.sin(2 * Math.PI * 1.2 * t) * 20 + Math.sin(2 * Math.PI * 18 * t) * 8);
+		}
+		const filtered = butterworthLowPassZeroPhase(noisy, fps, 5.0);
+		expect(filtered.every((v) => Number.isFinite(v))).toBe(true);
+
+		const rmse = (a: number[], b: number[]) =>
+			Math.sqrt(a.reduce((acc, v, i) => acc + (v - b[i]) ** 2, 0) / a.length);
+		expect(rmse(filtered.slice(30, n - 30), clean.slice(30, n - 30))).toBeLessThan(
+			rmse(noisy.slice(30, n - 30), clean.slice(30, n - 30)) * 0.25
+		);
+	});
+});
+
+describe('clinical gait accuracy (170cm adult reference)', () => {
+	const normal = generateSimulatedGait('normal', { heightCm: 170 });
+	const parkinson = generateSimulatedGait('parkinson', { heightCm: 170 });
+	const hemiplegic = generateSimulatedGait('hemiplegic', { heightCm: 170 });
+	const steppage = generateSimulatedGait('steppage', { heightCm: 170 });
+	const antalgic = generateSimulatedGait('antalgic', { heightCm: 170 });
+	const ataxic = generateSimulatedGait('ataxic', { heightCm: 170 });
+
+	const summary = (name: string, r: typeof normal) => ({
+		name,
+		spd: r.metrics.gaitSpeedMs.toFixed(2),
+		cad: r.metrics.cadenceSpm.toFixed(1),
+		stride: r.metrics.strideLengthCm.toFixed(1),
+		stepLR: `${r.metrics.leftStepLengthCm.toFixed(1)}/${r.metrics.rightStepLengthCm.toFixed(1)}`,
+		stanceLR: `${r.metrics.leftStancePct.toFixed(1)}/${r.metrics.rightStancePct.toFixed(1)}`,
+		singleLR: `${r.metrics.leftSingleSupportPct.toFixed(1)}/${r.metrics.rightSingleSupportPct.toFixed(1)}`,
+		ds: r.metrics.doubleSupportPct.toFixed(1),
+		mtcLR: `${r.metrics.leftMtcCm.toFixed(2)}/${r.metrics.rightMtcCm.toFixed(2)}`,
+		si: r.metrics.symmetryIndexPct.toFixed(1),
+		cv: r.metrics.strideTimeVariabilityCv.toFixed(1),
+		stepCv: r.metrics.stepLengthVariabilityCv.toFixed(1),
+		kneePkLR: `${r.metrics.leftPeakKneeFlexDeg.toFixed(1)}/${r.metrics.rightPeakKneeFlexDeg.toFixed(1)}`,
+		kneeMinStLR: `${r.metrics.leftMinKneeStanceDeg.toFixed(1)}/${r.metrics.rightMinKneeStanceDeg.toFixed(1)}`,
+		ankMinLR: `${r.metrics.leftMinAnkleDeg.toFixed(1)}/${r.metrics.rightMinAnkleDeg.toFixed(1)}`,
+		romHKA: `${r.metrics.leftHipRomDeg.toFixed(0)}/${r.metrics.leftKneeRomDeg.toFixed(0)}/${r.metrics.leftAnkleRomDeg.toFixed(0)}`,
+		trunk: r.metrics.meanTrunkLeanDeg.toFixed(1)
+	});
+
+	console.table([
+		summary('normal', normal),
+		summary('parkinson', parkinson),
+		summary('hemiplegic', hemiplegic),
+		summary('steppage', steppage),
+		summary('antalgic', antalgic),
+		summary('ataxic', ataxic)
+	]);
+
+	test('normal matches Winter / Perry & Burnfield clinical ranges', () => {
+		const m = normal.metrics;
+		expect(m.gaitSpeedMs).toBeGreaterThanOrEqual(1.15);
+		expect(m.gaitSpeedMs).toBeLessThanOrEqual(1.55);
+		expect(m.cadenceSpm).toBeGreaterThanOrEqual(100);
+		expect(m.cadenceSpm).toBeLessThanOrEqual(120);
+		expect(m.leftStancePct).toBeGreaterThanOrEqual(57);
+		expect(m.leftStancePct).toBeLessThanOrEqual(63);
+		expect(m.rightStancePct).toBeGreaterThanOrEqual(57);
+		expect(m.rightStancePct).toBeLessThanOrEqual(63);
+		expect(m.doubleSupportPct).toBeGreaterThanOrEqual(15);
+		expect(m.doubleSupportPct).toBeLessThanOrEqual(25);
+		expect(m.leftSingleSupportPct + m.rightSingleSupportPct + m.doubleSupportPct).toBeCloseTo(100, 0);
+		expect(m.leftMtcCm).toBeGreaterThanOrEqual(1.1);
+		expect(m.leftMtcCm).toBeLessThanOrEqual(2.2);
+		expect(m.symmetryIndexPct).toBeLessThan(4);
+		expect(m.strideTimeVariabilityCv).toBeLessThan(2.5);
+		expect(m.leftHipRomDeg).toBeGreaterThanOrEqual(36);
+		expect(m.leftHipRomDeg).toBeLessThanOrEqual(50);
+		expect(m.leftKneeRomDeg).toBeGreaterThanOrEqual(54);
+		expect(m.leftKneeRomDeg).toBeLessThanOrEqual(68);
+		expect(m.leftAnkleRomDeg).toBeGreaterThanOrEqual(20);
+		expect(m.leftAnkleRomDeg).toBeLessThanOrEqual(35);
+	});
+
+	test('parkinson shows stooped posture, flexed knee stance, slow speed, short steps, low MTC', () => {
+		const m = parkinson.metrics;
+		expect(m.gaitSpeedMs).toBeLessThan(0.95);
+		expect(m.leftStepLengthCm).toBeLessThan(48);
+		expect(m.leftStancePct).toBeGreaterThanOrEqual(64);
+		expect(m.doubleSupportPct).toBeGreaterThanOrEqual(28);
+		expect(m.meanTrunkLeanDeg).toBeGreaterThanOrEqual(15);
+		expect(m.leftMtcCm).toBeLessThan(1.1);
+		expect(m.leftMinKneeStanceDeg).toBeGreaterThanOrEqual(8);
+	});
+
+	test('hemiplegic shows stiff paretic knee, prolonged sound stance, low paretic MTC, low CV', () => {
+		const m = hemiplegic.metrics;
+		expect(m.leftStancePct).toBeGreaterThan(m.rightStancePct + 6);
+		expect(m.doubleSupportPct).toBeGreaterThanOrEqual(20);
+		expect(m.rightPeakKneeFlexDeg).toBeLessThan(35);
+		expect(m.leftPeakKneeFlexDeg).toBeGreaterThan(52);
+		expect(m.rightMtcCm).toBeLessThan(0.8);
+		expect(m.symmetryIndexPct).toBeGreaterThanOrEqual(16);
+		expect(m.strideTimeVariabilityCv).toBeLessThan(8);
+	});
+
+	test('steppage shows severe ankle foot-drop, high knee flexion, elevated mid-swing MTC', () => {
+		const m = steppage.metrics;
+		expect(m.rightMinAnkleDeg).toBeLessThanOrEqual(-15);
+		expect(m.rightPeakKneeFlexDeg).toBeGreaterThanOrEqual(72);
+		expect(m.rightMtcCm).toBeGreaterThanOrEqual(3.5);
+	});
+
+	test('antalgic shows shortened painful stance with preserved knee swing flexion', () => {
+		const m = antalgic.metrics;
+		expect(m.rightStancePct).toBeLessThan(56);
+		expect(m.leftStancePct).toBeGreaterThanOrEqual(64);
+		expect(m.rightPeakKneeFlexDeg).toBeGreaterThanOrEqual(50);
+		expect(m.leftPeakKneeFlexDeg).toBeGreaterThanOrEqual(50);
+		expect(m.symmetryIndexPct).toBeGreaterThanOrEqual(12);
+	});
+
+	test('ataxic shows markedly elevated stride and step length variability', () => {
+		const m = ataxic.metrics;
+		expect(m.strideTimeVariabilityCv).toBeGreaterThanOrEqual(8);
+		expect(m.stepLengthVariabilityCv).toBeGreaterThanOrEqual(8);
+	});
+});
+
+describe('multi-angle 3D viewpoint detection & view-invariant kinematics', () => {
+	const base = generateSimulatedGait('normal', { heightCm: 170 });
+
+	/**
+	 * Convert 2D sagittal normal gait into metric 3D worldKeypoints (hip-centered meters),
+	 * rotated around gravity (+Y down) so subject faces camera azimuth `azimuthDeg`
+	 * (0=front, 90=side_right walking +X, -90=side_left walking -X, 180=back, 45=oblique).
+	 */
+	function buildRotated3DFrames(azimuthDeg: number): RawPoseFrame[] {
+		const az = (azimuthDeg * Math.PI) / 180;
+		// Forward unit vector in MediaPipe world (+X right, +Z away from camera)
+		const fx = Math.sin(az);
+		const fz = -Math.cos(az);
+		// Right unit vector = cross(down=(0,1,0), forward=(fx,0,fz)) = (fz, 0, -fx)
+		const rx = fz;
+		const rz = -fx;
+
+		const heightM = 1.7;
+		return base.frames.map((f) => {
+			const kp = f.keypoints;
+			const scale = base.bodyScale;
+			const pelX = f.pelvis.x;
+			const pelY = f.pelvis.y;
+
+			const wkp = {} as PoseKeypoints3D;
+			for (const name of KEYPOINT_NAMES) {
+				const p = kp[name];
+				const forwardM = ((p.x - pelX) / scale) * heightM;
+				const downM = ((p.y - pelY) / scale) * heightM;
+				const isLeft = name.startsWith('left');
+				const isRight = name.startsWith('right');
+				const halfW =
+					name.includes('Shoulder') ? 0.19 : name.includes('Hip') ? 0.1 : name.includes('Elbow') || name.includes('Wrist') ? 0.21 : isLeft || isRight ? 0.095 : 0;
+				const rightM = isLeft ? -halfW : isRight ? halfW : 0;
+
+				wkp[name] = {
+					x: forwardM * fx + rightM * rx,
+					y: downM,
+					z: forwardM * fz + rightM * rz,
+					visibility: 0.99
+				};
+			}
+
+			return {
+				frameIndex: f.frameIndex,
+				timeSec: f.timeSec,
+				keypoints: kp,
+				worldKeypoints: wkp
+			};
+		});
+	}
+
+	const frontRes = analyzeGaitFrames(buildRotated3DFrames(0), { fps: 30, cameraView: 'auto', heightCm: 170 });
+	const backRes = analyzeGaitFrames(buildRotated3DFrames(180), { fps: 30, cameraView: 'auto', heightCm: 170 });
+	const sideRRes = analyzeGaitFrames(buildRotated3DFrames(90), { fps: 30, cameraView: 'auto', heightCm: 170 });
+	const sideLRes = analyzeGaitFrames(buildRotated3DFrames(-90), { fps: 30, cameraView: 'auto', heightCm: 170 });
+	const obliqRes = analyzeGaitFrames(buildRotated3DFrames(45), { fps: 30, cameraView: 'auto', heightCm: 170 });
+
+	test('classifies front, back, left/right side, and oblique viewpoints accurately', () => {
+		expect(frontRes.viewpoint.detectedView).toBe('front');
+		expect(frontRes.viewpoint.effectivePlane).toBe('frontal');
+		expect(backRes.viewpoint.detectedView).toBe('back');
+		expect(backRes.viewpoint.effectivePlane).toBe('frontal');
+		expect(sideRRes.viewpoint.detectedView).toBe('side_right');
+		expect(sideLRes.viewpoint.detectedView).toBe('side_left');
+		expect(obliqRes.viewpoint.detectedView).toBe('oblique');
+		expect(obliqRes.viewpoint.effectivePlane).toBe('oblique');
+	});
+
+	test('recovers view-invariant sagittal kinematics from front, back, and oblique 3D poses', () => {
+		const refKnee = base.metrics.leftKneeRomDeg;
+		const refHip = base.metrics.leftHipRomDeg;
+		const refCad = base.metrics.cadenceSpm;
+		const refStance = base.metrics.leftStancePct;
+
+		for (const res of [frontRes, backRes, obliqRes]) {
+			expect(res.viewpoint.used3DWorld).toBe(true);
+			expect(Math.abs(res.metrics.leftKneeRomDeg - refKnee)).toBeLessThan(3);
+			expect(Math.abs(res.metrics.leftHipRomDeg - refHip)).toBeLessThan(3);
+			expect(Math.abs(res.metrics.cadenceSpm - refCad)).toBeLessThan(4);
+			expect(Math.abs(res.metrics.leftStancePct - refStance)).toBeLessThan(4);
+		}
+	});
+});
+
+describe('anthropometry & 5-joint anatomical angles', () => {
+	test('exposes finite pelvic tilt (7–14° mean anterior), lumbar, and thigh angles', () => {
+		const norm = generateSimulatedGait('normal', { heightCm: 170 });
+		const avgTilt =
+			norm.frames.reduce((acc, f) => acc + f.angles.pelvicTilt, 0) / norm.frames.length;
+		expect(avgTilt).toBeGreaterThanOrEqual(7);
+		expect(avgTilt).toBeLessThanOrEqual(14);
+		expect(norm.frames.every((f) => Number.isFinite(f.angles.lumbarAngle))).toBe(true);
+		expect(norm.frames.every((f) => Number.isFinite(f.angles.leftThigh))).toBe(true);
+		expect(norm.frames.every((f) => Number.isFinite(f.angles.rightThigh))).toBe(true);
+	});
+
+	test('longer thigh & shank segments increase stride length and decrease pendulum cadence', () => {
+		const shortLeg = generateSimulatedGait('normal', {
+			heightCm: 170,
+			anthropometry: { thighCm: 36, shankCm: 36, footMm: 255 }
+		});
+		const longLeg = generateSimulatedGait('normal', {
+			heightCm: 170,
+			anthropometry: { thighCm: 48, shankCm: 48, footMm: 255 }
+		});
+		console.log('SHORT LEG:', {
+			stride: shortLeg.metrics.strideLengthCm.toFixed(1),
+			cad: shortLeg.metrics.cadenceSpm.toFixed(1)
+		});
+		console.log('LONG LEG:', {
+			stride: longLeg.metrics.strideLengthCm.toFixed(1),
+			cad: longLeg.metrics.cadenceSpm.toFixed(1)
+		});
+		expect(longLeg.metrics.strideLengthCm).toBeGreaterThan(shortLeg.metrics.strideLengthCm * 1.15);
+		expect(longLeg.metrics.cadenceSpm).toBeLessThan(shortLeg.metrics.cadenceSpm - 5);
+	});
+
+	test('larger foot size extends forefoot reach along the gait trajectory loop', () => {
+		const smallFoot = generateSimulatedGait('normal', {
+			heightCm: 170,
+			anthropometry: { thighCm: 41.5, shankCm: 42, footMm: 220 }
+		});
+		const bigFoot = generateSimulatedGait('normal', {
+			heightCm: 170,
+			anthropometry: { thighCm: 41.5, shankCm: 42, footMm: 300 }
+		});
+		const maxToeX = (r: typeof smallFoot) => Math.max(...r.frames.map((f) => f.leftFootRel.x));
+		expect(maxToeX(bigFoot)).toBeGreaterThan(maxToeX(smallFoot) + 1.5);
+	});
+});
+
+describe('incline (uphill) and stair ascent biomechanics', () => {
+	const level = generateSimulatedGait('normal', { heightCm: 170 });
+	const inc5 = generateSimulatedGait('normal', {
+		heightCm: 170,
+		terrain: { type: 'incline', slopeDeg: 5 }
+	});
+	const inc10 = generateSimulatedGait('normal', {
+		heightCm: 170,
+		terrain: { type: 'incline', slopeDeg: 10 }
+	});
+	const inc16 = generateSimulatedGait('normal', {
+		heightCm: 170,
+		terrain: { type: 'incline', slopeDeg: 16 }
+	});
+
+	const st14 = generateSimulatedGait('normal', {
+		heightCm: 170,
+		terrain: { type: 'stairs', stairRiserCm: 14, stairTreadCm: 28 }
+	});
+	const st17 = generateSimulatedGait('normal', {
+		heightCm: 170,
+		terrain: { type: 'stairs', stairRiserCm: 17.5, stairTreadCm: 28 }
+	});
+	const st21 = generateSimulatedGait('normal', {
+		heightCm: 170,
+		terrain: { type: 'stairs', stairRiserCm: 21, stairTreadCm: 28 }
+	});
+	const stHemi = generateSimulatedGait('hemiplegic', {
+		heightCm: 170,
+		terrain: { type: 'stairs', stairRiserCm: 17.5, stairTreadCm: 28 }
+	});
+
+	test('uphill incline walking increases IC hip/knee flexion, ankle dorsiflexion, and trunk lean (Lay 2006 / McIntosh 2006)', () => {
+		expect(inc10.metrics.effectiveSlopeDeg).toBe(10);
+		expect(inc10.metrics.verticalSpeedMs).toBeGreaterThan(0.1);
+		expect(inc10.cycleCurves.leftHip[0]).toBeGreaterThanOrEqual(level.cycleCurves.leftHip[0] + 10);
+		expect(inc10.cycleCurves.leftKnee[0]).toBeGreaterThanOrEqual(level.cycleCurves.leftKnee[0] + 10);
+		expect(Math.max(...inc10.cycleCurves.leftAnkle.slice(0, 55))).toBeGreaterThanOrEqual(
+			Math.max(...level.cycleCurves.leftAnkle.slice(0, 55)) + 5
+		);
+		expect(inc10.metrics.meanTrunkLeanDeg).toBeGreaterThanOrEqual(level.metrics.meanTrunkLeanDeg + 5);
+		expect(inc10.metrics.leftStancePct).toBeGreaterThanOrEqual(59);
+		expect(inc10.metrics.leftStancePct).toBeLessThanOrEqual(67);
+	});
+
+	test('steeper incline angles demand progressively greater flexion and trunk lean', () => {
+		expect(inc16.cycleCurves.leftHip[0]).toBeGreaterThan(inc5.cycleCurves.leftHip[0] + 10);
+		expect(inc16.cycleCurves.leftKnee[0]).toBeGreaterThan(inc5.cycleCurves.leftKnee[0] + 10);
+		expect(inc16.metrics.meanTrunkLeanDeg).toBeGreaterThan(inc5.metrics.meanTrunkLeanDeg + 5);
+		expect(inc16.metrics.verticalSpeedMs).toBeGreaterThan(inc5.metrics.verticalSpeedMs);
+	});
+
+	test('stair ascent matches McFadyen & Winter (1988) and Riener (2002) norms', () => {
+		expect(st17.metrics.leftPeakKneeFlexDeg).toBeGreaterThanOrEqual(78);
+		expect(st17.metrics.leftPeakKneeFlexDeg).toBeLessThanOrEqual(96);
+		expect(st17.cycleCurves.leftHip[0]).toBeGreaterThanOrEqual(44);
+		expect(st17.cycleCurves.leftHip[0]).toBeLessThanOrEqual(68);
+		expect(Math.max(...st17.cycleCurves.leftAnkle.slice(0, 55))).toBeGreaterThanOrEqual(15);
+		expect(st17.metrics.leftStancePct).toBeGreaterThanOrEqual(60);
+		expect(st17.metrics.leftStancePct).toBeLessThanOrEqual(69);
+		expect(st17.metrics.strideLengthCm).toBeGreaterThanOrEqual(48);
+		expect(st17.metrics.strideLengthCm).toBeLessThanOrEqual(64);
+		expect(st17.metrics.verticalSpeedMs).toBeGreaterThan(0.18);
+		expect(st17.metrics.symmetryIndexPct).toBeLessThan(3);
+	});
+
+	test('taller stair risers increase required hip/knee flexion and vertical speed', () => {
+		expect(st21.metrics.leftPeakKneeFlexDeg).toBeGreaterThan(st14.metrics.leftPeakKneeFlexDeg + 8);
+		expect(st21.cycleCurves.leftHip[0]).toBeGreaterThan(st14.cycleCurves.leftHip[0] + 6);
+		expect(st21.metrics.verticalSpeedMs).toBeGreaterThan(st14.metrics.verticalSpeedMs);
+	});
+
+	test('hemiplegic stair ascent preserves clear paretic asymmetry and reduced right knee flexion', () => {
+		expect(stHemi.metrics.symmetryIndexPct).toBeGreaterThanOrEqual(12);
+		expect(stHemi.metrics.rightPeakKneeFlexDeg).toBeLessThan(st17.metrics.rightPeakKneeFlexDeg - 15);
+		expect(stHemi.metrics.leftStancePct).toBeGreaterThan(stHemi.metrics.rightStancePct + 6);
+	});
+});

@@ -1,0 +1,1140 @@
+<script lang="ts">
+	import { getRanchoPhase, getStairPhase } from '#lib/gait/normative';
+	import {
+		STAIR_NOSING_OFFSET,
+		getEffectiveSlopeDeg,
+		getSlopeGradePct
+	} from '#lib/gait/terrain';
+	import type { GaitAnalysisResult, PoseKeypoints } from '#lib/gait/types';
+
+	interface Props {
+		result: GaitAnalysisResult;
+		currentFrame: number;
+		isPlaying: boolean;
+		playbackSpeed: number;
+		videoUrl: string | null;
+		showSkeleton: boolean;
+		showTrails: boolean;
+		showAngles: boolean;
+		trailSeconds: number;
+		onTogglePlay: () => void;
+		onStepFrame: (delta: number) => void;
+		onSeekFrame: (frame: number) => void;
+		onChangeSpeed: (speed: number) => void;
+		onToggleSkeleton: () => void;
+		onToggleTrails: () => void;
+		onToggleAngles: () => void;
+		onChangeTrailSeconds: (sec: number) => void;
+	}
+
+	let {
+		result,
+		currentFrame,
+		isPlaying,
+		playbackSpeed,
+		videoUrl,
+		showSkeleton,
+		showTrails,
+		showAngles,
+		trailSeconds,
+		onTogglePlay,
+		onStepFrame,
+		onSeekFrame,
+		onChangeSpeed,
+		onToggleSkeleton,
+		onToggleTrails,
+		onToggleAngles,
+		onChangeTrailSeconds
+	}: Props = $props();
+
+	let containerEl: HTMLDivElement | undefined = $state();
+	let canvasEl: HTMLCanvasElement | undefined = $state();
+	let videoEl: HTMLVideoElement | undefined = $state();
+	let containerWidth = $state(800);
+	let containerHeight = $state(440);
+
+	const totalFrames = $derived(Math.max(1, result.frames.length));
+	const clampedFrame = $derived(Math.min(Math.max(0, currentFrame), totalFrames - 1));
+	const activeFrame = $derived(result.frames[clampedFrame]);
+	const ang = $derived(activeFrame?.angles ?? null);
+	const terrainType = $derived(result.terrain?.type ?? 'level');
+	const isStairs = $derived(terrainType === 'stairs');
+	const isIncline = $derived(terrainType === 'incline');
+	const leftPhase = $derived(
+		activeFrame
+			? isStairs
+				? getStairPhase(activeFrame.leftCyclePct)
+				: getRanchoPhase(activeFrame.leftCyclePct)
+			: null
+	);
+	const rightPhase = $derived(
+		activeFrame
+			? isStairs
+				? getStairPhase(activeFrame.rightCyclePct)
+				: getRanchoPhase(activeFrame.rightCyclePct)
+			: null
+	);
+
+	$effect(() => {
+		if (result.source === 'video' && videoEl && activeFrame && videoUrl) {
+			const target = activeFrame.timeSec;
+			if (Math.abs(videoEl.currentTime - target) > (isPlaying ? 0.08 : 0.015)) {
+				try {
+					videoEl.currentTime = target;
+				} catch {
+					// Ignore seeks while metadata settles
+				}
+			}
+		}
+	});
+
+	$effect(() => {
+		if (videoEl) {
+			videoEl.playbackRate = playbackSpeed;
+			if (isPlaying && result.source === 'video') {
+				videoEl.play().catch(() => {});
+			} else {
+				videoEl.pause();
+			}
+		}
+	});
+
+	$effect(() => {
+		if (!containerEl) return;
+		const ro = new ResizeObserver((entries) => {
+			for (const entry of entries) {
+				containerWidth = Math.max(200, Math.round(entry.contentRect.width));
+				containerHeight = Math.max(240, Math.round(entry.contentRect.height));
+			}
+		});
+		ro.observe(containerEl);
+		return () => ro.disconnect();
+	});
+
+	function getVideoDrawRect(cw: number, ch: number) {
+		const vw = videoEl?.videoWidth || result.videoWidth;
+		const vh = videoEl?.videoHeight || result.videoHeight;
+		if (result.source !== 'video' || !vw || !vh) {
+			return { x: 0, y: 0, w: cw, h: ch };
+		}
+		const vAspect = vw / vh;
+		const cAspect = cw / ch;
+		if (vAspect > cAspect) {
+			const w = cw;
+			const h = cw / vAspect;
+			return { x: 0, y: (ch - h) / 2, w, h };
+		}
+		const h = ch;
+		const w = ch * vAspect;
+		return { x: (cw - w) / 2, y: 0, w, h };
+	}
+
+	function mapPoint(
+		nx: number,
+		ny: number,
+		rect: { x: number; y: number; w: number; h: number }
+	) {
+		if (result.source === 'simulator') {
+			const unit = Math.min(rect.w, rect.h);
+			return {
+				x: rect.x + rect.w / 2 + (nx - 0.5) * unit,
+				y: rect.y + ny * rect.h
+			};
+		}
+		return { x: rect.x + nx * rect.w, y: rect.y + ny * rect.h };
+	}
+
+	function drawTaperedLimb(
+		ctx: CanvasRenderingContext2D,
+		a: { x: number; y: number },
+		b: { x: number; y: number },
+		rA: number,
+		rB: number,
+		fill: string,
+		stroke: string
+	) {
+		const dx = b.x - a.x;
+		const dy = b.y - a.y;
+		const len = Math.hypot(dx, dy);
+		if (len < 2) return;
+		const nx = -dy / len;
+		const ny = dx / len;
+
+		ctx.beginPath();
+		ctx.moveTo(a.x + nx * rA, a.y + ny * rA);
+		ctx.lineTo(b.x + nx * rB, b.y + ny * rB);
+		ctx.arc(b.x, b.y, rB, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
+		ctx.lineTo(a.x - nx * rA, a.y - ny * rA);
+		ctx.arc(a.x, a.y, rA, Math.atan2(-ny, -nx), Math.atan2(ny, nx), false);
+		ctx.closePath();
+		ctx.fillStyle = fill;
+		ctx.fill();
+		ctx.strokeStyle = stroke;
+		ctx.lineWidth = 1.2;
+		ctx.stroke();
+	}
+
+	function drawShoe(
+		ctx: CanvasRenderingContext2D,
+		ankle: { x: number; y: number },
+		heel: { x: number; y: number },
+		toe: { x: number; y: number },
+		fill: string,
+		stroke: string
+	) {
+		const dx = toe.x - heel.x;
+		const dy = toe.y - heel.y;
+		const len = Math.hypot(dx, dy);
+		if (len < 2) return;
+		const ux = dx / len;
+		const uy = dy / len;
+		// Upward perpendicular (toward ankle)
+		const nx = uy;
+		const ny = -ux;
+
+		const heelBack = { x: heel.x - ux * 5, y: heel.y - uy * 5 };
+		const heelTop = { x: heelBack.x + nx * 10, y: heelBack.y + ny * 10 };
+		const instep = { x: ankle.x + ux * (len * 0.34) + nx * 3, y: ankle.y + uy * (len * 0.34) + ny * 3 };
+		const toeTip = { x: toe.x + ux * 6, y: toe.y + uy * 6 };
+		const toeTop = { x: toeTip.x + nx * 6, y: toeTip.y + ny * 6 };
+
+		ctx.beginPath();
+		ctx.moveTo(heelBack.x, heelBack.y);
+		ctx.lineTo(heelTop.x, heelTop.y);
+		ctx.quadraticCurveTo(ankle.x - ux * 2, ankle.y + ny * 4, instep.x, instep.y);
+		ctx.lineTo(toeTop.x, toeTop.y);
+		ctx.quadraticCurveTo(toeTip.x + ux * 2, toeTip.y + ny * 3, toeTip.x, toeTip.y);
+		ctx.lineTo(heelBack.x, heelBack.y);
+		ctx.closePath();
+		ctx.fillStyle = fill;
+		ctx.fill();
+		ctx.strokeStyle = stroke;
+		ctx.lineWidth = 1.6;
+		ctx.lineJoin = 'round';
+		ctx.stroke();
+	}
+
+	interface PlacedLabel {
+		x: number;
+		y: number;
+		w: number;
+		h: number;
+	}
+
+	function overlapsLabel(cand: PlacedLabel, placed: PlacedLabel[]): boolean {
+		const pad = 3;
+		return placed.some(
+			(p) =>
+				Math.abs(cand.x - p.x) < (cand.w + p.w) / 2 + pad &&
+				Math.abs(cand.y - p.y) < (cand.h + p.h) / 2 + pad
+		);
+	}
+
+	function drawAngleArc(
+		ctx: CanvasRenderingContext2D,
+		center: { x: number; y: number },
+		p1: { x: number; y: number },
+		p2: { x: number; y: number },
+		label: string,
+		color: string,
+		radius = 18,
+		labelOffset = 14,
+		placedLabels?: PlacedLabel[]
+	) {
+		const a1 = Math.atan2(p1.y - center.y, p1.x - center.x);
+		const a2 = Math.atan2(p2.y - center.y, p2.x - center.x);
+		let diff = a2 - a1;
+		while (diff > Math.PI) diff -= Math.PI * 2;
+		while (diff < -Math.PI) diff += Math.PI * 2;
+
+		ctx.save();
+		ctx.beginPath();
+		ctx.arc(center.x, center.y, radius, a1, a1 + diff, diff < 0);
+		ctx.strokeStyle = color;
+		ctx.lineWidth = 2;
+		ctx.globalAlpha = 0.9;
+		ctx.stroke();
+
+		ctx.globalAlpha = 1;
+		ctx.font = '600 10.5px Pretendard Variable, sans-serif';
+		const midAng = a1 + diff / 2;
+		const tw = ctx.measureText(label).width;
+		const bw = tw + 8;
+		const bh = 16;
+
+		let tx = center.x + Math.cos(midAng) * (radius + labelOffset);
+		let ty = center.y + Math.sin(midAng) * (radius + labelOffset);
+
+		if (placedLabels) {
+			const attempts = [
+				{ x: tx, y: ty },
+				{ x: tx, y: ty - 18 },
+				{ x: tx, y: ty + 18 },
+				{ x: tx + Math.cos(midAng) * 16, y: ty + Math.sin(midAng) * 16 }
+			];
+			const chosen = attempts.find((pos) => !overlapsLabel({ x: pos.x, y: pos.y, w: bw, h: bh }, placedLabels));
+			if (!chosen) {
+				ctx.restore();
+				return;
+			}
+			tx = chosen.x;
+			ty = chosen.y;
+			placedLabels.push({ x: tx, y: ty, w: bw, h: bh });
+		}
+
+		ctx.fillStyle = 'rgba(15, 20, 25, 0.88)';
+		ctx.beginPath();
+		ctx.roundRect(tx - bw / 2, ty - bh / 2, bw, bh, 4);
+		ctx.fill();
+		ctx.strokeStyle = color;
+		ctx.lineWidth = 0.8;
+		ctx.globalAlpha = 0.55;
+		ctx.stroke();
+		ctx.globalAlpha = 1;
+		ctx.fillStyle = '#F8FAFC';
+		ctx.textAlign = 'center';
+		ctx.textBaseline = 'middle';
+		ctx.fillText(label, tx, ty + 0.5);
+		ctx.restore();
+	}
+
+	function drawStage() {
+		if (!canvasEl || !activeFrame) return;
+		const dpr = Math.min(window.devicePixelRatio || 1, 2);
+		const cw = containerWidth;
+		const ch = containerHeight;
+		if (canvasEl.width !== Math.round(cw * dpr) || canvasEl.height !== Math.round(ch * dpr)) {
+			canvasEl.width = Math.round(cw * dpr);
+			canvasEl.height = Math.round(ch * dpr);
+		}
+		const ctx = canvasEl.getContext('2d');
+		if (!ctx) return;
+
+		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+		ctx.clearRect(0, 0, cw, ch);
+
+		const isSim = result.source === 'simulator';
+		const rect = getVideoDrawRect(cw, ch);
+		const unit = isSim ? Math.min(rect.w, rect.h) : rect.w;
+		const groundPxY = rect.y + result.groundY * rect.h;
+		const terrain = result.terrain;
+		const tType = terrain?.type ?? 'level';
+		const slopeDeg = terrain?.slopeDeg ?? 0;
+		const slopeRad = (slopeDeg * Math.PI) / 180;
+		const tanSlope = Math.tan(slopeRad);
+
+		const getSurfaceYAtPxX = (pxX: number, footY: number): number => {
+			if (tType === 'incline') {
+				return groundPxY - (pxX - (rect.x + rect.w / 2)) * tanSlope;
+			}
+			if (tType === 'stairs') {
+				return footY;
+			}
+			return groundPxY;
+		};
+
+		if (isSim) {
+			ctx.fillStyle = '#0F1419';
+			ctx.fillRect(0, 0, cw, ch);
+
+			const gridStep = Math.max(36, Math.round(result.bodyScale * rect.h * 0.2));
+			const progressPx =
+				(((activeFrame.pelvisWorld.x / 100) * result.bodyScale * unit) % gridStep + gridStep) %
+				gridStep;
+			const vertShiftPx =
+				tType !== 'level'
+					? ((((activeFrame.cameraElevPctH ?? 0) / 100) * result.bodyScale * rect.h) % gridStep +
+							gridStep) %
+						gridStep
+					: 0;
+
+			// Subtle architectural background grid
+			ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+			ctx.lineWidth = 1;
+			ctx.beginPath();
+			for (let x = -progressPx; x <= cw + gridStep; x += gridStep) {
+				ctx.moveTo(x, 0);
+				ctx.lineTo(x, ch);
+			}
+			for (let y = vertShiftPx; y <= ch + gridStep; y += gridStep) {
+				ctx.moveTo(0, y);
+				ctx.lineTo(cw, y);
+			}
+			ctx.stroke();
+
+			if (tType === 'level') {
+				const gGrad = ctx.createLinearGradient(0, groundPxY, 0, ch);
+				gGrad.addColorStop(0, 'rgba(30, 41, 59, 0.80)');
+				gGrad.addColorStop(1, 'rgba(15, 20, 25, 1)');
+				ctx.fillStyle = gGrad;
+				ctx.fillRect(0, groundPxY, cw, ch - groundPxY);
+
+				ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+				ctx.lineWidth = 1.5;
+				ctx.beginPath();
+				ctx.moveTo(0, groundPxY);
+				ctx.lineTo(cw, groundPxY);
+				ctx.stroke();
+
+				ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+				ctx.lineWidth = 1;
+				ctx.beginPath();
+				for (let x = -progressPx; x <= cw + gridStep; x += gridStep / 2) {
+					ctx.moveTo(x, groundPxY);
+					ctx.lineTo(x, groundPxY + 7);
+				}
+				ctx.stroke();
+			} else if (tType === 'incline') {
+				const yLeft = getSurfaceYAtPxX(0, groundPxY);
+				const yRight = getSurfaceYAtPxX(cw, groundPxY);
+
+				const gGrad = ctx.createLinearGradient(0, Math.min(yLeft, yRight), 0, ch);
+				gGrad.addColorStop(0, 'rgba(30, 41, 59, 0.86)');
+				gGrad.addColorStop(1, 'rgba(15, 20, 25, 1)');
+				ctx.fillStyle = gGrad;
+				ctx.beginPath();
+				ctx.moveTo(0, yLeft);
+				ctx.lineTo(cw, yRight);
+				ctx.lineTo(cw, ch);
+				ctx.lineTo(0, ch);
+				ctx.closePath();
+				ctx.fill();
+
+				// Ramp top rail
+				ctx.strokeStyle = 'rgba(148, 163, 184, 0.72)';
+				ctx.lineWidth = 2;
+				ctx.beginPath();
+				ctx.moveTo(0, yLeft);
+				ctx.lineTo(cw, yRight);
+				ctx.stroke();
+
+				// Moving calibration ticks perpendicular to ramp surface
+				const tickSpacing = 28;
+				const alongDist =
+					((activeFrame.pelvisWorld.x / 100) * result.bodyScale * unit) /
+					Math.max(0.4, Math.cos(slopeRad));
+				const phaseTick = ((alongDist % tickSpacing) + tickSpacing) % tickSpacing;
+				const cx0 = cw / 2;
+				const cy0 = groundPxY;
+				const ux = Math.cos(slopeRad);
+				const uy = -Math.sin(slopeRad);
+				const nx = Math.sin(slopeRad);
+				const ny = Math.cos(slopeRad);
+				ctx.strokeStyle = 'rgba(148, 163, 184, 0.36)';
+				ctx.lineWidth = 1.2;
+				ctx.beginPath();
+				for (let d = -cw; d <= cw; d += tickSpacing) {
+					const s = d - phaseTick;
+					const tx = cx0 + ux * s;
+					const ty = cy0 + uy * s;
+					if (tx < -10 || tx > cw + 10) continue;
+					ctx.moveTo(tx, ty);
+					ctx.lineTo(tx + nx * 8, ty + ny * 8);
+				}
+				ctx.stroke();
+
+				// Subtle horizontal angle reference wedge near bottom-left
+				const refX = 24;
+				const refY = ch - 26;
+				const refLen = 48;
+				ctx.save();
+				ctx.setLineDash([3, 3]);
+				ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+				ctx.lineWidth = 1;
+				ctx.beginPath();
+				ctx.moveTo(refX, refY);
+				ctx.lineTo(refX + refLen, refY);
+				ctx.stroke();
+				ctx.setLineDash([]);
+				ctx.strokeStyle = '#38BDF8';
+				ctx.lineWidth = 1.6;
+				ctx.beginPath();
+				ctx.moveTo(refX, refY);
+				ctx.lineTo(refX + refLen * ux, refY + refLen * uy);
+				ctx.stroke();
+				ctx.beginPath();
+				ctx.arc(refX, refY, 26, -slopeRad, 0, false);
+				ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+				ctx.lineWidth = 1.2;
+				ctx.stroke();
+				ctx.font = '600 11px Pretendard Variable, sans-serif';
+				ctx.fillStyle = '#CBD5E1';
+				ctx.textAlign = 'left';
+				ctx.textBaseline = 'middle';
+				ctx.fillText(
+					`경사 ${slopeDeg.toFixed(1)}° (${getSlopeGradePct(slopeDeg).toFixed(1)}%)`,
+					refX + refLen + 10,
+					refY - 6
+				);
+				ctx.restore();
+			} else if (tType === 'stairs' && terrain) {
+				const h = Math.max(100, result.heightCm);
+				const riserPctH = (terrain.stairRiserCm / h) * 100;
+				const treadPctH = (terrain.stairTreadCm / h) * 100;
+				const camX = activeFrame.pelvisWorld.x;
+				const camElev = activeFrame.cameraElevPctH ?? activeFrame.pelvisWorld.y;
+				const worldToPx = (wx: number, wz: number) => ({
+					x: rect.x + rect.w / 2 + ((wx - camX) * result.bodyScale * unit) / 100,
+					y: rect.y + (result.groundY - ((wz - camElev) * result.bodyScale) / 100) * rect.h
+				});
+
+				const kStart = Math.floor((camX - 180) / treadPctH);
+				const kEnd = Math.ceil((camX + 180) / treadPctH);
+
+				// Filled staircase body polygon
+				ctx.beginPath();
+				const firstPt = worldToPx((kStart - STAIR_NOSING_OFFSET) * treadPctH, (kStart - 1) * riserPctH);
+				ctx.moveTo(firstPt.x, ch);
+				for (let k = kStart; k <= kEnd; k++) {
+					const xFront = (k - STAIR_NOSING_OFFSET) * treadPctH;
+					const xBack = (k + 1 - STAIR_NOSING_OFFSET) * treadPctH;
+					const pBot = worldToPx(xFront, (k - 1) * riserPctH);
+					const pTop = worldToPx(xFront, k * riserPctH);
+					const pBack = worldToPx(xBack, k * riserPctH);
+					ctx.lineTo(pBot.x, pBot.y);
+					ctx.lineTo(pTop.x, pTop.y);
+					ctx.lineTo(pBack.x, pBack.y);
+				}
+				const lastBack = worldToPx((kEnd + 1 - STAIR_NOSING_OFFSET) * treadPctH, kEnd * riserPctH);
+				ctx.lineTo(lastBack.x, ch);
+				ctx.closePath();
+				const stGrad = ctx.createLinearGradient(0, 80, 0, ch);
+				stGrad.addColorStop(0, 'rgba(30, 41, 59, 0.88)');
+				stGrad.addColorStop(1, 'rgba(15, 20, 25, 0.98)');
+				ctx.fillStyle = stGrad;
+				ctx.fill();
+
+				// Step outlines & illuminated nosings
+				for (let k = kStart; k <= kEnd; k++) {
+					const xFront = (k - STAIR_NOSING_OFFSET) * treadPctH;
+					const xBack = (k + 1 - STAIR_NOSING_OFFSET) * treadPctH;
+					const pBot = worldToPx(xFront, (k - 1) * riserPctH);
+					const pTop = worldToPx(xFront, k * riserPctH);
+					const pBack = worldToPx(xBack, k * riserPctH);
+
+					ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+					ctx.lineWidth = 1.6;
+					ctx.beginPath();
+					ctx.moveTo(pBot.x, pBot.y);
+					ctx.lineTo(pTop.x, pTop.y);
+					ctx.lineTo(pBack.x, pBack.y);
+					ctx.stroke();
+
+					// Illuminated stair nosing strip for clear swing-clearance inspection
+					ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+					ctx.lineWidth = 2.6;
+					ctx.beginPath();
+					ctx.moveTo(pTop.x, pTop.y);
+					ctx.lineTo(Math.min(pBack.x, pTop.x + 12), pTop.y);
+					ctx.stroke();
+				}
+
+				// Bottom-left stair geometry readout
+				const stLabel = `계단 ${terrain.stairRiserCm.toFixed(1)}×${terrain.stairTreadCm.toFixed(0)}cm · 경사 ${getEffectiveSlopeDeg(terrain).toFixed(1)}°`;
+				ctx.save();
+				ctx.font = '600 11px Pretendard Variable, sans-serif';
+				const stLabelW = ctx.measureText(stLabel).width + 16;
+				ctx.fillStyle = 'rgba(15, 20, 25, 0.78)';
+				ctx.beginPath();
+				ctx.roundRect(14, ch - 34, stLabelW, 22, 5);
+				ctx.fill();
+				ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+				ctx.lineWidth = 1;
+				ctx.stroke();
+				ctx.fillStyle = '#E2E8F0';
+				ctx.textAlign = 'left';
+				ctx.textBaseline = 'middle';
+				ctx.fillText(stLabel, 22, ch - 23);
+				ctx.restore();
+			}
+
+			ctx.setLineDash([4, 6]);
+			ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+			ctx.beginPath();
+			ctx.moveTo(cw / 2, 18);
+			ctx.lineTo(cw / 2, ch - 18);
+			ctx.stroke();
+			ctx.setLineDash([]);
+		}
+
+		// Real-time motion trails
+		if (showTrails && clampedFrame > 1) {
+			const trailFrames = Math.max(8, Math.round(result.fps * trailSeconds));
+			const startIdx = Math.max(0, clampedFrame - trailFrames);
+
+			const drawTrail = (
+				getPos: (idx: number) => { x: number; y: number },
+				rgb: string,
+				width: number
+			) => {
+				for (let i = startIdx + 1; i <= clampedFrame; i++) {
+					const u = (i - startIdx) / Math.max(1, clampedFrame - startIdx);
+					const prev = getPos(i - 1);
+					const curr = getPos(i);
+					ctx.beginPath();
+					ctx.moveTo(prev.x, prev.y);
+					ctx.lineTo(curr.x, curr.y);
+					ctx.strokeStyle = `rgba(${rgb}, ${0.08 + u * 0.78})`;
+					ctx.lineWidth = width * (0.45 + u * 0.65);
+					ctx.lineCap = 'round';
+					ctx.stroke();
+				}
+			};
+
+			const currProgPx = isSim ? (activeFrame.pelvisWorld.x * result.bodyScale * unit) / 100 : 0;
+			const currCamElevPx =
+				isSim && tType !== 'level'
+					? ((activeFrame.cameraElevPctH ?? 0) * result.bodyScale * rect.h) / 100
+					: 0;
+			const toStage = (idx: number, nx: number, ny: number) => {
+				const p = mapPoint(nx, ny, rect);
+				if (!isSim) return p;
+				const fProgPx = (result.frames[idx].pelvisWorld.x * result.bodyScale * unit) / 100;
+				const fCamElevPx =
+					tType !== 'level'
+						? ((result.frames[idx].cameraElevPctH ?? 0) * result.bodyScale * rect.h) / 100
+						: 0;
+				return { x: p.x - (currProgPx - fProgPx), y: p.y + (currCamElevPx - fCamElevPx) };
+			};
+
+			drawTrail(
+				(i) => toStage(i, result.frames[i].pelvis.x, result.frames[i].pelvis.y),
+				'16, 185, 129',
+				2.4
+			);
+			drawTrail(
+				(i) => toStage(i, result.frames[i].keypoints.leftFootIndex.x, result.frames[i].keypoints.leftFootIndex.y),
+				'56, 189, 248',
+				3.0
+			);
+			drawTrail(
+				(i) => toStage(i, result.frames[i].keypoints.rightFootIndex.x, result.frames[i].keypoints.rightFootIndex.y),
+				'251, 146, 60',
+				3.0
+			);
+		}
+
+		const kp: PoseKeypoints = activeFrame.keypoints;
+		const pt = (p: { x: number; y: number }) => mapPoint(p.x, p.y, rect);
+
+		const leftHip = pt(kp.leftHip);
+		const rightHip = pt(kp.rightHip);
+		const leftKnee = pt(kp.leftKnee);
+		const rightKnee = pt(kp.rightKnee);
+		const leftAnkle = pt(kp.leftAnkle);
+		const rightAnkle = pt(kp.rightAnkle);
+		const leftHeel = pt(kp.leftHeel);
+		const rightHeel = pt(kp.rightHeel);
+		const leftToe = pt(kp.leftFootIndex);
+		const rightToe = pt(kp.rightFootIndex);
+		const leftSh = pt(kp.leftShoulder);
+		const rightSh = pt(kp.rightShoulder);
+		const leftEl = pt(kp.leftElbow);
+		const rightEl = pt(kp.rightElbow);
+		const leftWr = pt(kp.leftWrist);
+		const rightWr = pt(kp.rightWrist);
+		const nose = pt(kp.nose);
+		const pelvis = pt(activeFrame.pelvis);
+		const midSh = pt(activeFrame.midShoulder);
+
+		// Vertical GRF load vector indicator under contacting foot in simulator mode
+		if (isSim) {
+			const drawLoadCue = (
+				heel: { x: number; y: number },
+				toe: { x: number; y: number },
+				stance: boolean,
+				cyclePct: number | null,
+				color: string
+			) => {
+				if (!stance) return;
+				const u =
+					tType === 'stairs'
+						? 0.92
+						: cyclePct !== null
+							? Math.min(1, Math.max(0, cyclePct / 60))
+							: 0.5;
+				const cx = heel.x + (toe.x - heel.x) * u;
+				const cy = getSurfaceYAtPxX(cx, Math.max(heel.y, toe.y));
+				// Subtle contact glow ellipse
+				ctx.fillStyle = color;
+				ctx.globalAlpha = 0.35;
+				ctx.beginPath();
+				ctx.ellipse(cx, cy + 1, 14, 3.2, 0, 0, Math.PI * 2);
+				ctx.fill();
+				// Upward GRF arrow
+				ctx.globalAlpha = 0.72;
+				ctx.strokeStyle = color;
+				ctx.lineWidth = 2;
+				ctx.beginPath();
+				ctx.moveTo(cx, cy + 28);
+				ctx.lineTo(cx, cy + 4);
+				ctx.lineTo(cx - 4, cy + 10);
+				ctx.moveTo(cx, cy + 4);
+				ctx.lineTo(cx + 4, cy + 10);
+				ctx.stroke();
+				ctx.globalAlpha = 1;
+			};
+			drawLoadCue(leftHeel, leftToe, activeFrame.leftStance, activeFrame.leftCyclePct, '#38BDF8');
+			drawLoadCue(rightHeel, rightToe, activeFrame.rightStance, activeFrame.rightCyclePct, '#FB923C');
+		}
+
+		// High-craft anatomical rig in simulator mode
+		if (isSim) {
+			const headR = Math.max(13, result.bodyScale * rect.h * 0.064);
+
+			// Far side (Left)
+			drawTaperedLimb(ctx, leftSh, leftEl, 7, 5.5, 'rgba(56, 189, 248, 0.16)', 'rgba(56, 189, 248, 0.30)');
+			drawTaperedLimb(ctx, leftEl, leftWr, 5.2, 4, 'rgba(56, 189, 248, 0.16)', 'rgba(56, 189, 248, 0.30)');
+			drawTaperedLimb(ctx, leftHip, leftKnee, 13, 8.5, 'rgba(2, 132, 199, 0.24)', 'rgba(56, 189, 248, 0.45)');
+			drawTaperedLimb(ctx, leftKnee, leftAnkle, 8.5, 5.2, 'rgba(2, 132, 199, 0.24)', 'rgba(56, 189, 248, 0.45)');
+			drawShoe(ctx, leftAnkle, leftHeel, leftToe, 'rgba(56, 189, 248, 0.25)', '#38BDF8');
+
+			// Ribcage / Torso tapered silhouette
+			drawTaperedLimb(ctx, pelvis, midSh, 16, 20, 'rgba(148, 163, 184, 0.14)', 'rgba(203, 213, 225, 0.36)');
+
+			// Articulated Segmented Spine (Pelvis -> Lumbar L3 -> Thorax/Shoulder)
+			const l3 = {
+				x: pelvis.x + (midSh.x - pelvis.x) * 0.42 - 5,
+				y: pelvis.y + (midSh.y - pelvis.y) * 0.42
+			};
+			ctx.beginPath();
+			ctx.moveTo(pelvis.x, pelvis.y);
+			ctx.quadraticCurveTo(l3.x, l3.y, midSh.x, midSh.y);
+			ctx.strokeStyle = '#E2E8F0';
+			ctx.lineWidth = 2.6;
+			ctx.stroke();
+
+			// Vertebral L3 node highlight
+			ctx.beginPath();
+			ctx.arc(l3.x + 2, l3.y, 3.2, 0, Math.PI * 2);
+			ctx.fillStyle = '#FACC15';
+			ctx.fill();
+
+			// Articulated Pelvis Polygon (rotates dynamically with activeFrame.angles.pelvicTilt)
+			const pTiltRad = (activeFrame.angles.pelvicTilt * Math.PI) / 180;
+			ctx.save();
+			ctx.translate(pelvis.x, pelvis.y);
+			ctx.rotate(pTiltRad);
+			ctx.beginPath();
+			ctx.moveTo(-18, -7); // PSIS (back)
+			ctx.lineTo(19, -5); // ASIS (front)
+			ctx.lineTo(11, 10); // Pubic/Ischial front
+			ctx.lineTo(-10, 11); // Ischial back
+			ctx.closePath();
+			ctx.fillStyle = 'rgba(16, 185, 129, 0.24)';
+			ctx.fill();
+			ctx.strokeStyle = '#10B981';
+			ctx.lineWidth = 1.8;
+			ctx.stroke();
+			// ASIS -> PSIS axis reference line
+			ctx.beginPath();
+			ctx.moveTo(-18, -7);
+			ctx.lineTo(19, -5);
+			ctx.strokeStyle = '#34D399';
+			ctx.lineWidth = 2.2;
+			ctx.stroke();
+			ctx.restore();
+
+			// Anatomical Head Profile facing forward (+X)
+			ctx.beginPath();
+			ctx.arc(nose.x, nose.y, headR, 0, Math.PI * 2);
+			ctx.fillStyle = 'rgba(148, 163, 184, 0.24)';
+			ctx.fill();
+			ctx.strokeStyle = 'rgba(226, 232, 240, 0.65)';
+			ctx.lineWidth = 1.6;
+			ctx.stroke();
+			// Facing nose contour dot
+			ctx.beginPath();
+			ctx.moveTo(nose.x + headR - 1, nose.y - 2);
+			ctx.lineTo(nose.x + headR + 4, nose.y + 2);
+			ctx.lineTo(nose.x + headR - 1, nose.y + 5);
+			ctx.strokeStyle = 'rgba(226, 232, 240, 0.72)';
+			ctx.lineWidth = 1.4;
+			ctx.stroke();
+
+			// Near side (Right)
+			drawTaperedLimb(ctx, rightHip, rightKnee, 13.5, 9, 'rgba(234, 88, 12, 0.26)', 'rgba(251, 146, 60, 0.55)');
+			drawTaperedLimb(ctx, rightKnee, rightAnkle, 9, 5.5, 'rgba(234, 88, 12, 0.26)', 'rgba(251, 146, 60, 0.55)');
+			drawShoe(ctx, rightAnkle, rightHeel, rightToe, 'rgba(251, 146, 60, 0.28)', '#FB923C');
+			drawTaperedLimb(ctx, rightSh, rightEl, 7.2, 5.5, 'rgba(251, 146, 60, 0.18)', 'rgba(251, 146, 60, 0.36)');
+			drawTaperedLimb(ctx, rightEl, rightWr, 5.4, 4, 'rgba(251, 146, 60, 0.18)', 'rgba(251, 146, 60, 0.36)');
+		}
+
+		// Skeleton bones & joints overlay
+		if (showSkeleton) {
+			const isVis = (p: { x: number; y: number }, rawVis?: number) =>
+				Number.isFinite(p.x) && Number.isFinite(p.y) && (isSim || (rawVis ?? 1) >= 0.25);
+			const drawBone = (
+				a: { x: number; y: number },
+				b: { x: number; y: number },
+				color: string,
+				lw = 2.6,
+				vA?: number,
+				vB?: number
+			) => {
+				if (!isVis(a, vA) || !isVis(b, vB)) return;
+				ctx.beginPath();
+				ctx.moveTo(a.x, a.y);
+				ctx.lineTo(b.x, b.y);
+				ctx.strokeStyle = color;
+				ctx.lineWidth = lw;
+				ctx.lineCap = 'round';
+				ctx.stroke();
+			};
+			const drawNode = (
+				p: { x: number; y: number },
+				r: number,
+				color: string,
+				ring = '#0F1419',
+				v?: number
+			) => {
+				if (!isVis(p, v)) return;
+				ctx.beginPath();
+				ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+				ctx.fillStyle = color;
+				ctx.fill();
+				ctx.strokeStyle = ring;
+				ctx.lineWidth = 1.5;
+				ctx.stroke();
+			};
+
+			if (!isSim) {
+				drawBone(leftSh, leftEl, '#38BDF8', 2.2, kp.leftShoulder.visibility, kp.leftElbow.visibility);
+				drawBone(leftEl, leftWr, '#38BDF8', 2.0, kp.leftElbow.visibility, kp.leftWrist.visibility);
+				drawBone(leftHip, leftKnee, '#0EA5E9', 3.2, kp.leftHip.visibility, kp.leftKnee.visibility);
+				drawBone(leftKnee, leftAnkle, '#0EA5E9', 2.9, kp.leftKnee.visibility, kp.leftAnkle.visibility);
+				drawBone(leftAnkle, leftHeel, '#38BDF8', 2.2, kp.leftAnkle.visibility, kp.leftHeel.visibility);
+				drawBone(leftHeel, leftToe, '#38BDF8', 2.4, kp.leftHeel.visibility, kp.leftFootIndex.visibility);
+				drawBone(pelvis, midSh, '#E2E8F0', 2.8);
+				drawBone(midSh, nose, '#CBD5E1', 2.0, undefined, kp.nose.visibility);
+				drawBone(rightHip, rightKnee, '#F97316', 3.2, kp.rightHip.visibility, kp.rightKnee.visibility);
+				drawBone(rightKnee, rightAnkle, '#F97316', 2.9, kp.rightKnee.visibility, kp.rightAnkle.visibility);
+				drawBone(rightAnkle, rightHeel, '#FB923C', 2.2, kp.rightAnkle.visibility, kp.rightHeel.visibility);
+				drawBone(rightHeel, rightToe, '#FB923C', 2.4, kp.rightHeel.visibility, kp.rightFootIndex.visibility);
+				drawBone(rightSh, rightEl, '#FB923C', 2.2, kp.rightShoulder.visibility, kp.rightElbow.visibility);
+				drawBone(rightEl, rightWr, '#FB923C', 2.0, kp.rightElbow.visibility, kp.rightWrist.visibility);
+			} else {
+				// Crisp centerline bones inside anatomical contours
+				drawBone(leftHip, leftKnee, '#38BDF8', 2.2);
+				drawBone(leftKnee, leftAnkle, '#38BDF8', 2.0);
+				drawBone(rightHip, rightKnee, '#FB923C', 2.4);
+				drawBone(rightKnee, rightAnkle, '#FB923C', 2.2);
+			}
+
+			drawNode(leftKnee, 4.2, '#38BDF8', '#0F1419', kp.leftKnee.visibility);
+			drawNode(leftAnkle, 3.8, '#38BDF8', '#0F1419', kp.leftAnkle.visibility);
+			drawNode(leftToe, activeFrame.leftStance ? 5 : 3.6, '#7DD3FC', '#0F1419', kp.leftFootIndex.visibility);
+
+			drawNode(rightKnee, 4.5, '#FB923C', '#0F1419', kp.rightKnee.visibility);
+			drawNode(rightAnkle, 4.0, '#FB923C', '#0F1419', kp.rightAnkle.visibility);
+			drawNode(rightToe, activeFrame.rightStance ? 5 : 3.6, '#FDBA74', '#0F1419', kp.rightFootIndex.visibility);
+
+			drawNode(midSh, 4, '#F1F5F9');
+			drawNode(pelvis, 5, '#10B981');
+		}
+
+		// On-body angle arcs for all key joints (with collision-free label placement)
+		if (showAngles) {
+			const ang = activeFrame.angles;
+			const isCompactStage = cw < 480;
+			const placedLabels: PlacedLabel[] = [];
+			const midAnkle = { x: (leftAnkle.x + rightAnkle.x) / 2, y: (leftAnkle.y + rightAnkle.y) / 2 };
+			const subjectPxH = Math.hypot(midAnkle.x - midSh.x, midAnkle.y - midSh.y);
+			const simplifyVideoArcs =
+				!isSim && (result.viewpoint.effectivePlane !== 'sagittal' || subjectPxH < 170);
+
+			// Vertical reference at pelvis for Lumbar/Trunk
+			const upPt = { x: pelvis.x, y: pelvis.y - 46 };
+			drawAngleArc(
+				ctx,
+				pelvis,
+				upPt,
+				midSh,
+				`허리 ${ang.lumbarAngle.toFixed(0)}°`,
+				'#FACC15',
+				22,
+				16,
+				placedLabels
+			);
+
+			if (!simplifyVideoArcs) {
+				if (!isCompactStage) {
+					if (isSim) {
+						const horizPt = { x: pelvis.x + 36, y: pelvis.y };
+						const pRad = (ang.pelvicTilt * Math.PI) / 180;
+						const tiltPt = { x: pelvis.x + Math.cos(pRad) * 36, y: pelvis.y + Math.sin(pRad) * 36 };
+						drawAngleArc(ctx, pelvis, horizPt, tiltPt, `골반 ${ang.pelvicTilt.toFixed(0)}°`, '#34D399', 26, 20, placedLabels);
+					}
+
+					const downHip = { x: rightHip.x, y: rightHip.y + 42 };
+					drawAngleArc(ctx, rightHip, downHip, rightKnee, `고관절 ${ang.rightHip.toFixed(0)}°`, '#F472B6', 18, 22, placedLabels);
+					drawAngleArc(ctx, leftKnee, leftHip, leftAnkle, `L ${ang.leftKnee.toFixed(0)}°`, '#38BDF8', 14, 15, placedLabels);
+				}
+
+				drawAngleArc(ctx, rightKnee, rightHip, rightAnkle, `무릎 ${ang.rightKnee.toFixed(0)}°`, '#FB923C', 17, 18, placedLabels);
+				drawAngleArc(ctx, rightAnkle, rightKnee, rightToe, `발목 ${ang.rightAnkle.toFixed(0)}°`, '#A78BFA', 15, 18, placedLabels);
+			}
+		}
+	}
+
+	$effect(() => {
+		void clampedFrame;
+		void showSkeleton;
+		void showTrails;
+		void showAngles;
+		void trailSeconds;
+		void containerWidth;
+		void containerHeight;
+		void result;
+		drawStage();
+	});
+
+	const speedOptions = [0.25, 0.5, 1];
+	const trailOptions = [0.5, 1.5, 3.0];
+
+	function formatTime(sec: number): string {
+		const m = Math.floor(sec / 60);
+		const s = sec % 60;
+		return `${String(m).padStart(2, '0')}:${s.toFixed(2).padStart(5, '0')}`;
+	}
+</script>
+
+<section class="panel-surface overflow-hidden" aria-label="보행 분석 스테이지">
+	<!-- Stage header bar -->
+	<div
+		class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b"
+		style="border-color: var(--border-hairline);"
+	>
+		<div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm-ui">
+			<h2 class="text-heading font-semibold m-0 whitespace-nowrap shrink-0" style="color: var(--ink-primary);">
+				모션 스테이지
+			</h2>
+			<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm-ui" style="color: var(--ink-muted);">
+				<span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+					<span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--color-left);"></span>
+					좌측 (L)
+				</span>
+				<span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+					<span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--color-right);"></span>
+					우측 (R)
+				</span>
+				<span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+					<span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--color-com);"></span>
+					골반 (CoM)
+				</span>
+			</div>
+		</div>
+
+		<div class="flex flex-wrap items-center gap-2">
+			<div class="seg-group" role="group" aria-label="시각화 레이어">
+				<button type="button" class="seg-option" aria-pressed={showSkeleton} onclick={onToggleSkeleton}>
+					뼈대
+				</button>
+				<button type="button" class="seg-option" aria-pressed={showTrails} onclick={onToggleTrails}>
+					궤적 잔상
+				</button>
+				<button type="button" class="seg-option" aria-pressed={showAngles} onclick={onToggleAngles}>
+					관절 각도
+				</button>
+			</div>
+
+			{#if showTrails}
+				<div class="seg-group" role="group" aria-label="궤적 잔상 길이">
+					{#each trailOptions as sec}
+						<button
+							type="button"
+							class="seg-option tabular-nums"
+							aria-pressed={trailSeconds === sec}
+							onclick={() => onChangeTrailSeconds(sec)}
+						>
+							{sec}s
+						</button>
+					{/each}
+				</div>
+			{/if}
+		</div>
+	</div>
+
+	<!-- Dark Stage Canvas + Optional Video -->
+	<div
+		bind:this={containerEl}
+		class="relative w-full select-none"
+		style="background-color: var(--bg-stage); height: clamp(330px, 44vw, 470px);"
+	>
+		{#if result.source === 'video' && videoUrl}
+			<video
+				bind:this={videoEl}
+				src={videoUrl}
+				muted
+				playsinline
+				class="absolute inset-0 w-full h-full object-contain"
+			></video>
+		{/if}
+		<canvas bind:this={canvasEl} class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+		{#if activeFrame}
+			<!-- Top-left Rancho phase HUD -->
+			<div
+				class="absolute top-3 left-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 px-2.5 py-1.5 rounded-md text-sm-ui tabular-nums max-w-[92%]"
+				style="background: rgba(15, 20, 25, 0.82); color: #F1F5F9; border: 1px solid rgba(148,163,184,0.22);"
+			>
+				<span>
+					<strong style="color: #38BDF8;">좌</strong>
+					{leftPhase ? `${leftPhase.id} (${leftPhase.nameKo})` : activeFrame.leftStance ? '입각기' : '유각기'}
+				</span>
+				<span style="color: rgba(148,163,184,0.45);">|</span>
+				<span>
+					<strong style="color: #FB923C;">우</strong>
+					{rightPhase ? `${rightPhase.id} (${rightPhase.nameKo})` : activeFrame.rightStance ? '입각기' : '유각기'}
+				</span>
+			</div>
+
+			<!-- Top-right Live 5-Joint Angle Telemetry HUD (desktop) -->
+			{#if showAngles && ang}
+				<div
+					class="hidden md:flex flex-col gap-1 absolute top-3 right-3 px-3 py-2.5 rounded-lg text-[12px] tabular-nums min-w-[192px]"
+					style="background: rgba(15, 20, 25, 0.84); color: #E2E8F0; border: 1px solid rgba(148,163,184,0.22); backdrop-filter: blur(6px);"
+				>
+					<div class="flex items-center justify-between gap-3">
+						<span style="color: #34D399;">골반 경사</span>
+						<span class="font-semibold">{ang.pelvicTilt.toFixed(1)}°</span>
+					</div>
+					<div class="flex items-center justify-between gap-3">
+						<span style="color: #FACC15;">허리 / 체간</span>
+						<span class="font-semibold">{ang.lumbarAngle.toFixed(1)}° / {ang.trunkLean.toFixed(1)}°</span>
+					</div>
+					<div class="h-px my-0.5" style="background: rgba(148,163,184,0.2);"></div>
+					<div class="flex items-center justify-between gap-3">
+						<span style="color: #CBD5E1;">허벅지 (L/R)</span>
+						<span class="font-semibold">
+							<span style="color: #38BDF8;">{ang.leftThigh.toFixed(0)}°</span> /
+							<span style="color: #FB923C;">{ang.rightThigh.toFixed(0)}°</span>
+						</span>
+					</div>
+					<div class="flex items-center justify-between gap-3">
+						<span style="color: #F472B6;">고관절 (L/R)</span>
+						<span class="font-semibold">
+							<span style="color: #38BDF8;">{ang.leftHip.toFixed(0)}°</span> /
+							<span style="color: #FB923C;">{ang.rightHip.toFixed(0)}°</span>
+						</span>
+					</div>
+					<div class="flex items-center justify-between gap-3">
+						<span style="color: #CBD5E1;">무릎 (L/R)</span>
+						<span class="font-semibold">
+							<span style="color: #38BDF8;">{ang.leftKnee.toFixed(0)}°</span> /
+							<span style="color: #FB923C;">{ang.rightKnee.toFixed(0)}°</span>
+						</span>
+					</div>
+					<div class="flex items-center justify-between gap-3">
+						<span style="color: #A78BFA;">발목 (L/R)</span>
+						<span class="font-semibold">
+							<span style="color: #38BDF8;">{ang.leftAnkle.toFixed(0)}°</span> /
+							<span style="color: #FB923C;">{ang.rightAnkle.toFixed(0)}°</span>
+						</span>
+					</div>
+				</div>
+			{/if}
+		{/if}
+	</div>
+
+	<!-- Mobile compact 5-joint angle readout strip -->
+	{#if showAngles && ang}
+		<div
+			class="flex md:hidden flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 border-t text-[12px] tabular-nums"
+			style="border-color: var(--border-hairline); background: var(--bg-subtle); color: var(--ink-primary);"
+		>
+			<span>골반 <strong>{ang.pelvicTilt.toFixed(1)}°</strong></span>
+			<span>허리 <strong>{ang.lumbarAngle.toFixed(1)}°</strong></span>
+			<span>허벅지 <strong>{ang.leftThigh.toFixed(0)}/{ang.rightThigh.toFixed(0)}°</strong></span>
+			<span>고관절 <strong>{ang.leftHip.toFixed(0)}/{ang.rightHip.toFixed(0)}°</strong></span>
+			<span>무릎 <strong>{ang.leftKnee.toFixed(0)}/{ang.rightKnee.toFixed(0)}°</strong></span>
+			<span>발목 <strong>{ang.leftAnkle.toFixed(0)}/{ang.rightAnkle.toFixed(0)}°</strong></span>
+		</div>
+	{/if}
+
+	<!-- Transport controls -->
+	<div
+		class="flex flex-wrap items-center gap-3 px-4 py-3 border-t"
+		style="border-color: var(--border-hairline); background-color: var(--bg-surface);"
+	>
+		<div class="flex items-center gap-1.5">
+			<button
+				type="button"
+				class="btn-ghost"
+				aria-label="이전 프레임"
+				title="이전 프레임 (←)"
+				onclick={() => onStepFrame(-1)}
+			>
+				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<polygon points="19 20 9 12 19 4 19 20"></polygon>
+					<line x1="5" y1="19" x2="5" y2="5"></line>
+				</svg>
+			</button>
+
+			<button
+				type="button"
+				class="btn-primary min-w-[76px]"
+				onclick={onTogglePlay}
+				aria-label={isPlaying ? '일시정지' : '재생'}
+			>
+				{#if isPlaying}
+					<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+						<rect x="6" y="4" width="4" height="16" rx="1"></rect>
+						<rect x="14" y="4" width="4" height="16" rx="1"></rect>
+					</svg>
+					정지
+				{:else}
+					<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+						<polygon points="6 4 20 12 6 20 6 4"></polygon>
+					</svg>
+					재생
+				{/if}
+			</button>
+
+			<button
+				type="button"
+				class="btn-ghost"
+				aria-label="다음 프레임"
+				title="다음 프레임 (→)"
+				onclick={() => onStepFrame(1)}
+			>
+				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<polygon points="5 4 15 12 5 20 5 4"></polygon>
+					<line x1="19" y1="5" x2="19" y2="19"></line>
+				</svg>
+			</button>
+		</div>
+
+		<input
+			type="range"
+			min="0"
+			max={Math.max(0, totalFrames - 1)}
+			value={clampedFrame}
+			aria-label="보행 프레임 탐색"
+			class="gait-range flex-1 min-w-[140px]"
+			oninput={(e) => onSeekFrame(Number((e.currentTarget as HTMLInputElement).value))}
+		/>
+
+		<div class="flex flex-wrap items-center justify-between gap-2 w-full sm:w-auto sm:justify-end">
+			<span class="text-sm-ui tabular-nums whitespace-nowrap" style="color: var(--ink-muted);">
+				{formatTime(activeFrame?.timeSec ?? 0)} / {formatTime(result.durationSec)}
+				<span class="ml-1.5" style="color: var(--ink-primary); font-weight: 600;">
+					{clampedFrame + 1}/{totalFrames}f
+				</span>
+			</span>
+
+			<div class="seg-group" role="group" aria-label="재생 속도">
+				{#each speedOptions as spd}
+					<button
+						type="button"
+						class="seg-option tabular-nums"
+						aria-pressed={playbackSpeed === spd}
+						onclick={() => onChangeSpeed(spd)}
+					>
+						{spd}x
+					</button>
+				{/each}
+			</div>
+		</div>
+	</div>
+</section>

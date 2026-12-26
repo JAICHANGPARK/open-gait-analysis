@@ -1,0 +1,155 @@
+<div align="center">
+
+# GaitLab
+
+**임상·생체역학 문헌 기반 보행 장애 궤적 분석 & 실시간 영상 추적 시뮬레이터**
+
+[![Svelte 5](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)](https://svelte.dev/)
+[![SvelteKit](https://img.shields.io/badge/SvelteKit-3-FF3E00?logo=svelte&logoColor=white)](https://kit.svelte.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Bun](https://img.shields.io/badge/Bun-1.5-000000?logo=bun&logoColor=white)](https://bun.sh/)
+[![MediaPipe](https://img.shields.io/badge/MediaPipe-Pose_WASM-0097A7?logo=google&logoColor=white)](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0F766E.svg)](./LICENSE)
+
+<p>
+  <strong>평지 · 경사 오르기 · 계단 오르기</strong> 전향 기구학 시뮬레이션과<br/>
+  <strong>브라우저 내 무서버(Zero-Upload) MediaPipe 2D/3D 보행 영상 분석</strong>을 하나의 워크벤치에서 제공합니다.
+</p>
+
+</div>
+
+---
+
+## Live Demo
+
+### 1. 실시간 해부학 시뮬레이터 (평지 · 경사 오르기 · 계단 오르기)
+> Winter(2009) · Perry & Burnfield(2010) · Lay(2006) · McIntosh(2006) · McFadyen & Winter(1988) · Riener(2002) 기반 전향 기구학 모델. **골반·허리·허벅지·고관절·무릎·발목** 실시간 각도와 지면반력(GRF) 벡터, 궤적 잔상, Rancho 8단계 / McFadyen & Winter 5단계 주기를 즉시 시각화합니다.
+
+![GaitLab Simulator Demo — Level, Incline, Stair Ascent](./docs/assets/demo-simulator.gif)
+
+### 2. 실제 임상 영상 2D/3D 관절·궤적 실시간 추적 (Zero-Upload)
+> 모든 영상 분석은 브라우저 내 **MediaPipe Pose WASM**에서 로컬 처리되며 외부 서버로 전송되지 않습니다. 아래 데모는 **NIH Clinical Center (FAB Lab)** 공개 도메인 웅크림 보행(Crouch Gait) 실제 임상 영상의 추적 결과입니다.
+
+![GaitLab Real Clinical Video Tracking Demo](./docs/assets/demo-video-tracking.gif)
+
+---
+
+## 주요 기능
+
+- **6대 보행 장애 패턴 + 중증도 조절 (`25%–100%`)**
+  - 정상 보행 (`normal`), 파킨슨 보행 (`parkinson`), 편마비 보행 (`hemiplegic`), 계족 보행 (`steppage`), 진통성 보행 (`antalgic`), 실조성 보행 (`ataxic`)
+- **3종 지형 환경 시뮬레이션**
+  - **평지 (`level`)**: Rancho Los Amigos 8단계, Winter 정상 곡선(`±1SD`), MTC `1.2–2.0 cm` 기준선
+  - **경사 오르기 (`incline`)**: `2°–20°` 경사각(`% grade`) 실시간 조절, 경사면 정렬 접촉·수직 등반 속도
+  - **계단 오르기 (`stairs`)**: `단높이 14–22 cm` · `디딤판 25–34 cm` 조절, Step-over-Step 디딤판 앵커링, 청색 노징(nosing) 강조, McFadyen & Winter 5단계(`WA/PU/FCn/FCl/FP`) 전환
+- **실시간 5관절 각도 & 인체 분절 길이 커스터마이징**
+  - `신장(cm)`, `허벅지(cm)`, `종아리(cm)`, `발 사이즈(mm)` 조절 시 역진자 공진 주기 스케일링으로 보폭·케이던스·궤적 루프가 물리적으로 연동
+  - **골반 경사 · 허리/체간 · 허벅지 · 고관절 · 무릎 · 발목** 실시간 온바디 호(arc) 및 텔레메트리 HUD (자동 충돌 방지)
+- **다각도 실제 영상 업로드 분석 (서버 전송 없음)**
+  - `자동` / `측면` / `정면` / `후면` / `사선` 시점 판별 + MediaPipe 3D `worldLandmarks` 해부학 좌표계 회전 보정
+  - `Lite` / `Full` / `Heavy` 모델 선택, 전체 프레임 `IMAGE` 모드 + `numPoses: 3` 해부학적 비율 검증 및 대상자 연속성 추적으로 다중 인물 점프 방지
+  - 프레임별 로컬 지면/스케일 보정으로 복도 원근 이동 오차 최소화, 2차 제로-위상 Butterworth 저역통과 필터(`filtfilt`)
+- **임상 표준 차트 & 데이터 내보내기**
+  - 양방향 클릭·드래그 **보행 이벤트 리본**(입각기/유각기, HS/TO) 및 **실시간 시계열 파형**
+  - **골반 기준 2D 발끝/발목 궤적 루프**, **공간 이동 고도 프로파일**, **골반 CoM 궤적**
+  - **3관절(고관절/무릎/발목) 동기화 스택** (`0–100% GC`), **발끝 여유고(MTC) 주기**, **Hip–Knee 사이클로그램**
+  - **SI 단위 임상 지표표**, **관상면(Frontal) 지표**, **UTF-8 BOM CSV 내보내기**
+
+---
+
+## 임상 · 생체역학 문헌 근거
+
+수치, 단계 분류, 정상 참조 곡선은 모두 동료 심사(Peer-reviewed) 논문 및 표준 임상 교과서를 근거로 작성했습니다. 상세 정리 및 DOI/PMID 목록은 [`docs/README.md`](./docs/README.md)에서 확인할 수 있습니다.
+
+| 문서 | 핵심 내용 | 주요 문헌 |
+| :--- | :--- | :--- |
+| [01. 정상 보행 생체역학](./docs/01-normal-gait-biomechanics.md) | Rancho 8단계, Winter 정상 각도, MTC, Robinson SI, Zeni HS/TO | Perry & Burnfield (2010), Winter (2009), Zeni (2008), Begg (2007) |
+| [02. 보행 장애 병태생리](./docs/02-pathological-gait-disorders.md) | 6대 병적 보행 정량 지표 및 감별 진단 매트릭스 | Pirker (2017), Mirelman (2019), Balaban (2014), Ilg (2020, 2024) |
+| [03. 영상 포즈 검증 · 데이터셋](./docs/03-video-pose-validation-and-datasets.md) | 2D/3D 마커리스 오차 기준, 공개 데이터셋(GAVD, GAIT-IT) | Kidziński (2020), Stenum (2021), Washabaugh (2022), Uhlrich (2023) |
+| [04. 참고 문헌 · v2 로드맵](./docs/04-references-and-clinical-roadmap.md) | 검증 완료 27편 서지 테이블 및 임상 확장 로드맵 | 전체 통합 |
+| [05. 경사 · 계단 오르기 생체역학](./docs/05-incline-and-stair-biomechanics.md) | 오르막 각도 적응, 계단 5단계(`WA/PU/FCn/FCl/FP`), 노징 통과 | Lay (2006), McIntosh (2006), McFadyen & Winter (1988), Riener (2002) |
+
+---
+
+## 빠른 시작 (Quick Start)
+
+[Bun](https://bun.sh/) 1.2 이상이 필요합니다. `bun install` 실행 시 `postinstall` 스크립트가 MediaPipe WASM 런타임 파일을 `static/wasm/`으로 자동 복사합니다.
+
+```bash
+git clone https://github.com/JAICHANGPARK/gait-lab.git
+cd gait-lab
+
+bun install          # 의존성 설치 + MediaPipe WASM 자동 복사
+bun run dev          # 개발 서버 실행 (http://localhost:5173)
+```
+
+### 테스트 · 정적 진단 · 빌드
+
+```bash
+bun test             # 생체역학 · 다각도 3D · 경사/계단 단위 테스트 (18/18)
+bun run check        # svelte-kit sync && svelte-check (0 errors, 0 warnings)
+bun run build        # 프로덕션 빌드
+bun run preview      # 빌드 결과 로컬 미리보기
+```
+
+### 공개 보행 장애 데이터셋(GAVD) 인덱스 조회 CLI
+
+```bash
+bun run scripts/fetch_gavd_index.ts --pattern parkinsons --limit 10
+```
+
+---
+
+## 프로젝트 구조
+
+```text
+gait-lab/
+├── docs/                          # 임상·생체역학 문헌 지식 베이스 & 데모 GIF
+│   ├── assets/
+│   │   ├── demo-simulator.gif
+│   │   └── demo-video-tracking.gif
+│   ├── 01-normal-gait-biomechanics.md
+│   ├── 02-pathological-gait-disorders.md
+│   ├── 03-video-pose-validation-and-datasets.md
+│   ├── 04-references-and-clinical-roadmap.md
+│   └── 05-incline-and-stair-biomechanics.md
+├── scripts/
+│   └── fetch_gavd_index.ts        # GAVD 공개 데이터셋 URL 필터 스크립트
+├── src/
+│   ├── lib/
+│   │   ├── components/            # 모션 스테이지, 궤적 루프, 3관절 스택, 지표표 등
+│   │   └── gait/                  # 순수 생체역학 엔진 (TS) + 단위 테스트
+│   │       ├── filter.ts          # 결측 보간 · 2차 제로-위상 Butterworth
+│   │       ├── kinematics.ts      # HS/TO 검출, MTC, SI, 3D 투영, 임상 요약
+│   │       ├── mediapipe.ts       # 브라우저 내 IMAGE 모드 다중 인물 추적
+│   │       ├── normative.ts       # Rancho 8단계 · 계단 5단계 · 정상 참조 곡선
+│   │       ├── samples.ts         # 번들 임상·다각도 샘플 메타데이터
+│   │       ├── simulator.ts       # 6대 패턴 × 3종 지형 × 분절 길이 시뮬레이터
+│   │       ├── terrain.ts         # 경사·계단 기하학 순수 함수
+│   │       ├── viewpoint.ts       # 3D 해부학 삼각좌표계 & 시점 판별
+│   │       └── gait.test.ts       # 18개 생체역학 검증 테스트
+│   └── routes/
+│       └── +page.svelte           # GaitLab 메인 워크벤치
+└── static/
+    └── samples/                   # 오픈 라이선스 실제 보행 샘플 영상 (SAR 1:1)
+```
+
+---
+
+## 번들 샘플 영상 라이선스
+
+`static/samples/`의 실제 촬영 영상은 오픈 액세스 / 퍼블릭 도메인 출처를 정방형 픽셀(`SAR 1:1`) H.264 MP4로 변환해 포함했습니다. 상세 출처는 [`static/samples/ATTRIBUTION.md`](./static/samples/ATTRIBUTION.md)에서 확인할 수 있습니다.
+
+- **`outdoor-multiangle.mp4`** — Wikimedia Commons (*Walking in the sands*, **CC BY 3.0**)
+- **`nih-crouch-gait-lr.mp4`**, **`nih-crouch-gait-rl.mp4`** — NIH Clinical Center, Functional & Applied Biomechanics Section (**Public Domain**)
+
+---
+
+## 의료 · 규제 유의사항
+
+> **주의**: 본 소프트웨어와 분석 결과는 **교육 · 연구 · 임상 보조 참고용 시뮬레이터**이며, 식약처(MFDS)/FDA 인허가 의료기기 또는 확정 의학적 진단을 대체하지 않습니다. 단일 카메라 기반 포즈 추정에는 원근 오차·가림·회전 추정 한계가 존재하므로, 실제 환자 진단·치료 결정 전에는 마커 기반 3D 광학 모션캡처 및 지면반력판(Force Plate) 데이터와의 교차 검증이 필요합니다.
+
+## License
+
+소스 코드는 [MIT License](./LICENSE)로 배포됩니다.

@@ -1,0 +1,556 @@
+<script lang="ts">
+	import { CLINICAL_NORMS, NORMATIVE_ANKLE_LOOP, NORMATIVE_FOOT_LOOP } from '#lib/gait/normative';
+	import { STAIR_NOSING_OFFSET, getTerrainSurfacePctH } from '#lib/gait/terrain';
+	import type { GaitAnalysisResult, Point2D } from '#lib/gait/types';
+
+	interface Props {
+		result: GaitAnalysisResult;
+		currentFrame: number;
+	}
+
+	let { result, currentFrame }: Props = $props();
+
+	type ViewMode = 'loop' | 'world' | 'com';
+	type TrackPoint = 'toe' | 'ankle';
+
+	let mode = $state<ViewMode>('loop');
+	let trackPoint = $state<TrackPoint>('toe');
+
+	let wrapEl: HTMLDivElement | undefined = $state();
+	let canvasEl: HTMLCanvasElement | undefined = $state();
+	let cw = $state(520);
+	let ch = $state(290);
+
+	$effect(() => {
+		if (!wrapEl) return;
+		const ro = new ResizeObserver((entries) => {
+			for (const entry of entries) {
+				cw = Math.max(240, Math.round(entry.contentRect.width));
+				ch = Math.max(220, Math.round(entry.contentRect.height));
+			}
+		});
+		ro.observe(wrapEl);
+		return () => ro.disconnect();
+	});
+
+	const cmScale = $derived(result.heightCm / 100);
+
+	function getRelPoint(frameIdx: number, side: 'left' | 'right'): Point2D {
+		const f = result.frames[frameIdx];
+		const raw =
+			trackPoint === 'toe'
+				? side === 'left'
+					? f.leftFootRel
+					: f.rightFootRel
+				: side === 'left'
+					? f.leftAnkleRel
+					: f.rightAnkleRel;
+		return { x: raw.x * cmScale, y: raw.y * cmScale };
+	}
+
+	function drawChart() {
+		if (!canvasEl || result.frames.length === 0) return;
+		const dpr = Math.min(window.devicePixelRatio || 1, 2);
+		if (canvasEl.width !== Math.round(cw * dpr) || canvasEl.height !== Math.round(ch * dpr)) {
+			canvasEl.width = Math.round(cw * dpr);
+			canvasEl.height = Math.round(ch * dpr);
+		}
+		const ctx = canvasEl.getContext('2d');
+		if (!ctx) return;
+
+		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+		ctx.clearRect(0, 0, cw, ch);
+
+		const pad = { top: 20, right: 18, bottom: 38, left: 50 };
+		const pw = cw - pad.left - pad.right;
+		const ph = ch - pad.top - pad.bottom;
+		const idx = Math.min(Math.max(0, currentFrame), result.frames.length - 1);
+
+		const drawAxes = (
+			xMin: number,
+			xMax: number,
+			yMin: number,
+			yMax: number,
+			xLabel: string,
+			yLabel: string,
+			xTicks = 6,
+			yTicks = 4
+		) => {
+			const tx = (x: number) => pad.left + ((x - xMin) / Math.max(1e-6, xMax - xMin)) * pw;
+			const ty = (y: number) => pad.top + ph - ((y - yMin) / Math.max(1e-6, yMax - yMin)) * ph;
+
+			ctx.strokeStyle = '#E2E6EC';
+			ctx.lineWidth = 1;
+			ctx.font = '500 11px Pretendard Variable, sans-serif';
+			ctx.fillStyle = '#525C6B';
+
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'top';
+			for (let i = 0; i <= xTicks; i++) {
+				const v = xMin + ((xMax - xMin) * i) / xTicks;
+				const x = tx(v);
+				ctx.beginPath();
+				ctx.moveTo(x, pad.top);
+				ctx.lineTo(x, pad.top + ph);
+				ctx.stroke();
+				ctx.fillText(Math.round(v).toString(), x, pad.top + ph + 6);
+			}
+
+			ctx.textAlign = 'right';
+			ctx.textBaseline = 'middle';
+			for (let i = 0; i <= yTicks; i++) {
+				const v = yMin + ((yMax - yMin) * i) / yTicks;
+				const y = ty(v);
+				ctx.beginPath();
+				ctx.moveTo(pad.left, y);
+				ctx.lineTo(pad.left + pw, y);
+				ctx.stroke();
+				ctx.fillText(v.toFixed(Math.abs(yMax - yMin) < 12 ? 1 : 0), pad.left - 8, y);
+			}
+
+			if (xMin < 0 && xMax > 0) {
+				ctx.strokeStyle = '#CBD3DF';
+				ctx.beginPath();
+				ctx.moveTo(tx(0), pad.top);
+				ctx.lineTo(tx(0), pad.top + ph);
+				ctx.stroke();
+			}
+			if (yMin <= 0 && yMax >= 0) {
+				ctx.strokeStyle = '#94A3B8';
+				ctx.lineWidth = 1.4;
+				ctx.beginPath();
+				ctx.moveTo(pad.left, ty(0));
+				ctx.lineTo(pad.left + pw, ty(0));
+				ctx.stroke();
+			}
+
+			ctx.fillStyle = '#525C6B';
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'bottom';
+			ctx.fillText(xLabel, pad.left + pw / 2, ch - 3);
+
+			ctx.save();
+			ctx.translate(14, pad.top + ph / 2);
+			ctx.rotate(-Math.PI / 2);
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'middle';
+			ctx.fillText(yLabel, 0, 0);
+			ctx.restore();
+
+			return { tx, ty };
+		};
+
+		if (mode === 'loop') {
+			const tType = result.terrain?.type ?? 'level';
+			const isLevel = tType === 'level';
+			const normLoop = isLevel
+				? (trackPoint === 'toe' ? NORMATIVE_FOOT_LOOP : NORMATIVE_ANKLE_LOOP).map((p) => ({
+						x: p.x * cmScale,
+						y: p.y * cmScale
+					}))
+				: [];
+
+			let minX = -38;
+			let maxX = 58;
+			let maxY = trackPoint === 'toe' ? 20 : 30;
+			for (const p of normLoop) {
+				minX = Math.min(minX, p.x);
+				maxX = Math.max(maxX, p.x);
+				maxY = Math.max(maxY, p.y);
+			}
+			for (let i = 0; i < result.frames.length; i++) {
+				const l = getRelPoint(i, 'left');
+				const r = getRelPoint(i, 'right');
+				minX = Math.min(minX, l.x, r.x);
+				maxX = Math.max(maxX, l.x, r.x);
+				maxY = Math.max(maxY, l.y, r.y);
+			}
+			minX = Math.floor((minX - 4) / 10) * 10;
+			maxX = Math.ceil((maxX + 4) / 10) * 10;
+			maxY = Math.ceil((maxY + 3) / 5) * 5;
+
+			const { tx, ty } = drawAxes(
+				minX,
+				maxX,
+				0,
+				maxY,
+				'골반 기준 전후 위치 (cm) — 앞쪽 +',
+				tType === 'stairs'
+					? '계단면 기준 수직 높이 (cm)'
+					: tType === 'incline'
+						? '경사면 기준 수직 높이 (cm)'
+						: '지면 기준 높이 (cm)',
+				6,
+				4
+			);
+
+			// MTC reference strip when viewing toe trajectory on level ground
+			if (trackPoint === 'toe' && isLevel) {
+				const [mtcLo, mtcHi] = CLINICAL_NORMS.mtcCm;
+				ctx.fillStyle = 'rgba(5, 150, 105, 0.12)';
+				ctx.fillRect(pad.left, ty(mtcHi), pw, Math.max(2, ty(mtcLo) - ty(mtcHi)));
+			}
+
+			// Normative dashed reference loop (level ground only)
+			if (normLoop.length > 0) {
+				ctx.save();
+				ctx.setLineDash([5, 5]);
+				ctx.strokeStyle = 'rgba(100, 116, 139, 0.72)';
+				ctx.lineWidth = 1.8;
+				ctx.beginPath();
+				normLoop.forEach((p, i) => {
+					if (i === 0) ctx.moveTo(tx(p.x), ty(p.y));
+					else ctx.lineTo(tx(p.x), ty(p.y));
+				});
+				ctx.closePath();
+				ctx.stroke();
+				ctx.restore();
+			}
+
+			const drawFootTrail = (side: 'left' | 'right', rgb: string) => {
+				ctx.beginPath();
+				for (let i = 0; i <= idx; i++) {
+					const p = getRelPoint(i, side);
+					if (i === 0) ctx.moveTo(tx(p.x), ty(p.y));
+					else ctx.lineTo(tx(p.x), ty(p.y));
+				}
+				ctx.strokeStyle = `rgba(${rgb}, 0.18)`;
+				ctx.lineWidth = 1.4;
+				ctx.stroke();
+
+				const win = Math.max(12, Math.round(result.fps * 1.4));
+				const start = Math.max(0, idx - win);
+				for (let i = start + 1; i <= idx; i++) {
+					const u = (i - start) / Math.max(1, idx - start);
+					const p0 = getRelPoint(i - 1, side);
+					const p1 = getRelPoint(i, side);
+					ctx.beginPath();
+					ctx.moveTo(tx(p0.x), ty(p0.y));
+					ctx.lineTo(tx(p1.x), ty(p1.y));
+					ctx.strokeStyle = `rgba(${rgb}, ${0.22 + u * 0.78})`;
+					ctx.lineWidth = 1.6 + u * 1.8;
+					ctx.lineCap = 'round';
+					ctx.stroke();
+				}
+
+				const cur = getRelPoint(idx, side);
+				ctx.beginPath();
+				ctx.arc(tx(cur.x), ty(cur.y), 5.5, 0, Math.PI * 2);
+				ctx.fillStyle = `rgb(${rgb})`;
+				ctx.fill();
+				ctx.strokeStyle = '#FFFFFF';
+				ctx.lineWidth = 2;
+				ctx.stroke();
+			};
+
+			drawFootTrail('left', '2, 132, 199');
+			drawFootTrail('right', '234, 88, 12');
+
+			// Mark mean HS & TO positions on averaged loop for quick visual anchor
+			const drawAnchorDot = (p: Point2D | undefined, label: string, color: string) => {
+				if (!p) return;
+				const x = tx(p.x * cmScale);
+				const y = ty(p.y * cmScale);
+				ctx.beginPath();
+				ctx.arc(x, y, 3, 0, Math.PI * 2);
+				ctx.fillStyle = color;
+				ctx.fill();
+				ctx.font = '600 10px Pretendard Variable, sans-serif';
+				ctx.fillStyle = color;
+				ctx.textAlign = 'center';
+				ctx.textBaseline = 'bottom';
+				ctx.fillText(label, x, y - 4);
+			};
+
+			const refLoop = trackPoint === 'toe' ? result.cycleCurves.rightFootLoop : result.cycleCurves.rightAnkleLoop;
+			if (refLoop.length === 101) {
+				drawAnchorDot(refLoop[0], 'HS', '#C2410C');
+				const toIdx = Math.round(Math.min(95, Math.max(5, result.cycleCurves.rightToeOffPct)));
+				drawAnchorDot(refLoop[toIdx], 'TO', '#C2410C');
+			}
+
+			ctx.font = '500 11px Pretendard Variable, sans-serif';
+			ctx.textAlign = 'right';
+			ctx.textBaseline = 'top';
+			ctx.fillStyle = '#64748B';
+			ctx.fillText(
+				isLevel
+					? trackPoint === 'toe'
+						? '점선: 정상 발끝 참조 · 녹색 띠: MTC'
+						: '점선: 정상 발목 참조'
+					: '지형 표면 대비 수직 여유고 (cm)',
+				cw - pad.right,
+				pad.top - 15
+			);
+		} else if (mode === 'world') {
+			const terrain = result.terrain;
+			const tType = terrain?.type ?? 'level';
+			const curX = result.frames[idx].pelvisWorld.x * cmScale;
+			const winW = tType === 'stairs' ? 220 : 300;
+			const xMin = Math.max(0, curX - winW * 0.75);
+			const xMax = xMin + winW;
+
+			let yMin = 0;
+			let maxY = 20;
+			if (tType !== 'level' && terrain) {
+				const ySamples: number[] = [];
+				for (const f of result.frames) {
+					const lx = f.leftWorldFoot.x * cmScale;
+					const rx = f.rightWorldFoot.x * cmScale;
+					if (lx >= xMin - 20 && lx <= xMax + 20) ySamples.push(f.leftWorldFoot.y * cmScale);
+					if (rx >= xMin - 20 && rx <= xMax + 20) ySamples.push(f.rightWorldFoot.y * cmScale);
+				}
+				ySamples.push(getTerrainSurfacePctH(xMin / cmScale, terrain, result.heightCm) * cmScale);
+				ySamples.push(getTerrainSurfacePctH(xMax / cmScale, terrain, result.heightCm) * cmScale);
+				yMin = Math.floor((Math.min(...ySamples) - 6) / 10) * 10;
+				maxY = Math.ceil((Math.max(...ySamples) + 12) / 10) * 10;
+			} else {
+				for (const f of result.frames) {
+					maxY = Math.max(maxY, f.leftWorldFoot.y * cmScale, f.rightWorldFoot.y * cmScale);
+				}
+				maxY = Math.ceil((maxY + 3) / 5) * 5;
+			}
+
+			const { tx, ty } = drawAxes(
+				xMin,
+				xMax,
+				yMin,
+				maxY,
+				'수평 진행 거리 (cm)',
+				tType === 'level' ? '발끝 높이 (cm)' : '지면 절대 고도 (cm)',
+				6,
+				4
+			);
+
+			ctx.save();
+			ctx.beginPath();
+			ctx.rect(pad.left, pad.top, pw, ph);
+			ctx.clip();
+
+			// Draw terrain elevation profile under world foot traces
+			if (tType === 'incline' && terrain) {
+				const slopeTan = Math.tan((terrain.slopeDeg * Math.PI) / 180);
+				ctx.save();
+				ctx.setLineDash([5, 4]);
+				ctx.strokeStyle = '#64748B';
+				ctx.lineWidth = 1.6;
+				ctx.beginPath();
+				ctx.moveTo(tx(xMin), ty(xMin * slopeTan));
+				ctx.lineTo(tx(xMax), ty(xMax * slopeTan));
+				ctx.stroke();
+				ctx.restore();
+			} else if (tType === 'stairs' && terrain) {
+				const tread = terrain.stairTreadCm;
+				const riser = terrain.stairRiserCm;
+				const kStart = Math.floor(xMin / tread) - 1;
+				const kEnd = Math.ceil(xMax / tread) + 1;
+				ctx.save();
+				ctx.strokeStyle = '#64748B';
+				ctx.lineWidth = 1.6;
+				ctx.beginPath();
+				for (let k = kStart; k <= kEnd; k++) {
+					const xF = (k - STAIR_NOSING_OFFSET) * tread;
+					const xB = (k + 1 - STAIR_NOSING_OFFSET) * tread;
+					if (k === kStart) ctx.moveTo(tx(xF), ty((k - 1) * riser));
+					else ctx.lineTo(tx(xF), ty((k - 1) * riser));
+					ctx.lineTo(tx(xF), ty(k * riser));
+					ctx.lineTo(tx(xB), ty(k * riser));
+				}
+				ctx.stroke();
+				ctx.restore();
+			}
+
+			const drawWorldLine = (side: 'left' | 'right', color: string) => {
+				ctx.beginPath();
+				let started = false;
+				for (let i = 0; i <= idx; i++) {
+					const raw =
+						side === 'left' ? result.frames[i].leftWorldFoot : result.frames[i].rightWorldFoot;
+					const px = raw.x * cmScale;
+					const py = raw.y * cmScale;
+					if (px < xMin - 30) continue;
+					if (!started) {
+						ctx.moveTo(tx(px), ty(py));
+						started = true;
+					} else {
+						ctx.lineTo(tx(px), ty(py));
+					}
+				}
+				ctx.strokeStyle = color;
+				ctx.lineWidth = 2.4;
+				ctx.stroke();
+
+				const cur =
+					side === 'left' ? result.frames[idx].leftWorldFoot : result.frames[idx].rightWorldFoot;
+				ctx.beginPath();
+				ctx.arc(tx(cur.x * cmScale), ty(cur.y * cmScale), 5, 0, Math.PI * 2);
+				ctx.fillStyle = color;
+				ctx.fill();
+				ctx.strokeStyle = '#FFFFFF';
+				ctx.lineWidth = 2;
+				ctx.stroke();
+			};
+
+			drawWorldLine('left', '#0284C7');
+			drawWorldLine('right', '#EA580C');
+			ctx.restore();
+		} else {
+			let absX = 5;
+			let absY = 5;
+			for (const f of result.frames) {
+				absX = Math.max(absX, Math.abs(f.comLateralPctH * cmScale));
+				absY = Math.max(absY, Math.abs(f.comVerticalPctH * cmScale));
+			}
+			const limX = Math.ceil(absX + 1.5);
+			const limY = Math.ceil(absY + 1.5);
+
+			const { tx, ty } = drawAxes(
+				-limX,
+				limX,
+				-limY,
+				limY,
+				'골반 수평 흔들림 (cm)',
+				'골반 상하 이동 (cm)',
+				4,
+				4
+			);
+
+			ctx.beginPath();
+			result.frames.forEach((f, i) => {
+				const x = tx(f.comLateralPctH * cmScale);
+				const y = ty(f.comVerticalPctH * cmScale);
+				if (i === 0) ctx.moveTo(x, y);
+				else ctx.lineTo(x, y);
+			});
+			ctx.strokeStyle = 'rgba(5, 150, 105, 0.18)';
+			ctx.lineWidth = 1.5;
+			ctx.stroke();
+
+			ctx.beginPath();
+			for (let i = 0; i <= idx; i++) {
+				const f = result.frames[i];
+				const x = tx(f.comLateralPctH * cmScale);
+				const y = ty(f.comVerticalPctH * cmScale);
+				if (i === 0) ctx.moveTo(x, y);
+				else ctx.lineTo(x, y);
+			}
+			ctx.strokeStyle = '#059669';
+			ctx.lineWidth = 2.4;
+			ctx.stroke();
+
+			const cur = result.frames[idx];
+			ctx.beginPath();
+			ctx.arc(tx(cur.comLateralPctH * cmScale), ty(cur.comVerticalPctH * cmScale), 5.5, 0, Math.PI * 2);
+			ctx.fillStyle = '#059669';
+			ctx.fill();
+			ctx.strokeStyle = '#FFFFFF';
+			ctx.lineWidth = 2;
+			ctx.stroke();
+		}
+	}
+
+	$effect(() => {
+		void result;
+		void currentFrame;
+		void mode;
+		void trackPoint;
+		void cw;
+		void ch;
+		drawChart();
+	});
+
+	const curIdx = $derived(Math.min(Math.max(0, currentFrame), Math.max(0, result.frames.length - 1)));
+	const curLeft = $derived(result.frames.length > 0 ? getRelPoint(curIdx, 'left') : { x: 0, y: 0 });
+	const curRight = $derived(result.frames.length > 0 ? getRelPoint(curIdx, 'right') : { x: 0, y: 0 });
+	const curFrameData = $derived(result.frames[curIdx]);
+</script>
+
+<section class="panel-surface p-4 flex flex-col gap-3" aria-label="실시간 보행 궤적 그래프">
+	<div class="flex flex-wrap items-center justify-between gap-2">
+		<h2 class="text-heading font-semibold m-0" style="color: var(--ink-primary);">
+			실시간 발·골반 궤적 (cm)
+		</h2>
+
+		<div class="flex flex-wrap items-center gap-2">
+			{#if mode === 'loop'}
+				<div class="seg-group" role="group" aria-label="추적 기준점">
+					<button
+						type="button"
+						class="seg-option"
+						aria-pressed={trackPoint === 'toe'}
+						onclick={() => (trackPoint = 'toe')}
+					>
+						발끝
+					</button>
+					<button
+						type="button"
+						class="seg-option"
+						aria-pressed={trackPoint === 'ankle'}
+						onclick={() => (trackPoint = 'ankle')}
+					>
+						발목
+					</button>
+				</div>
+			{/if}
+
+			<div class="seg-group" role="tablist" aria-label="궤적 보기 전환">
+				<button
+					type="button"
+					role="tab"
+					aria-selected={mode === 'loop'}
+					class="seg-option"
+					onclick={() => (mode = 'loop')}
+				>
+					궤적 루프
+				</button>
+				<button
+					type="button"
+					role="tab"
+					aria-selected={mode === 'world'}
+					class="seg-option"
+					onclick={() => (mode = 'world')}
+				>
+					공간 이동
+				</button>
+				<button
+					type="button"
+					role="tab"
+					aria-selected={mode === 'com'}
+					class="seg-option"
+					onclick={() => (mode = 'com')}
+				>
+					골반 CoM
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<div bind:this={wrapEl} class="w-full" style="height: 290px;">
+		<canvas bind:this={canvasEl} class="w-full h-full block"></canvas>
+	</div>
+
+	{#if curFrameData}
+		<div
+			class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t text-sm-ui tabular-nums"
+			style="border-color: var(--border-hairline); color: var(--ink-muted);"
+		>
+			{#if mode === 'com'}
+				<span>골반 상하: <strong style="color: var(--color-com);">{(curFrameData.comVerticalPctH * cmScale).toFixed(1)} cm</strong></span>
+				<span>골반 수평: <strong style="color: var(--ink-primary);">{(curFrameData.comLateralPctH * cmScale).toFixed(1)} cm</strong></span>
+			{:else}
+				<span>
+					좌측 {trackPoint === 'toe' ? '발끝' : '발목'}:
+					<strong style="color: var(--color-left);">
+						X {curLeft.x.toFixed(1)} · Y {curLeft.y.toFixed(1)} cm
+					</strong>
+				</span>
+				<span>
+					우측 {trackPoint === 'toe' ? '발끝' : '발목'}:
+					<strong style="color: var(--color-right);">
+						X {curRight.x.toFixed(1)} · Y {curRight.y.toFixed(1)} cm
+					</strong>
+				</span>
+			{/if}
+		</div>
+	{/if}
+</section>
