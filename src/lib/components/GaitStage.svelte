@@ -571,15 +571,27 @@
 			const trailFrames = Math.max(8, Math.round(result.fps * trailSeconds));
 			const startIdx = Math.max(0, clampedFrame - trailFrames);
 
+			const maxJumpPx = Math.max(48, rect.h * 0.16);
 			const drawTrail = (
 				getPos: (idx: number) => { x: number; y: number },
 				rgb: string,
-				width: number
+				width: number,
+				isValid?: (idx: number) => boolean
 			) => {
 				for (let i = startIdx + 1; i <= clampedFrame; i++) {
-					const u = (i - startIdx) / Math.max(1, clampedFrame - startIdx);
+					if (isValid && (!isValid(i - 1) || !isValid(i))) continue;
 					const prev = getPos(i - 1);
 					const curr = getPos(i);
+					if (
+						!Number.isFinite(prev.x) ||
+						!Number.isFinite(prev.y) ||
+						!Number.isFinite(curr.x) ||
+						!Number.isFinite(curr.y)
+					) {
+						continue;
+					}
+					if (!isSim && Math.hypot(curr.x - prev.x, curr.y - prev.y) > maxJumpPx) continue;
+					const u = (i - startIdx) / Math.max(1, clampedFrame - startIdx);
 					ctx.beginPath();
 					ctx.moveTo(prev.x, prev.y);
 					ctx.lineTo(curr.x, curr.y);
@@ -614,12 +626,14 @@
 			drawTrail(
 				(i) => toStage(i, result.frames[i].keypoints.leftFootIndex.x, result.frames[i].keypoints.leftFootIndex.y),
 				'56, 189, 248',
-				3.0
+				3.0,
+				(i) => isSim || (result.frames[i].keypoints.leftFootIndex.visibility ?? 1) >= 0.25
 			);
 			drawTrail(
 				(i) => toStage(i, result.frames[i].keypoints.rightFootIndex.x, result.frames[i].keypoints.rightFootIndex.y),
 				'251, 146, 60',
-				3.0
+				3.0,
+				(i) => isSim || (result.frames[i].keypoints.rightFootIndex.visibility ?? 1) >= 0.25
 			);
 		}
 

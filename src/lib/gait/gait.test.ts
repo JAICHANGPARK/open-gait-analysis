@@ -857,7 +857,8 @@ describe('RTMW3D-L WebGPU/WASM engine and model store', () => {
 		expect(POSE_MODELS.rtmw3d.engine).toBe('rtmw3d');
 		expect(POSE_MODELS.rtmw3d.keypointsCount).toBe(133);
 		expect(POSE_MODELS.rtmw3d.license).toBe('Apache-2.0');
-		expect(POSE_MODELS.rtmw3d.sizeMb).toBeGreaterThan(100);
+		expect(POSE_MODELS.rtmw3d.sizeMb).toBeGreaterThan(170);
+		expect(POSE_MODELS.rtmw3d.url).toContain('fp16-backbone');
 		expect(POSE_MODELS.lite.keypointsCount).toBe(33);
 		expect(formatBytesMb(115_118_855)).toBe('115.1');
 		expect(formatBytesMb(0)).toBe('0.0');
@@ -927,6 +928,31 @@ describe('RTMW3D-L WebGPU/WASM engine and model store', () => {
 		const toePxX = out.keypoints.leftFootIndex.x * 640;
 		expect(toePxX).toBeGreaterThan(320 - 144 + 112);
 		expect(toePxX).toBeLessThan(320 - 144 + 120);
+	});
+
+	test('mapRtmw3dOutputToPose zeroes visibility on occluded foot above pelvis and clamps extreme Z spikes', () => {
+		const pts = new Float32Array(133 * 3);
+		const scs = new Float32Array(133).fill(0.8);
+		const setPt = (i: number, x: number, y: number, z: number) => {
+			pts[i * 3] = x;
+			pts[i * 3 + 1] = y;
+			pts[i * 3 + 2] = z;
+		};
+		setPt(5, 116, 100, 0);
+		setPt(6, 172, 100, 0);
+		setPt(11, 124, 196, 0);
+		setPt(12, 164, 196, 0);
+		// Corrupt occluded left ankle teleported ABOVE pelvis + extreme Z overflow
+		setPt(15, 122, 110, -2.5);
+		// Valid right ankle below pelvis with extreme Z spike clamped to +/-0.85 m
+		setPt(16, 166, 340, 2.2);
+
+		const out = mapRtmw3dOutputToPose(pts, scs, { cx: 320, cy: 240, cropW: 288, cropH: 384 }, 640, 480, 170);
+		expect(out.keypoints.leftAnkle.visibility).toBe(0);
+		expect(out.worldKeypoints.leftAnkle.visibility).toBe(0);
+		expect(out.worldKeypoints.leftAnkle.z).toBeCloseTo(-0.85, 5);
+		expect(out.keypoints.rightAnkle.visibility).toBeGreaterThan(0.5);
+		expect(out.worldKeypoints.rightAnkle.z).toBeCloseTo(0.85, 5);
 	});
 });
 

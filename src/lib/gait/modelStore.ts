@@ -18,7 +18,7 @@ export interface DownloadProgress {
 	fromCache: boolean;
 }
 
-export const POSE_MODEL_CACHE_NAME = 'gaitlab-pose-models-v1';
+export const POSE_MODEL_CACHE_NAME = 'gaitlab-pose-models-v2';
 
 export const POSE_MODELS: Record<PoseModelQuality, PoseModelSpec> = {
 	lite: {
@@ -52,8 +52,8 @@ export const POSE_MODELS: Record<PoseModelQuality, PoseModelSpec> = {
 		id: 'rtmw3d',
 		engine: 'rtmw3d',
 		label: 'RTMW3D-L',
-		url: 'https://huggingface.co/RabbitDaisuke/rtmw3d-webgpu-onnx/resolve/main/onnx/rtmw3d-l-fp16.onnx',
-		sizeMb: 115.1,
+		url: 'https://huggingface.co/RabbitDaisuke/rtmw3d-webgpu-onnx/resolve/main/onnx/rtmw3d-l-fp16-backbone.onnx',
+		sizeMb: 177.9,
 		keypointsCount: 133,
 		license: 'Apache-2.0'
 	},

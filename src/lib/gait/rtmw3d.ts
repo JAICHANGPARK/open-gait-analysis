@@ -236,11 +236,43 @@ export function mapRtmw3dOutputToPose(
 	const spanPx = Math.max(40, Math.abs(midAnkPxY - midShPxY) / 0.75);
 	const mPerPx = Math.max(1.0, heightCm / 100) / spanPx;
 
-	const to3D = (p: { px: number; py: number; pz: number; score: number }): Landmark3D => ({
+	const safeVis = (p: { py: number; score: number }, distal: boolean): number => {
+		if (!Number.isFinite(p.score) || p.score < 0.14) return 0;
+		if (distal && p.py < pelvisPxY) return 0; // Occluded foot/ankle teleported above hips
+		return normVis(p.score);
+	};
+
+	const to2DG = (p: { px: number; py: number; score: number }, distal = false): Landmark2D => ({
+		x: p.px / safeW,
+		y: p.py / safeH,
+		visibility: safeVis(p, distal)
+	});
+
+	const keypointsG: PoseKeypoints = {
+		nose: to2DG(mapped.nose),
+		leftShoulder: to2DG(mapped.leftShoulder),
+		rightShoulder: to2DG(mapped.rightShoulder),
+		leftElbow: to2DG(mapped.leftElbow),
+		rightElbow: to2DG(mapped.rightElbow),
+		leftWrist: to2DG(mapped.leftWrist),
+		rightWrist: to2DG(mapped.rightWrist),
+		leftHip: to2DG(mapped.leftHip),
+		rightHip: to2DG(mapped.rightHip),
+		leftKnee: to2DG(mapped.leftKnee),
+		rightKnee: to2DG(mapped.rightKnee),
+		leftAnkle: to2DG(mapped.leftAnkle, true),
+		rightAnkle: to2DG(mapped.rightAnkle, true),
+		leftHeel: to2DG(mapped.leftHeel, true),
+		rightHeel: to2DG(mapped.rightHeel, true),
+		leftFootIndex: to2DG(mapped.leftFootIndex, true),
+		rightFootIndex: to2DG(mapped.rightFootIndex, true)
+	};
+
+	const to3D = (p: { px: number; py: number; pz: number; score: number }, distal = false): Landmark3D => ({
 		x: (p.px - pelvisPxX) * mPerPx,
 		y: (p.py - pelvisPxY) * mPerPx,
-		z: p.pz - pelvisZ,
-		visibility: normVis(p.score)
+		z: Math.min(0.85, Math.max(-0.85, p.pz - pelvisZ)),
+		visibility: safeVis(p, distal)
 	});
 
 	const worldKeypoints: PoseKeypoints3D = {
@@ -255,12 +287,12 @@ export function mapRtmw3dOutputToPose(
 		rightHip: to3D(mapped.rightHip),
 		leftKnee: to3D(mapped.leftKnee),
 		rightKnee: to3D(mapped.rightKnee),
-		leftAnkle: to3D(mapped.leftAnkle),
-		rightAnkle: to3D(mapped.rightAnkle),
-		leftHeel: to3D(mapped.leftHeel),
-		rightHeel: to3D(mapped.rightHeel),
-		leftFootIndex: to3D(mapped.leftFootIndex),
-		rightFootIndex: to3D(mapped.rightFootIndex)
+		leftAnkle: to3D(mapped.leftAnkle, true),
+		rightAnkle: to3D(mapped.rightAnkle, true),
+		leftHeel: to3D(mapped.leftHeel, true),
+		rightHeel: to3D(mapped.rightHeel, true),
+		leftFootIndex: to3D(mapped.leftFootIndex, true),
+		rightFootIndex: to3D(mapped.rightFootIndex, true)
 	};
 
 	// Track next-frame bounding box from high-confidence body + 6 foot landmarks (indices 0..22)
@@ -292,7 +324,9 @@ export function mapRtmw3dOutputToPose(
 				}
 			: null;
 
-	return { keypoints, worldKeypoints, bbox };
+	const _unusedKeypoints = keypoints;
+	void _unusedKeypoints;
+	return { keypoints: keypointsG, worldKeypoints, bbox };
 }
 
 interface CachedRtmwSession {
@@ -399,7 +433,7 @@ export async function extractPoseWithRtmw3d(
 		selectBestPose
 	} = options;
 
-	// Stage 1: Download or load cached RTMW3D-L ONNX (115.1 MB)
+	// Stage 1: Download or load cached RTMW3D-L ONNX (177.9 MB, FP16 backbone + FP32 SimCC head)
 	onProgress?.(2, 'RTMW3D-L (133관절 3D) 모델 확인 중...');
 	const rtmwBytes = await downloadModelBytes('rtmw3d', {
 		signal,
