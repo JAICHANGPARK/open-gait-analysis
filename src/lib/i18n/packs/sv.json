@@ -9,7 +9,8 @@
       "upload": "Videoöverföring",
       "guideShort": "Guide",
       "guideFull": "Klinisk guide",
-      "saveCsv": "Exportera CSV"
+      "saveCsv": "Exportera CSV",
+      "printPdf": "PDF Report"
     },
     "controls": {
       "patternAria": "Gångrubbningsmönster",
@@ -85,7 +86,8 @@
       "gvhmrImportJsonBtn": "Importera GVHMR JSON",
       "gvhmrUrlAria": "Lokal GVHMR-brygga URL",
       "gvhmrQuickStart": "Kör: python3 python-bridge/server.py",
-      "gvhmrColabBtn": "Colab T4 Notebook"
+      "gvhmrColabBtn": "Colab T4 Notebook",
+      "filmingGuide": "Clinical filming guide: fixed tripod at hip height (90–100 cm), 3–5 m distance, pure 90° side view, 3–5 m floor markers for 2-point calibration."
     },
     "stage": {
       "sectionAria": "Gånganalysscen",
@@ -127,7 +129,13 @@
       "cam3dFront": "Fram",
       "cam3dRear": "Bak",
       "cam3dTop": "Ovan",
-      "cam3dDragHint": "Dra rotera · Scrolla zooma · Dubbelklick återställ"
+      "cam3dDragHint": "Dra rotera · Scrolla zooma · Dubbelklick återställ",
+      "calBtn": "Floor Cal",
+      "calPickA": "Click floor marker A",
+      "calPickB": "Click floor marker B",
+      "calDistLabel": "Dist (m)",
+      "calDone": "Done",
+      "calReset": "Reset"
     },
     "ribbon": {
       "sectionAria": "Tidslinje för gånghändelser",
@@ -205,7 +213,8 @@
       "mapHeading": "MAP 6-Joint Deviation (Baker 2009 · GVS)",
       "mapHip": "Hip",
       "mapKnee": "Knee",
-      "mapAnkle": "Ankle"
+      "mapAnkle": "Ankle",
+      "nonSagittalCaution": "Caution: Non-sagittal or low-visibility video. Monocular depth error can shift differential rankings — verify with a pure 90° side-view capture."
     },
     "correction": {
       "sectionAria": "Normal målbana och korrigeringsguide",
@@ -373,7 +382,9 @@
       "mcidSaveBtn": "Save Baseline",
       "mcidClearBtn": "Clear",
       "mcidDeltaLabel": "vs Baseline",
-      "mcidBadge": "MCID"
+      "mcidBadge": "MCID",
+      "safetyMaskToggle": "Safety mask",
+      "sideViewReq": "Side view req"
     },
     "findings": {
       "sectionAria": "Sammanfattning av kliniska observationer",
@@ -414,6 +425,22 @@
       "gavdDesc": "Verkliga kliniska och vardagliga RGB-gångvideor med etiketter för Parkinsons sjukdom, stroke och CP.",
       "gaitItDesc": "828 sidovysekvenser från studio över normal, parkinsonistisk, hemiplegisk, saxande och steppagegång.",
       "sampleSecScript": "3. Medföljande GAVD-indexskript"
+    },
+    "sessions": {
+      "sectionAria": "Anonymous longitudinal session history",
+      "title": "Longitudinal Session History",
+      "subtitle": "Stored locally on-device only (no cloud upload) · Anonymous ID",
+      "patientId": "Patient ID",
+      "visitLabel": "Visit",
+      "saveBtn": "Save Visit",
+      "exportJsonBtn": "Research JSON",
+      "allFilter": "All",
+      "trendSpeed": "Speed Trend",
+      "trendGps": "GPS Trend",
+      "firstToLatest": "First → Latest:",
+      "colCal": "Scale",
+      "deleteBtn": "Delete",
+      "emptyHint": "No saved sessions yet. Enter an anonymous ID (e.g., PT-001) and click Save Visit to track recovery over time."
     }
   },
   "presets": {

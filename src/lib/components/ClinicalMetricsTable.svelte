@@ -2,6 +2,7 @@
 	import {
 		captureBaselineSnapshot,
 		compareWithBaseline,
+		evaluateMetricReliability,
 		extractClinicalMilestones,
 		type ClinicalBaselineSnapshot
 	} from '#lib/gait/clinicalReport';
@@ -17,6 +18,8 @@
 	let { result }: Props = $props();
 	const t = $derived(getMessages(i18n.locale));
 	let baseline = $state<ClinicalBaselineSnapshot | null>(null);
+	let safetyMask = $state(true);
+	const reliability = $derived(evaluateMetricReliability(result));
 	const hasCycles = $derived(
 		result.cycleCurves.leftCycleCount > 0 || result.cycleCurves.rightCycleCount > 0
 	);
@@ -63,6 +66,7 @@
 		right: string;
 		norm: string;
 		flag: Flag;
+		maskedText?: string;
 	}
 
 	const m = $derived(result.metrics);
@@ -104,7 +108,8 @@
 				left: `${m.gaitSpeedMs.toFixed(2)}`,
 				right: '—',
 				norm: `${norms.speedMs[0].toFixed(2)}–${norms.speedMs[1].toFixed(2)}`,
-				flag: checkRange(m.gaitSpeedMs, norms.speedMs)
+				flag: checkRange(m.gaitSpeedMs, norms.speedMs),
+				maskedText: safetyMask && reliability.speedStride === 'low' ? t.table.sideViewReq : undefined
 			},
 			{
 				name: t.table.rowCadence,
@@ -175,7 +180,11 @@
 							? 'low'
 							: Math.max(m.leftMtcCm, m.rightMtcCm) > norms.mtcCm[1]
 								? 'high'
-								: 'normal'
+								: 'normal',
+				maskedText:
+					tType !== 'stairs' && safetyMask && reliability.sagittalMtcAnkle === 'low'
+						? t.table.sideViewReq
+						: undefined
 			},
 			{
 				name: t.table.rowSi,
@@ -219,7 +228,8 @@
 				flag:
 					checkRange(m.leftAnkleRomDeg, norms.ankleRomDeg, !hasCycles) !== 'normal'
 						? checkRange(m.leftAnkleRomDeg, norms.ankleRomDeg, !hasCycles)
-						: checkRange(m.rightAnkleRomDeg, norms.ankleRomDeg, !hasCycles)
+						: checkRange(m.rightAnkleRomDeg, norms.ankleRomDeg, !hasCycles),
+				maskedText: safetyMask && reliability.sagittalMtcAnkle === 'low' ? t.table.sideViewReq : undefined
 			},
 			{
 				name: t.table.rowTrunkLean,
@@ -249,12 +259,23 @@
 		</span>
 	</div>
 
-	{#if result.source === 'video' && result.viewpoint.effectivePlane !== 'sagittal'}
+	{#if result.source === 'video' && (result.viewpoint.effectivePlane !== 'sagittal' || reliability.nonSagittalCaution)}
 		<div
-			class="px-4 py-2 border-b text-[12px] font-medium"
+			class="px-4 py-2 border-b text-[12px] font-medium flex flex-wrap items-center justify-between gap-2"
 			style="border-color: rgba(180, 83, 9, 0.22); background: rgba(180, 83, 9, 0.07); color: #92400E;"
 		>
-			{t.table.nonSagittalNotice}
+			<span>{t.table.nonSagittalNotice}</span>
+			{#if reliability.nonSagittalCaution}
+				<button
+					type="button"
+					class="px-2 py-0.5 rounded border text-[11px] font-semibold cursor-pointer"
+					aria-pressed={safetyMask}
+					style={safetyMask ? 'background: rgba(180, 83, 9, 0.14); border-color: rgba(180, 83, 9, 0.35); color: #92400E;' : 'background: #fff; border-color: rgba(180, 83, 9, 0.25); color: #78350F;'}
+					onclick={() => (safetyMask = !safetyMask)}
+				>
+					{t.table.safetyMaskToggle}: {safetyMask ? 'ON' : 'OFF'}
+				</button>
+			{/if}
 		</div>
 	{/if}
 
@@ -280,7 +301,9 @@
 						<td class="py-2 px-3 text-right font-semibold whitespace-nowrap" style="color: var(--ink-primary);">{row.left}</td>
 						<td class="py-2 px-3 text-right font-semibold whitespace-nowrap" style="color: var(--ink-primary);">{row.right}</td>
 						<td class="py-2 px-3 text-right whitespace-nowrap" style="color: var(--ink-muted);">{row.norm}</td>
-						<td class="py-2 px-4 text-right font-semibold whitespace-nowrap" style="color: {row.status.color};">{row.status.text}</td>
+						<td class="py-2 px-4 text-right font-semibold whitespace-nowrap" style="color: {row.maskedText ? 'var(--status-warn-text)' : row.status.color};">
+							{row.maskedText ?? row.status.text}
+						</td>
 					</tr>
 				{/each}
 			</tbody>

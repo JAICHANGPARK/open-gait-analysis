@@ -9,7 +9,8 @@
       "upload": "動画解析",
       "guideShort": "ガイド",
       "guideFull": "臨床基準・ガイド",
-      "saveCsv": "CSV保存"
+      "saveCsv": "CSV保存",
+      "printPdf": "PDFレポート"
     },
     "controls": {
       "patternAria": "歩行障害パターン選択",
@@ -85,7 +86,8 @@
       "gvhmrImportJsonBtn": "GVHMR JSON読込",
       "gvhmrUrlAria": "GVHMRローカルブリッジURL",
       "gvhmrQuickStart": "実行: python3 python-bridge/server.py",
-      "gvhmrColabBtn": "Colab T4 ノートブック"
+      "gvhmrColabBtn": "Colab T4 ノートブック",
+      "filmingGuide": "臨床撮影ガイド: 三脚固定・股関節高(90–100 cm)・距離3–5 m・純側面90°・床マーカー(2点校正推奨)"
     },
     "stage": {
       "sectionAria": "歩行解析ステージ",
@@ -127,7 +129,13 @@
       "cam3dFront": "正面",
       "cam3dRear": "背面",
       "cam3dTop": "上面",
-      "cam3dDragHint": "ドラッグ回転・ホイール拡大・ダブルクリック戻す"
+      "cam3dDragHint": "ドラッグ回転・ホイール拡大・ダブルクリック戻す",
+      "calBtn": "床校正",
+      "calPickA": "床基準点Aをクリック",
+      "calPickB": "床基準点Bをクリック",
+      "calDistLabel": "距離(m)",
+      "calDone": "完了",
+      "calReset": "リセット"
     },
     "ribbon": {
       "sectionAria": "歩行イベントタイムライン",
@@ -205,7 +213,8 @@
       "mapHeading": "関節別変位 MAP · 6関節 GVS (Baker 2009)",
       "mapHip": "股関節",
       "mapKnee": "膝関節",
-      "mapAnkle": "足関節"
+      "mapAnkle": "足関節",
+      "nonSagittalCaution": "注意: 非側面または低視認性映像です。単眼深度誤差で鑑別順位が変動するため純側面映像で確認してください。"
     },
     "correction": {
       "sectionAria": "正常目標軌跡・矯正ガイド",
@@ -373,7 +382,9 @@
       "mcidSaveBtn": "基準保存",
       "mcidClearBtn": "解除",
       "mcidDeltaLabel": "基準比",
-      "mcidBadge": "MCID"
+      "mcidBadge": "MCID",
+      "safetyMaskToggle": "安全マスク",
+      "sideViewReq": "側面撮影推奨"
     },
     "findings": {
       "sectionAria": "臨床観察サマリー",
@@ -414,6 +425,22 @@
       "gavdDesc": "パーキンソン病・脳卒中・脳性麻痺などの実環境歩行動画URLと臨床ラベル集。",
       "gaitItDesc": "正常・パーキンソン・片麻痺・はさみ足・鶏歩の828側面シーケンス。",
       "sampleSecScript": "3. GAVDインデックス取得スクリプト"
+    },
+    "sessions": {
+      "sectionAria": "匿名縦断セッション記録",
+      "title": "匿名セッション記録・縦断推移",
+      "subtitle": "ブラウザローカル保存のみ(外部送信なし)",
+      "patientId": "患者ID",
+      "visitLabel": "回次",
+      "saveBtn": "記録保存",
+      "exportJsonBtn": "研究用JSON",
+      "allFilter": "全て",
+      "trendSpeed": "速度推移",
+      "trendGps": "GPS推移",
+      "firstToLatest": "初回→最新:",
+      "colCal": "校正",
+      "deleteBtn": "削除",
+      "emptyHint": "保存済みの記録がありません。匿名ID(例: PT-001)で保存してください。"
     }
   },
   "presets": {

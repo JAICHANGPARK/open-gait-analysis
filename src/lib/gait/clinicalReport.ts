@@ -235,6 +235,66 @@ export function compareWithBaseline(
 	};
 }
 
+export interface MetricReliabilityProfile {
+	overall: 'high' | 'moderate' | 'low';
+	rhythm: 'high' | 'moderate';
+	speedStride: 'high' | 'moderate' | 'low';
+	sagittalMtcAnkle: 'high' | 'moderate' | 'low';
+	frontal: 'high' | 'moderate' | 'low';
+	nonSagittalCaution: boolean;
+	isCalibrated: boolean;
+}
+
+/**
+ * Evaluates per-domain clinical reliability so non-sagittal or low-visibility
+ * video metrics are explicitly flagged instead of over-trusted clinically.
+ */
+export function evaluateMetricReliability(result: GaitAnalysisResult): MetricReliabilityProfile {
+	const isCalibrated = Boolean(result.calibration) || result.source === 'simulator';
+	if (result.source === 'simulator') {
+		return {
+			overall: 'high',
+			rhythm: 'high',
+			speedStride: 'high',
+			sagittalMtcAnkle: 'high',
+			frontal: 'high',
+			nonSagittalCaution: false,
+			isCalibrated: true
+		};
+	}
+
+	const isFrontal = result.viewpoint.effectivePlane === 'frontal';
+	const isSagittal = result.viewpoint.effectivePlane === 'sagittal';
+	const vis = result.validFrameRatio;
+
+	const rhythm: MetricReliabilityProfile['rhythm'] = vis >= 0.7 ? 'high' : 'moderate';
+	const speedStride: MetricReliabilityProfile['speedStride'] =
+		isCalibrated || (isSagittal && vis >= 0.75) ? 'high' : isFrontal ? 'low' : 'moderate';
+	const sagittalMtcAnkle: MetricReliabilityProfile['sagittalMtcAnkle'] =
+		isSagittal && vis >= 0.75 ? 'high' : isFrontal ? 'low' : 'moderate';
+	const frontal: MetricReliabilityProfile['frontal'] = isFrontal
+		? 'high'
+		: result.viewpoint.used3DWorld
+			? 'moderate'
+			: 'low';
+	const nonSagittalCaution = isFrontal || vis < 0.65;
+	const overall: MetricReliabilityProfile['overall'] = nonSagittalCaution
+		? 'low'
+		: speedStride === 'high' && sagittalMtcAnkle === 'high'
+			? 'high'
+			: 'moderate';
+
+	return {
+		overall,
+		rhythm,
+		speedStride,
+		sagittalMtcAnkle,
+		frontal,
+		nonSagittalCaution,
+		isCalibrated
+	};
+}
+
 /**
  * Generates a structured EMR / SOAP clinical summary note suitable for
  * copying directly into physical therapy or physician documentation.
@@ -259,9 +319,17 @@ export function formatClinicalSoapNote(
 			(m.hof.bmi !== null ? ` (BMI ${m.hof.bmi.toFixed(1)})` : '')
 		: `${result.heightCm} cm`;
 
+	const reliability = evaluateMetricReliability(result);
+	const calText = result.calibration
+		? `Calibrated (${result.calibration.knownDistanceM.toFixed(2)} m · Tilt ${result.calibration.horizonTiltDeg.toFixed(1)} deg)`
+		: result.source === 'simulator'
+			? 'Parametric Model'
+			: 'Uncalibrated (height-ratio)';
+
 	const lines: string[] = [
 		`[GaitLab Clinical Gait Analysis Summary - ${dateStr}]`,
-		`Source: ${result.source === 'video' ? 'Video Upload' : `Simulator (${result.presetId ?? 'custom'})`} | View: ${result.viewpoint.detectedView} (${Math.round(result.viewpoint.azimuthDeg)} deg, Sagittal Reliability: ${result.viewpoint.sagittalReliability.toUpperCase()})`,
+		`Source: ${result.source === 'video' ? 'Video Upload' : `Simulator (${result.presetId ?? 'custom'})`} | View: ${result.viewpoint.detectedView} (${Math.round(result.viewpoint.azimuthDeg)} deg, Overall Reliability: ${reliability.overall.toUpperCase()})`,
+		`Calibration: ${calText} | Speed/Stride Rel: ${reliability.speedStride.toUpperCase()} | MTC/Ankle Rel: ${reliability.sagittalMtcAnkle.toUpperCase()} | Frontal Rel: ${reliability.frontal.toUpperCase()}`,
 		`Profile: ${demo} | Terrain: ${result.terrain?.type ?? 'level'}`,
 		'',
 		'[Objective - Spatiotemporal]',

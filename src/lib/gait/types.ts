@@ -403,6 +403,12 @@ export interface GaitAnalysisResult {
 	videoWidth?: number;
 	videoHeight?: number;
 	validFrameRatio: number;
+	/** Optional 2-point real-world floor calibration applied to video metrics */
+	calibration?: {
+		knownDistanceM: number;
+		horizonTiltDeg: number;
+		metersPerPx: number;
+	} | null;
 }
 
 export interface GaitPresetMeta {

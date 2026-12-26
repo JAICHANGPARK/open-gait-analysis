@@ -14,6 +14,7 @@ export interface Messages {
 		guideShort: string;
 		guideFull: string;
 		saveCsv: string;
+		printPdf: string;
 	};
 	controls: {
 		patternAria: string;
@@ -90,6 +91,7 @@ export interface Messages {
 		gvhmrUrlAria: string;
 		gvhmrQuickStart: string;
 		gvhmrColabBtn: string;
+		filmingGuide: string;
 	};
 	stage: {
 		sectionAria: string;
@@ -114,6 +116,12 @@ export interface Messages {
 		cam3dRear: string;
 		cam3dTop: string;
 		cam3dDragHint: string;
+		calBtn: string;
+		calPickA: string;
+		calPickB: string;
+		calDistLabel: string;
+		calDone: string;
+		calReset: string;
 		stance: string;
 		swing: string;
 		leftShort: string;
@@ -210,6 +218,7 @@ export interface Messages {
 		mapHip: string;
 		mapKnee: string;
 		mapAnkle: string;
+		nonSagittalCaution: string;
 	};
 	correction: {
 		sectionAria: string;
@@ -378,6 +387,24 @@ export interface Messages {
 		mcidClearBtn: string;
 		mcidDeltaLabel: string;
 		mcidBadge: string;
+		safetyMaskToggle: string;
+		sideViewReq: string;
+	};
+	sessions: {
+		sectionAria: string;
+		title: string;
+		subtitle: string;
+		patientId: string;
+		visitLabel: string;
+		saveBtn: string;
+		exportJsonBtn: string;
+		allFilter: string;
+		trendSpeed: string;
+		trendGps: string;
+		firstToLatest: string;
+		colCal: string;
+		deleteBtn: string;
+		emptyHint: string;
 	};
 	findings: {
 		sectionAria: string;

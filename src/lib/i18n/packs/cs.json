@@ -9,7 +9,8 @@
       "upload": "Nahrát video",
       "guideShort": "Průvodce",
       "guideFull": "Klinický průvodce",
-      "saveCsv": "Exportovat CSV"
+      "saveCsv": "Exportovat CSV",
+      "printPdf": "PDF Report"
     },
     "controls": {
       "patternAria": "Vzorec poruchy chůze",
@@ -85,7 +86,8 @@
       "gvhmrImportJsonBtn": "Importovat GVHMR JSON",
       "gvhmrUrlAria": "URL lokálního mostu GVHMR",
       "gvhmrQuickStart": "Spustit: python3 python-bridge/server.py",
-      "gvhmrColabBtn": "Zápisník Colab T4"
+      "gvhmrColabBtn": "Zápisník Colab T4",
+      "filmingGuide": "Clinical filming guide: fixed tripod at hip height (90–100 cm), 3–5 m distance, pure 90° side view, 3–5 m floor markers for 2-point calibration."
     },
     "stage": {
       "sectionAria": "Scéna analýzy chůze",
@@ -127,7 +129,13 @@
       "cam3dFront": "Vpředu",
       "cam3dRear": "Vzadu",
       "cam3dTop": "Shora",
-      "cam3dDragHint": "Tažením otáčet · Kolečkem zoom · Dvojklik reset"
+      "cam3dDragHint": "Tažením otáčet · Kolečkem zoom · Dvojklik reset",
+      "calBtn": "Floor Cal",
+      "calPickA": "Click floor marker A",
+      "calPickB": "Click floor marker B",
+      "calDistLabel": "Dist (m)",
+      "calDone": "Done",
+      "calReset": "Reset"
     },
     "ribbon": {
       "sectionAria": "Časová osa událostí chůze",
@@ -205,7 +213,8 @@
       "mapHeading": "MAP 6-Joint Deviation (Baker 2009 · GVS)",
       "mapHip": "Hip",
       "mapKnee": "Knee",
-      "mapAnkle": "Ankle"
+      "mapAnkle": "Ankle",
+      "nonSagittalCaution": "Caution: Non-sagittal or low-visibility video. Monocular depth error can shift differential rankings — verify with a pure 90° side-view capture."
     },
     "correction": {
       "sectionAria": "Normální cílová trajektorie a průvodce korekcí",
@@ -373,7 +382,9 @@
       "mcidSaveBtn": "Save Baseline",
       "mcidClearBtn": "Clear",
       "mcidDeltaLabel": "vs Baseline",
-      "mcidBadge": "MCID"
+      "mcidBadge": "MCID",
+      "safetyMaskToggle": "Safety mask",
+      "sideViewReq": "Side view req"
     },
     "findings": {
       "sectionAria": "Souhrn klinických pozorování",
@@ -414,6 +425,22 @@
       "gavdDesc": "Reálná klinická a běžná RGB videa chůze se štítky Parkinsonovy nemoci, cévní mozkové příhody a DMO.",
       "gaitItDesc": "828 studiových bočních sekvencí normální, parkinsonské, hemiplegické, nůžkovité a steppage chůze.",
       "sampleSecScript": "3. Přiložený indexační skript GAVD"
+    },
+    "sessions": {
+      "sectionAria": "Anonymous longitudinal session history",
+      "title": "Longitudinal Session History",
+      "subtitle": "Stored locally on-device only (no cloud upload) · Anonymous ID",
+      "patientId": "Patient ID",
+      "visitLabel": "Visit",
+      "saveBtn": "Save Visit",
+      "exportJsonBtn": "Research JSON",
+      "allFilter": "All",
+      "trendSpeed": "Speed Trend",
+      "trendGps": "GPS Trend",
+      "firstToLatest": "First → Latest:",
+      "colCal": "Scale",
+      "deleteBtn": "Delete",
+      "emptyHint": "No saved sessions yet. Enter an anonymous ID (e.g., PT-001) and click Save Visit to track recovery over time."
     }
   },
   "presets": {

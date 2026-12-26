@@ -9,7 +9,8 @@
       "upload": "Muat Naik Video",
       "guideShort": "Panduan",
       "guideFull": "Panduan Klinikal",
-      "saveCsv": "Eksport CSV"
+      "saveCsv": "Eksport CSV",
+      "printPdf": "PDF Report"
     },
     "controls": {
       "patternAria": "Corak gangguan gaya berjalan",
@@ -85,7 +86,8 @@
       "gvhmrImportJsonBtn": "Import GVHMR JSON",
       "gvhmrUrlAria": "URL jambatan GVHMR setempat",
       "gvhmrQuickStart": "Jalankan: python3 python-bridge/server.py",
-      "gvhmrColabBtn": "Buku Nota Colab T4"
+      "gvhmrColabBtn": "Buku Nota Colab T4",
+      "filmingGuide": "Clinical filming guide: fixed tripod at hip height (90–100 cm), 3–5 m distance, pure 90° side view, 3–5 m floor markers for 2-point calibration."
     },
     "stage": {
       "sectionAria": "Pentas analisis gaya berjalan",
@@ -127,7 +129,13 @@
       "cam3dFront": "Hadapan",
       "cam3dRear": "Belakang",
       "cam3dTop": "Atas",
-      "cam3dDragHint": "Seret putar · Tatal zum · Dwiklik set semula"
+      "cam3dDragHint": "Seret putar · Tatal zum · Dwiklik set semula",
+      "calBtn": "Floor Cal",
+      "calPickA": "Click floor marker A",
+      "calPickB": "Click floor marker B",
+      "calDistLabel": "Dist (m)",
+      "calDone": "Done",
+      "calReset": "Reset"
     },
     "ribbon": {
       "sectionAria": "Garis masa peristiwa gaya berjalan",
@@ -205,7 +213,8 @@
       "mapHeading": "MAP 6-Joint Deviation (Baker 2009 · GVS)",
       "mapHip": "Hip",
       "mapKnee": "Knee",
-      "mapAnkle": "Ankle"
+      "mapAnkle": "Ankle",
+      "nonSagittalCaution": "Caution: Non-sagittal or low-visibility video. Monocular depth error can shift differential rankings — verify with a pure 90° side-view capture."
     },
     "correction": {
       "sectionAria": "Trajektori sasaran normal dan panduan pembetulan",
@@ -373,7 +382,9 @@
       "mcidSaveBtn": "Save Baseline",
       "mcidClearBtn": "Clear",
       "mcidDeltaLabel": "vs Baseline",
-      "mcidBadge": "MCID"
+      "mcidBadge": "MCID",
+      "safetyMaskToggle": "Safety mask",
+      "sideViewReq": "Side view req"
     },
     "findings": {
       "sectionAria": "Ringkasan pemerhatian klinikal",
@@ -414,6 +425,22 @@
       "gavdDesc": "URL video berjalan RGB klinikal & harian sebenar dengan label Parkinson, strok dan CP.",
       "gaitItDesc": "828 jujukan pandangan sisi studio merangkumi gaya berjalan normal, Parkinson, hemiplegik, menyilang dan steppage.",
       "sampleSecScript": "3. Skrip Indeks GAVD Terbina Dalam"
+    },
+    "sessions": {
+      "sectionAria": "Anonymous longitudinal session history",
+      "title": "Longitudinal Session History",
+      "subtitle": "Stored locally on-device only (no cloud upload) · Anonymous ID",
+      "patientId": "Patient ID",
+      "visitLabel": "Visit",
+      "saveBtn": "Save Visit",
+      "exportJsonBtn": "Research JSON",
+      "allFilter": "All",
+      "trendSpeed": "Speed Trend",
+      "trendGps": "GPS Trend",
+      "firstToLatest": "First → Latest:",
+      "colCal": "Scale",
+      "deleteBtn": "Delete",
+      "emptyHint": "No saved sessions yet. Enter an anonymous ID (e.g., PT-001) and click Save Visit to track recovery over time."
     }
   },
   "presets": {

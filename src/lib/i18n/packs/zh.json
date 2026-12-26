@@ -9,7 +9,8 @@
       "upload": "视频上传",
       "guideShort": "指南",
       "guideFull": "临床标准 · 指南",
-      "saveCsv": "导出 CSV"
+      "saveCsv": "导出 CSV",
+      "printPdf": "PDF报告"
     },
     "controls": {
       "patternAria": "步态障碍模式选择",
@@ -85,7 +86,8 @@
       "gvhmrImportJsonBtn": "导入GVHMR JSON",
       "gvhmrUrlAria": "GVHMR本地桥接地址",
       "gvhmrQuickStart": "运行: python3 python-bridge/server.py",
-      "gvhmrColabBtn": "Colab T4 笔记本"
+      "gvhmrColabBtn": "Colab T4 笔记本",
+      "filmingGuide": "临床拍摄指南: 三脚架固定·髋部高度(90–100 cm)·距离3–5 m·纯90°侧面·地面3–5 m标记(两点校准)"
     },
     "stage": {
       "sectionAria": "步态分析舞台",
@@ -127,7 +129,13 @@
       "cam3dFront": "正面",
       "cam3dRear": "背面",
       "cam3dTop": "俯视",
-      "cam3dDragHint": "拖动旋转 · 滚轮缩放 · 双击重置"
+      "cam3dDragHint": "拖动旋转 · 滚轮缩放 · 双击重置",
+      "calBtn": "地面校准",
+      "calPickA": "点击地面基准点A",
+      "calPickB": "点击地面基准点B",
+      "calDistLabel": "距离(m)",
+      "calDone": "完成",
+      "calReset": "重置"
     },
     "ribbon": {
       "sectionAria": "步态事件时间轴",
@@ -205,7 +213,8 @@
       "mapHeading": "6关节偏差谱 MAP · GVS (Baker 2009)",
       "mapHip": "髋关节",
       "mapKnee": "膝关节",
-      "mapAnkle": "踝关节"
+      "mapAnkle": "踝关节",
+      "nonSagittalCaution": "注意: 非侧面或低可见度视频。单目深度误差可能影响鉴别排序，请结合纯90°侧面视频复核。"
     },
     "correction": {
       "sectionAria": "正常目标轨迹与矫正指南",
@@ -373,7 +382,9 @@
       "mcidSaveBtn": "保存基线",
       "mcidClearBtn": "清除",
       "mcidDeltaLabel": "较基线",
-      "mcidBadge": "MCID"
+      "mcidBadge": "MCID",
+      "safetyMaskToggle": "安全掩码",
+      "sideViewReq": "建议侧面拍摄"
     },
     "findings": {
       "sectionAria": "临床观察摘要",
@@ -414,6 +425,22 @@
       "gavdDesc": "涵盖帕金森、卒中偏瘫、脑瘫等真实环境 RGB 步态视频链接与标注。",
       "gaitItDesc": "包含正常、帕金森、偏瘫、剪刀步与跨阈步态共 828 条棚拍侧面序列。",
       "sampleSecScript": "3. 项目内置 GAVD 索引脚本"
+    },
+    "sessions": {
+      "sectionAria": "匿名纵向随访记录",
+      "title": "匿名患者随访记录 · 纵向趋势",
+      "subtitle": "仅本地存储(不上传云端)",
+      "patientId": "匿名编号",
+      "visitLabel": "访次",
+      "saveBtn": "保存本次",
+      "exportJsonBtn": "研究JSON",
+      "allFilter": "全部",
+      "trendSpeed": "速度趋势",
+      "trendGps": "GPS趋势",
+      "firstToLatest": "首次→最新:",
+      "colCal": "校准",
+      "deleteBtn": "删除",
+      "emptyHint": "暂无记录。输入匿名编号(如 PT-001)并点击保存本次以追踪康复趋势。"
     }
   },
   "presets": {

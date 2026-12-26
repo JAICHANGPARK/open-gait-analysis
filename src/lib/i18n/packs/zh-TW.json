@@ -9,7 +9,8 @@
       "upload": "影片上傳",
       "guideShort": "指南",
       "guideFull": "臨床指南",
-      "saveCsv": "匯出 CSV"
+      "saveCsv": "匯出 CSV",
+      "printPdf": "PDF報告"
     },
     "controls": {
       "patternAria": "步態障礙模式選擇",
@@ -85,7 +86,8 @@
       "gvhmrImportJsonBtn": "匯入GVHMR JSON",
       "gvhmrUrlAria": "GVHMR本機橋接位址",
       "gvhmrQuickStart": "執行: python3 python-bridge/server.py",
-      "gvhmrColabBtn": "Colab T4 筆記本"
+      "gvhmrColabBtn": "Colab T4 筆記本",
+      "filmingGuide": "臨床拍攝指南: 腳架固定·髖部高度(90–100 cm)·距離3–5 m·純90°側面·地面3–5 m標記(兩點校正)"
     },
     "stage": {
       "sectionAria": "步態分析舞台",
@@ -127,7 +129,13 @@
       "cam3dFront": "正面",
       "cam3dRear": "背面",
       "cam3dTop": "俯視",
-      "cam3dDragHint": "拖曳旋轉 · 滾輪縮放 · 連點重設"
+      "cam3dDragHint": "拖曳旋轉 · 滾輪縮放 · 連點重設",
+      "calBtn": "地面校正",
+      "calPickA": "點擊地面基準點A",
+      "calPickB": "點擊地面基準點B",
+      "calDistLabel": "距離(m)",
+      "calDone": "完成",
+      "calReset": "重設"
     },
     "ribbon": {
       "sectionAria": "步態事件時間軸",
@@ -205,7 +213,8 @@
       "mapHeading": "6關節偏差譜 MAP · GVS (Baker 2009)",
       "mapHip": "髖關節",
       "mapKnee": "膝關節",
-      "mapAnkle": "踝關節"
+      "mapAnkle": "踝關節",
+      "nonSagittalCaution": "注意: 非側面或低可見度影片。單眼深度誤差可能影響鑑別排序，請結合純90°側面影片複核。"
     },
     "correction": {
       "sectionAria": "正常目標軌跡與矯正指南",
@@ -373,7 +382,9 @@
       "mcidSaveBtn": "儲存基準",
       "mcidClearBtn": "清除",
       "mcidDeltaLabel": "較基準",
-      "mcidBadge": "MCID"
+      "mcidBadge": "MCID",
+      "safetyMaskToggle": "安全遮罩",
+      "sideViewReq": "建議側面拍攝"
     },
     "findings": {
       "sectionAria": "臨床觀察摘要",
@@ -414,6 +425,22 @@
       "gavdDesc": "包含帕金森氏症、腦中風與腦性麻痺標註之真實臨床及日常 RGB 步行影片連結。",
       "gaitItDesc": "收錄正常、帕金森氏症、偏癱、剪刀步與跨閾步態共 828 筆攝影棚側面序列。",
       "sampleSecScript": "3. 內建 GAVD 索引腳本"
+    },
+    "sessions": {
+      "sectionAria": "匿名縱向追蹤紀錄",
+      "title": "匿名患者追蹤紀錄 · 縱向趨勢",
+      "subtitle": "僅本機儲存(不上傳雲端)",
+      "patientId": "匿名編號",
+      "visitLabel": "回次",
+      "saveBtn": "儲存本次",
+      "exportJsonBtn": "研究JSON",
+      "allFilter": "全部",
+      "trendSpeed": "速度趨勢",
+      "trendGps": "GPS趨勢",
+      "firstToLatest": "首次→最新:",
+      "colCal": "校正",
+      "deleteBtn": "刪除",
+      "emptyHint": "尚無紀錄。輸入匿名編號(如 PT-001)並點擊儲存本次以追蹤復健進度。"
     }
   },
   "presets": {

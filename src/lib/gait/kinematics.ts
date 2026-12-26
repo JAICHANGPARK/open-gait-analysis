@@ -1,3 +1,8 @@
+import {
+	computeFloorCalibration,
+	derotateKeypoints2D,
+	type FloorCalibration
+} from './calibration';
 import { inferGaitDisorders } from './classifier';
 import { butterworthLowPassZeroPhase, interpolateLowVisibility } from './filter';
 import {
@@ -544,6 +549,7 @@ export interface AnalyzeOptions {
 	knownEvents?: GaitEvent[];
 	videoWidth?: number;
 	videoHeight?: number;
+	floorCalibration?: FloorCalibration | null;
 }
 
 export function analyzeGaitFrames(
@@ -669,7 +675,22 @@ export function analyzeGaitFrames(
 		return avgVis >= 0.35;
 	}).length;
 
-	const smoothed = smoothKeypoints(rawFrames, fps, cutoffHz);
+	const calW = options.videoWidth && options.videoWidth > 0 ? options.videoWidth : 640;
+	const calH = options.videoHeight && options.videoHeight > 0 ? options.videoHeight : 480;
+	const calDerived =
+		source === 'video'
+			? computeFloorCalibration(options.floorCalibration, calW, calH, heightCm)
+			: null;
+	const xAspect = calDerived?.valid ? calDerived.metersPerNormX / Math.max(1e-4, calDerived.metersPerNormY) : 1;
+	const framesForSmoothing =
+		calDerived?.valid && Math.abs(calDerived.horizonTiltDeg) >= 0.25
+			? rawFrames.map((f) => ({
+					...f,
+					keypoints: derotateKeypoints2D(f.keypoints, calDerived.horizonTiltDeg, calW, calH)
+				}))
+			: rawFrames;
+
+	const smoothed = smoothKeypoints(framesForSmoothing, fps, cutoffHz);
 
 	// Smooth 3D metric world landmarks when >= 60% of frames have 3D world pose
 	// so isolated rejected frames don't disable view-invariant 3D projection.
@@ -726,9 +747,11 @@ export function analyzeGaitFrames(
 	}
 
 	const bodyScale =
-		options.knownBodyScale && options.knownBodyScale > 0.08
-			? options.knownBodyScale
-			: Math.max(0.08, median(spanSamples) || 0.6);
+		calDerived?.valid
+			? calDerived.effectiveBodyScale
+			: options.knownBodyScale && options.knownBodyScale > 0.08
+				? options.knownBodyScale
+				: Math.max(0.08, median(spanSamples) || 0.6);
 	const groundY =
 		options.knownGroundY !== undefined && Number.isFinite(options.knownGroundY)
 			? options.knownGroundY
@@ -953,19 +976,22 @@ export function analyzeGaitFrames(
 			trunkLean =
 				Math.atan2((midShoulder.x - pelvis.x) * walkingDir, pelvis.y - midShoulder.y) * RAD2DEG;
 
+			const segAngle2DAspect = (prox: Point2D, dist: Point2D): number =>
+				Math.atan2((dist.x - prox.x) * xAspect * walkingDir, dist.y - prox.y) * RAD2DEG;
+
 			const footSegAngle2D = (heel: Point2D, toe: Point2D): number => {
 				if (source !== 'video') return segmentAngleDeg(heel, toe, walkingDir);
-				const fFwd = (toe.x - heel.x) * walkingDir;
+				const fFwd = (toe.x - heel.x) * xAspect * walkingDir;
 				const effFwd = fFwd < 0.008 ? Math.max(0.015, Math.abs(fFwd)) : fFwd;
 				return Math.atan2(effFwd, toe.y - heel.y) * RAD2DEG;
 			};
 
-			leftThigh = segmentAngleDeg(kp.leftHip, kp.leftKnee, walkingDir);
-			const leftShank = segmentAngleDeg(kp.leftKnee, kp.leftAnkle, walkingDir);
+			leftThigh = segAngle2DAspect(kp.leftHip, kp.leftKnee);
+			const leftShank = segAngle2DAspect(kp.leftKnee, kp.leftAnkle);
 			const leftFoot = footSegAngle2D(kp.leftHeel, kp.leftFootIndex);
 
-			rightThigh = segmentAngleDeg(kp.rightHip, kp.rightKnee, walkingDir);
-			const rightShank = segmentAngleDeg(kp.rightKnee, kp.rightAnkle, walkingDir);
+			rightThigh = segAngle2DAspect(kp.rightHip, kp.rightKnee);
+			const rightShank = segAngle2DAspect(kp.rightKnee, kp.rightAnkle);
 			const rightFoot = footSegAngle2D(kp.rightHeel, kp.rightFootIndex);
 
 			leftHip = leftThigh + trunkLean;
@@ -984,13 +1010,13 @@ export function analyzeGaitFrames(
 				rightAnkle = clamp(rightAnkle, -38, 35);
 			}
 
-			const frameScale = localScaleArr[i] ?? bodyScale;
+			const frameScale = calDerived?.valid ? bodyScale : (localScaleArr[i] ?? bodyScale);
 			const lFloor2 = source === 'video' ? (leftFloor2D[i] ?? groundY) : groundY;
 			const rFloor2 = source === 'video' ? (rightFloor2D[i] ?? groundY) : groundY;
 			const toRel = (p: Point2D, floorY: number, maxPctH: number): Point2D => {
 				const rawY = Math.max(0, ((floorY - p.y) / frameScale) * 100);
 				return {
-					x: (((p.x - pelvis.x) * walkingDir) / frameScale) * 100,
+					x: (((p.x - pelvis.x) * xAspect * walkingDir) / frameScale) * 100,
 					y: source === 'video' ? Math.min(maxPctH, rawY) : rawY
 				};
 			};
@@ -1055,7 +1081,7 @@ export function analyzeGaitFrames(
 		} else if (i > 0) {
 			const dxPctH = use3DProjection
 				? 0
-				: (((pelvis.x - pelvisXs[i - 1]) * walkingDir) / bodyScale) * 100;
+				: (((pelvis.x - pelvisXs[i - 1]) * xAspect * walkingDir) / bodyScale) * 100;
 			const prevF = rawFramesOut[i - 1];
 			const lLow = Math.min(leftFootRel.y, leftHeelRel.y);
 			const rLow = Math.min(rightFootRel.y, rightHeelRel.y);
@@ -1727,6 +1753,13 @@ export function analyzeGaitFrames(
 		metrics: finalMetrics,
 		videoWidth: options.videoWidth,
 		videoHeight: options.videoHeight,
-		validFrameRatio
+		validFrameRatio,
+		calibration: calDerived?.valid
+			? {
+					knownDistanceM: options.floorCalibration!.knownDistanceM,
+					horizonTiltDeg: calDerived.horizonTiltDeg,
+					metersPerPx: calDerived.metersPerPx
+				}
+			: null
 	};
 }

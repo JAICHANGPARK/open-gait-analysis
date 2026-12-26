@@ -5,13 +5,21 @@ import {
 	getCyclogramLivePoint,
 	getLoopLivePoint
 } from './chartBounds';
+import { computeFloorCalibration, derotateKeypoints2D } from './calibration';
 import {
 	captureBaselineSnapshot,
 	classifyAmbulationTier,
 	compareWithBaseline,
+	evaluateMetricReliability,
 	extractClinicalMilestones,
 	formatClinicalSoapNote
 } from './clinicalReport';
+import { buildPrintableReportHtml } from './printReport';
+import {
+	computeLongitudinalTrend,
+	createClinicalSessionRecord,
+	exportSessionsResearchJson
+} from './sessionStore';
 import { inferGaitDisorders } from './classifier';
 import { buildTriads } from './viewpoint';
 import { butterworthLowPassZeroPhase, interpolateLowVisibility } from './filter';
@@ -1252,5 +1260,110 @@ describe('audited 3D coordinate fixes and MD/PT clinical report', () => {
 		expect(note).toContain('[Objective - GPS & MAP (Baker 2009)]');
 		expect(note).toContain('[Pre/Post MCID Comparison vs "Pre-PT"]');
 		expect(note).toContain('[MCID]');
+	});
+});
+
+describe('hospital pilot calibration, reliability masking, session store, and A4 PDF report', () => {
+	test('computeFloorCalibration and derotateKeypoints2D handle 16:9 aspect ratio and tilted camera roll', () => {
+		const cal = computeFloorCalibration(
+			{ pointA: { x: 0.2, y: 0.8 }, pointB: { x: 0.7, y: 0.83 }, knownDistanceM: 4.0 },
+			1280,
+			720,
+			170
+		);
+		expect(cal).not.toBeNull();
+		expect(cal!.valid).toBe(true);
+		expect(cal!.horizonTiltDeg).toBeGreaterThan(1.5);
+		expect(cal!.horizonTiltDeg).toBeLessThan(3.0);
+		expect(cal!.effectiveBodyScale).toBeGreaterThan(0.2);
+
+		const invalid = computeFloorCalibration(
+			{ pointA: { x: 0.5, y: 0.5 }, pointB: { x: 0.505, y: 0.5 }, knownDistanceM: 3.0 },
+			1280,
+			720,
+			170
+		);
+		expect(invalid).toBeNull();
+
+		const sim = generateSimulatedGait('normal', { heightCm: 170, fps: 30, durationSec: 2 });
+		const rotated = derotateKeypoints2D(sim.frames[0].keypoints, 5, 1280, 720);
+		expect(Number.isFinite(rotated.leftHip.x)).toBe(true);
+		expect(rotated.leftHip.y).not.toBe(sim.frames[0].keypoints.leftHip.y);
+
+		// Calibrated video analysis attaches calibration metadata
+		const rawFrames: RawPoseFrame[] = sim.frames.map((f, i) => ({
+			frameIndex: i,
+			timeSec: f.timeSec,
+			keypoints: f.keypoints
+		}));
+		const resCal = analyzeGaitFrames(rawFrames, {
+			fps: 30,
+			source: 'video',
+			cameraView: 'sagittal',
+			heightCm: 170,
+			videoWidth: 1280,
+			videoHeight: 720,
+			floorCalibration: { pointA: { x: 0.1, y: 0.8 }, pointB: { x: 0.9, y: 0.8 }, knownDistanceM: 5.0 }
+		});
+		expect(resCal.calibration?.knownDistanceM).toBe(5.0);
+		expect(resCal.calibration?.horizonTiltDeg).toBeCloseTo(0, 3);
+	});
+
+	test('evaluateMetricReliability flags uncalibrated rear video and trusts calibrated side video', () => {
+		const sim = generateSimulatedGait('normal', { heightCm: 170, fps: 30, durationSec: 3 });
+		expect(evaluateMetricReliability(sim).overall).toBe('high');
+
+		const rearMock = structuredClone(sim);
+		rearMock.source = 'video';
+		rearMock.viewpoint = { ...sim.viewpoint, detectedView: 'back', effectivePlane: 'frontal' };
+		const rearRel = evaluateMetricReliability(rearMock);
+		expect(rearRel.nonSagittalCaution).toBe(true);
+		expect(rearRel.sagittalMtcAnkle).toBe('low');
+		expect(rearRel.frontal).toBe('high');
+
+		const sideCalMock = structuredClone(sim);
+		sideCalMock.source = 'video';
+		sideCalMock.validFrameRatio = 0.95;
+		sideCalMock.calibration = { knownDistanceM: 4.0, horizonTiltDeg: 0.5, metersPerPx: 0.004 };
+		const sideRel = evaluateMetricReliability(sideCalMock);
+		expect(sideRel.nonSagittalCaution).toBe(false);
+		expect(sideRel.overall).toBe('high');
+		expect(sideRel.isCalibrated).toBe(true);
+	});
+
+	test('sessionStore computes longitudinal MCID trends and exports research JSON cleanly', () => {
+		const pk = generateSimulatedGait('parkinson', { heightCm: 170, demographics: { ageYears: 70, sex: 'male' } });
+		const norm = generateSimulatedGait('normal', { heightCm: 170, demographics: { ageYears: 70, sex: 'male' } });
+
+		const s1 = createClinicalSessionRecord(pk, { patientCode: 'PT-99', visitLabel: 'Week 1' });
+		const s2 = createClinicalSessionRecord(norm, { patientCode: 'PT-99', visitLabel: 'Week 8' });
+		s1.savedAtIso = '2026-11-01T09:00:00.000Z';
+		s2.savedAtIso = '2026-12-20T09:00:00.000Z';
+
+		const trend = computeLongitudinalTrend([s2, s1], 'PT-99');
+		expect(trend.sessions[0].visitLabel).toBe('Week 1');
+		expect(trend.firstToLatest?.speed.mcidMet).toBe(true);
+		expect(trend.firstToLatest?.speed.improved).toBe(true);
+		expect(trend.firstToLatest?.gps.mcidMet).toBe(true);
+
+		const exported = JSON.parse(exportSessionsResearchJson([s1, s2]));
+		expect(exported.schema).toBe('gaitlab-research-sessions-v1');
+		expect(exported.count).toBe(2);
+	});
+
+	test('buildPrintableReportHtml generates self-contained A4 HTML with inline SVG charts and disclaimer', () => {
+		const norm = generateSimulatedGait('normal', { heightCm: 170, demographics: { ageYears: 65, sex: 'female', weightKg: 60 } });
+		const s1 = createClinicalSessionRecord(norm, { patientCode: 'PT-42', visitLabel: 'Visit 1' });
+		const s2 = createClinicalSessionRecord(norm, { patientCode: 'PT-42', visitLabel: 'Visit 2' });
+		const html = buildPrintableReportHtml(norm, 'ko', { patientCode: 'PT-42', visitLabel: 'Visit 2', sessions: [s1, s2] });
+
+		expect(html).toContain('GaitLab Clinical Gait Analysis Report');
+		expect(html).toContain('PT-42');
+		expect(html).toContain('<svg');
+		expect(html).toContain('Hip-Knee Cyclogram');
+		expect(html).toContain('Baker (2009) MAP');
+		expect(html).toContain('Longitudinal Progress');
+		expect(html).toContain('Non-Diagnostic Disclaimer');
+		expect(html).not.toContain('https://');
 	});
 });

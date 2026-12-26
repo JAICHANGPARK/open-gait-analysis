@@ -9,7 +9,8 @@
       "upload": "Importer vidéo",
       "guideShort": "Guide",
       "guideFull": "Guide clinique",
-      "saveCsv": "Exporter CSV"
+      "saveCsv": "Exporter CSV",
+      "printPdf": "PDF Report"
     },
     "controls": {
       "patternAria": "Type de trouble de la marche",
@@ -85,7 +86,8 @@
       "gvhmrImportJsonBtn": "Importer JSON GVHMR",
       "gvhmrUrlAria": "URL du pont local GVHMR",
       "gvhmrQuickStart": "Lancer : python3 python-bridge/server.py",
-      "gvhmrColabBtn": "Notebook Colab T4"
+      "gvhmrColabBtn": "Notebook Colab T4",
+      "filmingGuide": "Clinical filming guide: fixed tripod at hip height (90–100 cm), 3–5 m distance, pure 90° side view, 3–5 m floor markers for 2-point calibration."
     },
     "stage": {
       "sectionAria": "Scène d'analyse de la marche",
@@ -127,7 +129,13 @@
       "cam3dFront": "Face",
       "cam3dRear": "Dos",
       "cam3dTop": "Dessus",
-      "cam3dDragHint": "Glisser pivoter · Molette zoom · Double-clic réinit."
+      "cam3dDragHint": "Glisser pivoter · Molette zoom · Double-clic réinit.",
+      "calBtn": "Floor Cal",
+      "calPickA": "Click floor marker A",
+      "calPickB": "Click floor marker B",
+      "calDistLabel": "Dist (m)",
+      "calDone": "Done",
+      "calReset": "Reset"
     },
     "ribbon": {
       "sectionAria": "Chronologie des événements de la marche",
@@ -205,7 +213,8 @@
       "mapHeading": "MAP 6-Joint Deviation (Baker 2009 · GVS)",
       "mapHip": "Hip",
       "mapKnee": "Knee",
-      "mapAnkle": "Ankle"
+      "mapAnkle": "Ankle",
+      "nonSagittalCaution": "Caution: Non-sagittal or low-visibility video. Monocular depth error can shift differential rankings — verify with a pure 90° side-view capture."
     },
     "correction": {
       "sectionAria": "Trajectoire cible normale et guide de correction",
@@ -373,7 +382,9 @@
       "mcidSaveBtn": "Save Baseline",
       "mcidClearBtn": "Clear",
       "mcidDeltaLabel": "vs Baseline",
-      "mcidBadge": "MCID"
+      "mcidBadge": "MCID",
+      "safetyMaskToggle": "Safety mask",
+      "sideViewReq": "Side view req"
     },
     "findings": {
       "sectionAria": "Résumé des observations cliniques",
@@ -414,6 +425,22 @@
       "gavdDesc": "URLs réelles de vidéos RGB cliniques et du quotidien annotées Parkinson, AVC et paralysie cérébrale.",
       "gaitItDesc": "828 séquences de profil en studio : marche normale, parkinsonienne, hémiplégique, en ciseaux et steppage.",
       "sampleSecScript": "3. Script Intégré d'Index GAVD"
+    },
+    "sessions": {
+      "sectionAria": "Anonymous longitudinal session history",
+      "title": "Longitudinal Session History",
+      "subtitle": "Stored locally on-device only (no cloud upload) · Anonymous ID",
+      "patientId": "Patient ID",
+      "visitLabel": "Visit",
+      "saveBtn": "Save Visit",
+      "exportJsonBtn": "Research JSON",
+      "allFilter": "All",
+      "trendSpeed": "Speed Trend",
+      "trendGps": "GPS Trend",
+      "firstToLatest": "First → Latest:",
+      "colCal": "Scale",
+      "deleteBtn": "Delete",
+      "emptyHint": "No saved sessions yet. Enter an anonymous ID (e.g., PT-001) and click Save Visit to track recovery over time."
     }
   },
   "presets": {

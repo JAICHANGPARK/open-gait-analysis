@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { FloorCalibration } from '#lib/gait/calibration';
 	import { NORMATIVE_FOOT_LOOP, getRanchoPhase, getStairPhase } from '#lib/gait/normative';
 	import {
 		STAGE3D_PRESETS,
@@ -26,6 +27,8 @@
 		showAngles: boolean;
 		showNormalTarget?: boolean;
 		trailSeconds: number;
+		floorCalibration?: FloorCalibration | null;
+		onChangeCalibration?: (cal: FloorCalibration | null) => void;
 		onTogglePlay: () => void;
 		onStepFrame: (delta: number) => void;
 		onSeekFrame: (frame: number) => void;
@@ -48,6 +51,8 @@
 		showAngles,
 		showNormalTarget = true,
 		trailSeconds,
+		floorCalibration = null,
+		onChangeCalibration,
 		onTogglePlay,
 		onStepFrame,
 		onSeekFrame,
@@ -71,6 +76,65 @@
 	let isDragging3d = $state(false);
 	let dragLastX = 0;
 	let dragLastY = 0;
+
+	let isCalibrating = $state(false);
+	let calPickStep = $state<'A' | 'B'>('A');
+	let calPointA = $state<{ x: number; y: number } | null>(null);
+	let calPointB = $state<{ x: number; y: number } | null>(null);
+	let calDistM = $state(3.0);
+
+	$effect(() => {
+		if (!floorCalibration && !isCalibrating) {
+			calPointA = null;
+			calPointB = null;
+		} else if (floorCalibration && !isCalibrating) {
+			calPointA = floorCalibration.pointA;
+			calPointB = floorCalibration.pointB;
+			calDistM = floorCalibration.knownDistanceM;
+		}
+	});
+
+	function handleCalibrationClick(e: MouseEvent) {
+		if (!isCalibrating || viewMode !== '2d' || result.source !== 'video' || !canvasEl) return;
+		const r = canvasEl.getBoundingClientRect();
+		const px = e.clientX - r.left;
+		const py = e.clientY - r.top;
+		const drawRect = getVideoDrawRect(containerWidth, containerHeight);
+		const nx = Math.min(1, Math.max(0, (px - drawRect.x) / Math.max(1, drawRect.w)));
+		const ny = Math.min(1, Math.max(0, (py - drawRect.y) / Math.max(1, drawRect.h)));
+		if (calPickStep === 'A') {
+			calPointA = { x: nx, y: ny };
+			calPickStep = 'B';
+		} else {
+			calPointB = { x: nx, y: ny };
+			calPickStep = 'A';
+			if (calPointA && onChangeCalibration) {
+				onChangeCalibration({
+					pointA: calPointA,
+					pointB: { x: nx, y: ny },
+					knownDistanceM: Math.max(0.3, Math.min(25, Number(calDistM) || 3.0))
+				});
+			}
+		}
+	}
+
+	function applyCalDist(val: number) {
+		calDistM = Math.max(0.3, Math.min(25, val || 3.0));
+		if (calPointA && calPointB && onChangeCalibration) {
+			onChangeCalibration({
+				pointA: calPointA,
+				pointB: calPointB,
+				knownDistanceM: calDistM
+			});
+		}
+	}
+
+	function resetCalibration() {
+		calPointA = null;
+		calPointB = null;
+		calPickStep = 'A';
+		onChangeCalibration?.(null);
+	}
 
 	function selectPreset3d(preset: Stage3DPresetId) {
 		activePreset3d = preset;
@@ -1028,6 +1092,70 @@
 				drawAngleArc(ctx, rightAnkle, rightKnee, rightToe, `${t.stage.ankle} ${ang.rightAnkle.toFixed(0)}°`, '#A78BFA', 15, 18, placedLabels);
 			}
 		}
+
+		// Draw 2-point real-world floor calibration ruler overlay on 2D video
+		if (!isSim && (calPointA || floorCalibration)) {
+			const pA = calPointA ?? floorCalibration?.pointA ?? null;
+			const pB = calPointB ?? floorCalibration?.pointB ?? null;
+			ctx.save();
+			if (pA) {
+				const aPx = mapPoint(pA.x, pA.y, rect);
+				if (pB) {
+					const bPx = mapPoint(pB.x, pB.y, rect);
+					ctx.strokeStyle = '#10B981';
+					ctx.lineWidth = 2.6;
+					ctx.setLineDash([7, 4]);
+					ctx.beginPath();
+					ctx.moveTo(aPx.x, aPx.y);
+					ctx.lineTo(bPx.x, bPx.y);
+					ctx.stroke();
+					ctx.setLineDash([]);
+
+					const midX = (aPx.x + bPx.x) * 0.5;
+					const midY = (aPx.y + bPx.y) * 0.5 - 14;
+					const tiltTxt = result.calibration ? ` · ${result.calibration.horizonTiltDeg.toFixed(1)}°` : '';
+					const label = `${calDistM.toFixed(2)} m${tiltTxt}`;
+					ctx.font = '700 11.5px ui-sans-serif, system-ui, sans-serif';
+					const tw = ctx.measureText(label).width;
+					ctx.fillStyle = 'rgba(6, 40, 30, 0.88)';
+					ctx.strokeStyle = '#10B981';
+					ctx.lineWidth = 1.2;
+					ctx.beginPath();
+					ctx.roundRect(midX - tw / 2 - 7, midY - 10, tw + 14, 20, 5);
+					ctx.fill();
+					ctx.stroke();
+					ctx.fillStyle = '#ECFDF5';
+					ctx.textAlign = 'center';
+					ctx.textBaseline = 'middle';
+					ctx.fillText(label, midX, midY);
+
+					ctx.beginPath();
+					ctx.arc(bPx.x, bPx.y, 6, 0, Math.PI * 2);
+					ctx.fillStyle = '#10B981';
+					ctx.fill();
+					ctx.strokeStyle = '#FFFFFF';
+					ctx.lineWidth = 2;
+					ctx.stroke();
+					ctx.font = '700 10px ui-sans-serif, sans-serif';
+					ctx.fillStyle = '#FFFFFF';
+					ctx.fillText('B', bPx.x, bPx.y - 13);
+				}
+
+				ctx.beginPath();
+				ctx.arc(aPx.x, aPx.y, 6, 0, Math.PI * 2);
+				ctx.fillStyle = '#10B981';
+				ctx.fill();
+				ctx.strokeStyle = '#FFFFFF';
+				ctx.lineWidth = 2;
+				ctx.stroke();
+				ctx.font = '700 10px ui-sans-serif, sans-serif';
+				ctx.fillStyle = '#FFFFFF';
+				ctx.textAlign = 'center';
+				ctx.textBaseline = 'middle';
+				ctx.fillText('A', aPx.x, aPx.y - 13);
+			}
+			ctx.restore();
+		}
 	}
 
 	$effect(() => {
@@ -1045,6 +1173,10 @@
 		void cam3d.yawDeg;
 		void cam3d.pitchDeg;
 		void cam3d.zoom;
+		void calPointA;
+		void calPointB;
+		void calDistM;
+		void floorCalibration;
 		drawStage();
 	});
 
@@ -1148,6 +1280,21 @@
 					{/each}
 				</div>
 			{/if}
+
+			{#if result.source === 'video' && viewMode === '2d' && onChangeCalibration}
+				<button
+					type="button"
+					class="btn-ghost text-[12px] py-1 px-2.5 font-semibold whitespace-nowrap"
+					aria-pressed={isCalibrating}
+					style={floorCalibration || isCalibrating ? 'border-color: var(--accent-primary); color: var(--accent-primary); background: var(--accent-soft);' : ''}
+					onclick={() => {
+						isCalibrating = !isCalibrating;
+						if (isCalibrating && !calPointA) calPickStep = 'A';
+					}}
+				>
+					{floorCalibration ? `${t.stage.calBtn} (${floorCalibration.knownDistanceM.toFixed(1)}m)` : t.stage.calBtn}
+				</button>
+			{/if}
 		</div>
 	</div>
 
@@ -1170,17 +1317,58 @@
 		<canvas
 			bind:this={canvasEl}
 			aria-hidden="true"
-			class="absolute inset-0 w-full h-full {viewMode === '3d' ? (isDragging3d ? 'pointer-events-auto cursor-grabbing touch-none' : 'pointer-events-auto cursor-grab touch-none') : 'pointer-events-none'}"
+			class="absolute inset-0 w-full h-full {viewMode === '3d' ? (isDragging3d ? 'pointer-events-auto cursor-grabbing touch-none' : 'pointer-events-auto cursor-grab touch-none') : isCalibrating ? 'pointer-events-auto cursor-crosshair' : 'pointer-events-none'}"
 			onpointerdown={handle3dPointerDown}
 			onpointermove={handle3dPointerMove}
 			onpointerup={handle3dPointerUp}
 			onpointercancel={handle3dPointerUp}
 			onwheel={handle3dWheel}
+			onclick={handleCalibrationClick}
 			ondblclick={() => {
 				if (viewMode === '3d') selectPreset3d('threeQuarter');
 			}}
 		></canvas>
 		<span class="sr-only">{stageAriaLabel}</span>
+
+		{#if isCalibrating && viewMode === '2d' && result.source === 'video'}
+			<div
+				class="absolute bottom-3 left-3 flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-lg text-[12px]"
+				style="background: rgba(15, 20, 25, 0.90); color: #F1F5F9; border: 1px solid #10B981; backdrop-filter: blur(6px);"
+			>
+				<span class="font-semibold" style="color: #34D399;">
+					{calPickStep === 'A' ? t.stage.calPickA : t.stage.calPickB}
+				</span>
+				<label class="inline-flex items-center gap-1" style="color: #CBD5E1;">
+					{t.stage.calDistLabel}
+					<input
+						type="number"
+						min="0.5"
+						max="20"
+						step="0.5"
+						value={calDistM}
+						onchange={(e) => applyCalDist(Number((e.currentTarget as HTMLInputElement).value))}
+						class="w-[54px] px-1.5 py-0.5 rounded border text-right tabular-nums"
+						style="background: #1E293B; border-color: #475569; color: #FFFFFF;"
+					/>
+				</label>
+				<button
+					type="button"
+					class="px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer"
+					style="background: #334155; color: #E2E8F0;"
+					onclick={resetCalibration}
+				>
+					{t.stage.calReset}
+				</button>
+				<button
+					type="button"
+					class="px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer"
+					style="background: #10B981; color: #06281E;"
+					onclick={() => (isCalibrating = false)}
+				>
+					{t.stage.calDone}
+				</button>
+			</div>
+		{/if}
 
 		{#if viewMode === '3d'}
 			<div

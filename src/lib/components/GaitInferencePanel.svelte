@@ -1,5 +1,9 @@
 <script lang="ts">
-	import { classifyAmbulationTier, formatClinicalSoapNote } from '#lib/gait/clinicalReport';
+	import {
+		classifyAmbulationTier,
+		evaluateMetricReliability,
+		formatClinicalSoapNote
+	} from '#lib/gait/clinicalReport';
 	import { getBmiCategoryKo } from '#lib/gait/normative';
 	import { localizeInferenceReport } from '#lib/i18n/clinical';
 	import { getBmiCategoryLabel, getMessages } from '#lib/i18n/messages';
@@ -19,6 +23,7 @@
 	let copyTimer: ReturnType<typeof setTimeout> | null = null;
 
 	const t = $derived(getMessages(i18n.locale));
+	const reliability = $derived(evaluateMetricReliability(result));
 	const tierInfo = $derived(classifyAmbulationTier(result.metrics.gaitSpeedMs));
 	const tierLabel = $derived(
 		tierInfo.id === 'household'
@@ -189,6 +194,14 @@
 		</div>
 
 		<!-- Body: Primary summary + Top 4 ranked candidates -->
+		{#if reliability.nonSagittalCaution}
+			<div
+				class="px-4 py-2 border-b text-[12px] font-medium"
+				style="border-color: rgba(180, 83, 9, 0.22); background: rgba(180, 83, 9, 0.07); color: #92400E;"
+			>
+				{t.inference.nonSagittalCaution}
+			</div>
+		{/if}
 		<div class="p-4 grid grid-cols-1 lg:grid-cols-[1.08fr_1fr] gap-5">
 			<!-- Left: Primary inferred pattern & clinical recommendations -->
 			<div class="flex flex-col gap-3" aria-live="polite">

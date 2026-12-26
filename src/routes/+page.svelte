@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ClinicalKinematicsStack from '#lib/components/ClinicalKinematicsStack.svelte';
 	import ClinicalMetricsTable from '#lib/components/ClinicalMetricsTable.svelte';
+	import ClinicalSessionHistory from '#lib/components/ClinicalSessionHistory.svelte';
 	import GaitCorrectionGuide from '#lib/components/GaitCorrectionGuide.svelte';
 	import GaitEventRibbon from '#lib/components/GaitEventRibbon.svelte';
 	import GaitInferencePanel from '#lib/components/GaitInferencePanel.svelte';
@@ -8,7 +9,10 @@
 	import LiveWaveformChart from '#lib/components/LiveWaveformChart.svelte';
 	import SampleGuideModal from '#lib/components/SampleGuideModal.svelte';
 	import TrajectoryLoopChart from '#lib/components/TrajectoryLoopChart.svelte';
+	import { type FloorCalibration } from '#lib/gait/calibration';
 	import { downloadGaitCsv } from '#lib/gait/exportCsv';
+	import { openPrintableReport } from '#lib/gait/printReport';
+	import type { SavedClinicalSession } from '#lib/gait/sessionStore';
 	import {
 		DEFAULT_GVHMR_BRIDGE_URL,
 		checkGvhmrBridgeHealth,
@@ -73,6 +77,9 @@
 	let customAnthro = $state(false);
 	let cameraView = $state<CameraView>('auto');
 	let activeSampleId = $state<string | null>(null);
+	let floorCalibration = $state<FloorCalibration | null>(null);
+	let patientCode = $state('PT-001');
+	let clinicalSessions = $state<SavedClinicalSession[]>([]);
 
 	// Auto-scale segments to Winter Table 4.1 when height changes unless manually customized
 	$effect(() => {
@@ -148,7 +155,8 @@
 					demographics: activeDemographics,
 					source: 'video',
 					videoWidth: rawVideoData.width,
-					videoHeight: rawVideoData.height
+					videoHeight: rawVideoData.height,
+					floorCalibration
 				})
 			: null
 	);
@@ -421,6 +429,7 @@
 		}
 		const reqId = existingReqId ?? ++extractRequestId;
 		extractError = '';
+		floorCalibration = null;
 		abortController?.abort();
 		const controller = new AbortController();
 		abortController = controller;
@@ -631,6 +640,18 @@
 					disabled={activeResult.frames.length === 0}
 				>
 					{t.header.saveCsv}
+				</button>
+				<button
+					type="button"
+					class="btn-ghost"
+					onclick={() =>
+						openPrintableReport(activeResult, i18n.locale, {
+							patientCode,
+							sessions: clinicalSessions
+						})}
+					disabled={activeResult.frames.length === 0}
+				>
+					{t.header.printPdf}
 				</button>
 			</div>
 		</div>
@@ -1436,6 +1457,14 @@
 					</p>
 				{/if}
 
+				<!-- Clinical Filming Standard Strip -->
+				<div
+					class="rounded-md px-3 py-1.5 text-[11.5px] border"
+					style="background: var(--bg-subtle); border-color: var(--border-hairline); color: var(--ink-muted);"
+				>
+					{t.upload.filmingGuide}
+				</div>
+
 				<!-- Real bundled CC-BY clinical sample videos -->
 				<div class="pt-3 border-t flex flex-col gap-2" style="border-color: var(--border-hairline);">
 					<div class="flex flex-wrap items-center justify-between gap-2">
@@ -1511,6 +1540,8 @@
 			{showAngles}
 			{showNormalTarget}
 			{trailSeconds}
+			{floorCalibration}
+			onChangeCalibration={(cal) => (floorCalibration = cal)}
 			onTogglePlay={() => (isPlaying = !isPlaying)}
 			onStepFrame={(delta) => {
 				isPlaying = false;
@@ -1635,6 +1666,13 @@
 
 		<!-- Full Clinical Spatiotemporal & ROM Table -->
 		<ClinicalMetricsTable result={activeResult} />
+
+		<!-- Anonymous Longitudinal Patient Session History & Research Export -->
+		<ClinicalSessionHistory
+			result={activeResult}
+			bind:patientCode
+			bind:sessions={clinicalSessions}
+		/>
 
 		<!-- Clinical Findings & Medical Disclaimer -->
 		<section class="panel-surface p-4 flex flex-col gap-2" aria-label={t.findings.sectionAria}>

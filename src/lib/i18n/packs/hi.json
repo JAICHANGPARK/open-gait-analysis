@@ -9,7 +9,8 @@
       "upload": "वीडियो अपलोड",
       "guideShort": "गाइड",
       "guideFull": "नैदानिक गाइड",
-      "saveCsv": "CSV निर्यात करें"
+      "saveCsv": "CSV निर्यात करें",
+      "printPdf": "PDF Report"
     },
     "controls": {
       "patternAria": "चाल विकार पैटर्न",
@@ -85,7 +86,8 @@
       "gvhmrImportJsonBtn": "GVHMR JSON आयात करें",
       "gvhmrUrlAria": "स्थानीय GVHMR ब्रिज URL",
       "gvhmrQuickStart": "चलाएँ: python3 python-bridge/server.py",
-      "gvhmrColabBtn": "Colab T4 नोटबुक"
+      "gvhmrColabBtn": "Colab T4 नोटबुक",
+      "filmingGuide": "Clinical filming guide: fixed tripod at hip height (90–100 cm), 3–5 m distance, pure 90° side view, 3–5 m floor markers for 2-point calibration."
     },
     "stage": {
       "sectionAria": "चाल विश्लेषण मंच",
@@ -127,7 +129,13 @@
       "cam3dFront": "सामने",
       "cam3dRear": "पीछे",
       "cam3dTop": "ऊपर",
-      "cam3dDragHint": "खींचकर घुमाएँ · स्क्रॉल ज़ूम · डबल-क्लिक रीसेट"
+      "cam3dDragHint": "खींचकर घुमाएँ · स्क्रॉल ज़ूम · डबल-क्लिक रीसेट",
+      "calBtn": "Floor Cal",
+      "calPickA": "Click floor marker A",
+      "calPickB": "Click floor marker B",
+      "calDistLabel": "Dist (m)",
+      "calDone": "Done",
+      "calReset": "Reset"
     },
     "ribbon": {
       "sectionAria": "चाल घटना समयरेखा",
@@ -205,7 +213,8 @@
       "mapHeading": "MAP 6-Joint Deviation (Baker 2009 · GVS)",
       "mapHip": "Hip",
       "mapKnee": "Knee",
-      "mapAnkle": "Ankle"
+      "mapAnkle": "Ankle",
+      "nonSagittalCaution": "Caution: Non-sagittal or low-visibility video. Monocular depth error can shift differential rankings — verify with a pure 90° side-view capture."
     },
     "correction": {
       "sectionAria": "सामान्य लक्ष्य प्रक्षेपवक्र और सुधार मार्गदर्शिका",
@@ -373,7 +382,9 @@
       "mcidSaveBtn": "Save Baseline",
       "mcidClearBtn": "Clear",
       "mcidDeltaLabel": "vs Baseline",
-      "mcidBadge": "MCID"
+      "mcidBadge": "MCID",
+      "safetyMaskToggle": "Safety mask",
+      "sideViewReq": "Side view req"
     },
     "findings": {
       "sectionAria": "नैदानिक अवलोकन सारांश",
@@ -414,6 +425,22 @@
       "gavdDesc": "पार्किंसंस, स्ट्रोक और CP लेबल वाले वास्तविक नैदानिक और दैनिक RGB चलने के वीडियो URL।",
       "gaitItDesc": "सामान्य, पार्किंसनियन, हेमिप्लेजिक, सिज़रिंग और स्टेपेज चाल के 828 स्टूडियो साइड-व्यू अनुक्रम।",
       "sampleSecScript": "3. बंडल की गई GAVD इंडेक्स स्क्रिप्ट"
+    },
+    "sessions": {
+      "sectionAria": "Anonymous longitudinal session history",
+      "title": "Longitudinal Session History",
+      "subtitle": "Stored locally on-device only (no cloud upload) · Anonymous ID",
+      "patientId": "Patient ID",
+      "visitLabel": "Visit",
+      "saveBtn": "Save Visit",
+      "exportJsonBtn": "Research JSON",
+      "allFilter": "All",
+      "trendSpeed": "Speed Trend",
+      "trendGps": "GPS Trend",
+      "firstToLatest": "First → Latest:",
+      "colCal": "Scale",
+      "deleteBtn": "Delete",
+      "emptyHint": "No saved sessions yet. Enter an anonymous ID (e.g., PT-001) and click Save Visit to track recovery over time."
     }
   },
   "presets": {

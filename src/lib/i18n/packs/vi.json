@@ -9,7 +9,8 @@
       "upload": "Tải video",
       "guideShort": "Hướng dẫn",
       "guideFull": "Hướng dẫn lâm sàng",
-      "saveCsv": "Xuất CSV"
+      "saveCsv": "Xuất CSV",
+      "printPdf": "PDF Report"
     },
     "controls": {
       "patternAria": "Mẫu rối loạn dáng đi",
@@ -85,7 +86,8 @@
       "gvhmrImportJsonBtn": "Nhập GVHMR JSON",
       "gvhmrUrlAria": "URL cầu GVHMR cục bộ",
       "gvhmrQuickStart": "Chạy: python3 python-bridge/server.py",
-      "gvhmrColabBtn": "Sổ tay Colab T4"
+      "gvhmrColabBtn": "Sổ tay Colab T4",
+      "filmingGuide": "Clinical filming guide: fixed tripod at hip height (90–100 cm), 3–5 m distance, pure 90° side view, 3–5 m floor markers for 2-point calibration."
     },
     "stage": {
       "sectionAria": "Khu vực phân tích dáng đi",
@@ -127,7 +129,13 @@
       "cam3dFront": "Trước",
       "cam3dRear": "Sau",
       "cam3dTop": "Trên",
-      "cam3dDragHint": "Kéo xoay · Cuộn thu phóng · Nhấp đúp đặt lại"
+      "cam3dDragHint": "Kéo xoay · Cuộn thu phóng · Nhấp đúp đặt lại",
+      "calBtn": "Floor Cal",
+      "calPickA": "Click floor marker A",
+      "calPickB": "Click floor marker B",
+      "calDistLabel": "Dist (m)",
+      "calDone": "Done",
+      "calReset": "Reset"
     },
     "ribbon": {
       "sectionAria": "Dòng thời gian sự kiện dáng đi",
@@ -205,7 +213,8 @@
       "mapHeading": "MAP 6-Joint Deviation (Baker 2009 · GVS)",
       "mapHip": "Hip",
       "mapKnee": "Knee",
-      "mapAnkle": "Ankle"
+      "mapAnkle": "Ankle",
+      "nonSagittalCaution": "Caution: Non-sagittal or low-visibility video. Monocular depth error can shift differential rankings — verify with a pure 90° side-view capture."
     },
     "correction": {
       "sectionAria": "Quỹ đạo mục tiêu bình thường và hướng dẫn điều chỉnh",
@@ -373,7 +382,9 @@
       "mcidSaveBtn": "Save Baseline",
       "mcidClearBtn": "Clear",
       "mcidDeltaLabel": "vs Baseline",
-      "mcidBadge": "MCID"
+      "mcidBadge": "MCID",
+      "safetyMaskToggle": "Safety mask",
+      "sideViewReq": "Side view req"
     },
     "findings": {
       "sectionAria": "Tóm tắt nhận xét lâm sàng",
@@ -414,6 +425,22 @@
       "gavdDesc": "URL video đi bộ RGB lâm sàng & đời thường thực tế có nhãn Parkinson, đột quỵ và bại não (CP).",
       "gaitItDesc": "828 chuỗi góc nghiêng trong phòng quay gồm dáng đi bình thường, Parkinson, liệt nửa người, cắt kéo và steppage.",
       "sampleSecScript": "3. Tập lệnh chỉ mục GAVD đi kèm"
+    },
+    "sessions": {
+      "sectionAria": "Anonymous longitudinal session history",
+      "title": "Longitudinal Session History",
+      "subtitle": "Stored locally on-device only (no cloud upload) · Anonymous ID",
+      "patientId": "Patient ID",
+      "visitLabel": "Visit",
+      "saveBtn": "Save Visit",
+      "exportJsonBtn": "Research JSON",
+      "allFilter": "All",
+      "trendSpeed": "Speed Trend",
+      "trendGps": "GPS Trend",
+      "firstToLatest": "First → Latest:",
+      "colCal": "Scale",
+      "deleteBtn": "Delete",
+      "emptyHint": "No saved sessions yet. Enter an anonymous ID (e.g., PT-001) and click Save Visit to track recovery over time."
     }
   },
   "presets": {
