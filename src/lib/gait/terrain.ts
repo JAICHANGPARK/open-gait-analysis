@@ -49,6 +49,38 @@ export function getStairElevationPctH(
 	return getStairStepIndex(worldXPctH, treadPctH) * riserPctH;
 }
 
+/**
+ * Continuous non-penetration height envelope around stair risers and nosings.
+ * Adds a smooth chamfered clearance margin across each nosing at (k - STAIR_NOSING_OFFSET) * treadPctH
+ * so neither forefoot nor heel clips step corners during swing.
+ */
+export function getStairEnvelopePctH(
+	worldXPctH: number,
+	riserPctH: number,
+	treadPctH: number,
+	nosingMarginPctH = 0.9
+): number {
+	const t = Math.max(1e-4, treadPctH);
+	const raw = worldXPctH / t + STAIR_NOSING_OFFSET;
+	const k = Math.floor(raw);
+	const localX = (raw - k) * t; // distance past step k's nosing [0, tread]
+	const base = k * riserPctH;
+
+	// Ahead of next step k+1's nosing: ramp smoothly up before vertical riser
+	const distToNext = t - localX;
+	if (distToNext < nosingMarginPctH * 2.2) {
+		const u = 1 - distToNext / (nosingMarginPctH * 2.2);
+		const s = u * u * (3 - 2 * u);
+		return base + s * (riserPctH + nosingMarginPctH * 0.35);
+	}
+	// Just past step k's nosing: keep slight crown margin
+	if (localX < nosingMarginPctH * 1.4) {
+		const u = 1 - localX / (nosingMarginPctH * 1.4);
+		return base + u * nosingMarginPctH * 0.35;
+	}
+	return base;
+}
+
 export function getTerrainSurfacePctH(
 	worldXPctH: number,
 	terrain: TerrainConfig | undefined,

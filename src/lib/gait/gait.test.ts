@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { getAgeSexSpeedNorm } from './normative';
 import { generateSimulatedGait } from './simulator';
+import { getStairElevationPctH } from './terrain';
 import { buildLocalizedFindings, localizeCorrectionPlan, localizeInferenceReport } from '../i18n/clinical';
 import { LOCALES } from '../i18n/locales';
 import { registerLocalePack } from '../i18n/registry';
@@ -360,6 +361,71 @@ describe('incline (uphill) and stair ascent biomechanics', () => {
 		expect(stHemi.metrics.symmetryIndexPct).toBeGreaterThanOrEqual(12);
 		expect(stHemi.metrics.rightPeakKneeFlexDeg).toBeLessThan(st17.metrics.rightPeakKneeFlexDeg - 15);
 		expect(stHemi.metrics.leftStancePct).toBeGreaterThan(stHemi.metrics.rightStancePct + 6);
+	});
+
+	test('all 6 presets maintain zero toe penetration, zero stance hovering, and smooth pelvis motion on stairs', () => {
+		const presets = ['normal', 'parkinson', 'hemiplegic', 'steppage', 'antalgic', 'ataxic'] as const;
+		const riserPctH = (17.5 / 170) * 100;
+		const treadPctH = (28 / 170) * 100;
+		for (const p of presets) {
+			const res = generateSimulatedGait(p, {
+				heightCm: 170,
+				terrain: { type: 'stairs', stairRiserCm: 17.5, stairTreadCm: 28 }
+			});
+			let maxPenCm = 0;
+			let hoverFrames = 0;
+			let maxJumpXCm = 0;
+			let maxJumpZCm = 0;
+			for (let i = 0; i < res.frames.length; i++) {
+				const f = res.frames[i];
+				const px = f.pelvisWorld.x;
+				const pz = f.pelvisWorld.y;
+				if (i > 0) {
+					const pf = res.frames[i - 1];
+					maxJumpXCm = Math.max(maxJumpXCm, Math.abs(px - pf.pelvisWorld.x) * 1.7);
+					maxJumpZCm = Math.max(maxJumpZCm, Math.abs(pz - pf.pelvisWorld.y) * 1.7);
+				}
+				const lSurf = getStairElevationPctH(px + f.leftFootRel.x, riserPctH, treadPctH);
+				const rSurf = getStairElevationPctH(px + f.rightFootRel.x, riserPctH, treadPctH);
+				maxPenCm = Math.max(
+					maxPenCm,
+					(lSurf - f.leftWorldFoot.y) * 1.7,
+					(rSurf - f.rightWorldFoot.y) * 1.7
+				);
+				if (f.leftStance && (f.leftWorldFoot.y - lSurf) * 1.7 > 2.0) hoverFrames++;
+				if (f.rightStance && (f.rightWorldFoot.y - rSurf) * 1.7 > 2.0) hoverFrames++;
+			}
+			expect(maxPenCm).toBeLessThan(0.5);
+			expect(hoverFrames).toBe(0);
+			expect(maxJumpXCm).toBeLessThan(2.5);
+			expect(maxJumpZCm).toBeLessThan(2.5);
+		}
+	});
+
+	test('all 6 presets stay grounded on uphill incline ramp with preserved groundY', () => {
+		const presets = ['normal', 'parkinson', 'hemiplegic', 'steppage', 'antalgic', 'ataxic'] as const;
+		const tanS = Math.tan((10 * Math.PI) / 180);
+		for (const p of presets) {
+			const res = generateSimulatedGait(p, {
+				heightCm: 170,
+				terrain: { type: 'incline', slopeDeg: 10 }
+			});
+			expect(res.groundY).toBeCloseTo(0.8, 3);
+			let maxPenCm = 0;
+			let hoverFrames = 0;
+			for (const f of res.frames) {
+				const clr = (pt: { x: number; y: number }) =>
+					((res.groundY - (pt.x - 0.5) * tanS - pt.y) / res.bodyScale) * 170;
+				const lMin = Math.min(clr(f.keypoints.leftHeel), clr(f.keypoints.leftFootIndex));
+				const rMin = Math.min(clr(f.keypoints.rightHeel), clr(f.keypoints.rightFootIndex));
+				maxPenCm = Math.max(maxPenCm, -lMin, -rMin);
+				if (f.leftStance && lMin > 2.0) hoverFrames++;
+				if (f.rightStance && rMin > 2.0) hoverFrames++;
+			}
+			expect(maxPenCm).toBeLessThan(1.0);
+			// Single-frame HS/TO Butterworth transition smoothing at most (< 6% of 240 frames)
+			expect(hoverFrames).toBeLessThan(15);
+		}
 	});
 });
 

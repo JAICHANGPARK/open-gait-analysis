@@ -11,7 +11,7 @@ import {
 	getStairNormativeCurves,
 	type NormativeCurve
 } from './normative';
-import { getStairElevationPctH, normalizeTerrainConfig } from './terrain';
+import { getStairElevationPctH, getStairEnvelopePctH, normalizeTerrainConfig } from './terrain';
 import type {
 	Anthropometry,
 	GaitAnalysisResult,
@@ -596,13 +596,13 @@ function evaluateLegWithCurves(
 		if (preset === 'steppage') {
 			const w = warpPhaseTo(p, inclineStance, ts);
 			const affectedWeight = side === 'right' ? 1.0 : 0.72;
-			const sb = swingBell(0.58, 0.96);
+			const sb = swingBell(inclineStance, 0.96);
 			const ankleBase = samplePeriodic(ankleCurve, w);
 			return {
 				hipFlex: samplePeriodic(hipCurve, w) + sb * 24 * s * affectedWeight,
 				kneeFlex: samplePeriodic(kneeCurve, w) + sb * 22 * s * affectedWeight,
 				ankleDorsi:
-					p >= 0.58
+					p >= inclineStance
 						? ankleBase * 0.2 - (16 + sb * 7) * s * affectedWeight
 						: ankleBase * 0.7 - 3 * s * affectedWeight,
 				armSwing: -Math.cos(p * 2 * Math.PI) * 28,
@@ -849,13 +849,103 @@ function buildCyclePoseTerrain(
 	};
 }
 
+interface Vec2Z {
+	x: number;
+	z: number;
+}
+
+/**
+ * Analytical 2-link sagittal leg Inverse Kinematics (+x forward, +z upward).
+ * Always selects the forward-flexing anatomical human knee solution.
+ */
+function solveLegIK(
+	hipX: number,
+	hipZ: number,
+	targetAnkleX: number,
+	targetAnkleZ: number,
+	thighLen: number,
+	shankLen: number
+): { knee: Vec2Z; ankle: Vec2Z } {
+	const dx = targetAnkleX - hipX;
+	const dz = targetAnkleZ - hipZ;
+	const dRaw = Math.hypot(dx, dz);
+	const dMin = Math.abs(thighLen - shankLen) + 0.5;
+	const dMax = (thighLen + shankLen) * 0.996;
+	const d = Math.min(dMax, Math.max(dMin, dRaw));
+	const invD = dRaw > 1e-6 ? 1 / dRaw : 0;
+	const ux = dRaw > 1e-6 ? dx * invD : 0;
+	const uz = dRaw > 1e-6 ? dz * invD : -1;
+	const ax = hipX + ux * d;
+	const az = hipZ + uz * d;
+
+	const cosBeta = Math.max(
+		-1,
+		Math.min(1, (thighLen * thighLen + d * d - shankLen * shankLen) / (2 * thighLen * d))
+	);
+	const sinBeta = Math.sqrt(Math.max(0, 1 - cosBeta * cosBeta));
+	// In (+x forward, +z up), (-uz, ux) points forward from the hip->ankle ray
+	const kx = hipX + (ux * cosBeta - uz * sinBeta) * thighLen;
+	const kz = hipZ + (uz * cosBeta + ux * sinBeta) * thighLen;
+	return { knee: { x: kx, z: kz }, ankle: { x: ax, z: az } };
+}
+
+/**
+ * Foot geometry in %Height (+x forward, +z upward).
+ * footPitchDeg: 0 = flat horizontal, + = toe UP (dorsiflexion vs floor), - = toe DOWN (plantarflexion).
+ */
+function footGeometryFromAnkle(
+	ankle: Vec2Z,
+	footPitchDeg: number,
+	seg: SegmentFractions
+): { heel: Vec2Z; toe: Vec2Z } {
+	const a = footPitchDeg * DEG2RAD;
+	const fx = Math.cos(a);
+	const fz = Math.sin(a);
+	// Downward normal to sole in (+x, +z)
+	const dx = Math.sin(a);
+	const dz = -Math.cos(a);
+	const hBack = seg.ankleToHeelBack * 100;
+	const tFwd = seg.ankleToToeForward * 100;
+	const sDown = seg.ankleToToeDown * 100;
+	return {
+		heel: { x: ankle.x - fx * hBack + dx * sDown, z: ankle.z - fz * hBack + dz * sDown },
+		toe: { x: ankle.x + fx * tFwd + dx * sDown, z: ankle.z + fz * tFwd + dz * sDown }
+	};
+}
+
+function ankleFromToe(toe: Vec2Z, footPitchDeg: number, seg: SegmentFractions): Vec2Z {
+	const a = footPitchDeg * DEG2RAD;
+	const fx = Math.cos(a);
+	const fz = Math.sin(a);
+	const dx = Math.sin(a);
+	const dz = -Math.cos(a);
+	const tFwd = seg.ankleToToeForward * 100;
+	const sDown = seg.ankleToToeDown * 100;
+	return {
+		x: toe.x - (fx * tFwd + dx * sDown),
+		z: toe.z - (fz * tFwd + dz * sDown)
+	};
+}
+
 function buildBodyFromPoseIncline(
 	pose: CycleParams,
 	seg: SegmentFractions,
 	scale: number,
 	baseGroundY: number,
 	pelvisX: number,
-	slopeDeg: number
+	slopeDeg: number,
+	inclineCtx: {
+		preset: GaitPresetId;
+		severity: number;
+		leftStance: boolean;
+		rightStance: boolean;
+		fracL: number;
+		fracR: number;
+		stanceL: number;
+		stanceR: number;
+		ataxicAmpL: number;
+		ataxicAmpR: number;
+	}
 ): {
 	keypoints: PoseKeypoints;
 	lowestLeftX: number;
@@ -871,119 +961,270 @@ function buildBodyFromPoseIncline(
 	};
 } {
 	const tanSlope = Math.tan(slopeDeg * DEG2RAD);
-	const trunkRad = pose.trunkLean * DEG2RAD;
-	const shoulderDx = Math.sin(trunkRad) * seg.torso * scale;
-	const shoulderDy = -Math.cos(trunkRad) * seg.torso * scale;
+	const thighLen = seg.thigh * 100;
+	const shankLen = seg.shank * 100;
+	const s = Math.max(0.2, Math.min(1.0, inclineCtx.severity));
 
-	const buildLeg = (leg: LegPoseParams, hipOffsetX: number) => {
-		const hipX = pelvisX + hipOffsetX * scale;
-		const hipY = -leg.pelvicLift * scale;
+	// Work in %Height (+x forward relative to pelvis, +z upward relative to ramp at x=0)
+	const rampZ = (x: number) => x * tanSlope;
 
+	const buildLegFK = (leg: LegPoseParams) => {
 		const thighDeg = leg.hipFlex - pose.trunkLean;
 		const shankDeg = thighDeg - leg.kneeFlex;
 		const footDeg = shankDeg + 90 + leg.ankleDorsi;
-
 		const tRad = thighDeg * DEG2RAD;
 		const sRad = shankDeg * DEG2RAD;
 		const fRad = footDeg * DEG2RAD;
 
-		const kneeX = hipX + Math.sin(tRad) * seg.thigh * scale;
-		const kneeY = hipY + Math.cos(tRad) * seg.thigh * scale;
-		const ankleX = kneeX + Math.sin(sRad) * seg.shank * scale;
-		const ankleY = kneeY + Math.cos(sRad) * seg.shank * scale;
+		const hip = { x: 0, z: leg.pelvicLift * 100 };
+		const knee = { x: hip.x + Math.sin(tRad) * thighLen, z: hip.z - Math.cos(tRad) * thighLen };
+		const ankle = { x: knee.x + Math.sin(sRad) * shankLen, z: knee.z - Math.cos(sRad) * shankLen };
 
-		const fx = Math.sin(fRad);
-		const fy = Math.cos(fRad);
-		const px = -fy;
-		const py = fx;
-
-		const heelX = ankleX - fx * seg.ankleToHeelBack * scale + px * seg.ankleToHeelDown * scale;
-		const heelY = ankleY - fy * seg.ankleToHeelBack * scale + py * seg.ankleToHeelDown * scale;
-		const toeX = ankleX + fx * seg.ankleToToeForward * scale + px * seg.ankleToToeDown * scale;
-		const toeY = ankleY + fy * seg.ankleToToeForward * scale + py * seg.ankleToToeDown * scale;
-
-		// Ramp surface lies at y = baseGroundY - (x - pelvisX) * tanSlope, so contact depth is y + (x - pelvisX) * tanSlope
-		const heelDepth = heelY + (heelX - pelvisX) * tanSlope;
-		const toeDepth = toeY + (toeX - pelvisX) * tanSlope;
-		const lowestDepth = Math.max(heelDepth, toeDepth);
-
+		// Convert footDeg (downward Y convention) to footPitchDeg (+ toe UP relative to horizontal)
+		const footPitchDeg = footDeg - 90;
+		const { heel, toe } = footGeometryFromAnkle(ankle, footPitchDeg, seg);
+		const heelClr = heel.z - rampZ(heel.x);
+		const toeClr = toe.z - rampZ(toe.x);
 		return {
-			hip: { x: hipX, y: hipY },
-			knee: { x: kneeX, y: kneeY },
-			ankle: { x: ankleX, y: ankleY },
-			heel: { x: heelX, y: heelY },
-			toe: { x: toeX, y: toeY },
-			lowestDepth,
-			lowestX: toeDepth >= heelDepth ? toeX : heelX
+			hip,
+			knee,
+			ankle,
+			heel,
+			toe,
+			footPitchDeg,
+			minClr: Math.min(heelClr, toeClr),
+			contactX: heelClr <= toeClr ? heel.x : toe.x
 		};
 	};
 
-	const buildArm = (shoulderX: number, shoulderY: number, armSwingDeg: number, elbowFlex: number) => {
-		const aRad = armSwingDeg * DEG2RAD;
-		const elbowX = shoulderX + Math.sin(aRad) * seg.upperArm * scale;
-		const elbowY = shoulderY + Math.cos(aRad) * seg.upperArm * scale;
-		const fRad = (armSwingDeg + elbowFlex) * DEG2RAD;
-		const wristX = elbowX + Math.sin(fRad) * seg.forearm * scale;
-		const wristY = elbowY + Math.cos(fRad) * seg.forearm * scale;
+	const lFK = buildLegFK(pose.left);
+	const rFK = buildLegFK(pose.right);
+
+	// Ground pelvis STRICTLY from active stance foot/feet (never let a swinging leg push the stance leg into the air!)
+	let pelvisZ = -Math.min(lFK.minClr, rFK.minClr);
+	if (inclineCtx.leftStance && !inclineCtx.rightStance) {
+		pelvisZ = -lFK.minClr;
+	} else if (inclineCtx.rightStance && !inclineCtx.leftStance) {
+		pelvisZ = -rFK.minClr;
+	} else if (inclineCtx.leftStance && inclineCtx.rightStance) {
+		// Smoothly weight between the two stance feet during double support
+		const wL =
+			inclineCtx.fracL < 0.14
+				? smoothstep(0, 0.14, inclineCtx.fracL)
+				: inclineCtx.fracL > inclineCtx.stanceL - 0.14
+					? 1 - smoothstep(inclineCtx.stanceL - 0.14, inclineCtx.stanceL, inclineCtx.fracL)
+					: 0.5;
+		// Guarantee neither stance foot hovers dramatically while avoiding penetration
+		const targetZ = wL * -lFK.minClr + (1 - wL) * -rFK.minClr;
+		pelvisZ = Math.max(targetZ, -lFK.minClr - 0.35, -rFK.minClr - 0.35);
+	}
+
+	// Guarantee active stance foot/feet remain within anatomical leg reach (eliminates trailing-foot hover on ramps!)
+	const maxReachHipZ = (fk: ReturnType<typeof buildLegFK>) => {
+		const targetClr = -fk.minClr; // hip Z that seats fk's lowest point exactly on ramp
+		const dReach = (thighLen + shankLen) * 0.985;
+		const ankleShiftZ = targetClr;
+		const ankleAtRampZ = fk.ankle.z + ankleShiftZ;
+		const maxDz = Math.sqrt(Math.max(0, dReach * dReach - fk.ankle.x * fk.ankle.x));
+		return ankleAtRampZ + maxDz - fk.hip.z;
+	};
+	if (inclineCtx.leftStance && inclineCtx.rightStance) {
+		pelvisZ = Math.min(pelvisZ, maxReachHipZ(lFK), maxReachHipZ(rFK));
+	} else if (inclineCtx.leftStance) {
+		pelvisZ = Math.min(pelvisZ, maxReachHipZ(lFK));
+	} else if (inclineCtx.rightStance) {
+		pelvisZ = Math.min(pelvisZ, maxReachHipZ(rFK));
+	}
+
+	// Hemiplegic paretic swing adds subtle hip-hike so the stiff equinus leg clears the rising ramp smoothly
+	const hemiHike =
+		inclineCtx.preset === 'hemiplegic' && !inclineCtx.rightStance
+			? Math.sin(
+					((inclineCtx.fracR - inclineCtx.stanceR) /
+						Math.max(0.05, 1 - inclineCtx.stanceR)) *
+						Math.PI
+				) *
+				1.6 *
+				s
+			: 0;
+	pelvisZ += hemiHike;
+	if (inclineCtx.leftStance && !inclineCtx.rightStance) {
+		pelvisZ = Math.min(pelvisZ, maxReachHipZ(lFK));
+	}
+
+	const finalizeLeg = (
+		fk: ReturnType<typeof buildLegFK>,
+		isStance: boolean,
+		frac: number,
+		stanceRatio: number,
+		side: 'left' | 'right',
+		ataxicAmp: number
+	) => {
+		const hip = { x: 0, z: pelvisZ + fk.hip.z };
+		let ankle = { x: fk.ankle.x, z: pelvisZ + fk.ankle.z };
+		let knee = { x: fk.knee.x, z: pelvisZ + fk.knee.z };
+		let heel = { x: fk.heel.x, z: pelvisZ + fk.heel.z };
+		let toe = { x: fk.toe.x, z: pelvisZ + fk.toe.z };
+
+		if (isStance) {
+			// Seat stance foot cleanly ON the ramp surface via 2-link IK (eliminates double-support hovering!)
+			const minClr = Math.min(heel.z - rampZ(heel.x), toe.z - rampZ(toe.x));
+			if (Math.abs(minClr) > 0.08) {
+				const shiftZ = -minClr;
+				// Clamp downward shift to avoid hyper-extending the hip-to-ankle line
+				const targetA = { x: ankle.x, z: ankle.z + shiftZ };
+				const ik = solveLegIK(hip.x, hip.z, targetA.x, targetA.z, thighLen, shankLen);
+				ankle = ik.ankle;
+				knee = ik.knee;
+				const ft = footGeometryFromAnkle(ankle, fk.footPitchDeg, seg);
+				heel = ft.heel;
+				toe = ft.toe;
+			}
+			// Secondary guarantee against heel/toe dipping below ramp after IK clamp
+			const postMin = Math.min(heel.z - rampZ(heel.x), toe.z - rampZ(toe.x));
+			if (postMin < 0) {
+				const lift = -postMin;
+				ankle = { x: ankle.x, z: ankle.z + lift };
+				const ik2 = solveLegIK(hip.x, hip.z, ankle.x, ankle.z, thighLen, shankLen);
+				ankle = ik2.ankle;
+				knee = ik2.knee;
+				const ft2 = footGeometryFromAnkle(ankle, fk.footPitchDeg, seg);
+				heel = ft2.heel;
+				toe = ft2.toe;
+			}
+		} else {
+			// Swing phase: enforce pathology-authentic clearance above rising slope using IK
+			const u = Math.min(1, Math.max(0, (frac - stanceRatio) / Math.max(0.05, 1 - stanceRatio)));
+			const bell = Math.sin(u * Math.PI);
+			let targetClearCm = 1.8 * bell;
+			if (inclineCtx.preset === 'parkinson') targetClearCm = 0.55 * bell;
+			else if (inclineCtx.preset === 'hemiplegic' && side === 'right') targetClearCm = 0.65 * bell;
+			else if (inclineCtx.preset === 'steppage')
+				targetClearCm = (side === 'right' ? 4.4 : 3.2) * bell * s + 0.8 * bell;
+			else if (inclineCtx.preset === 'ataxic')
+				targetClearCm = Math.max(0.7, 1.8 + ataxicAmp * 0.9) * bell;
+			else if (inclineCtx.preset === 'antalgic') targetClearCm = 1.6 * bell;
+
+			const minClearPctH = targetClearCm / 1.7;
+			const curMin = Math.min(heel.z - rampZ(heel.x), toe.z - rampZ(toe.x));
+			if (curMin < minClearPctH) {
+				const lift = minClearPctH - curMin;
+				const ik = solveLegIK(hip.x, hip.z, ankle.x, ankle.z + lift, thighLen, shankLen);
+				ankle = ik.ankle;
+				knee = ik.knee;
+				const ft = footGeometryFromAnkle(ankle, fk.footPitchDeg, seg);
+				heel = ft.heel;
+				toe = ft.toe;
+			}
+		}
+
+		const heelClr = Math.max(0, heel.z - rampZ(heel.x));
+		const toeClr = Math.max(0, toe.z - rampZ(toe.x));
+		const ankleClr = Math.max(0, ankle.z - rampZ(ankle.x));
 		return {
-			shoulder: { x: shoulderX, y: shoulderY },
-			elbow: { x: elbowX, y: elbowY },
-			wrist: { x: wristX, y: wristY }
+			hip,
+			knee,
+			ankle,
+			heel,
+			toe,
+			heelClr,
+			toeClr,
+			ankleClr,
+			lowestClr: Math.min(heelClr, toeClr),
+			lowestX: toeClr <= heelClr ? toe.x : heel.x
 		};
 	};
 
-	const left = buildLeg(pose.left, -seg.hipHalfOffsetX);
-	const right = buildLeg(pose.right, seg.hipHalfOffsetX);
-
-	const lowestDepth = Math.max(left.lowestDepth, right.lowestDepth);
-	const pelvisY = baseGroundY - lowestDepth;
-
-	const midShX = pelvisX + shoulderDx;
-	const midShY = pelvisY + shoulderDy;
-	const leftArm = buildArm(midShX - 0.015 * scale, midShY, pose.left.armSwing, 18);
-	const rightArm = buildArm(
-		midShX + 0.015 * scale,
-		midShY,
-		pose.right.armSwing,
-		pose.right.armSwing > 18 ? 62 : 18
+	const L = finalizeLeg(
+		lFK,
+		inclineCtx.leftStance,
+		inclineCtx.fracL,
+		inclineCtx.stanceL,
+		'left',
+		inclineCtx.ataxicAmpL
 	);
-	const noseX = midShX + Math.sin(trunkRad) * seg.neckToNose * scale;
-	const noseY = midShY - Math.cos(trunkRad) * seg.neckToNose * scale;
+	const R = finalizeLeg(
+		rFK,
+		inclineCtx.rightStance,
+		inclineCtx.fracR,
+		inclineCtx.stanceR,
+		'right',
+		inclineCtx.ataxicAmpR
+	);
 
-	const shift = (p: { x: number; y: number }) => ({ x: p.x, y: p.y + pelvisY, visibility: 0.99 });
-	const rampClear = (p: { x: number; y: number }) =>
-		Math.max(0, ((baseGroundY - (p.x - pelvisX) * tanSlope - (p.y + pelvisY)) / scale) * 100);
+	const toStage = (p: Vec2Z) => ({
+		x: pelvisX + (p.x * scale) / 100,
+		y: baseGroundY - (p.z * scale) / 100,
+		visibility: 0.99
+	});
+
+	const trunkRad = pose.trunkLean * DEG2RAD;
+	const midSh = {
+		x: Math.sin(trunkRad) * seg.torso * 100,
+		z: pelvisZ + Math.cos(trunkRad) * seg.torso * 100
+	};
+	const nose = {
+		x: midSh.x + Math.sin(trunkRad) * seg.neckToNose * 100,
+		z: midSh.z + Math.cos(trunkRad) * seg.neckToNose * 100
+	};
+
+	const buildArm = (shXOff: number, armSwingDeg: number, elbowFlex: number) => {
+		const sh = { x: midSh.x + shXOff, z: midSh.z };
+		const aRad = armSwingDeg * DEG2RAD;
+		const el = {
+			x: sh.x + Math.sin(aRad) * seg.upperArm * 100,
+			z: sh.z - Math.cos(aRad) * seg.upperArm * 100
+		};
+		const fRad = (armSwingDeg + elbowFlex) * DEG2RAD;
+		const wr = {
+			x: el.x + Math.sin(fRad) * seg.forearm * 100,
+			z: el.z - Math.cos(fRad) * seg.forearm * 100
+		};
+		return { shoulder: toStage(sh), elbow: toStage(el), wrist: toStage(wr) };
+	};
+
+	const leftArm = buildArm(-1.5, pose.left.armSwing, 18);
+	const rightArm = buildArm(1.5, pose.right.armSwing, pose.right.armSwing > 18 ? 62 : 18);
+
+	const activeSide: 'left' | 'right' =
+		inclineCtx.leftStance && !inclineCtx.rightStance
+			? 'left'
+			: inclineCtx.rightStance && !inclineCtx.leftStance
+				? 'right'
+				: L.lowestClr <= R.lowestClr
+					? 'left'
+					: 'right';
 
 	return {
 		keypoints: {
-			nose: { x: noseX, y: noseY, visibility: 0.99 },
-			leftShoulder: { x: leftArm.shoulder.x, y: leftArm.shoulder.y, visibility: 0.99 },
-			rightShoulder: { x: rightArm.shoulder.x, y: rightArm.shoulder.y, visibility: 0.99 },
-			leftElbow: { x: leftArm.elbow.x, y: leftArm.elbow.y, visibility: 0.99 },
-			rightElbow: { x: rightArm.elbow.x, y: rightArm.elbow.y, visibility: 0.99 },
-			leftWrist: { x: leftArm.wrist.x, y: leftArm.wrist.y, visibility: 0.99 },
-			rightWrist: { x: rightArm.wrist.x, y: rightArm.wrist.y, visibility: 0.99 },
-			leftHip: shift(left.hip),
-			rightHip: shift(right.hip),
-			leftKnee: shift(left.knee),
-			rightKnee: shift(right.knee),
-			leftAnkle: shift(left.ankle),
-			rightAnkle: shift(right.ankle),
-			leftHeel: shift(left.heel),
-			rightHeel: shift(right.heel),
-			leftFootIndex: shift(left.toe),
-			rightFootIndex: shift(right.toe)
+			nose: toStage(nose),
+			leftShoulder: leftArm.shoulder,
+			rightShoulder: rightArm.shoulder,
+			leftElbow: leftArm.elbow,
+			rightElbow: rightArm.elbow,
+			leftWrist: leftArm.wrist,
+			rightWrist: rightArm.wrist,
+			leftHip: toStage(L.hip),
+			rightHip: toStage(R.hip),
+			leftKnee: toStage(L.knee),
+			rightKnee: toStage(R.knee),
+			leftAnkle: toStage(L.ankle),
+			rightAnkle: toStage(R.ankle),
+			leftHeel: toStage(L.heel),
+			rightHeel: toStage(R.heel),
+			leftFootIndex: toStage(L.toe),
+			rightFootIndex: toStage(R.toe)
 		},
-		lowestLeftX: left.lowestX - pelvisX,
-		lowestRightX: right.lowestX - pelvisX,
-		lowestSide: left.lowestDepth >= right.lowestDepth ? 'left' : 'right',
+		lowestLeftX: (L.lowestX * scale) / 100,
+		lowestRightX: (R.lowestX * scale) / 100,
+		lowestSide: activeSide,
 		clearance: {
-			leftToe: rampClear(left.toe),
-			rightToe: rampClear(right.toe),
-			leftHeel: rampClear(left.heel),
-			rightHeel: rampClear(right.heel),
-			leftAnkle: rampClear(left.ankle),
-			rightAnkle: rampClear(right.ankle)
+			leftToe: L.toeClr,
+			rightToe: R.toeClr,
+			leftHeel: L.heelClr,
+			rightHeel: R.heelClr,
+			leftAnkle: L.ankleClr,
+			rightAnkle: R.ankleClr
 		}
 	};
 }
@@ -995,9 +1236,15 @@ function buildBodyFromPoseStairs(
 	baseGroundY: number,
 	pelvisCenterX: number,
 	phaseL: number,
+	rightPhaseOffset: number,
 	riserPctH: number,
 	treadPctH: number,
-	preset: GaitPresetId
+	preset: GaitPresetId,
+	severity: number,
+	stairStanceL: number,
+	stairStanceR: number,
+	ataxicAmpL: number,
+	ataxicAmpR: number
 ): {
 	keypoints: PoseKeypoints;
 	pelvisWorldX: number;
@@ -1013,101 +1260,173 @@ function buildBodyFromPoseStairs(
 	};
 	worldFootElev: { leftToe: number; rightToe: number };
 } {
+	const s = Math.max(0.2, Math.min(1.0, severity));
+	const thighLen = seg.thigh * 100;
+	const shankLen = seg.shank * 100;
+	const legLen = thighLen + shankLen;
+
+	const phaseR = phaseL + rightPhaseOffset;
 	const fracL = ((phaseL % 1) + 1) % 1;
-	// Left lands on odd steps (1, 3, 5, ...), Right lands on even steps (0, 2, 4, ...)
-	const kL = 2 * Math.floor(phaseL) + 1;
-	const kR = 2 * Math.floor(phaseL + 0.5);
+	const fracR = ((phaseR % 1) + 1) % 1;
 
-	// Build hip-relative coordinates in %Height (+x forward, +down downward from hip)
-	const buildLegRel = (leg: LegPoseParams) => {
-		const thighDeg = leg.hipFlex - pose.trunkLean;
-		const shankDeg = thighDeg - leg.kneeFlex;
-		const footDeg = shankDeg + 90 + leg.ankleDorsi;
+	// Left lands on odd steps (1, 3, 5, ...), Right lands on even steps (0, 2, 4, ...) for step-over-step.
+	// Hemiplegic (stroke) uses clinical "up with the good" STEP-TO pattern (sound L leads +1 step, paretic R joins SAME step).
+	const isStepTo = preset === 'hemiplegic';
+	const stepIdxL = Math.floor(phaseL);
+	const stepIdxR = Math.floor(phaseR);
+	const kL = isStepTo ? stepIdxL + 1 : 2 * stepIdxL + 1;
+	const kR = isStepTo ? stepIdxR : 2 * stepIdxR;
 
-		const tRad = thighDeg * DEG2RAD;
-		const sRad = shankDeg * DEG2RAD;
-		const fRad = footDeg * DEG2RAD;
+	// Smooth continuous CoM (pelvis) climbing trajectory — NO step-function jumps!
+	const continuousStep = isStepTo ? phaseL + 0.5 : 2 * phaseL + 0.5;
+	// Slight rhythmic pull-up bobbing synced to double-frequency step cadence
+	const bobX = Math.sin(phaseL * 4 * Math.PI) * 0.7;
+	const bobZ = Math.sin((phaseL - 0.12) * 4 * Math.PI) * 1.0;
 
-		const thigh = seg.thigh * 100;
-		const shank = seg.shank * 100;
-		const knee = { x: Math.sin(tRad) * thigh, down: Math.cos(tRad) * thigh };
-		const ankle = {
-			x: knee.x + Math.sin(sRad) * shank,
-			down: knee.down + Math.cos(sRad) * shank
-		};
-		const fx = Math.sin(fRad);
-		const fy = Math.cos(fRad);
-		const px = -fy;
-		const py = fx;
+	// Pelvis height calibrated to leg length; taller risers yield deeper hip/knee flexion
+	const riserRefPctH = (17.5 / 170) * 100;
+	const riserDelta = riserPctH - riserRefPctH;
+	const crouchDrop = preset === 'parkinson' ? 2.4 * s : 0;
+	const baseHipHeight = legLen * 0.935 - riserDelta * 0.45 - crouchDrop;
+	// Slight horizontal lag so knee tracks naturally behind/over the planted forefoot
+	const pelvisWorldX = continuousStep * treadPctH + bobX - 0.8;
+	let pelvisWorldZ = continuousStep * riserPctH + baseHipHeight + bobZ;
 
-		const heel = {
-			x: ankle.x - fx * seg.ankleToHeelBack * 100 + px * seg.ankleToHeelDown * 100,
-			down: ankle.down - fy * seg.ankleToHeelBack * 100 + py * seg.ankleToHeelDown * 100
-		};
-		const toe = {
-			x: ankle.x + fx * seg.ankleToToeForward * 100 + px * seg.ankleToToeDown * 100,
-			down: ankle.down + fy * seg.ankleToToeForward * 100 + py * seg.ankleToToeDown * 100
-		};
-		return { hip: { x: 0, down: 0 }, knee, ankle, heel, toe };
-	};
-
-	const leftRel = buildLegRel(pose.left);
-	const rightRel = buildLegRel(pose.right);
-
-	// World pelvis anchor that plants Left toe on step kL or Right toe on step kR
-	const pL = {
-		x: kL * treadPctH - leftRel.toe.x,
-		z: kL * riserPctH + leftRel.toe.down
-	};
-	const pR = {
-		x: kR * treadPctH - rightRel.toe.x,
-		z: kR * riserPctH + rightRel.toe.down
-	};
-
-	// Smooth support transition during double-support (McFadyen & Winter WA 0-14%, contralateral 50-64%)
-	const ds = preset === 'parkinson' ? 0.16 : 0.14;
-	let wL: number;
-	if (fracL < ds) {
-		wL = smoothstep(0, ds, fracL);
-	} else if (fracL < 0.5) {
-		wL = 1.0;
-	} else if (fracL < 0.5 + ds) {
-		wL = 1.0 - smoothstep(0.5, 0.5 + ds, fracL);
-	} else {
-		wL = 0.0;
+	// Physiological hip-hike elevation during paretic Right swing so stiff knee clears step nosing
+	if (isStepTo && fracR >= stairStanceR) {
+		const uR = (fracR - stairStanceR) / Math.max(0.05, 1 - stairStanceR);
+		pelvisWorldZ += Math.sin(uR * Math.PI) * 3.8 * s;
+	}
+	if (preset === 'antalgic' && fracR >= stairStanceR) {
+		const uR = (fracR - stairStanceR) / Math.max(0.05, 1 - stairStanceR);
+		pelvisWorldZ += Math.sin(uR * Math.PI) * 2.0 * s;
 	}
 
-	const pelvisWorldX = wL * pL.x + (1 - wL) * pR.x;
-	let pelvisWorldZ = wL * pL.z + (1 - wL) * pR.z;
+	// Build each leg cleanly via closed-chain stance anchoring OR envelope-clamped swing arc + 2-link IK
+	const buildStairLeg = (
+		side: 'left' | 'right',
+		kStart: number,
+		frac: number,
+		stanceRatio: number,
+		ataxicAmp: number
+	) => {
+		const isStance = frac < stanceRatio;
+		let toe: Vec2Z;
+		let footPitchDeg: number;
+		const stepAdvance = isStepTo ? 1 : 2;
+		// Place paretic R foot slightly behind sound L on the same step in step-to mode so shoes never overlap
+		const treadOffsetX = isStepTo && side === 'right' ? -2.2 : 0;
 
-	// Guarantee active contacting forefoot never penetrates below its step tread
-	const minPelvisZFromLeft = wL > 0.25 ? kL * riserPctH + leftRel.toe.down : -Infinity;
-	const minPelvisZFromRight = wL < 0.75 ? kR * riserPctH + rightRel.toe.down : -Infinity;
-	pelvisWorldZ = Math.max(pelvisWorldZ, minPelvisZFromLeft, minPelvisZFromRight);
+		if (isStance) {
+			const u = frac / Math.max(0.05, stanceRatio);
+			// Planted forefoot sits securely on step kStart tread (zero sliding, zero sinking!)
+			toe = { x: kStart * treadPctH + treadOffsetX, z: kStart * riserPctH };
+			// Natural stair stance rollover: initial forefoot contact -> pull-up dorsiflexion -> push-off plantarflexion
+			if (u < 0.25) {
+				const t = smoothstep(0, 0.25, u);
+				footPitchDeg = -3 + t * 9; // -3 -> +6 deg
+			} else if (u < 0.72) {
+				const t = smoothstep(0.25, 0.72, u);
+				footPitchDeg = 6 + t * 5; // +6 -> +11 deg (dorsiflexion during pull-up)
+			} else {
+				const t = smoothstep(0.72, 1.0, u);
+				footPitchDeg = 11 - t * 34; // +11 -> -23 deg (pre-swing push-off)
+			}
+			// Attenuate push-off & dorsiflexion for pathological patterns
+			if (preset === 'parkinson') footPitchDeg = Math.min(4, Math.max(-10, footPitchDeg * 0.55));
+			else if (preset === 'hemiplegic' && side === 'right')
+				footPitchDeg = Math.min(0, footPitchDeg * 0.35 - 5 * s);
+		} else {
+			// Swing phase: toe travels cleanly from step kStart to kStart + stepAdvance
+			const u = Math.min(1, Math.max(0, (frac - stanceRatio) / Math.max(0.05, 1 - stanceRatio)));
+			const kEnd = kStart + stepAdvance;
+			const startX = kStart * treadPctH + treadOffsetX;
+			const startZ = kStart * riserPctH;
+			const endX = kEnd * treadPctH + treadOffsetX;
+			const endZ = kEnd * riserPctH;
+
+			// Slight early lift bias keeps horizontal velocity natural over the intermediate riser
+			const ux = smoothstep(0, 1, Math.pow(u, 0.92));
+			const toeX = startX + (endX - startX) * ux;
+
+			// Vertical swing arc shape calibrated by disorder
+			const bell = Math.sin(u * Math.PI);
+			let peakExtra = 3.2;
+			let basePitch = -22 + bell * 26;
+			if (preset === 'normal') {
+				peakExtra = 3.2;
+				basePitch = -22 + smoothstep(0.1, 0.75, u) * 28 - smoothstep(0.78, 1.0, u) * 8;
+			} else if (preset === 'parkinson') {
+				peakExtra = 1.6; // low hesitant shuffle skimming nosings safely
+				basePitch = -10 + bell * 12;
+			} else if (preset === 'hemiplegic' && side === 'right') {
+				peakExtra = 1.4; // stiff paretic trailing leg pulls up 1 riser via hip-hike
+				basePitch = -14 * s - bell * 3 * s;
+			} else if (preset === 'hemiplegic' && side === 'left') {
+				peakExtra = 4.2; // sound L leg leads up decisively
+				basePitch = -18 + smoothstep(0.1, 0.75, u) * 26 - smoothstep(0.78, 1.0, u) * 8;
+			} else if (preset === 'steppage') {
+				peakExtra = side === 'right' ? 7.8 : 6.4; // exaggerated high-stepping compensation
+				basePitch = -18 * s - bell * 8 * s;
+			} else if (preset === 'antalgic') {
+				peakExtra = side === 'right' ? 3.0 : 3.4;
+				basePitch = -18 + bell * 22;
+			} else if (preset === 'ataxic') {
+				peakExtra = Math.max(2.0, 3.6 + ataxicAmp * 1.3);
+				basePitch = -20 + bell * 24 + ataxicAmp * 4;
+			}
+
+			// Start from smooth linear ramp + pathology bell arc
+			let toeZ = startZ + (endZ - startZ) * smoothstep(0, 1, u) + bell * peakExtra;
+
+			// Enforce hard non-penetration stair envelope clearance across both toe & heel
+			const minMarginPctH =
+				preset === 'parkinson'
+					? 0.55
+					: preset === 'hemiplegic' && side === 'right'
+						? 0.45
+						: 0.75;
+			const minToeEnv = getStairEnvelopePctH(toeX, riserPctH, treadPctH, minMarginPctH);
+			// Blend extra lift smoothly using sin envelope so foot never snaps at corners
+			toeZ = Math.max(toeZ, minToeEnv + minMarginPctH * (0.45 + 0.55 * bell));
+
+			toe = { x: toeX, z: toeZ };
+			footPitchDeg = basePitch;
+		}
+
+		let ankle = ankleFromToe(toe, footPitchDeg, seg);
+		const ik = solveLegIK(pelvisWorldX, pelvisWorldZ, ankle.x, ankle.z, thighLen, shankLen);
+		ankle = ik.ankle;
+		const ft = footGeometryFromAnkle(ankle, footPitchDeg, seg);
+
+		// Post-IK non-penetration check for swing toe (if IK reach pulled it slightly low, keep heel/toe safe)
+		const toeElev = isStance ? kStart * riserPctH : ft.toe.z;
+		const heelElev = isStance ? Math.max(kStart * riserPctH - 1.2, ft.heel.z) : ft.heel.z;
+		const toeSurf = getStairElevationPctH(ft.toe.x, riserPctH, treadPctH);
+		const heelSurf = getStairElevationPctH(ft.heel.x, riserPctH, treadPctH);
+
+		return {
+			knee: ik.knee,
+			ankle,
+			heel: isStance ? { x: ft.heel.x, z: Math.max(ft.heel.z, toeSurf - 0.8) } : ft.heel,
+			toe: isStance ? toe : ft.toe,
+			clearToe: Math.max(0, toeElev - toeSurf),
+			clearHeel: Math.max(0, heelElev - heelSurf),
+			clearAnkle: Math.max(0, ankle.z - getStairElevationPctH(ankle.x, riserPctH, treadPctH))
+		};
+	};
+
+	const L = buildStairLeg('left', kL, fracL, stairStanceL, ataxicAmpL);
+	const R = buildStairLeg('right', kR, fracR, stairStanceR, ataxicAmpR);
 
 	// Smooth camera anchor follows vertical ascent evenly
-	const cameraElevPctH = (2 * phaseL + 0.5) * riserPctH;
+	const cameraElevPctH = continuousStep * riserPctH;
 
 	const toStage = (wx: number, wz: number) => ({
 		x: pelvisCenterX + ((wx - pelvisWorldX) * scale) / 100,
 		y: baseGroundY - ((wz - cameraElevPctH) * scale) / 100,
 		visibility: 0.99
 	});
-
-	const toWorld = (rel: { x: number; down: number }) => ({
-		wx: pelvisWorldX + rel.x,
-		wz: pelvisWorldZ - rel.down
-	});
-
-	const lKneeW = toWorld(leftRel.knee);
-	const lAnkW = toWorld(leftRel.ankle);
-	const lHeelW = toWorld(leftRel.heel);
-	const lToeW = toWorld(leftRel.toe);
-
-	const rKneeW = toWorld(rightRel.knee);
-	const rAnkW = toWorld(rightRel.ankle);
-	const rHeelW = toWorld(rightRel.heel);
-	const rToeW = toWorld(rightRel.toe);
 
 	const trunkRad = pose.trunkLean * DEG2RAD;
 	const midShW = {
@@ -1142,9 +1461,6 @@ function buildBodyFromPoseStairs(
 	const rightArm = buildArmW(1.5, pose.right.armSwing, pose.right.armSwing > 15 ? 64 : 28);
 	const hipStage = toStage(pelvisWorldX, pelvisWorldZ);
 
-	const stairClear = (p: { wx: number; wz: number }) =>
-		Math.max(0, p.wz - getStairElevationPctH(p.wx, riserPctH, treadPctH));
-
 	return {
 		keypoints: {
 			nose: toStage(noseW.wx, noseW.wz),
@@ -1156,29 +1472,29 @@ function buildBodyFromPoseStairs(
 			rightWrist: rightArm.wrist,
 			leftHip: hipStage,
 			rightHip: hipStage,
-			leftKnee: toStage(lKneeW.wx, lKneeW.wz),
-			rightKnee: toStage(rKneeW.wx, rKneeW.wz),
-			leftAnkle: toStage(lAnkW.wx, lAnkW.wz),
-			rightAnkle: toStage(rAnkW.wx, rAnkW.wz),
-			leftHeel: toStage(lHeelW.wx, lHeelW.wz),
-			rightHeel: toStage(rHeelW.wx, rHeelW.wz),
-			leftFootIndex: toStage(lToeW.wx, lToeW.wz),
-			rightFootIndex: toStage(rToeW.wx, rToeW.wz)
+			leftKnee: toStage(L.knee.x, L.knee.z),
+			rightKnee: toStage(R.knee.x, R.knee.z),
+			leftAnkle: toStage(L.ankle.x, L.ankle.z),
+			rightAnkle: toStage(R.ankle.x, R.ankle.z),
+			leftHeel: toStage(L.heel.x, L.heel.z),
+			rightHeel: toStage(R.heel.x, R.heel.z),
+			leftFootIndex: toStage(L.toe.x, L.toe.z),
+			rightFootIndex: toStage(R.toe.x, R.toe.z)
 		},
 		pelvisWorldX,
 		pelvisWorldZ,
 		cameraElevPctH,
 		clearance: {
-			leftToe: stairClear(lToeW),
-			rightToe: stairClear(rToeW),
-			leftHeel: stairClear(lHeelW),
-			rightHeel: stairClear(rHeelW),
-			leftAnkle: stairClear(lAnkW),
-			rightAnkle: stairClear(rAnkW)
+			leftToe: L.clearToe,
+			rightToe: R.clearToe,
+			leftHeel: L.clearHeel,
+			rightHeel: R.clearHeel,
+			leftAnkle: L.clearAnkle,
+			rightAnkle: R.clearAnkle
 		},
 		worldFootElev: {
-			leftToe: lToeW.wz,
-			rightToe: rToeW.wz
+			leftToe: L.toe.z,
+			rightToe: R.toe.z
 		}
 	};
 }
@@ -1267,15 +1583,17 @@ export function generateSimulatedGait(
 				? levelStrideHz * cadenceFactor * demoCadenceMult * (1 / (1 + 0.011 * terrain.slopeDeg))
 				: levelStrideHz * cadenceFactor * demoCadenceMult;
 
-	// Asymmetric inter-limb phase offset prevents flight phases & balances double support
+	// Asymmetric inter-limb phase offset prevents flight phases & preserves clinical asymmetry
 	const rightPhaseOffset =
-		terrain.type === 'stairs'
-			? 0.5
-			: preset === 'hemiplegic'
+		preset === 'hemiplegic'
+			? terrain.type === 'stairs'
 				? 0.56
-				: preset === 'antalgic'
+				: 0.56
+			: preset === 'antalgic'
+				? terrain.type === 'stairs'
 					? 0.58
-					: 0.5;
+					: 0.58
+				: 0.5;
 
 	const terrainCurves: TerrainCurves | null =
 		terrain.type === 'incline'
@@ -1313,9 +1631,9 @@ export function generateSimulatedGait(
 	const knownInclineEvents: GaitEvent[] = [];
 
 	const stairStanceL =
-		preset === 'parkinson' ? 0.68 : preset === 'hemiplegic' ? 0.70 : preset === 'antalgic' ? 0.72 : 0.64;
+		preset === 'parkinson' ? 0.68 : preset === 'hemiplegic' ? 0.72 : preset === 'antalgic' ? 0.74 : 0.64;
 	const stairStanceR =
-		preset === 'parkinson' ? 0.68 : preset === 'hemiplegic' ? 0.58 : preset === 'antalgic' ? 0.52 : 0.64;
+		preset === 'parkinson' ? 0.68 : preset === 'hemiplegic' ? 0.56 : preset === 'antalgic' ? 0.50 : 0.64;
 
 	for (let i = 0; i < totalFrames; i++) {
 		const timeSec = i / fps;
@@ -1388,6 +1706,18 @@ export function generateSimulatedGait(
 				simulatedFrontal
 			});
 		} else if (terrain.type === 'incline' && terrainCurves) {
+			const inclineStanceTarget =
+				preset === 'parkinson'
+					? Math.min(0.72, 0.68 + 0.0015 * terrain.slopeDeg)
+					: preset === 'hemiplegic'
+						? 0.72
+						: preset === 'antalgic'
+							? 0.7
+							: Math.min(0.65, 0.6 + 0.0025 * terrain.slopeDeg);
+			const inclineStanceR =
+				preset === 'hemiplegic' ? 0.58 : preset === 'antalgic' ? 0.44 : inclineStanceTarget;
+			const fL = ((phaseL % 1) + 1) % 1;
+			const fR = ((phaseR % 1) + 1) % 1;
 			const pose = buildCyclePoseTerrain(
 				preset,
 				phaseL,
@@ -1405,26 +1735,45 @@ export function generateSimulatedGait(
 				scale,
 				groundY,
 				pelvisCenterX,
-				terrain.slopeDeg
+				terrain.slopeDeg,
+				{
+					preset,
+					severity,
+					leftStance: fL < inclineStanceTarget,
+					rightStance: fR < inclineStanceR,
+					fracL: fL,
+					fracR: fR,
+					stanceL: inclineStanceTarget,
+					stanceR: inclineStanceR,
+					ataxicAmpL,
+					ataxicAmpR
+				}
 			);
 
-			// Track the exact contacting landmark (heel or toe) so heel→toe rollover never drops horizontal displacement
-			const contacts: Array<{ key: 'lH' | 'lT' | 'rH' | 'rT'; x: number; c: number }> = [
-				{ key: 'lH', x: body.keypoints.leftHeel.x, c: body.clearance.leftHeel },
-				{ key: 'lT', x: body.keypoints.leftFootIndex.x, c: body.clearance.leftToe },
-				{ key: 'rH', x: body.keypoints.rightHeel.x, c: body.clearance.rightHeel },
-				{ key: 'rT', x: body.keypoints.rightFootIndex.x, c: body.clearance.rightToe }
-			];
+			// Track the exact contacting stance landmark (heel or toe) so heel→toe rollover never drops horizontal displacement
+			const contacts: Array<{ key: 'lH' | 'lT' | 'rH' | 'rT'; x: number; c: number }> = [];
+			if (fL < inclineStanceTarget) {
+				contacts.push(
+					{ key: 'lH', x: body.keypoints.leftHeel.x, c: body.clearance.leftHeel },
+					{ key: 'lT', x: body.keypoints.leftFootIndex.x, c: body.clearance.leftToe }
+				);
+			}
+			if (fR < inclineStanceR) {
+				contacts.push(
+					{ key: 'rH', x: body.keypoints.rightHeel.x, c: body.clearance.rightHeel },
+					{ key: 'rT', x: body.keypoints.rightFootIndex.x, c: body.clearance.rightToe }
+				);
+			}
 			contacts.sort((a, b) => a.c - b.c);
 			const activeContact = contacts[0];
-			if (prevContact) {
+			if (prevContact && activeContact) {
 				const same = contacts.find((ct) => ct.key === prevContact!.key);
-				if (same && same.c < 1.2) {
+				if (same && same.c < 1.5) {
 					const dx = prevContact.x - same.x;
 					if (dx > 0) worldProgressPctH += (dx / scale) * 100;
 				}
 			}
-			prevContact = { key: activeContact.key, x: activeContact.x };
+			if (activeContact) prevContact = { key: activeContact.key, x: activeContact.x };
 
 			const worldElevationPctH = worldProgressPctH * tanSlope;
 			const lToeRelX = ((body.keypoints.leftFootIndex.x - pelvisCenterX) / scale) * 100;
@@ -1447,18 +1796,6 @@ export function generateSimulatedGait(
 			});
 
 			// Record ground-truth incline HS/TO phase transitions to avoid double-support bump jitter
-			const inclineStanceTarget =
-				preset === 'parkinson'
-					? Math.min(0.72, 0.68 + 0.0015 * terrain.slopeDeg)
-					: preset === 'hemiplegic'
-						? 0.72
-						: preset === 'antalgic'
-							? 0.7
-							: Math.min(0.65, 0.6 + 0.0025 * terrain.slopeDeg);
-			const inclineStanceR =
-				preset === 'hemiplegic' ? 0.58 : preset === 'antalgic' ? 0.44 : inclineStanceTarget;
-			const fL = ((phaseL % 1) + 1) % 1;
-			const fR = ((phaseR % 1) + 1) % 1;
 			if (prevPhaseL >= 0) {
 				if (fL < prevPhaseL) {
 					knownInclineEvents.push({ type: 'HS', side: 'left', frameIndex: i, timeSec });
@@ -1494,9 +1831,15 @@ export function generateSimulatedGait(
 				groundY,
 				pelvisCenterX,
 				phaseL,
+				rightPhaseOffset,
 				riserPctH,
 				treadPctH,
-				preset
+				preset,
+				severity,
+				stairStanceL,
+				stairStanceR,
+				ataxicAmpL,
+				ataxicAmpR
 			);
 
 			rawFrames.push({
@@ -1547,6 +1890,7 @@ export function generateSimulatedGait(
 		terrain,
 		demographics: options.demographics,
 		knownBodyScale: terrain.type !== 'level' ? scale : undefined,
+		knownGroundY: terrain.type !== 'level' ? groundY : undefined,
 		knownEvents:
 			terrain.type === 'stairs' && knownStairEvents.length >= 4
 				? knownStairEvents

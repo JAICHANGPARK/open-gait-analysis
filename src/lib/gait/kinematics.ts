@@ -508,6 +508,7 @@ export interface AnalyzeOptions {
 	terrain?: TerrainConfig;
 	demographics?: PatientDemographics;
 	knownBodyScale?: number;
+	knownGroundY?: number;
 	knownEvents?: GaitEvent[];
 	videoWidth?: number;
 	videoHeight?: number;
@@ -696,7 +697,10 @@ export function analyzeGaitFrames(
 		options.knownBodyScale && options.knownBodyScale > 0.08
 			? options.knownBodyScale
 			: Math.max(0.08, median(spanSamples) || 0.6);
-	const groundY = percentile(footYSamples, 98);
+	const groundY =
+		options.knownGroundY !== undefined && Number.isFinite(options.knownGroundY)
+			? options.knownGroundY
+			: percentile(footYSamples, 98);
 
 	// Per-frame smoothed local body scale for real videos so corridor perspective zoom
 	// never inflates or shrinks cm-space foot heights.

@@ -329,10 +329,12 @@
 		const slopeDeg = terrain?.slopeDeg ?? 0;
 		const slopeRad = (slopeDeg * Math.PI) / 180;
 		const tanSlope = Math.tan(slopeRad);
+		const effectiveTanSlope = isSim ? tanSlope * (rect.h / Math.max(1, unit)) : tanSlope;
+		const effectiveSlopeRad = Math.atan(effectiveTanSlope);
 
 		const getSurfaceYAtPxX = (pxX: number, footY: number): number => {
 			if (tType === 'incline') {
-				return groundPxY - (pxX - (rect.x + rect.w / 2)) * tanSlope;
+				return groundPxY - (pxX - (rect.x + rect.w / 2)) * effectiveTanSlope;
 			}
 			if (tType === 'stairs') {
 				return footY;
@@ -419,14 +421,14 @@
 				const tickSpacing = 28;
 				const alongDist =
 					((activeFrame.pelvisWorld.x / 100) * result.bodyScale * unit) /
-					Math.max(0.4, Math.cos(slopeRad));
+					Math.max(0.4, Math.cos(effectiveSlopeRad));
 				const phaseTick = ((alongDist % tickSpacing) + tickSpacing) % tickSpacing;
 				const cx0 = cw / 2;
 				const cy0 = groundPxY;
-				const ux = Math.cos(slopeRad);
-				const uy = -Math.sin(slopeRad);
-				const nx = Math.sin(slopeRad);
-				const ny = Math.cos(slopeRad);
+				const ux = Math.cos(effectiveSlopeRad);
+				const uy = -Math.sin(effectiveSlopeRad);
+				const nx = Math.sin(effectiveSlopeRad);
+				const ny = Math.cos(effectiveSlopeRad);
 				ctx.strokeStyle = 'rgba(148, 163, 184, 0.36)';
 				ctx.lineWidth = 1.2;
 				ctx.beginPath();
