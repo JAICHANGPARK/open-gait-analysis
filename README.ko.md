@@ -10,6 +10,9 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Bun](https://img.shields.io/badge/Bun-1.5-000000?logo=bun&logoColor=white)](https://bun.sh/)
 [![MediaPipe](https://img.shields.io/badge/MediaPipe-Pose_WASM-0097A7?logo=google&logoColor=white)](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker)
+[![ONNX Runtime Web](https://img.shields.io/badge/ONNX_Runtime_Web-RTMW3D--L_WebGPU-005CED?logo=onnx&logoColor=white)](https://onnxruntime.ai/)
+[![GVHMR 3D](https://img.shields.io/badge/GVHMR-World_3D_Bridge-1E293B)](./python-bridge/README.md)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JAICHANGPARK/open-gait-analysis/blob/main/python-bridge/GaitLab_GVHMR_Colab.ipynb)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F766E.svg)](./LICENSE)
 
 <p>
@@ -18,7 +21,8 @@
 
 <p>
   <strong>평지 · 경사 오르기 · 계단 오르기</strong> 전향 기구학 시뮬레이션과<br/>
-  <strong>브라우저 내 무서버(Zero-Upload) MediaPipe 2D/3D 보행 영상 분석</strong>을 하나의 워크벤치에서 제공합니다.
+  <strong>5종 엔진 2D/3D 보행 영상 분석</strong>(MediaPipe Lite/Full/Heavy · RTMW3D-L 133관절 WebGPU/WASM · GVHMR World-Grounded 3D),<br/>
+  <strong>인터랙티브 3D 모션 스테이지</strong>, <strong>병원 파일럿 캘리브레이션·리포트 스위트</strong>를 하나의 워크벤치에서 제공합니다.
 </p>
 
 </div>
@@ -65,10 +69,22 @@
 - **실시간 5관절 각도 & 인체 분절 길이 커스터마이징**
   - `신장(cm)`, `허벅지(cm)`, `종아리(cm)`, `발 사이즈(mm)` 조절 시 역진자 공진 주기 스케일링으로 보폭·케이던스·궤적 루프가 물리적으로 연동
   - **골반 경사 · 허리/체간 · 허벅지 · 고관절 · 무릎 · 발목** 실시간 온바디 호(arc) 및 텔레메트리 HUD (자동 충돌 방지)
-- **다각도 실제 영상 업로드 분석 (서버 전송 없음)**
-  - `자동` / `측면` / `정면` / `후면` / `사선` 시점 판별 + MediaPipe 3D `worldLandmarks` 해부학 좌표계 회전 보정
-  - `Lite` / `Full` / `Heavy` 모델 선택, 전체 프레임 `IMAGE` 모드 + `numPoses: 3` 해부학적 비율 검증 및 대상자 연속성 추적으로 다중 인물 점프 방지
-  - 프레임별 로컬 지면/스케일 보정으로 복도 원근 이동 오차 최소화, 2차 제로-위상 Butterworth 저역통과 필터(`filtfilt`)
+- **5종 엔진 다각도 실제 영상 포즈 파이프라인 (무서버 + 선택형 GVHMR 3D)**
+  - 브라우저 로컬 엔진(서버 전송 없음, 영구 Cache API 저장 및 스트리밍 다운로드 진행률 지원): **MediaPipe Pose**(`Lite` / `Full` / `Heavy`, 33관절, 전체 프레임 `IMAGE` 모드 + `numPoses: 3` 대상자 연속성 추적) 및 **RTMW3D-L**(133관절 WholeBody 3D · 발 6점 랜드마크 · ONNX Runtime Web WebGPU/WASM · WebGPU 안전 크롭 및 계층적 해부학 Z깊이 경계)
+  - 선택형 **GVHMR 3D** 월드 기준 SMPL(24관절, 오른손계 `Rx(180°)` 변환) — 로컬 FastAPI 브리지(`python-bridge/server.py`), 무료 **Google Colab T4 GPU 노트북**(`python-bridge/GaitLab_GVHMR_Colab.ipynb`), 또는 오프라인 `gvhmr-gaitlab-v1` JSON 직접 임포트 지원
+  - `자동` / `측면` / `정면` / `후면` / `사선` 시점 판별, 3D 해부학 좌표계 회전 보정, 프레임별 로컬 지면/스케일 보정, 2차 제로-위상 Butterworth 저역통과 필터(`filtfilt`)
+- **인터랙티브 2D / 3D 모션 스테이지**
+  - `2D` ↔ `3D` 즉시 전환(`stage3d.ts` 무의존성 Canvas 3D 렌더러), 마우스 드래그 360° 회전 · 휠 줌 · 더블클릭 리셋 · 5종 카메라 프리셋(`3/4`, `Side 90°`, `Front`, `Rear`, `Top`)
+  - 깊이 정렬 3D 스켈레톤, 이동형 3D 평지/경사/계단 지형 그리드, 발바닥 그림자 · 수직 MTC 드롭 라인, 3D 궤적 잔상, 3D 녹색 점선 정상 목표 루프 렌더링
+- **2점 바닥 실측 캘리브레이션 & 수평선 기울기 보정**
+  - 영상 프레임 위 알려진 거리의 바닥 마커 2점(A/B) 클릭으로(`calibration.ts`) 16:9 픽셀 비율 보정이 반영된 실제 `meters/px` 스케일 산출 및 핸드헬드 카메라 롤 수평 보정, 1줄 임상 촬영 가이드 바 제공
+- **병원 파일럿 MD / PT 임상 스위트 & 안정화 차트**
+  - **Perry (1995) 기능적 보행 등급**(`Household` / `Limited Community` / `Community` / `Full Community`) 및 전체 GPS와 함께 **Baker (2009) 6관절 MAP(GVS)** 막대 프로필 제공
+  - **6행 PT 주기별 핵심 관절 마일스톤** 표(IC 무릎, 입각기 최소 무릎, 유각기 최대 무릎, TSt 고관절 신전, 유각기 발목 배굴, PSw 추진력) 및 임상 정상 범위
+  - **비측면 신뢰도 가드 & 안전 마스킹**(`evaluateMetricReliability`): 정면/후면/사선 영상에서 경고 배너를 띄우고 저신뢰 단안 시상면 지표를 기본 마스킹(연구자 해제 토글 지원)
+  - **원클릭 EMR / SOAP 임상 노트 복사** + **오프라인 1페이지 A4 인쇄용 임상 PDF 리포트**(`printReport.ts`, 3관절 곡선 · Hip–Knee 사이클로그램 · Baker MAP 인라인 벡터 SVG, 무CDN, 임상의 서명란) + **CSV 내보내기**
+  - **익명 로컬 종단 세션 기록**(`localStorage`, 보행 속도 · GPS SVG 추세 스파크라인, 전/후 **MCID** 변화량 비교, `gaitlab-research-sessions-v1` 연구용 JSON 내보내기)
+  - **안정화 임상 차트**(`chartBounds.ts`): 평균 루프 기반 라이브 위상 마커 및 분위수 경계 동적 축으로 사이클로그램 · 루프/월드/CoM · 3관절 스택 · MTC · 실시간 파형의 경계 이탈 지터 제거
 - **역추론 보행 장애 감별 분석 & Baker (2009) GPS 점수**
   - `presetId`를 참조하지 않고 실측 시공간·운동학 지표만으로 **8개 패턴**과 환측 방향, 근거 지표 체크리스트를 블라인드 역추론
   - **나이 · 성별 · 체중(BMI)** 입력 기반 **Bohannon (2011)** 정상 보행 속도 · **Hof (1996) 무차원 정규화($Fr, \hat{v}, \hat{s}, \hat{f}$)** · **DeVita (2000)** 노화 발목 추진력 감소 · **Öberg/Cho/Kerrigan** 성별 골반·케이던스 차이 · **Browning/Messier** 고BMI 보간 폭 확대 및 추정 상대 슬관절 부하 지수 실시간 적용
@@ -103,23 +119,33 @@
 
 ## 빠른 시작 (Quick Start)
 
-[Bun](https://bun.sh/) 1.2 이상이 필요합니다. `bun install` 실행 시 `postinstall` 스크립트가 MediaPipe WASM 런타임 파일을 `static/wasm/`으로 자동 복사합니다.
+[Bun](https://bun.sh/) 1.2 이상이 필요합니다. `bun install` 실행 시 `postinstall` 스크립트가 MediaPipe WASM(`static/wasm/`)과 ONNX Runtime Web WASM/WebGPU 파일(`static/ort/`)을 자동 복사합니다.
 
 ```bash
 git clone https://github.com/JAICHANGPARK/open-gait-analysis.git
 cd open-gait-analysis
 
-bun install          # 의존성 설치 + MediaPipe WASM 자동 복사
+bun install          # 의존성 설치 + MediaPipe & ONNX Runtime Web 자동 복사
 bun run dev          # 개발 서버 실행 (http://localhost:5173)
 ```
 
 ### 테스트 · 정적 진단 · 빌드
 
 ```bash
-bun test             # 생체역학 · 다각도 3D · 지형 · BMI/Hof · 30개국어 · 접근성 34개 테스트
+bun test             # 58개 단위 테스트 (생체역학 · 3D 다각도 · RTMW3D-L · 캘리브레이션 · 임상 스위트 · 차트 · 30개국어 · 접근성)
 bun run check        # svelte-kit sync && svelte-check (0 errors, 0 warnings)
 bun run build        # 프로덕션 빌드 (언어별 지연 청크 분리)
 bun run preview      # 빌드 결과 로컬 미리보기
+```
+
+### 선택 사항: GVHMR 3D (Colab T4 GPU / 로컬 브리지)
+
+- **무GPU(권장):** Google Colab(T4 GPU)에서 [`python-bridge/GaitLab_GVHMR_Colab.ipynb`](./python-bridge/GaitLab_GVHMR_Colab.ipynb)를 실행해 `gvhmr-gaitlab-v1` JSON을 내보낸 뒤 GaitLab의 `GVHMR 3D` 탭에서 바로 불러옵니다.
+- **로컬 FastAPI 브리지:** 설치 및 실행 방법은 [`python-bridge/README.md`](./python-bridge/README.md)를 참고하세요.
+
+```bash
+python3 -m unittest python-bridge/test_bridge.py   # Python SMPL 브리지 단위 테스트 (2개)
+python3 python-bridge/server.py                    # 로컬 GVHMR 3D 브리지 서버 실행
 ```
 
 ### 공개 보행 장애 데이터셋(GAVD) 인덱스 조회 CLI
@@ -145,23 +171,42 @@ open-gait-analysis/
 │   │   ├── ja/                    # 일본어 데모 GIF (5개)
 │   │   └── zh/                    # 중국어 데모 GIF (5개)
 │   └── 01..06-*.md                # 검증 완료 생체역학 문서
+├── python-bridge/                 # 선택형 GVHMR 3D 브리지 & Colab T4 GPU 파이프라인
+│   ├── GaitLab_GVHMR_Colab.ipynb  # Google Colab T4 GPU 내보내기 노트북 (gvhmr-gaitlab-v1)
+│   ├── server.py                  # 로컬 FastAPI GVHMR 브리지 서버
+│   ├── smpl_to_gaitlab.py         # 오른손계 Rx(180°) SMPL → GaitLab 변환기
+│   ├── export_gvhmr_json.py       # 오프라인 CLI JSON 내보내기
+│   ├── test_bridge.py             # Python 브리지 단위 테스트 (2개)
+│   └── README.md                  # 브리지 & Colab 실행 가이드
 ├── scripts/
 │   └── fetch_gavd_index.ts        # GAVD 공개 데이터셋 URL 필터 스크립트
 ├── src/
 │   ├── lib/
-│   │   ├── components/            # 모션 스테이지, 역추론 패널, 교정 가이드, 3관절 스택 등
-│   │   ├── gait/                  # 순수 생체역학 엔진 (TS) + 34개 단위 테스트
+│   │   ├── components/            # 모션 스테이지, 역추론 패널, 교정 가이드, 지표표, 세션 기록 & 차트
+│   │   │   └── ClinicalSessionHistory.svelte # 종단 세션 기록, 스파크라인, MCID & JSON 내보내기
+│   │   ├── gait/                  # 순수 생체역학 엔진 (TS) + 58개 단위 테스트
+│   │   │   ├── calibration.ts     # 2점 바닥 실측 캘리브레이션 & 수평선 기울기 보정
+│   │   │   ├── chartBounds.ts     # 동적 분위수 축 경계 & 평균 루프 라이브 마커
 │   │   │   ├── classifier.ts      # 8패턴 블라인드 역추론 · Baker (2009) GPS/GVS
+│   │   │   ├── clinicalReport.ts  # Perry 등급, PT 마일스톤, 신뢰도 가드, MCID & SOAP
+│   │   │   ├── exportCsv.ts       # 임상 지표 및 운동학 CSV 내보내기
 │   │   │   ├── filter.ts          # 결측 보간 · 2차 제로-위상 Butterworth
 │   │   │   ├── guidance.ts        # 정상 보행 목표 궤적 편차(Δ) · 교정 로드맵
+│   │   │   ├── gvhmrBridge.ts     # GVHMR 로컬 브리지 클라이언트 & JSON 임포터
 │   │   │   ├── kinematics.ts      # HS/TO 검출, MTC, SI, 3D 투영, 임상 요약
 │   │   │   ├── mediapipe.ts       # 브라우저 내 IMAGE 모드 다중 인물 추적
+│   │   │   ├── modelStore.ts      # 영구 Cache API 모델 저장소 & 스트리밍 다운로드
 │   │   │   ├── normative.ts       # Rancho 8단계 · 계단 5단계 · Bohannon 연령/성별 기준
+│   │   │   ├── printReport.ts     # 오프라인 1페이지 A4 인쇄용 임상 PDF 리포트 (인라인 SVG)
+│   │   │   ├── rtmw3d.ts          # RTMW3D-L 133관절 ONNX Runtime Web (WebGPU/WASM)
 │   │   │   ├── samples.ts         # 번들 임상·다각도 샘플 메타데이터
+│   │   │   ├── sessionStore.ts    # 익명 로컬 종단 세션 저장소 (localStorage)
 │   │   │   ├── simulator.ts       # 6대 패턴 × 3종 지형 × 분절 길이 시뮬레이터
+│   │   │   ├── stage3d.ts         # 무의존성 인터랙티브 Canvas 3D 모션 스테이지
 │   │   │   ├── terrain.ts         # 경사·계단 기하학 순수 함수
+│   │   │   ├── types.ts           # 공용 생체역학·3D 포즈·임상 타입
 │   │   │   ├── viewpoint.ts       # 3D 해부학 삼각좌표계 & 시점 판별
-│   │   │   └── gait.test.ts       # 생체역학·다국어·접근성 단위 테스트
+│   │   │   └── gait.test.ts       # 58개 단위 테스트 (생체역학·3D·임상·다국어·접근성)
 │   │   ├── i18n/                  # 30개국어 지연 로딩 JSON 팩 & RTL 지원
 │   │   └── ui/
 │   │       └── a11y.ts            # 모달 포커스 트랩 & LTR/RTL 로빙 탭인덱스 헬퍼
@@ -169,7 +214,7 @@ open-gait-analysis/
 │       ├── +page.svelte           # GaitLab 메인 워크벤치
 │       └── layout.css             # 디자인 토큰, WCAG AA 대비, 적응형 CSS
 └── static/
-    └── samples/                   # 오픈 라이선스 실제 보행 샘플 영상 (SAR 1:1)
+    └── samples/                   # 오픈 라이선스 실제 보행 샘플 영상 7종 (SAR 1:1)
 ```
 
 ---

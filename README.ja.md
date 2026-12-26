@@ -10,6 +10,9 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Bun](https://img.shields.io/badge/Bun-1.5-000000?logo=bun&logoColor=white)](https://bun.sh/)
 [![MediaPipe](https://img.shields.io/badge/MediaPipe-Pose_WASM-0097A7?logo=google&logoColor=white)](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker)
+[![ONNX Runtime Web](https://img.shields.io/badge/ONNX_Runtime_Web-RTMW3D--L_WebGPU-005CED?logo=onnx&logoColor=white)](https://onnxruntime.ai/)
+[![GVHMR 3D](https://img.shields.io/badge/GVHMR-World_3D_Bridge-1E293B)](./python-bridge/README.md)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JAICHANGPARK/open-gait-analysis/blob/main/python-bridge/GaitLab_GVHMR_Colab.ipynb)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F766E.svg)](./LICENSE)
 
 <p>
@@ -17,8 +20,9 @@
 </p>
 
 <p>
-  <strong>平地・坂道昇り・階段昇り</strong>の順運動学シミュレーションと<br/>
-  <strong>ブラウザ完結（Zero-Upload）MediaPipe 2D/3D 臨床歩行動画解析</strong>を単一ワークベンチで提供します。
+  <strong>平地・坂道昇り・階段昇り</strong>の順運動学シミュレーションと、<br/>
+  <strong>5エンジン対応 2D/3D 歩行動画解析</strong>（MediaPipe Lite/Full/Heavy・RTMW3D-L 133点 WebGPU/WASM・GVHMR World-Grounded 3D）、<br/>
+  <strong>インタラクティブ 3D モーションステージ</strong>、<strong>臨床パイロット校正・レポートスイート</strong>を単一ワークベンチで提供します。
 </p>
 
 </div>
@@ -65,10 +69,22 @@
 - **リアルタイム 5関節角度・身体セグメント長カスタム**
   - `身長 (cm)`・`大腿 (cm)`・`下腿 (cm)`・`足長 (mm)` の調整で倒立振子スケーリングが歩幅・ケイデンス・軌跡に物理連動
   - 干渉回避アルゴリズム付き **骨盤傾斜・腰部／体幹・大腿・股・膝・足関節** 角度アーク＆テレメトリ HUD
-- **多角度実動画解析（サーバー送信なし）**
-  - `自動` / `側面` / `正面` / `後面` / `斜め` 視点自動判定 + MediaPipe 3D `worldLandmarks` 解剖学的座標回転
-  - `Lite` / `Full` / `Heavy` モデル選択、全フレーム `IMAGE` モード + `numPoses: 3` による複数人物ジャンプ防止
-  - フレームごとのローカル接地・スケール補正、2次ゼロ位相 Butterworth ローパスフィルタ（`filtfilt`）
+- **5エンジン多角度実動画姿勢パイプライン（Zero-Upload + 任意 GVHMR 3D）**
+  - ブラウザローカルエンジン（サーバー送信なし、Cache API 永続キャッシュ・ストリーミング進捗対応）: **MediaPipe Pose**（`Lite` / `Full` / `Heavy`、33点、全フレーム `IMAGE` モード + `numPoses: 3` 追跡）および **RTMW3D-L**（133点 WholeBody 3D・足部 6 ランドマーク、ONNX Runtime Web WebGPU/WASM、WebGPU セーフクロップ、階層的解剖学 Z 深度制約）
+  - 任意の **GVHMR 3D** ワールド基準 SMPL（24関節、右手系 `Rx(180°)` 変換）: ローカル FastAPI ブリッジ（`python-bridge/server.py`）、無料 **Google Colab T4 GPU ノートブック**（`python-bridge/GaitLab_GVHMR_Colab.ipynb`）、またはオフライン `gvhmr-gaitlab-v1` JSON 読込
+  - `自動` / `側面` / `正面` / `後面` / `斜め` 視点判定、3D 解剖学的座標回転、フレーム別ローカル接地・スケール補正、2次ゼロ位相 Butterworth ローパスフィルタ（`filtfilt`）
+- **インタラクティブ 2D / 3D モーションステージ**
+  - `2D` と `3D` を即座に切替（`stage3d.ts` 依存ゼロの Canvas 3D レンダラー）。360° ドラッグ回転・ホイールズーム・ダブルクリック初期化・5種カメラプリセット（`3/4`, `Side 90°`, `Front`, `Rear`, `Top`）
+  - 深度ソート済み 3D 骨格、移動型 3D 平地／坂道／階段グリッド、接地影・垂直 MTC ドロップ線、3D 軌跡残像、3D 緑点線正常目標ループを描画
+- **2点床面実寸法キャリブレーション & 水平傾き補正**
+  - 動画フレーム上の既知距離の床マーカー 2点（A/B）をクリックし（`calibration.ts`）、16:9 ピクセルアスペクト補正込みの `meters/px` スケールと手持ち撮影ロール角の水平補正を実行。1行の臨床撮影ガイドバーを併設
+- **病院パイロット MD / PT 臨床スイート & 安定化チャート**
+  - **Perry (1995) 機能的歩行レベル**（`Household` / `Limited Community` / `Community` / `Full Community`）および全体 GPS と並列の **Baker (2009) 6関節 MAP（GVS）** バー表示
+  - **6行 PT 歩行相別関節マイルストーン表**（IC 膝、立脚最小膝、遊脚最大膝、TSt 股伸展、遊脚足背屈、PSw 蹴り出し）と正常範囲
+  - **非矢状面信頼度ガード & 安全マスキング**（`evaluateMetricReliability`）: 正面・後面・斜め動画での警告表示と低信頼矢状面指標の初期マスク（研究者用解除トグル付き）
+  - **1クリック EMR / SOAP コピー** + **オフライン 1ページ A4 印刷用臨床 PDF レポート**（`printReport.ts`、3関節曲線・Hip–Knee サイクログラム・Baker MAP インラインベクター SVG、CDN 不使用、署名欄）+ **CSV 出力**
+  - **匿名ローカル縦断セッション履歴**（`localStorage`、速度・GPS の SVG スパークライン、前後 **MCID** 差分比較、`gaitlab-research-sessions-v1` 研究用 JSON 出力）
+  - **安定化臨床チャート**（`chartBounds.ts`）: 平均ループ基準のライブ位相マーカーと分位境界動的軸でサイクログラム・ループ／ワールド／CoM・3関節スタック・MTC・時系列波形の範囲外ジッタを解消
 - **ブラインド逆推論鑑別・Baker (2009) GPS・年齢×性別×BMI 正規化**
   - **Bohannon (2011)** 年代×性別速度基準、**Hof (1996)** 無次元正規化（$Fr, \hat{v}, \hat{s}, \hat{f}$）、**DeVita (2000)** 加齢による推進力低下、**Öberg/Cho/Kerrigan** 性差、**Browning/Messier** 高 BMI 歩隔・推定膝関節負荷係数
   - **50歳以上の AWGS 2019 (`< 1.0 m/s`) / EWGSOP2 (`≤ 0.8 m/s`)** 速度アラートと転倒リスク階層化
@@ -101,23 +117,33 @@
 
 ## クイックスタート
 
-[Bun](https://bun.sh/) 1.2 以上が必要です。`bun install` 実行時に MediaPipe WASM ファイルが `static/wasm/` へ自動コピーされます。
+[Bun](https://bun.sh/) 1.2 以上が必要です。`bun install` 実行時に `postinstall` が MediaPipe WASM（`static/wasm/`）および ONNX Runtime Web WASM/WebGPU（`static/ort/`）を自動コピーします。
 
 ```bash
 git clone https://github.com/JAICHANGPARK/open-gait-analysis.git
 cd open-gait-analysis
 
-bun install          # 依存インストール + MediaPipe WASM 自動コピー
+bun install          # 依存インストール + MediaPipe & ONNX Runtime Web 自動コピー
 bun run dev          # 開発サーバー起動 (http://localhost:5173)
 ```
 
 ### テスト・静的解析・ビルド
 
 ```bash
-bun test             # 生体力学・3D 多視点・地形・BMI/Hof・30言語・a11y 34件テスト
+bun test             # 58件単体テスト（生体力学・3D多視点・RTMW3D-L・校正・臨床スイート・チャート・30言語・a11y）
 bun run check        # svelte-kit sync && svelte-check (0 errors, 0 warnings)
 bun run build        # 本番ビルド（言語別チャンク分割）
 bun run preview      # ビルド結果のローカル確認
+```
+
+### オプション: GVHMR 3D（Colab T4 GPU / ローカルブリッジ）
+
+- **GPU 不要（推奨）:** Google Colab（T4 GPU）で [`python-bridge/GaitLab_GVHMR_Colab.ipynb`](./python-bridge/GaitLab_GVHMR_Colab.ipynb) を開き、`gvhmr-gaitlab-v1` JSON を出力して GaitLab の `GVHMR 3D` タブへ読み込みます。
+- **ローカル FastAPI ブリッジ:** セットアップは [`python-bridge/README.md`](./python-bridge/README.md) を参照してください。
+
+```bash
+python3 -m unittest python-bridge/test_bridge.py   # Python SMPL ブリッジ単体テスト（2件）
+python3 python-bridge/server.py                    # ローカル GVHMR 3D ブリッジ起動
 ```
 
 ### GAVD 公開データセット検索 CLI
@@ -143,16 +169,24 @@ open-gait-analysis/
 │   │   ├── ja/                    # 日本語デモ GIF（5本）
 │   │   └── zh/                    # 中国語デモ GIF（5本）
 │   └── 01..06-*.md                # 査読付き文献ドキュメント
+├── python-bridge/                 # 任意 GVHMR 3D ブリッジ & Colab T4 GPU パイプライン
+│   ├── GaitLab_GVHMR_Colab.ipynb  # Google Colab T4 GPU 出力ノートブック (gvhmr-gaitlab-v1)
+│   ├── server.py                  # ローカル FastAPI GVHMR ブリッジサーバー
+│   ├── smpl_to_gaitlab.py         # 右手系 Rx(180°) SMPL → GaitLab 変換器
+│   ├── export_gvhmr_json.py       # オフライン CLI JSON エクスポーター
+│   ├── test_bridge.py             # Python ブリッジ単体テスト（2件）
+│   └── README.md                  # ブリッジ・Colab セットアップガイド
 ├── scripts/
 │   └── fetch_gavd_index.ts        # GAVD URL フィルタ CLI
 ├── src/
 │   ├── lib/
-│   │   ├── components/            # ステージ、逆推論パネル、矯正ガイド、波形・運動学グラフ
-│   │   ├── gait/                  # 純粋 TS 生体力学エンジン + 34件単体テスト
+│   │   ├── components/            # ステージ、逆推論パネル、矯正ガイド、指標表、履歴 & チャート
+│   │   │   └── ClinicalSessionHistory.svelte # 縦断履歴・スパークライン・MCID・JSON 出力
+│   │   ├── gait/                  # 純粋 TS 生体力学エンジン（calibration / chartBounds / clinicalReport / rtmw3d / stage3d / printReport / sessionStore / gvhmrBridge 等）+ 58件テスト
 │   │   ├── i18n/                  # 30言語遅延ロード JSON パック & RTL 対応
 │   │   └── ui/a11y.ts             # フォーカストラップ & LTR/RTL ロービング tabindex
 │   └── routes/                    # +page.svelte / layout.css
-└── static/samples/                # オープンライセンス実歩行サンプル動画（SAR 1:1）
+└── static/samples/                # オープンライセンス実歩行サンプル動画 7種（SAR 1:1）
 ```
 
 ---

@@ -10,6 +10,9 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Bun](https://img.shields.io/badge/Bun-1.5-000000?logo=bun&logoColor=white)](https://bun.sh/)
 [![MediaPipe](https://img.shields.io/badge/MediaPipe-Pose_WASM-0097A7?logo=google&logoColor=white)](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker)
+[![ONNX Runtime Web](https://img.shields.io/badge/ONNX_Runtime_Web-RTMW3D--L_WebGPU-005CED?logo=onnx&logoColor=white)](https://onnxruntime.ai/)
+[![GVHMR 3D](https://img.shields.io/badge/GVHMR-World_3D_Bridge-1E293B)](./python-bridge/README.md)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JAICHANGPARK/open-gait-analysis/blob/main/python-bridge/GaitLab_GVHMR_Colab.ipynb)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F766E.svg)](./LICENSE)
 
 <p>
@@ -17,8 +20,9 @@
 </p>
 
 <p>
-  Forward-kinematic simulation across <strong>Level Ground · Uphill Incline · Stair Ascent</strong> and<br/>
-  <strong>Zero-Upload, in-browser MediaPipe 2D/3D clinical video gait analysis</strong> in one unified workbench.
+  Forward-kinematic simulation across <strong>Level Ground · Uphill Incline · Stair Ascent</strong>,<br/>
+  <strong>5-engine 2D/3D video gait analysis</strong> (MediaPipe Lite/Full/Heavy · RTMW3D-L 133-pt WebGPU/WASM · GVHMR World-Grounded 3D),<br/>
+  an <strong>interactive 3D motion stage</strong>, and a <strong>clinical pilot calibration &amp; reporting suite</strong> in one unified workbench.
 </p>
 
 </div>
@@ -65,10 +69,22 @@
 - **Live 5-Joint Angles & Custom Segment Lengths**
   - Adjust `height (cm)`, `thigh (cm)`, `shank (cm)`, and `foot size (mm)` with inverted-pendulum scaling that physically updates stride length, cadence, and trajectory loops
   - Collision-free on-body angle arcs & telemetry HUD for **pelvic tilt, lumbar/trunk lean, thigh, hip, knee, and ankle**
-- **Multi-Angle Real Video Analysis (Zero-Upload)**
-  - `Auto` / `Sagittal` / `Frontal` / `Posterior` / `Oblique` viewpoint detection + MediaPipe 3D `worldLandmarks` anatomical frame rotation
-  - Selectable `Lite` / `Full` / `Heavy` models, full-frame `IMAGE` mode with `numPoses: 3` subject continuity tracking to avoid multi-person ID jumps
-  - Per-frame local ground/scale calibration and 2nd-order zero-phase Butterworth low-pass filtering (`filtfilt`)
+- **5-Engine Multi-Angle Video Pose Pipeline (Zero-Upload + Optional GVHMR 3D)**
+  - Browser-local engines (zero server upload) with persistent Cache API storage & streaming download progress: **MediaPipe Pose** (`Lite` / `Full` / `Heavy`, 33-pt, full-frame `IMAGE` mode with `numPoses: 3` subject continuity tracking) and **RTMW3D-L** (133-pt WholeBody 3D with 6 foot landmarks via ONNX Runtime Web WebGPU/WASM, WebGPU safe crop, and hierarchical anatomical Z-depth bounds)
+  - Optional **GVHMR 3D** world-grounded SMPL (24-joint, right-handed `Rx(180°)` basis) via local FastAPI bridge (`python-bridge/server.py`), free **Google Colab T4 GPU notebook** (`python-bridge/GaitLab_GVHMR_Colab.ipynb`), or offline `gvhmr-gaitlab-v1` JSON import
+  - `Auto` / `Sagittal` / `Frontal` / `Posterior` / `Oblique` viewpoint classification, 3D anatomical basis rotation, per-frame local ground/scale calibration, and 2nd-order zero-phase Butterworth low-pass filtering (`filtfilt`)
+- **Interactive 2D / 3D Motion Stage**
+  - Switch seamlessly between `2D` and `3D` views (`stage3d.ts` zero-dependency Canvas 3D renderer) with 360° mouse drag orbit, scroll-wheel zoom, double-click reset, and 5 camera presets (`3/4`, `Side 90°`, `Front`, `Rear`, `Top`)
+  - Renders depth-sorted 3D skeleton, moving 3D floor/incline/stair terrain grid, foot-to-surface shadows & vertical MTC drop lines, 3D trajectory trails, and 3D green dashed normal target loop
+- **2-Point Floor Real-World Calibration & Horizon De-Rotation**
+  - Click two known-distance floor markers (A/B) directly on the video frame (`calibration.ts`) to compute real `meters/px` scaling with 16:9 pixel-aspect correction and level tilted handheld camera roll, paired with a 1-line clinical filming guide strip
+- **Hospital-Pilot MD / PT Clinical Suite & Stabilized Charts**
+  - **Perry (1995) Functional Ambulation Tiers** (`Household` / `Limited Community` / `Community` / `Full Community`) and **Baker (2009) 6-Joint MAP (GVS)** bar profile alongside overall GPS
+  - **6-Row PT Phase-Specific Joint Milestones** table (IC Knee, Stance Min Knee, Swing Peak Knee, TSt Hip Ext, Swing Ankle Dorsi, PSw Push-off) with clinical normal ranges
+  - **Non-Sagittal Reliability Guard & Safety Masking** (`evaluateMetricReliability`): warns on frontal/posterior/oblique videos and masks low-reliability monocular sagittal values by default (with researcher unmask toggle)
+  - **1-Click EMR / SOAP Note Copy** + **Offline 1-Page A4 Printable Clinical PDF Report** (`printReport.ts`, inline vector SVGs for 3-joint curves, Hip–Knee cyclogram, and Baker MAP, zero CDN, clinician signature block) + **CSV Export**
+  - **Anonymous Local Longitudinal Session History** (`localStorage`, Speed & GPS SVG trend sparklines, Pre/Post **MCID** delta comparison, and `gaitlab-research-sessions-v1` Research JSON export)
+  - **Stabilized Clinical Charts** (`chartBounds.ts`): averaged-loop live phase markers and quantile-bounded dynamic axes eliminating out-of-bounds jitter across Cyclogram, Loop/World/CoM, 3-Joint Stack, MTC, and Live Waveforms
 - **Blind Inverse Screening, Baker (2009) GPS & Age × Sex × BMI Normalization**
   - Screens 8 patterns without referencing `presetId`, identifies affected side, and displays an explainable metric checklist
   - Integrates **Bohannon (2011)** decade × sex speed norms, **Hof (1996)** dimensionless scaling ($Fr, \hat{v}, \hat{s}, \hat{f}$), **DeVita (2000)** aging push-off attenuation, **Öberg/Cho/Kerrigan** sex differences, and **Browning/Messier** high-BMI step width & estimated relative knee-load factor
@@ -103,23 +119,33 @@ All normative values, gait phases, and reference curves are sourced from peer-re
 
 ## Quick Start
 
-Requires [Bun](https://bun.sh/) 1.2+. Running `bun install` automatically copies MediaPipe WASM runtime files into `static/wasm/` via `postinstall`.
+Requires [Bun](https://bun.sh/) 1.2+. Running `bun install` automatically copies both MediaPipe WASM (`static/wasm/`) and ONNX Runtime Web WASM/WebGPU binaries (`static/ort/`) via `postinstall`.
 
 ```bash
 git clone https://github.com/JAICHANGPARK/open-gait-analysis.git
 cd open-gait-analysis
 
-bun install          # Install dependencies + copy MediaPipe WASM files
+bun install          # Install dependencies + copy MediaPipe & ONNX Runtime Web files
 bun run dev          # Start dev server (http://localhost:5173)
 ```
 
 ### Tests, Diagnostics & Build
 
 ```bash
-bun test             # Run 34 unit tests (biomechanics, 3D multi-angle, terrain, BMI/Hof, i18n, a11y)
+bun test             # Run 58 unit tests (biomechanics, 3D multi-angle, RTMW3D-L, calibration, clinical suite, charts, i18n, a11y)
 bun run check        # svelte-kit sync && svelte-check (0 errors, 0 warnings)
 bun run build        # Production build with lazy locale chunks
 bun run preview      # Preview production build locally
+```
+
+### Optional: GVHMR 3D (Colab T4 GPU / Local Bridge)
+
+- **Zero-GPU (Recommended):** Open [`python-bridge/GaitLab_GVHMR_Colab.ipynb`](./python-bridge/GaitLab_GVHMR_Colab.ipynb) in Google Colab (T4 GPU), export `gvhmr-gaitlab-v1` JSON, and load it directly in GaitLab's `GVHMR 3D` tab.
+- **Local FastAPI Bridge:** See [`python-bridge/README.md`](./python-bridge/README.md) for setup.
+
+```bash
+python3 -m unittest python-bridge/test_bridge.py   # Run 2 Python SMPL bridge unit tests
+python3 python-bridge/server.py                    # Start local GVHMR 3D bridge server
 ```
 
 ### Public Dataset Index CLI (GAVD)
@@ -145,23 +171,42 @@ open-gait-analysis/
 │   │   ├── ja/                    # Japanese demo GIFs (5 files)
 │   │   └── zh/                    # Simplified Chinese demo GIFs (5 files)
 │   └── 01..06-*.md                # Peer-reviewed biomechanics documentation
+├── python-bridge/                 # Optional GVHMR 3D bridge & Colab T4 GPU pipeline
+│   ├── GaitLab_GVHMR_Colab.ipynb  # Google Colab T4 GPU exporter (gvhmr-gaitlab-v1)
+│   ├── server.py                  # Local FastAPI GVHMR bridge server
+│   ├── smpl_to_gaitlab.py         # Right-handed Rx(180°) SMPL → GaitLab converter
+│   ├── export_gvhmr_json.py       # Offline CLI JSON exporter
+│   ├── test_bridge.py             # Python bridge unit tests (2 tests)
+│   └── README.md                  # Bridge & Colab setup guide
 ├── scripts/
 │   └── fetch_gavd_index.ts        # GAVD public dataset URL filter CLI
 ├── src/
 │   ├── lib/
-│   │   ├── components/            # Motion stage, inference panel, correction guide, charts
-│   │   ├── gait/                  # Pure TS biomechanics engine + 34 unit tests
+│   │   ├── components/            # Motion stage, inference panel, correction guide, metrics, session history & charts
+│   │   │   └── ClinicalSessionHistory.svelte # Longitudinal history, sparklines, MCID & JSON export
+│   │   ├── gait/                  # Pure TS biomechanics engine + 58 unit tests
+│   │   │   ├── calibration.ts     # 2-point floor distance calibration & horizon de-rotation
+│   │   │   ├── chartBounds.ts     # Dynamic quantile axis bounds & averaged-loop markers
 │   │   │   ├── classifier.ts      # 8-pattern blind inverse inference & Baker (2009) GPS/GVS
+│   │   │   ├── clinicalReport.ts  # Perry tiers, PT milestones, reliability guard, MCID & SOAP
+│   │   │   ├── exportCsv.ts       # Clinical metrics & kinematics CSV exporter
 │   │   │   ├── filter.ts          # Gap interpolation & 2nd-order zero-phase Butterworth
 │   │   │   ├── guidance.ts        # Normal target trajectory deltas (Δ) & rehab tips
+│   │   │   ├── gvhmrBridge.ts     # GVHMR local bridge client & JSON importer
 │   │   │   ├── kinematics.ts      # HS/TO events, MTC, SI, 3D projection, findings
 │   │   │   ├── mediapipe.ts       # In-browser IMAGE-mode multi-person tracking
+│   │   │   ├── modelStore.ts      # Persistent Cache API model store & streaming download
 │   │   │   ├── normative.ts       # Rancho 8-phase, stair 5-phase, Bohannon norms
+│   │   │   ├── printReport.ts     # Offline 1-page A4 printable clinical PDF report (inline SVG)
+│   │   │   ├── rtmw3d.ts          # RTMW3D-L 133-pt ONNX Runtime Web (WebGPU/WASM)
 │   │   │   ├── samples.ts         # Bundled clinical & multi-angle sample metadata
+│   │   │   ├── sessionStore.ts    # Anonymous local longitudinal session store (localStorage)
 │   │   │   ├── simulator.ts       # 6 patterns × 3 terrains × segment length model
+│   │   │   ├── stage3d.ts         # Zero-dependency interactive Canvas 3D motion stage
 │   │   │   ├── terrain.ts         # Incline & stair geometry utilities
+│   │   │   ├── types.ts           # Shared biomechanics, 3D pose & clinical types
 │   │   │   ├── viewpoint.ts       # 3D anatomical basis & viewpoint classification
-│   │   │   └── gait.test.ts       # Biomechanics, i18n (30 locales), and a11y unit tests
+│   │   │   └── gait.test.ts       # 58 unit tests (biomechanics, 3D, clinical, i18n, a11y)
 │   │   ├── i18n/                  # 30-language lazy-loaded JSON packs & RTL handling
 │   │   └── ui/
 │   │       └── a11y.ts            # Focus trap & LTR/RTL roving tabindex helpers
@@ -169,7 +214,7 @@ open-gait-analysis/
 │       ├── +page.svelte           # GaitLab main workbench
 │       └── layout.css             # Design tokens, WCAG AA contrast, adaptive CSS
 └── static/
-    └── samples/                   # Open-license sample gait videos (SAR 1:1)
+    └── samples/                   # 7 open-license sample gait videos (SAR 1:1)
 ```
 
 ---

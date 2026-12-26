@@ -10,6 +10,9 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Bun](https://img.shields.io/badge/Bun-1.5-000000?logo=bun&logoColor=white)](https://bun.sh/)
 [![MediaPipe](https://img.shields.io/badge/MediaPipe-Pose_WASM-0097A7?logo=google&logoColor=white)](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker)
+[![ONNX Runtime Web](https://img.shields.io/badge/ONNX_Runtime_Web-RTMW3D--L_WebGPU-005CED?logo=onnx&logoColor=white)](https://onnxruntime.ai/)
+[![GVHMR 3D](https://img.shields.io/badge/GVHMR-World_3D_Bridge-1E293B)](./python-bridge/README.md)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JAICHANGPARK/open-gait-analysis/blob/main/python-bridge/GaitLab_GVHMR_Colab.ipynb)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F766E.svg)](./LICENSE)
 
 <p>
@@ -17,8 +20,9 @@
 </p>
 
 <p>
-  集 <strong>平地 · 上坡 · 上楼</strong> 前向运动学模拟与<br/>
-  <strong>浏览器本地零上传（Zero-Upload）MediaPipe 2D/3D 步态视频分析</strong> 于一体的工作台。
+  集 <strong>平地 · 上坡 · 上楼</strong> 前向运动学模拟、<br/>
+  <strong>5 引擎 2D/3D 步态视频分析</strong>（MediaPipe Lite/Full/Heavy · RTMW3D-L 133点 WebGPU/WASM · GVHMR World-Grounded 3D）、<br/>
+  <strong>交互式 3D 运动舞台</strong> 与 <strong>临床试点标定及报告套件</strong> 于一体的工作台。
 </p>
 
 </div>
@@ -65,10 +69,22 @@
 - **实时 5 关节角度与人体节段长度定制**
   - 调整 `身高 (cm)`、`大腿 (cm)`、`小腿 (cm)`、`脚长 (mm)` 时通过倒立摆共振缩放联动步幅、步频与轨迹环
   - 自动防重叠的 **骨盆倾斜 · 腰椎/躯干 · 大腿 · 髋 · 膝 · 踝** 角度弧线与遥测 HUD
-- **多角度实拍视频分析（零上传）**
-  - `自动` / `侧面` / `正面` / `背面` / `斜向` 视角判定 + MediaPipe 3D `worldLandmarks` 解剖坐标系旋转校正
-  - 可选 `Lite` / `Full` / `Heavy` 模型，全帧 `IMAGE` 模式 + `numPoses: 3` 防止多人场景目标跳变
-  - 逐帧局部地面/尺度校准与 2 阶零相位巴特沃斯低通滤波（`filtfilt`）
+- **5 引擎多角度实拍视频姿态管线（零上传 + 可选 GVHMR 3D）**
+  - 浏览器本地引擎（无服务器上传，支持 Cache API 持久化存储与流式下载进度）：**MediaPipe Pose**（`Lite` / `Full` / `Heavy`，33 点，全帧 `IMAGE` 模式 + `numPoses: 3` 多人防跳变追踪）与 **RTMW3D-L**（133 点 WholeBody 3D · 6 个足部关键点 · ONNX Runtime Web WebGPU/WASM · WebGPU 安全裁剪与分层解剖 Z 深度边界）
+  - 可选 **GVHMR 3D** 世界坐标系 SMPL（24 关节，右手系 `Rx(180°)` 转换）：支持本地 FastAPI 桥接（`python-bridge/server.py`）、免费 **Google Colab T4 GPU 笔记本**（`python-bridge/GaitLab_GVHMR_Colab.ipynb`）或离线 `gvhmr-gaitlab-v1` JSON 导入
+  - `自动` / `侧面` / `正面` / `背面` / `斜向` 视角判定、3D 解剖坐标系旋转校正、逐帧局部地面/尺度校准与 2 阶零相位巴特沃斯低通滤波（`filtfilt`）
+- **交互式 2D / 3D 运动舞台**
+  - `2D` 与 `3D` 视图无缝切换（`stage3d.ts` 零依赖 Canvas 3D 渲染器），支持 360° 鼠标拖拽旋转、滚轮缩放、双击复位及 5 种视角预设（`3/4`, `Side 90°`, `Front`, `Rear`, `Top`）
+  - 渲染深度排序 3D 骨架、动态 3D 平地/上坡/上楼网格、足部投影阴影与垂直 MTC 落线、3D 轨迹残影及 3D 绿色虚线正常目标环
+- **两点地面真实尺度标定与地平线水平校正**
+  - 在视频帧上点击两个已知距离的地面标记点（A/B，`calibration.ts`），计算含 16:9 像素宽高比校正的真实 `meters/px` 尺度并矫正手持拍摄滚转角倾斜，配套单行临床拍摄指引栏
+- **医院试点 MD / PT 临床套件与稳健图表**
+  - **Perry (1995) 功能性步行分级**（`Household` / `Limited Community` / `Community` / `Full Community`）以及与总 GPS 并列展示的 **Baker (2009) 6 关节 MAP（GVS）** 柱状剖面
+  - **6 行 PT 分期关键关节里程碑表**（IC 膝、支撑最小膝、摆动峰值膝、TSt 髋伸展、摆动踝背屈、PSw 蹬离）及临床参考区间
+  - **非矢状面可靠度守护与安全遮蔽**（`evaluateMetricReliability`）：对正面/背面/斜向视频发出警示，默认遮蔽低可靠度单目矢状面指标（支持研究人员切换解除）
+  - **一键 EMR / SOAP 病历文本复制** + **离线单页 A4 可打印临床 PDF 报告**（`printReport.ts`，内联矢量 SVG 绘制三关节曲线、Hip–Knee 协调环与 Baker MAP，零 CDN，含医生签名栏）+ **CSV 导出**
+  - **匿名本地纵向会话记录**（`localStorage`，步速与 GPS SVG 趋势迷你图，前后 **MCID** 变化对比，及 `gaitlab-research-sessions-v1` 科研 JSON 导出）
+  - **稳健临床图表**（`chartBounds.ts`）：基于平均循环的实时相位标记与分位数动态坐标轴，消除协调环、轨迹环/世界/CoM、三关节堆叠、MTC 及实时波形的越界抖动
 - **盲法逆向鉴别、Baker (2009) GPS 与年龄 × 性别 × BMI 标准化**
   - 集成 **Bohannon (2011)** 年龄×性别步速常模、**Hof (1996)** 无量纲缩放（$Fr, \hat{v}, \hat{s}, \hat{f}$）、**DeVita (2000)** 老龄踝关节推进力衰减、**Öberg/Cho/Kerrigan** 性别差异、**Browning/Messier** 高 BMI 步宽增大与相对膝负荷系数
   - **50 岁以上 AWGS 2019 (`< 1.0 m/s`) / EWGSOP2 (`≤ 0.8 m/s`)** 步速预警与跌倒风险分级
@@ -101,23 +117,33 @@
 
 ## 快速开始 (Quick Start)
 
-需要 [Bun](https://bun.sh/) 1.2 及以上版本。运行 `bun install` 时，`postinstall` 脚本会自动将 MediaPipe WASM 文件复制到 `static/wasm/`。
+需要 [Bun](https://bun.sh/) 1.2 及以上版本。运行 `bun install` 时，`postinstall` 脚本会自动将 MediaPipe WASM（`static/wasm/`）和 ONNX Runtime Web WASM/WebGPU 文件（`static/ort/`）复制到本地。
 
 ```bash
 git clone https://github.com/JAICHANGPARK/open-gait-analysis.git
 cd open-gait-analysis
 
-bun install          # 安装依赖并自动复制 MediaPipe WASM
+bun install          # 安装依赖并自动复制 MediaPipe 与 ONNX Runtime Web
 bun run dev          # 启动开发服务器 (http://localhost:5173)
 ```
 
 ### 测试 · 静态检查 · 构建
 
 ```bash
-bun test             # 34 项单元测试（生物力学、3D 多视角、地形、BMI/Hof、30 语言、a11y）
+bun test             # 58 项单元测试（生物力学、3D 多视角、RTMW3D-L、标定、临床套件、图表、30 语言、a11y）
 bun run check        # svelte-kit sync && svelte-check (0 errors, 0 warnings)
 bun run build        # 生产构建（按语言分包懒加载）
 bun run preview      # 本地预览生产构建
+```
+
+### 可选：GVHMR 3D（Colab T4 GPU / 本地桥接）
+
+- **零 GPU（推荐）：** 在 Google Colab（T4 GPU）中打开 [`python-bridge/GaitLab_GVHMR_Colab.ipynb`](./python-bridge/GaitLab_GVHMR_Colab.ipynb)，导出 `gvhmr-gaitlab-v1` JSON 后直接导入 GaitLab 的 `GVHMR 3D` 标签页。
+- **本地 FastAPI 桥接：** 安装与运行说明请参见 [`python-bridge/README.md`](./python-bridge/README.md)。
+
+```bash
+python3 -m unittest python-bridge/test_bridge.py   # 运行 2 项 Python SMPL 桥接单元测试
+python3 python-bridge/server.py                    # 启动本地 GVHMR 3D 桥接服务
 ```
 
 ### 公开步态数据集 (GAVD) 索引查询 CLI
@@ -143,16 +169,24 @@ open-gait-analysis/
 │   │   ├── ja/                    # 日文演示 GIF（5 个）
 │   │   └── zh/                    # 简体中文演示 GIF（5 个）
 │   └── 01..06-*.md                # 同行评审文献文档
+├── python-bridge/                 # 可选 GVHMR 3D 桥接与 Colab T4 GPU 管线
+│   ├── GaitLab_GVHMR_Colab.ipynb  # Google Colab T4 GPU 导出笔记本 (gvhmr-gaitlab-v1)
+│   ├── server.py                  # 本地 FastAPI GVHMR 桥接服务
+│   ├── smpl_to_gaitlab.py         # 右手系 Rx(180°) SMPL → GaitLab 转换器
+│   ├── export_gvhmr_json.py       # 离线 CLI JSON 导出工具
+│   ├── test_bridge.py             # Python 桥接单元测试（2 项）
+│   └── README.md                  # 桥接与 Colab 配置指南
 ├── scripts/
 │   └── fetch_gavd_index.ts        # GAVD 公开数据集 URL 筛选脚本
 ├── src/
 │   ├── lib/
-│   │   ├── components/            # 舞台、逆向筛查面板、矫正指南、波形与运动学图表
-│   │   ├── gait/                  # 纯 TS 生物力学引擎 + 34 项单元测试
+│   │   ├── components/            # 舞台、逆向筛查面板、矫正指南、指标表、会话历史与图表
+│   │   │   └── ClinicalSessionHistory.svelte # 纵向历史、迷你图、MCID 与 JSON 导出
+│   │   ├── gait/                  # 纯 TS 生物力学引擎（calibration / chartBounds / clinicalReport / rtmw3d / stage3d / printReport / sessionStore / gvhmrBridge 等）+ 58 项测试
 │   │   ├── i18n/                  # 30 语言懒加载 JSON 包与 RTL 支持
 │   │   └── ui/a11y.ts             # 焦点陷阱与 LTR/RTL 漫游导航辅助工具
 │   └── routes/                    # +page.svelte / layout.css
-└── static/samples/                # 开源协议真实步态示例视频（SAR 1:1）
+└── static/samples/                # 7 个开源协议真实步态示例视频（SAR 1:1）
 ```
 
 ---
