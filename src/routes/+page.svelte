@@ -155,6 +155,8 @@
 
 	let videoUrl = $state<string | null>(null);
 	let videoFileName = $state('');
+	let lastVideoFile = $state<File | null>(null);
+	let analyzedWithModel = $state<PoseModelQuality | null>(null);
 
 	const activeResult = $derived(mode === 'upload' && videoResult ? videoResult : simResult);
 	const t = $derived(getMessages(i18n.locale));
@@ -260,6 +262,8 @@
 				videoUrl = null;
 			}
 			activeSampleId = null;
+			lastVideoFile = null;
+			analyzedWithModel = 'gvhmr';
 			videoFileName = file.name;
 			rawVideoData = {
 				frames: imported.frames,
@@ -461,6 +465,8 @@
 			if (videoUrl) URL.revokeObjectURL(videoUrl);
 			videoUrl = nextUrl;
 			videoFileName = file.name;
+			lastVideoFile = file;
+			analyzedWithModel = modelQuality;
 			rawVideoData = {
 				frames: extracted.frames,
 				fps: extracted.fps,
@@ -1068,7 +1074,13 @@
 								{videoResult ? `${t.upload.doneTitle} ${videoFileName}` : t.upload.readyTitle}
 							</span>
 							<span class="text-sm-ui" style="color: var(--ink-muted);">
-								{t.upload.subtitle}
+								{#if modelQuality === 'rtmw3d'}
+									{t.upload.modelEngineDescRtmw}
+								{:else if modelQuality === 'gvhmr'}
+									{t.upload.modelEngineDescGvhmr}
+								{:else}
+									{t.upload.subtitle}
+								{/if}
 							</span>
 						</div>
 
@@ -1144,95 +1156,116 @@
 								{/if}
 							</div>
 
-							<div class="seg-group seg-scroll flex-nowrap sm:flex-wrap" role="group" aria-label={t.upload.viewAria}>
-								<button
-									type="button"
-									class="seg-option"
-									aria-pressed={cameraView === 'auto'}
-									onclick={() => (cameraView = 'auto')}
-								>
-									{t.upload.viewAuto}
-								</button>
-								<button
-									type="button"
-									class="seg-option"
-									aria-pressed={cameraView === 'sagittal'}
-									onclick={() => (cameraView = 'sagittal')}
-								>
-									{t.upload.viewSagittal}
-								</button>
-								<button
-									type="button"
-									class="seg-option"
-									aria-pressed={cameraView === 'frontal'}
-									onclick={() => (cameraView = 'frontal')}
-								>
-									{t.upload.viewFrontal}
-								</button>
-								<button
-									type="button"
-									class="seg-option"
-									aria-pressed={cameraView === 'posterior'}
-									onclick={() => (cameraView = 'posterior')}
-								>
-									{t.upload.viewPosterior}
-								</button>
-								<button
-									type="button"
-									class="seg-option"
-									aria-pressed={cameraView === 'oblique'}
-									onclick={() => (cameraView = 'oblique')}
-								>
-									{t.upload.viewOblique}
-								</button>
+							<div class="flex flex-wrap items-center gap-2 max-w-full">
+								<span class="text-sm-ui font-medium whitespace-nowrap" style="color: var(--ink-muted);">
+									{t.upload.viewAria}
+								</span>
+								<div class="seg-group seg-scroll flex-nowrap sm:flex-wrap" role="group" aria-label={t.upload.viewAria}>
+									<button
+										type="button"
+										class="seg-option"
+										aria-pressed={cameraView === 'auto'}
+										onclick={() => (cameraView = 'auto')}
+									>
+										{t.upload.viewAuto}
+									</button>
+									<button
+										type="button"
+										class="seg-option"
+										aria-pressed={cameraView === 'sagittal'}
+										onclick={() => (cameraView = 'sagittal')}
+									>
+										{t.upload.viewSagittal}
+									</button>
+									<button
+										type="button"
+										class="seg-option"
+										aria-pressed={cameraView === 'frontal'}
+										onclick={() => (cameraView = 'frontal')}
+									>
+										{t.upload.viewFrontal}
+									</button>
+									<button
+										type="button"
+										class="seg-option"
+										aria-pressed={cameraView === 'posterior'}
+										onclick={() => (cameraView = 'posterior')}
+									>
+										{t.upload.viewPosterior}
+									</button>
+									<button
+										type="button"
+										class="seg-option"
+										aria-pressed={cameraView === 'oblique'}
+										onclick={() => (cameraView = 'oblique')}
+									>
+										{t.upload.viewOblique}
+									</button>
+								</div>
 							</div>
 
-							<div class="seg-group" role="group" aria-label={t.upload.modelQualityAria}>
-								<button
-									type="button"
-									class="seg-option"
-									aria-pressed={modelQuality === 'lite'}
-									onclick={() => (modelQuality = 'lite')}
-								>
-									Lite
-								</button>
-								<button
-									type="button"
-									class="seg-option"
-									aria-pressed={modelQuality === 'full'}
-									onclick={() => (modelQuality = 'full')}
-								>
-									Full
-								</button>
-								<button
-									type="button"
-									class="seg-option"
-									aria-pressed={modelQuality === 'heavy'}
-									onclick={() => (modelQuality = 'heavy')}
-								>
-									Heavy
-								</button>
-								<button
-									type="button"
-									class="seg-option"
-									aria-pressed={modelQuality === 'rtmw3d'}
-									onclick={() => (modelQuality = 'rtmw3d')}
-								>
-									RTMW3D-L
-								</button>
-								<button
-									type="button"
-									class="seg-option"
-									aria-pressed={modelQuality === 'gvhmr'}
-									onclick={() => (modelQuality = 'gvhmr')}
-								>
-									GVHMR 3D
-								</button>
+							<div class="flex flex-wrap items-center gap-2 max-w-full">
+								<span class="text-sm-ui font-semibold whitespace-nowrap" style="color: var(--ink-primary);">
+									{t.upload.modelQualityAria}
+								</span>
+								<div class="seg-group seg-scroll flex-nowrap sm:flex-wrap" role="group" aria-label={t.upload.modelQualityAria}>
+									<button
+										type="button"
+										class="seg-option"
+										aria-pressed={modelQuality === 'lite'}
+										onclick={() => (modelQuality = 'lite')}
+									>
+										MP Lite
+									</button>
+									<button
+										type="button"
+										class="seg-option"
+										aria-pressed={modelQuality === 'full'}
+										onclick={() => (modelQuality = 'full')}
+									>
+										MP Full
+									</button>
+									<button
+										type="button"
+										class="seg-option"
+										aria-pressed={modelQuality === 'heavy'}
+										onclick={() => (modelQuality = 'heavy')}
+									>
+										MP Heavy
+									</button>
+									<button
+										type="button"
+										class="seg-option"
+										aria-pressed={modelQuality === 'rtmw3d'}
+										onclick={() => (modelQuality = 'rtmw3d')}
+									>
+										RTMW3D-L
+									</button>
+									<button
+										type="button"
+										class="seg-option"
+										aria-pressed={modelQuality === 'gvhmr'}
+										onclick={() => (modelQuality = 'gvhmr')}
+									>
+										GVHMR 3D
+									</button>
+								</div>
 							</div>
 
-							<button type="button" class="btn-primary" onclick={() => fileInputEl?.click()}>
-								{videoResult ? t.upload.otherVideo : t.upload.pickVideo}
-							</button>
+							<div class="flex flex-wrap items-center gap-2">
+								{#if lastVideoFile && analyzedWithModel && analyzedWithModel !== modelQuality && !isExtracting}
+									<button
+										type="button"
+										class="btn-primary"
+										onclick={() => lastVideoFile && handleVideoFile(lastVideoFile)}
+									>
+										▶ {activeModelSpec.label}
+									</button>
+								{/if}
+								<button type="button" class="btn-primary" onclick={() => fileInputEl?.click()}>
+									{videoResult ? t.upload.otherVideo : t.upload.pickVideo}
+								</button>
+							</div>
 						</div>
 					</div>
 				{/if}
