@@ -88,8 +88,8 @@
 [Bun](https://bun.sh/) 1.2 이상이 필요합니다. `bun install` 실행 시 `postinstall` 스크립트가 MediaPipe WASM 런타임 파일을 `static/wasm/`으로 자동 복사합니다.
 
 ```bash
-git clone https://github.com/JAICHANGPARK/gait-lab.git
-cd gait-lab
+git clone https://github.com/JAICHANGPARK/open-gait-analysis.git
+cd open-gait-analysis
 
 bun install          # 의존성 설치 + MediaPipe WASM 자동 복사
 bun run dev          # 개발 서버 실행 (http://localhost:5173)
@@ -115,7 +115,7 @@ bun run scripts/fetch_gavd_index.ts --pattern parkinsons --limit 10
 ## 프로젝트 구조
 
 ```text
-gait-lab/
+open-gait-analysis/
 ├── docs/                          # 임상·생체역학 문헌 지식 베이스 & 데모 GIF
 │   ├── assets/
 │   │   ├── demo-simulator.gif
