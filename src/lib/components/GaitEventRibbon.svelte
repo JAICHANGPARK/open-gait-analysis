@@ -98,6 +98,7 @@
 
 	<div
 		bind:this={trackEl}
+		dir="ltr"
 		class="relative cursor-ew-resize select-none py-1 touch-none"
 		role="slider"
 		tabindex="0"

@@ -1,0 +1,759 @@
+{
+  "messages": {
+    "appTitle": "GaitLab — Simulator de traiectorii pentru tulburările de mers",
+    "header": {
+      "language": "Limbă",
+      "modeAria": "Mod de analiză",
+      "simulator": "Simulare",
+      "upload": "Încărcare video",
+      "guideShort": "Ghid",
+      "guideFull": "Ghid clinic",
+      "saveCsv": "Exportă CSV"
+    },
+    "controls": {
+      "patternAria": "Tipar al tulburării de mers",
+      "presetTabsAria": "Presetări tipare de mers",
+      "age": "Vârstă",
+      "yearsUnit": "ani",
+      "sexAria": "Sex biologic",
+      "male": "M",
+      "female": "F",
+      "height": "Înălțime",
+      "weight": "Greutate",
+      "bmiTooltip": "Clasificare BMI KSSO / WHO Asia-Pacific",
+      "severity": "Severitate",
+      "modelLevel": "Model parametric bazat pe literatură (Winter 2009 · Kadaba 1990 · Bovi 2011) · Utilizați Încărcare video pentru clipuri reale ale pacienților",
+      "modelIncline": "Model de urcare în pantă bazat pe literatură (Lay 2006 · McIntosh 2006 · Leroux 2002)",
+      "modelStairs": "Model de urcare a scărilor bazat pe literatură (McFadyen & Winter 1988 · Riener 2002 · Protopapadaki 2007)",
+      "terrain": "Teren",
+      "terrainAria": "Selecție teren",
+      "level": "Plan",
+      "incline": "Pantă",
+      "stairs": "Scări",
+      "slopeAngle": "Înclinare",
+      "riser": "Contra-treaptă",
+      "tread": "Treaptă",
+      "pitchLabel": "Unghi scară",
+      "standardStairs": "Scări standard",
+      "thigh": "Coapsă",
+      "shank": "Gambă",
+      "footSize": "Mărime picior",
+      "legLength": "Lungime membru",
+      "resetRatio": "Resetează raportul"
+    },
+    "upload": {
+      "sectionAria": "Încărcare video și analiză posturală",
+      "dropAria": "Zonă de plasare a fișierului video",
+      "readyTitle": "Plasați un video de mers sau selectați un fișier",
+      "doneTitle": "Analizat:",
+      "subtitle": "MediaPipe Pose local pe dispozitiv (fără încărcare pe server · până la 20 s) · Introduceți înălțimea (cm) pentru calibrarea în unități SI.",
+      "cancel": "Anulează",
+      "viewAria": "Unghi cameră",
+      "viewAuto": "Auto",
+      "viewSagittal": "Lateral",
+      "viewFrontal": "Față",
+      "viewPosterior": "Spate",
+      "viewOblique": "Oblic",
+      "modelQualityAria": "Calitate model",
+      "pickVideo": "Selectează video",
+      "otherVideo": "Schimbă video",
+      "samplesHeading": "Mostre clinice reale și multi-unghi (clic pentru analiză)",
+      "samplesSub": "Înregistrări reale cu acces deschis · Calibrare posturală 3D MediaPipe",
+      "detectedAngle": "Unghi detectat:",
+      "world3dApplied": "· Proiecție anatomică 3D activă",
+      "lowVisibility": "· Rată de detecție",
+      "invalidFileError": "Vă rugăm să alegeți un fișier video MP4, WebM sau MOV.",
+      "loadSampleError": "Nu s-a putut încărca videoclipul mostră.",
+      "extractError": "Nu s-au putut extrage reperele corporale. Utilizați un clip clar cu corpul întreg în timpul mersului.",
+      "cancelledStatus": "Analiza a fost anulată.",
+      "preparingStatus": "Se pregătește videoclipul..."
+    },
+    "stage": {
+      "sectionAria": "Scena de analiză a mersului",
+      "title": "Scena de mișcare",
+      "leftLegend": "Stânga (S)",
+      "rightLegend": "Dreapta (D)",
+      "comLegend": "Pelvis (CoM)",
+      "normalTargetLegend": "Țintă normală",
+      "layersAria": "Straturi de vizualizare",
+      "skeleton": "Schelet",
+      "trails": "Traiectorii",
+      "angles": "Unghiuri articulare",
+      "normalTarget": "Țintă",
+      "trailLenAria": "Lungime traiectorie",
+      "stance": "Sprijin",
+      "swing": "Balans",
+      "leftShort": "S",
+      "rightShort": "D",
+      "pelvicTilt": "Înclinare pelvină",
+      "lumbarTrunk": "Lombar / Trunchi",
+      "pelvis": "Pelvis",
+      "lumbar": "Lombar",
+      "thigh": "Coapsă",
+      "hip": "Șold",
+      "knee": "Genunchi",
+      "ankle": "Gleznă",
+      "prevFrame": "Cadrul anterior",
+      "nextFrame": "Cadrul următor",
+      "play": "Redare",
+      "pause": "Pauză",
+      "seekAria": "Derulează cadrul de mers",
+      "speedAria": "Viteză de redare"
+    },
+    "ribbon": {
+      "sectionAria": "Cronologia evenimentelor de mers",
+      "title": "Banda evenimentelor de mers",
+      "legend": "Bară groasă = Faza de sprijin, linie subțire = Faza de balans · Clic sau trageți pentru derulare",
+      "hsLegend": "HS: Contact călcâi",
+      "toLegend": "TO: Desprindere degete",
+      "scrubberAria": "Cursor cronologie ciclu de mers",
+      "left": "Stânga",
+      "right": "Dreapta"
+    },
+    "kpi": {
+      "sectionAria": "Metrici clinice principale de mers",
+      "speed": "Viteza de mers",
+      "horizSpeed": "Viteză orizontală",
+      "verticalSpeed": "Ascensiune",
+      "cadence": "Cadență",
+      "norm": "Normă",
+      "stanceRatio": "Proporția sprijinului (S / D)",
+      "doubleSupport": "Dublu sprijin",
+      "normStairsDs": "Normă scări 20–36%",
+      "normInclineDs": "Normă pantă 18–32%",
+      "normLevelDs": "Normă 18–22%",
+      "mtc": "Garda minimă a degetelor MTC (S / D)",
+      "maxKneeFlex": "Flexie maximă genunchi (S / D)",
+      "stairClearNote": "Gardă margine treaptă · Normă 78–96°",
+      "inclineMtcNote": "Normă pantă 1,00–2,80 cm",
+      "levelMtcNote": "Normă balans mediu 1,20–2,00 cm",
+      "symmetryIndex": "Indice de simetrie (SI)",
+      "cvNote": "CV ciclu"
+    },
+    "inference": {
+      "sectionAria": "Screening diferențial invers al tulburărilor de mers",
+      "title": "Screening invers al tulburărilor de mers",
+      "subVideo": "Inferență automată din cinematica măsurată",
+      "subSim": "Inferență cinematică oarbă",
+      "confHigh": "Încredere ridicată",
+      "confMed": "Încredere moderată",
+      "confLow": "Încredere scăzută",
+      "fallHigh": "Risc crescut de cădere",
+      "fallMed": "Risc moderat de cădere",
+      "fallLow": "Risc scăzut de cădere",
+      "gpsTitle": "Baker et al. (2009) Gait Profile Score — Referință adulți sănătoși < 7,0°",
+      "sideRight": "Suspiciune afectare dreapta",
+      "sideLeft": "Suspiciune afectare stânga",
+      "sideBilateral": "Tipar bilateral",
+      "sideNone": "Simetric / Normal",
+      "matchPct": "Potrivire",
+      "associatedHeading": "Afecțiuni asociate (diagnostic diferențial)",
+      "ewgsopTitle": "Alertă viteză de mers (EWGSOP2 ≤ 0,8 m/s):",
+      "ewgsopBody": "Sub pragul pentru sarcopenie severă și independență redusă.",
+      "awgsTitle": "Notă viteză de mers (AWGS 2019 < 1,0 m/s):",
+      "awgsBody": "Sub pragul Asian Working Group pentru performanță fizică scăzută.",
+      "bmiNoteTitle": "Ajustare BMI",
+      "bmiNoteBody": "Normele pentru viteză și lățimea pasului au fost ajustate automat.",
+      "kneeLoadPrefix": "Factor relativ estimat de încărcare medială a genunchiului:",
+      "recommendationLabel": "Urmărire recomandată:",
+      "top4Heading": "Top 4 candidați diferențiali (clic pentru analiză)",
+      "speedNormLabel": "Normă viteză vârstă/sex",
+      "candidatesAria": "Selectează candidat diferențial",
+      "checklistTitle": "Lista de criterii",
+      "colMetric": "Metrică biomecanică",
+      "colObserved": "Observat",
+      "colThreshold": "Criteriu",
+      "colMet": "Stare",
+      "metYes": "Îndeplinit",
+      "metNo": "Neîndeplinit",
+      "disclaimer": "Această inferență inversă este un reper de screening cinematic și nu înlocuiește diagnosticul clinic sau dispozitivele medicale autorizate MFDS/FDA. Consultați un medic neurolog, de medicină fizică și reabilitare sau ortoped pentru evaluare formală."
+    },
+    "correction": {
+      "sectionAria": "Traiectorie țintă normală și ghid de corecție",
+      "title": "Traiectorie țintă normală · Ghid de corecție",
+      "subtitle": "Diferență (Δ) față de ținta adultului sănătos (linie punctată smarald)",
+      "focusLeft": "Membru țintă: Stânga (S)",
+      "focusRight": "Membru țintă: Dreapta (D)",
+      "overallOptimal": "În bucla normală",
+      "overallMild": "Ajustare minoră",
+      "overallPriority": "Prioritate de corecție",
+      "colArea": "Domeniu țintă",
+      "colCurrent": "Actual",
+      "colTarget": "Țintă normală",
+      "colDelta": "Δ necesar",
+      "colGuide": "Cale spre traiectoria normală",
+      "tipsHeading": "Recomandări cheie de reabilitare",
+      "note": "Notă: Efectuați antrenamentul corectiv al mersului sau prescrierea ortezelor (AFO/GRAFO) sub supravegherea medicului de recuperare și a fizioterapeutului."
+    },
+    "trajectory": {
+      "sectionAria": "Grafic traiectorie mers în timp real",
+      "title": "Traiectoria piciorului și pelvisului în timp real (cm)",
+      "trackPointAria": "Reper urmărit",
+      "toe": "Deget",
+      "ankle": "Gleznă",
+      "modeAria": "Vizualizare traiectorie",
+      "loop": "Buclă",
+      "world": "Traiectorie globală",
+      "com": "Pelvis CoM",
+      "xLoop": "Poziție AP față de pelvis (cm) — Înainte +",
+      "yLevel": "Înălțime față de sol (cm)",
+      "yIncline": "Gardă față de pantă (cm)",
+      "yStairs": "Gardă față de trepte (cm)",
+      "xWorld": "Progresie orizontală (cm)",
+      "yWorldLevel": "Înălțime deget (cm)",
+      "yWorldElev": "Cotă globală (cm)",
+      "xCom": "Deplasare laterală pelvis (cm)",
+      "yCom": "Deplasare verticală pelvis (cm)",
+      "hintLoopToe": "Verde punctat: buclă țintă · Săgeată: corecție",
+      "hintLoopAnkle": "Verde punctat: buclă normală gleznă",
+      "hintTerrain": "Gardă perpendiculară deasupra terenului (cm)",
+      "comVert": "Pelvis vertical:",
+      "comLat": "Pelvis lateral:",
+      "leftLabel": "Stânga",
+      "rightLabel": "Dreapta"
+    },
+    "waveform": {
+      "sectionAria": "Grafic temporal în timp real",
+      "title": "Undă în serie temporală în timp real",
+      "tabsAria": "Selector metrică undă",
+      "toe": "H Deget",
+      "knee": "Genunchi",
+      "hip": "Șold",
+      "ankle": "Gleznă",
+      "com": "Pelvis",
+      "obliquity": "Oblicitate",
+      "yToe": "Înălțime deget (cm)",
+      "yKnee": "Unghi genunchi (°)",
+      "yHip": "Unghi șold (°)",
+      "yAnkle": "Unghi gleznă (°)",
+      "yCom": "Deplasare pelvis (cm)",
+      "yObliquity": "Oblicitate pelvină (°)",
+      "curCom": "Deplasare pelvis:",
+      "left": "Stânga:",
+      "right": "Dreapta:",
+      "mtcBand": "Bandă verde: normă MTC 1,2–2,0 cm · ",
+      "dragHint": "Trageți pentru a derula cadrele"
+    },
+    "kinematics": {
+      "sectionAria": "Grafice clinice ale ciclului de mers pentru 3 articulații",
+      "titleLevel": "Cinematică clinică 3 articulații (Rancho Los Amigos 8 faze · 0–100% GC)",
+      "titleIncline": "Cinematică clinică 3 articulații (Urcare pantă · 0–100% GC)",
+      "titleStairs": "Cinematică clinică 3 articulații (McFadyen & Winter 5 faze scări · 0–100% GC)",
+      "subLevel": "Bandă: ref. normală (±1SD) · Linie verticală punctată: S-TO / D-TO",
+      "subIncline": "Bandă: ref. pantă (Lay 2006 · McIntosh 2006) · Punctată: S/D-TO",
+      "subStairs": "Bandă: ref. scări (McFadyen & Winter 1988 · Riener 2002) · Punctată: S/D-TO",
+      "deviationToggle": "Ghid abateri",
+      "cycleCount": "Cicluri mediate:",
+      "leftShort": "S",
+      "rightShort": "D",
+      "chartAria": "Grafice sincronizate pentru șold, genunchi și gleznă",
+      "hipTitle": "Șold (flexie / extensie)",
+      "kneeTitle": "Genunchi (flexie / extensie)",
+      "ankleTitle": "Gleznă (dorsiflexie / flexie plantară)",
+      "flexPos": "Flex +",
+      "extNeg": "Ext −",
+      "dorsiPos": "Dorsi +",
+      "plantarNeg": "Plantar −",
+      "hoverHint": "Plasați cursorul peste grafice pentru a compara toate cele 3 unghiuri articulare și valorile de referință la același % GC.",
+      "hipShort": "Șold",
+      "kneeShort": "Genunchi",
+      "ankleShort": "Gleznă",
+      "normShort": "Normă",
+      "mtcTitle": "Ciclul gărzii piciorului (MTC)",
+      "mtcSubLevel": "MTC normal 1,2–2,0 cm",
+      "mtcSubStairs": "Gardă verticală deasupra treptei",
+      "mtcXLevel": "Ciclu de mers (% GC) · Zonă verde: Balans mediu (MSw)",
+      "mtcXStairs": "Ciclu de mers (% GC) · Zonă albastră: Gardă picior (FCl)",
+      "mtcY": "Înălțime deget (cm)",
+      "mtcPeakLabel": "Gardă maximă:",
+      "mtcMidLabel": "MTC balans mediu:",
+      "refHeight": "Ref. înălțime",
+      "cycloTitle": "Ciclogramă șold–genunchi",
+      "cycloSub": "Punctată: ref. normală",
+      "cycloX": "Unghi șold (Ext − / Flex +)",
+      "cycloY": "Unghi genunchi (°)",
+      "cycloDesc": "Aria și simetria buclei evidențiază mersul cu genunchi rigid, flexia compensatorie și pierderea coordonării."
+    },
+    "table": {
+      "sectionAria": "Tabel clinic spațio-temporal și ROM",
+      "title": "Tabel clinic spațio-temporal · ROM articular",
+      "heightLabel": "Înălțime",
+      "weightLabel": "Greutate",
+      "refLabel": "calibrat · Ref.:",
+      "colMetric": "Metrică clinică",
+      "colLeftAll": "Stânga / Total",
+      "colRight": "Dreapta (D)",
+      "colNorm": "Referință",
+      "colFlag": "Stare",
+      "flagNormal": "Normal",
+      "flagLow": "Scăzut",
+      "flagHigh": "Crescut",
+      "rowVertSpeedSlope": "Viteză verticală (m/s) · Pantă",
+      "rowSpeedLevel": "Viteză de mers (m/s)",
+      "rowSpeedHoriz": "Viteză orizontală (m/s)",
+      "rowCadence": "Cadență (pași/min)",
+      "rowStride": "Lungimea ciclului de pas (cm)",
+      "rowStep": "Lungimea pasului (cm)",
+      "rowStanceSwing": "Sprijin / Balans (%)",
+      "rowSingleSupport": "Sprijin unilateral (%)",
+      "rowDoubleSupport": "Dublu sprijin (%)",
+      "rowMtcLevel": "Garda minimă deget MTC (cm)",
+      "rowMtcStairs": "Gardă verticală maximă (cm)",
+      "rowSi": "Indice de simetrie SI (%)",
+      "rowCv": "CV timp ciclu pas (%)",
+      "rowHipRom": "ROM șold (°)",
+      "rowKneeRom": "ROM genunchi (°)",
+      "rowAnkleRom": "ROM gleznă (°)",
+      "rowTrunkLean": "Înclinare anterioară trunchi (°)",
+      "normStairsLabel": "Urcare scări",
+      "normInclineLabel": "Pantă",
+      "normStairSurface": "Ref. treaptă",
+      "hofHeading": "Scalare adimensională Hof (1996) · Încărcare:",
+      "hofLeg": "Membru l₀",
+      "hofFr": "Froude Fr",
+      "hofNormRange": "Normă 0,14–0,25",
+      "hofSpeed": "Viteză adim. v̂",
+      "hofStride": "Ciclu pas adim. ŝ",
+      "hofCadence": "Cadență adim. f̂",
+      "hofKneeLoad": "Încărcare rel. genunchi",
+      "hofKneeLoadTip": "Încărcarea medială relativă estimată a genunchiului față de BMI ideal 22 și 1,35 m/s (Messier 2014 · Browning & Kram 2007)",
+      "frontalHeading": "Metrici în plan frontal",
+      "frontalObliq": "Amplitudinea oblicității pelvine",
+      "frontalSway": "Oscilație laterală trunchi",
+      "frontalStepWidth": "Lățime medie a pasului"
+    },
+    "findings": {
+      "sectionAria": "Rezumat observații clinice",
+      "title": "Observații clinice",
+      "disclaimer": "Acest simulator și analizator video sunt destinate exclusiv cercetării, educației și screeningului orientativ. Nu înlocuiesc dispozitivele medicale autorizate MFDS/FDA sau diagnosticul clinic. Validați cu captură optică 3D a mișcării înainte de utilizarea la pacienți."
+    },
+    "modal": {
+      "title": "Standarde clinice · Ghid de mostre",
+      "closeAria": "Închide ghidul",
+      "close": "Închide",
+      "tabsAria": "File ghid",
+      "tabClinical": "Standarde și formule",
+      "tabSample": "Ghid clipuri mostră",
+      "secRancho": "1. Ciclul de mers în 8 faze Rancho Los Amigos",
+      "secStairs": "2. Urcarea scărilor în 5 faze (McFadyen & Winter 1988)",
+      "secFormulas": "3. Formule biomecanice și convenția de semne",
+      "secRefs": "4. Referințe principale",
+      "colAbbr": "Cod",
+      "colName": "Fază",
+      "colTask": "Sarcină",
+      "colSpan": "Interval (% GC)",
+      "formulaSignTitle": "Convenția de semne în plan sagital (ISB/Winter):",
+      "formulaSignBody": "Flexie șold și genunchi (+), extensie (−); dorsiflexie gleznă (+), flexie plantară (−); înclinare anterioară trunchi (+).",
+      "formulaEventTitle": "Detecție evenimente (hibrid Zeni + desprindere):",
+      "formulaEventBody": "Contactul inițial (HS) folosește maximul anterior al călcâiului față de pelvis; desprinderea degetelor (TO) folosește ridicarea adaptivă de pe sol.",
+      "formulaMtcTitle": "Garda minimă a degetelor (MTC):",
+      "formulaMtcBody": "Media minimului local al înălțimii degetelor între 25–78% din faza de balans. Normă adulți sănătoși: 1,2–2,0 cm.",
+      "formulaSiTitle": "Indicele de simetrie Robinson (SI):",
+      "formulaSiBody": "|S − D| / (0,5 × (|S| + |D|)) × 100 (%). Normă adulți sănătoși < 5%.",
+      "formulaFilterTitle": "Filtrare semnal:",
+      "formulaFilterBody": "Filtru trece-jos Butterworth de ordinul 2 cu fază nulă (filtfilt, implicit 5,5 Hz).",
+      "sampleSecRec": "1. Condiții recomandate de înregistrare",
+      "rec1": "Filmați întregul corp din cap până în picioare cu o cameră laterală fixă (plan sagital).",
+      "rec2": "Folosiți ≥ 30 fps și 5–15 secunde (4–6+ cicluri de pas) pentru curbe stabile de 0–100%.",
+      "rec3": "Clipurile filmate din față activează automat metricile pentru oblicitate pelvină, oscilație laterală și lățimea pasului.",
+      "rec4": "Introduceți înălțimea subiectului (cm) mai sus pentru a calibra viteza (m/s), ciclul de pas (cm) și MTC (cm).",
+      "sampleSecData": "2. Seturi de date publice pentru tulburări de mers",
+      "gavdDesc": "Videoclipuri RGB clinice și cotidiene reale cu etichete pentru boala Parkinson, accident vascular cerebral și PC.",
+      "gaitItDesc": "828 secvențe de studio din profil pentru mers normal, parkinsonian, hemiplegic, în foarfecă și stepat.",
+      "sampleSecScript": "3. Script de indexare GAVD inclus"
+    }
+  },
+  "presets": {
+    "normal": {
+      "name": "Normal",
+      "summary": "Mers de referință simetric: 60% sprijin / 40% balans, 20% dublu sprijin și MTC 1,2–2,0 cm în balansul mediu.",
+      "clinicalCause": "Referință adult sănătos (Winter / Perry & Burnfield)"
+    },
+    "parkinson": {
+      "name": "Parkinsonian",
+      "summary": "Postură aplecată anterior, genunchi flectați în sprijin, pași scurți târșâiți, MTC scăzut (< 1,0 cm) și dublu sprijin prelungit.",
+      "clinicalCause": "Deficit de dopamină în ganglionii bazali"
+    },
+    "hemiplegic": {
+      "name": "Hemiplegic",
+      "summary": "Extensie rigidă a genunchiului drept, gleznă în equin, MTC paretic scăzut și sprijin stâng prelungit compensator.",
+      "clinicalCause": "Leziune unilaterală de neuron motor central (ex. AVC)"
+    },
+    "steppage": {
+      "name": "Stepat",
+      "summary": "Flexia excesivă a șoldului și genunchiului compensează piciorul căzut în balans, crescând MTC peste 3,5 cm.",
+      "clinicalCause": "Neuropatie de nerv peronier, radiculopatie L5, neuropatie periferică"
+    },
+    "antalgic": {
+      "name": "Antalgic",
+      "summary": "Sprijin drept dureros scurtat brusc, transferând sarcina pe stânga, cu păstrarea flexiei genunchiului în balans.",
+      "clinicalCause": "Artroză, traumatism al membrului inferior, evitarea durerii"
+    },
+    "ataxic": {
+      "name": "Ataxic",
+      "summary": "Variabilitate marcat crescută a timpului ciclului de pas și lungimii pasului (CV) cu oscilație neregulată a trunchiului și pelvisului.",
+      "clinicalCause": "Leziune cerebeloasă, ataxie senzitivă"
+    }
+  },
+  "phases": {
+    "IC": {
+      "name": "Contact inițial",
+      "task": "Acceptarea greutății"
+    },
+    "LR": {
+      "name": "Răspuns la încărcare",
+      "task": "Acceptarea greutății"
+    },
+    "MSt": {
+      "name": "Sprijin mediu",
+      "task": "Sprijin unilateral"
+    },
+    "TSt": {
+      "name": "Sprijin terminal",
+      "task": "Sprijin unilateral"
+    },
+    "PSw": {
+      "name": "Pre-balans",
+      "task": "Avansarea membrului"
+    },
+    "ISw": {
+      "name": "Balans inițial",
+      "task": "Avansarea membrului"
+    },
+    "MSw": {
+      "name": "Balans mediu",
+      "task": "Avansarea membrului"
+    },
+    "TSw": {
+      "name": "Balans terminal",
+      "task": "Avansarea membrului"
+    },
+    "WA": {
+      "name": "Acceptarea greutății",
+      "task": "Transfer de greutate"
+    },
+    "PU": {
+      "name": "Ridicare",
+      "task": "Ridicare verticală"
+    },
+    "FCn": {
+      "name": "Continuare înainte",
+      "task": "Progresie"
+    },
+    "FCl": {
+      "name": "Gardă picior",
+      "task": "Depășirea marginii"
+    },
+    "FP": {
+      "name": "Plasarea piciorului",
+      "task": "Aterizare pe treaptă"
+    }
+  },
+  "bmi": {
+    "underweight": "Subponderal",
+    "normal": "Normal",
+    "overweight": "Supraponderal",
+    "obese1": "Obezitate I",
+    "obese2": "Obezitate II",
+    "obese3": "Obezitate severă"
+  },
+  "samples": {
+    "outdoor-multiangle": {
+      "title": "Mers în aer liber (multi-unghi)",
+      "subtitle": "Tranziție spate → oblic → lateral, corp întreg un singur subiect",
+      "angle": "Spate · Oblic · Lateral"
+    },
+    "nih-crouch-gait-lr": {
+      "title": "NIH Lab · Mers crouch (S → D)",
+      "subtitle": "Paralizie cerebrală pediatrică, mers crouch de referință, vedere laterală pură",
+      "angle": "Lateral (S → D)"
+    },
+    "nih-crouch-gait-rl": {
+      "title": "NIH Lab · Mers crouch (D → S)",
+      "subtitle": "Trecere în sens opus pentru verificarea încrucișată a simetriei S/D",
+      "angle": "Lateral (D → S)"
+    }
+  },
+  "viewpoints": {
+    "side_right": "Lateral (orientat spre dreapta)",
+    "side_left": "Lateral (orientat spre stânga)",
+    "front": "Vedere din față",
+    "back": "Vedere din spate",
+    "oblique": "Vedere oblică",
+    "guideSagittal": "Unghiurile articulare sagitale (șold/genunchi/gleznă) sunt optime dintr-o vedere laterală fixă.",
+    "guideNonSagittal": "Vedere non-sagitală: se folosește proiecția anatomică 3D; verificați cu un clip lateral pur."
+  },
+  "clinical": {
+    "patterns": {
+      "normal": {
+        "name": "Tipar normal de mers",
+        "category": "Normal",
+        "conditions": [
+          "Nu s-au observat anomalii patologice ale mersului"
+        ],
+        "summary": "Simetria stânga/dreapta, ROM articular, garda degetelor (MTC) și viteza ajustată după vârstă/sex se aliniază cu valorile sănătoase.",
+        "recommendation": "Mențineți activitatea fizică regulată și forța membrelor inferioare în absența simptomelor.",
+        "rehabTips": [
+          "Simetria stânga/dreapta și limitele buclei normale sunt bine menținute.",
+          "Continuați exercițiile de forță pentru membrele inferioare și mobilitate a gleznei 3x/săptămână pentru a păstra propulsia și MTC."
+        ]
+      },
+      "parkinson": {
+        "name": "Mers parkinsonian (târșâit)",
+        "category": "Suspiciune neurologică",
+        "conditions": [
+          "Boala Parkinson (PD)",
+          "Parkinsonism vascular",
+          "Parkinsonism atipic (MSA · PSP)",
+          "Excludeți NPH"
+        ],
+        "summary": "Trunchi aplecat anterior, genunchi flectați în sprijin, pași scurți târșâiți, MTC scăzut și dublu sprijin prelungit sugerează un tipar extrapiramidal.",
+        "recommendation": "Consultați neurologul pentru evaluarea tremorului, rigidității, bradikineziei (UPDRS) și blocajului de mers (FOG).",
+        "rehabTips": [
+          "Folosiți repere vizuale pe podea și stimulare auditivă ritmică (RAS) pentru a alungi pasul și a stabiliza cadența.",
+          "Întindeți flexorii toracici/ai șoldului și tonifiați extensorii pentru a ameliora postura aplecată și flexia genunchilor în sprijin.",
+          "Exersați garda degetelor în balansul mediu (MTC >= 1,2 cm) și trecerea peste obstacole pentru a reduce riscul de împiedicare."
+        ]
+      },
+      "hemiplegic": {
+        "name": "Mers hemiplegic (spastic)",
+        "category": "Suspiciune neurologică",
+        "conditions": [
+          "Hemiplegie post-AVC",
+          "Paralizie cerebrală unilaterală",
+          "Leziune unilaterală de neuron motor central"
+        ],
+        "summary": "Flexia redusă a genunchiului în balans (genunchi rigid), asimetria sprijinului și garda scăzută indică mers spastic unilateral.",
+        "recommendation": "Evaluare de medicină fizică sau neurologie pentru spasticitate (MAS), forță (MRC) și adaptarea ortezei gleznă-picior (AFO).",
+        "rehabTips": [
+          "Creșteți treptat durata sprijinului unilateral pe partea paretică pentru a reduce asimetria.",
+          "Facilitați flexia precoce a șoldului/genunchiului în balans pentru a minimiza circumducția și ridicarea șoldului.",
+          "Evaluați necesitatea unei orteze AFO cu clinicianul dacă persistă equinul sau piciorul căzut."
+        ]
+      },
+      "crouch": {
+        "name": "Mers crouch (genunchi în flexie)",
+        "category": "Suspiciune neurologică",
+        "conditions": [
+          "Paralizie cerebrală diplegică spastică",
+          "Contractură ischiogambieri · Slăbiciune cvadriceps/solear",
+          "Excludeți leziune medulară incompletă (SCI, AIS C/D)"
+        ],
+        "summary": "Flexie persistentă a genunchiului în faza de sprijin fără aplecare excesivă a trunchiului, crescând marcat cererea pentru extensorii genunchiului.",
+        "recommendation": "Evaluați contractura ischiogambierilor/iliopsoasului, analiza 3D a mersului și indicația pentru orteză cu reacție de la sol (GRAFO).",
+        "rehabTips": [
+          "Întindeți ischiogambierii și flexorii șoldului pentru a elibera contracturile în flexie ale genunchiului din sprijin.",
+          "Prioritizați întărirea cvadricepsului și solearului pentru cuplajul flexie plantară–extensie genunchi.",
+          "Luați în considerare o orteză GRAFO pentru flexie persistentă moderată spre severă a genunchiului."
+        ]
+      },
+      "steppage": {
+        "name": "Mers stepat (picior căzut)",
+        "category": "Suspiciune neurologică",
+        "conditions": [
+          "Neuropatie peronieră",
+          "Radiculopatie lombară L5",
+          "Neuropatie periferică · CMT"
+        ],
+        "summary": "Ridicarea excesivă a șoldului și genunchiului în balans compensează dorsiflexia slabă a gleznei (picior căzut) pentru a evita împiedicarea.",
+        "recommendation": "Luați în considerare testarea NCS/EMG, evaluarea forței tibialului anterior și consultația pentru AFO.",
+        "rehabTips": [
+          "Tonifiați dorsiflexorii gleznei (tibial anterior) și luați în considerare stimularea electrică funcțională (FES).",
+          "Utilizați o orteză AFO pentru a reduce hiperflexia compensatorie a șoldului și genunchiului.",
+          "Exersați contactul controlat al călcâiului în locul căderii bruște a piciorului (foot-slap) la contactul inițial."
+        ]
+      },
+      "antalgic": {
+        "name": "Mers antalgic (de evitare a durerii)",
+        "category": "Suspiciune musculo-scheletică",
+        "conditions": [
+          "Artroză de șold/genunchi (OA)",
+          "Traumatism membru inferior / leziune meniscală",
+          "Leziune dureroasă picior/gleznă"
+        ],
+        "summary": "Flexia genunchiului în balans este păstrată bilateral, în timp ce faza dureroasă de sprijin este scurtată brusc pentru descărcare.",
+        "recommendation": "Evaluare imagistică ortopedică/de recuperare și revizuirea strategiei de descărcare.",
+        "rehabTips": [
+          "În durerea acută, țineți bastonul pe partea contralaterală pentru a descărca articulația dureroasă.",
+          "După ameliorarea durerii, restabiliți simetria sprijinului stânga/dreapta cu metronom sau feedback vizual în oglindă.",
+          "Monitorizați articulațiile adiacente și contralaterale pentru suprasolicitare secundară."
+        ]
+      },
+      "ataxic": {
+        "name": "Mers ataxic",
+        "category": "Suspiciune neurologică",
+        "conditions": [
+          "Ataxie cerebeloasă",
+          "Ataxie senzitivă",
+          "Disfuncție vestibulară"
+        ],
+        "summary": "Variabilitatea timpului ciclului de pas și lungimii pasului (CV) crește marcat cu oscilație neregulată a trunchiului și bază instabilă.",
+        "recommendation": "Evaluare neurologică incluzând scorul SARA, semnul Romberg, propriocepția și testarea vestibulară.",
+        "rehabTips": [
+          "Efectuați exerciții de stabilizare a trunchiului și transfer dinamic de greutate pentru a reduce oscilația.",
+          "Utilizați repere ritmice constante și o lățime sigură a bazei pentru a scădea CV-ul pasului.",
+          "Folosiți dispozitive de asistare (cadru/baston) la interior și exterior când riscul de cădere este ridicat."
+        ]
+      },
+      "sarcopenic_slow": {
+        "name": "Mers sarcopenic / lent de fragilitate",
+        "category": "Suspiciune de fragilitate",
+        "conditions": [
+          "Suspiciune de sarcopenie (AWGS 2019 · EWGSOP2)",
+          "Sindrom de fragilitate",
+          "Decondiționare generalizată"
+        ],
+        "summary": "Mers lent simetric cu dublu sprijin prelungit și propulsie redusă a gleznei, fără asimetrie neurologică focală.",
+        "recommendation": "Screening prin forța de prehensiune, testul ridicării de 5 ori de pe scaun și compoziția corporală (masă musculară).",
+        "rehabTips": [
+          "Combinați antrenamentul de rezistență pentru membrele inferioare (propulsia gambei și cvadriceps) cu un aport proteic adecvat.",
+          "Folosiți mersul gradual pe intervale țintind >= 1,0 m/s pentru a reface lungimea pasului și forța de propulsie.",
+          "Întindeți gleznele pentru a restabili eficiența propulsiei în sprijinul terminal."
+        ]
+      }
+    },
+    "criteriaLabels": {
+      "si_low": "Indice de simetrie (SI)",
+      "age_speed": "Normă viteză vârstă/sex (incl. Hof v̂)",
+      "stride_cv": "CV timp ciclu pas",
+      "swing_knee": "Flexie bilaterală genunchi în balans",
+      "stance_knee_ext": "Extensie genunchi în sprijin",
+      "mid_mtc": "MTC în balans mediu",
+      "gps": "Gait Profile Score (GPS)",
+      "trunk_lean": "Înclinare anterioară trunchi",
+      "stooped": "Postură aplecată a trunchiului",
+      "stance_knee_rigid": "Rigiditate în flexie a genunchiului în sprijin",
+      "slow_speed": "Viteză de mers redusă",
+      "short_step": "Lungime scurtă a pasului (%H)",
+      "long_stance_ds": "Sprijin / DS prelungit",
+      "low_mtc": "Gardă scăzută a degetelor (MTC)",
+      "low_knee_rom": "ROM redus genunchi",
+      "sym_excl_hemi": "Tipar simetric (excl. hemi)",
+      "high_si": "Asimetrie marcată (SI)",
+      "stiff_knee": "Genunchi rigid unilateral în balans",
+      "stance_asym": "Asimetrie faza de sprijin",
+      "low_mtc_equinus": "MTC scăzut / gleznă în equin",
+      "reg_rhythm_ataxia": "Ritm regulat (excl. ataxie)",
+      "crouch_mean": "Flexie persistentă genunchi în sprijin",
+      "crouch_min": "Min. crescut genunchi în sprijin",
+      "no_stoop": "Fără aplecare excesivă",
+      "swing_knee_ok": "Flexie genunchi în balans păstrată",
+      "foot_drop": "Picior căzut (flexie plantară)",
+      "knee_hyperflex": "Hiperflexie compensatorie genunchi",
+      "excess_mtc": "MTC excesiv în balans mediu",
+      "hip_elev": "Ridicare mare a șoldului (ROM)",
+      "stance_time_asym": "Asimetrie marcată a duratei sprijinului",
+      "overall_si": "Indice general de simetrie (SI)",
+      "bilat_swing_ok": "Flexie bilaterală balans păstrată",
+      "reg_rhythm": "Ritm regulat de mers",
+      "step_cv": "CV lungime pas",
+      "sway_wide": "Oscilație trunchi / bază largă",
+      "rom_ok": "ROM articular păstrat",
+      "non_lat": "Nelateralizat",
+      "sarc_slow": "Viteză lentă (AWGS + vârstă)",
+      "sym_gait": "Mers simetric",
+      "long_ds": "Dublu sprijin prelungit",
+      "upright_trunk": "Trunchi vertical",
+      "no_crouch": "Fără flexie crouch genunchi",
+      "low_ankle_rom": "ROM redus gleznă"
+    },
+    "tokens": {
+      "or": "sau",
+      "and": "și",
+      "diff": "dif.",
+      "min": "min",
+      "stanceDiff": "dif. sprijin",
+      "stance": "sprijin",
+      "ankle": "gleznă",
+      "sway": "oscilație",
+      "width": "lățime"
+    },
+    "confidence": {
+      "ok": "Calculat din suficiente cicluri de mers și vizibilitate clară a reperelor.",
+      "nonLevel": "Modelul de screening este calibrat pentru mers pe teren plan; flexia pe pantă/scări poate influența scorurile.",
+      "lowQuality": "Rată scăzută de detecție ({pct}%) sau puține cicluri ({cycles}); interpretați cu prudență.",
+      "fewCycles": "Doar {cycles} cicluri complete detectate; 4+ cicluri de pas îmbunătățesc stabilitatea clasificării."
+    },
+    "fallReasons": {
+      "lowMtc": "Gardă minimă scăzută a degetelor (MTC {val} cm < 1,0 cm)",
+      "slowSpeed": "Viteză lentă de mers ({val} m/s < 0,8 m/s)",
+      "highCv": "Variabilitate ridicată a pasului (CV {val}% ≥ 5,0%)",
+      "longDs": "Dublu sprijin prelungit ({val}% ≥ 30%)",
+      "highSi": "Asimetrie marcată (SI {val}% ≥ 14%)"
+    },
+    "correction": {
+      "areas": {
+        "step_reach": "Avans înainte · Pas",
+        "mtc_height": "Garda degetelor (MTC)",
+        "knee_curve": "Curba genunchiului ({side})",
+        "hip_curve": "Ext. șold · ROM ({side})",
+        "ankle_curve": "Curba gleznei ({side})",
+        "symmetry_trunk": "Simetrie (SI) · Trunchi"
+      },
+      "sideShort": {
+        "left": "S",
+        "right": "D"
+      },
+      "tokens": {
+        "onTarget": "În țintă",
+        "longer": "mai lung",
+        "adjust": "ajustează",
+        "lift": "ridică",
+        "reduce": "redu",
+        "stance": "Sprijin",
+        "swingMin": "Balans min",
+        "swing": "Balans",
+        "tst": "TSt",
+        "pushOff": "Propulsie",
+        "push": "Împingere",
+        "dorsi": "Dorsi",
+        "extend": "extinde",
+        "flex": "flectează",
+        "ext": "ext",
+        "upright": "vertical",
+        "trunk": "Trunchi",
+        "improve": "îmbunătățește",
+        "extendFwd": "Extinde înainte",
+        "adjustStep": "Ajustează pasul",
+        "liftToe": "Ridică degetul",
+        "reduceLift": "Redu ridicarea",
+        "extendStance": "Extinde în sprijin",
+        "flexSwing": "Flectează în balans",
+        "reduceFlex": "Redu flexia",
+        "hipExtend": "Extensie șold",
+        "incRom": "Crește ROM",
+        "dorsiflex": "Dorsiflexie",
+        "pushPlus": "Propulsie +",
+        "posture": "Postură",
+        "symmetry": "Simetrie",
+        "maintain": "Menține"
+      },
+      "guides": {
+        "step_reach": "Extindeți aterizarea antepiciorului spre linia punctată țintă pentru a restabili lungimea pasului.",
+        "mtc_height": "Mențineți garda degetelor în balansul mediu între 1,2–2,0 cm pentru echilibru între siguranță și eficiență.",
+        "knee_curve": "Aliniați extensia genunchiului în sprijin (0–8°) și flexia în balans (56–66°) în referința ±1SD.",
+        "hip_curve": "Restabiliți extensia șoldului în sprijinul terminal (−12°) pentru lungime de pas și propulsie mai bune.",
+        "ankle_curve": "Echilibrați dorsiflexia în balans (0~+2°) și propulsia în pre-balans (−14~−16°).",
+        "symmetry_trunk": "Mențineți trunchiul vertical (0–8°) și echilibrați durata sprijinului stânga/dreapta pentru SI < 5%.",
+        "ok": "În intervalul de referință sănătos."
+      },
+      "summaryOptimal": "Traiectoria actuală corespunde îndeaproape buclei de referință sănătoase (GPS {gps}°).",
+      "summaryNeeds": "Pentru a converge spre bucla normală de mers: {priority} domeniu(e) prioritar(e) și {adjust} de ajustare minoră identificate.",
+      "speedLowNote": " Viteza de mers este sub referința pentru vârstă/sex ({lo}–{hi} m/s)."
+    },
+    "findings": {
+      "incline1": "Urcare în pantă la {slope}° (înclinare {grade}%): viteză orizontală {spd} m/s, ascensiune verticală {vspd} m/s, cadență {cad} pași/min.",
+      "incline2": "Adaptarea la pantă arată înclinare trunchi {trunk}°, ROM șold {lHip}°/{rHip}°, ROM genunchi {lKnee}°/{rKnee}° (Lay 2006 · McIntosh 2006).",
+      "stairs1": "Urcare scări (contra-treaptă {riser} cm × treaptă {tread} cm, unghi {pitch}°): ascensiune verticală {vspd} m/s, cadență {cad} pași/min.",
+      "stairs2": "Proporția sprijinului S {lSt}% / D {rSt}%, flexie max. genunchi S {lPk}° / D {rPk}° (McFadyen & Winter 1988 · Riener 2002).",
+      "speedLine": "Viteză de mers {spd} m/s (ref. {lo}–{hi} m/s), cadență {cad} pași/min, ciclu pas {stride} cm (Hof Fr {fr}, v̂ {vhat}).",
+      "bmiLoad": "BMI crescut ({bmi}, {bmiCat}) ridică încărcarea medială relativă estimată a genunchiului la {load}× cu lățime mai mare a pasului ({width} cm).",
+      "asymHigh": "Asimetrie stânga/dreapta marcată (SI {si}%, normă < 5%). Verificați diferențele de durată a sprijinului și flexie a genunchiului în balans.",
+      "asymOk": "Ritm echilibrat cu indice de simetrie {si}% (normă < 5%) și CV ciclu pas {cv}%.",
+      "mtcLow": "MTC scăzut în balansul mediu (S {lMtc} / D {rMtc} cm, normă 1,2–2,0 cm), indicând risc crescut de împiedicare/cădere.",
+      "mtcHigh": "MTC crescut în balansul mediu (S {lMtc} / D {rMtc} cm), sugestiv pentru mers stepat compensator.",
+      "trunkHigh": "Înclinarea anterioară medie a trunchiului de {trunk}° sugerează o postură aplecată (de tip parkinsonian).",
+      "cvHigh": "Variabilitatea crescută a timpului ciclului de pas (CV {cv}%, normă < 3%) sugerează mers ataxic sau neregulat."
+    }
+  }
+}

@@ -1,0 +1,759 @@
+{
+  "messages": {
+    "appTitle": "GaitLab — 步態障礙軌跡分析模擬器",
+    "header": {
+      "language": "語言",
+      "modeAria": "分析模式",
+      "simulator": "模擬",
+      "upload": "影片上傳",
+      "guideShort": "指南",
+      "guideFull": "臨床指南",
+      "saveCsv": "匯出 CSV"
+    },
+    "controls": {
+      "patternAria": "步態障礙模式選擇",
+      "presetTabsAria": "步態模式預設",
+      "age": "年齡",
+      "yearsUnit": "歲",
+      "sexAria": "生理性別",
+      "male": "男",
+      "female": "女",
+      "height": "身高",
+      "weight": "體重",
+      "bmiTooltip": "KSSO / WHO 亞太地區 BMI 分類標準",
+      "severity": "嚴重度",
+      "modelLevel": "文獻參數化模型 (Winter 2009 · Kadaba 1990 · Bovi 2011) · 真實患者影片請切換至「影片上傳」",
+      "modelIncline": "文獻上坡行走模型 (Lay 2006 · McIntosh 2006 · Leroux 2002)",
+      "modelStairs": "文獻上樓梯模型 (McFadyen & Winter 1988 · Riener 2002 · Protopapadaki 2007)",
+      "terrain": "地形環境",
+      "terrainAria": "地形選擇",
+      "level": "平地",
+      "incline": "上坡",
+      "stairs": "上樓",
+      "slopeAngle": "坡度角",
+      "riser": "踢面高",
+      "tread": "踏面寬",
+      "pitchLabel": "傾角",
+      "standardStairs": "標準樓梯",
+      "thigh": "大腿",
+      "shank": "小腿",
+      "footSize": "鞋碼腳長",
+      "legLength": "下肢長",
+      "resetRatio": "重設比例"
+    },
+    "upload": {
+      "sectionAria": "影片上傳與姿態分析",
+      "dropAria": "影片拖放區域",
+      "readyTitle": "拖放步行影片至此或選擇檔案",
+      "doneTitle": "分析完成:",
+      "subtitle": "裝置本機 MediaPipe Pose 推論（零伺服器上傳 · 最長 20 秒）· 輸入身高 (cm) 以進行 SI 單位校準。",
+      "cancel": "取消",
+      "viewAria": "拍攝視角",
+      "viewAuto": "自動",
+      "viewSagittal": "側面",
+      "viewFrontal": "正面",
+      "viewPosterior": "背面",
+      "viewOblique": "斜向",
+      "modelQualityAria": "模型精度",
+      "pickVideo": "選擇影片",
+      "otherVideo": "更換影片",
+      "samplesHeading": "真實臨床與多角度範例影片（點擊分析）",
+      "samplesSub": "開放取用真實影片 · MediaPipe 3D 解剖座標校準",
+      "detectedAngle": "偵測視角:",
+      "world3dApplied": "· 已啟用 3D 解剖投影校正",
+      "lowVisibility": "· 偵測率",
+      "invalidFileError": "請選擇 MP4、WebM 或 MOV 格式的影片檔案。",
+      "loadSampleError": "範例影片載入失敗。",
+      "extractError": "無法擷取人體關鍵點，請使用全身清晰可見的步行影片。",
+      "cancelledStatus": "已取消分析。",
+      "preparingStatus": "正在準備影片..."
+    },
+    "stage": {
+      "sectionAria": "步態分析舞台",
+      "title": "動作舞台",
+      "leftLegend": "左側 (L)",
+      "rightLegend": "右側 (R)",
+      "comLegend": "骨盆 (CoM)",
+      "normalTargetLegend": "正常目標",
+      "layersAria": "視覺化圖層",
+      "skeleton": "骨架",
+      "trails": "軌跡殘影",
+      "angles": "關節角度",
+      "normalTarget": "目標軌跡",
+      "trailLenAria": "軌跡長度",
+      "stance": "支撐期",
+      "swing": "擺動期",
+      "leftShort": "左",
+      "rightShort": "右",
+      "pelvicTilt": "骨盆傾斜",
+      "lumbarTrunk": "腰部 / 軀幹",
+      "pelvis": "骨盆",
+      "lumbar": "腰部",
+      "thigh": "大腿",
+      "hip": "髖關節",
+      "knee": "膝關節",
+      "ankle": "踝關節",
+      "prevFrame": "上一格",
+      "nextFrame": "下一格",
+      "play": "播放",
+      "pause": "暫停",
+      "seekAria": "跳轉步態影格",
+      "speedAria": "播放速度"
+    },
+    "ribbon": {
+      "sectionAria": "步態事件時間軸",
+      "title": "步態事件時間帶",
+      "legend": "粗條 = 支撐期，細線 = 擺動期 · 點擊或拖曳以瀏覽",
+      "hsLegend": "HS: 足跟著地",
+      "toLegend": "TO: 足尖離地",
+      "scrubberAria": "步態週期時間軸滑桿",
+      "left": "左側",
+      "right": "右側"
+    },
+    "kpi": {
+      "sectionAria": "主要臨床步態指標",
+      "speed": "步速",
+      "horizSpeed": "水平速度",
+      "verticalSpeed": "上升速度",
+      "cadence": "步頻",
+      "norm": "參考",
+      "stanceRatio": "支撐期占比 (左 / 右)",
+      "doubleSupport": "雙支撐期",
+      "normStairsDs": "樓梯參考 20–36%",
+      "normInclineDs": "上坡參考 18–32%",
+      "normLevelDs": "參考 18–22%",
+      "mtc": "最小足尖離地高度 MTC (左 / 右)",
+      "maxKneeFlex": "最大屈膝角 (左 / 右)",
+      "stairClearNote": "跨越階梯緣 · 參考 78–96°",
+      "inclineMtcNote": "上坡參考 1.00–2.80 cm",
+      "levelMtcNote": "擺動中期參考 1.20–2.00 cm",
+      "symmetryIndex": "左右不對稱指數 (SI)",
+      "cvNote": "步幅 CV"
+    },
+    "inference": {
+      "sectionAria": "逆向步態障礙鑑別篩檢",
+      "title": "逆向步態障礙鑑別分析",
+      "subVideo": "依據實測運動學自動推論",
+      "subSim": "運動學盲測逆向推論",
+      "confHigh": "信心度 高",
+      "confMed": "信心度 中",
+      "confLow": "信心度 低",
+      "fallHigh": "跌倒風險 高",
+      "fallMed": "跌倒風險 中",
+      "fallLow": "跌倒風險 低",
+      "gpsTitle": "Baker et al. (2009) 步態輪廓評分 (GPS) — 健康成人參考 < 7.0°",
+      "sideRight": "疑似右側受累",
+      "sideLeft": "疑似左側受累",
+      "sideBilateral": "雙側模式",
+      "sideNone": "對稱 / 正常",
+      "matchPct": "符合度",
+      "associatedHeading": "關聯疑似疾病（鑑別方向）",
+      "ewgsopTitle": "步速警訊 (EWGSOP2 ≤ 0.8 m/s):",
+      "ewgsopBody": "低於重度肌少症與功能獨立性下降閾值。",
+      "awgsTitle": "步速提示 (AWGS 2019 < 1.0 m/s):",
+      "awgsBody": "低於亞洲肌少症工作小組身體機能低下篩檢閾值。",
+      "bmiNoteTitle": "BMI 校正提示",
+      "bmiNoteBody": "已自動調整步速與步寬參考範圍。",
+      "kneeLoadPrefix": "估算相對內側膝關節負荷係數:",
+      "recommendationLabel": "建議後續評估:",
+      "top4Heading": "前 4 項鑑別候選（點擊檢視依據）",
+      "speedNormLabel": "年齡/性別參考步速",
+      "candidatesAria": "選擇鑑別候選",
+      "checklistTitle": "判定標準檢核表",
+      "colMetric": "生物力學指標",
+      "colObserved": "實測值",
+      "colThreshold": "判定標準",
+      "colMet": "狀態",
+      "metYes": "符合",
+      "metNo": "未符合",
+      "disclaimer": "本逆向推論僅作為運動學篩檢參考，不可取代臨床診斷或經 MFDS/FDA 核准之醫療器材。請諮詢神經內科、復健醫學科或骨科醫師進行正式評估。"
+    },
+    "correction": {
+      "sectionAria": "正常目標軌跡與矯正指南",
+      "title": "正常目標軌跡 · 矯正指南",
+      "subtitle": "相對於健康成人目標（綠色虛線）之差值 (Δ)",
+      "focusLeft": "重點下肢: 左側 (L)",
+      "focusRight": "重點下肢: 右側 (R)",
+      "overallOptimal": "位於正常閉環內",
+      "overallMild": "建議輕度調整",
+      "overallPriority": "需優先矯正",
+      "colArea": "目標面向",
+      "colCurrent": "目前實測",
+      "colTarget": "正常目標",
+      "colDelta": "所需 Δ",
+      "colGuide": "趨近正常軌跡建議",
+      "tipsHeading": "主要復健要點",
+      "note": "備註：請於復健科醫師及物理治療師指導下執行步態矯正訓練或矯形器 (AFO/GRAFO) 處方。"
+    },
+    "trajectory": {
+      "sectionAria": "即時步態軌跡圖",
+      "title": "即時足部與骨盆軌跡 (cm)",
+      "trackPointAria": "追蹤標記點",
+      "toe": "足尖",
+      "ankle": "踝部",
+      "modeAria": "軌跡檢視",
+      "loop": "軌跡閉環",
+      "world": "空間路徑",
+      "com": "骨盆 CoM",
+      "xLoop": "相對骨盆前後位置 (cm) — 向前 +",
+      "yLevel": "離地高度 (cm)",
+      "yIncline": "相對坡面離隙 (cm)",
+      "yStairs": "相對階面離隙 (cm)",
+      "xWorld": "水平行進距離 (cm)",
+      "yWorldLevel": "足尖高度 (cm)",
+      "yWorldElev": "世界高程 (cm)",
+      "xCom": "骨盆左右晃動 (cm)",
+      "yCom": "骨盆垂直起伏 (cm)",
+      "hintLoopToe": "綠色虛線: 目標閉環 · 箭頭: 矯正方向",
+      "hintLoopAnkle": "綠色虛線: 正常踝軌跡閉環",
+      "hintTerrain": "相對地形表面之垂直離隙 (cm)",
+      "comVert": "骨盆垂直:",
+      "comLat": "骨盆橫向:",
+      "leftLabel": "左側",
+      "rightLabel": "右側"
+    },
+    "waveform": {
+      "sectionAria": "即時時間序列波形",
+      "title": "即時時間序列波形",
+      "tabsAria": "波形指標選擇",
+      "toe": "足尖高",
+      "knee": "膝關節",
+      "hip": "髖關節",
+      "ankle": "踝關節",
+      "com": "骨盆",
+      "obliquity": "骨盆傾斜",
+      "yToe": "足尖高度 (cm)",
+      "yKnee": "膝角度 (°)",
+      "yHip": "髖角度 (°)",
+      "yAnkle": "踝角度 (°)",
+      "yCom": "骨盆位移 (cm)",
+      "yObliquity": "骨盆傾斜角 (°)",
+      "curCom": "骨盆位移:",
+      "left": "左側:",
+      "right": "右側:",
+      "mtcBand": "綠色帶: 正常 MTC 1.2–2.0 cm · ",
+      "dragHint": "拖曳以同步影格"
+    },
+    "kinematics": {
+      "sectionAria": "臨床三關節步態週期圖",
+      "titleLevel": "臨床三關節運動學 (Rancho Los Amigos 8 期 · 0–100% GC)",
+      "titleIncline": "臨床三關節運動學 (上坡 · 0–100% GC)",
+      "titleStairs": "臨床三關節運動學 (McFadyen & Winter 上樓 5 期 · 0–100% GC)",
+      "subLevel": "色帶: 正常參考 (±1SD) · 垂直虛線: L-TO / R-TO",
+      "subIncline": "色帶: 上坡參考 (Lay 2006 · McIntosh 2006) · 虛線: L/R-TO",
+      "subStairs": "色帶: 樓梯參考 (McFadyen & Winter 1988 · Riener 2002) · 虛線: L/R-TO",
+      "deviationToggle": "偏差導引",
+      "cycleCount": "平均週期數:",
+      "leftShort": "左",
+      "rightShort": "右",
+      "chartAria": "髖膝踝同步圖表",
+      "hipTitle": "髖關節 (屈曲 / 伸展)",
+      "kneeTitle": "膝關節 (屈曲 / 伸展)",
+      "ankleTitle": "踝關節 (背屈 / 蹠屈)",
+      "flexPos": "屈曲 +",
+      "extNeg": "伸展 −",
+      "dorsiPos": "背屈 +",
+      "plantarNeg": "蹠屈 −",
+      "hoverHint": "將滑鼠移至圖表上，即可於相同 %GC 同步比較三關節角度與正常參考值。",
+      "hipShort": "髖關節",
+      "kneeShort": "膝關節",
+      "ankleShort": "踝關節",
+      "normShort": "參考",
+      "mtcTitle": "足尖離隙週期 (MTC)",
+      "mtcSubLevel": "正常 MTC 1.2–2.0 cm",
+      "mtcSubStairs": "階面以上垂直離隙",
+      "mtcXLevel": "步態週期 (% GC) · 綠區: 擺動中期 (MSw)",
+      "mtcXStairs": "步態週期 (% GC) · 藍區: 足部跨越 (FCl)",
+      "mtcY": "足尖高度 (cm)",
+      "mtcPeakLabel": "峰值離隙:",
+      "mtcMidLabel": "擺動中期 MTC:",
+      "refHeight": "參考身高",
+      "cycloTitle": "髖–膝協同環 (Cyclogram)",
+      "cycloSub": "虛線: 正常參考",
+      "cycloX": "髖角度 (伸展 − / 屈曲 +)",
+      "cycloY": "膝角度 (°)",
+      "cycloDesc": "閉環面積與對稱性可揭示僵直膝步態、代償性過度屈曲及協調性下降。"
+    },
+    "table": {
+      "sectionAria": "臨床時空與 ROM 表格",
+      "title": "臨床時空 · 關節活動度 (ROM) 表",
+      "heightLabel": "身高",
+      "weightLabel": "體重",
+      "refLabel": "校準 · 參考:",
+      "colMetric": "臨床指標",
+      "colLeftAll": "左側 / 整體",
+      "colRight": "右側 (R)",
+      "colNorm": "參考值",
+      "colFlag": "狀態",
+      "flagNormal": "正常",
+      "flagLow": "偏低",
+      "flagHigh": "偏高",
+      "rowVertSpeedSlope": "垂直上升速度 (m/s) · 坡角",
+      "rowSpeedLevel": "步速 (m/s)",
+      "rowSpeedHoriz": "水平速度 (m/s)",
+      "rowCadence": "步頻 (spm)",
+      "rowStride": "步幅 Stride (cm)",
+      "rowStep": "步長 Step (cm)",
+      "rowStanceSwing": "支撐期 / 擺動期 (%)",
+      "rowSingleSupport": "單支撐期 (%)",
+      "rowDoubleSupport": "雙支撐期 (%)",
+      "rowMtcLevel": "最小足尖離地高度 MTC (cm)",
+      "rowMtcStairs": "峰值垂直離隙 (cm)",
+      "rowSi": "對稱性指數 SI (%)",
+      "rowCv": "步幅時間 CV (%)",
+      "rowHipRom": "髖關節 ROM (°)",
+      "rowKneeRom": "膝關節 ROM (°)",
+      "rowAnkleRom": "踝關節 ROM (°)",
+      "rowTrunkLean": "軀幹前傾 (°)",
+      "normStairsLabel": "上樓",
+      "normInclineLabel": "上坡",
+      "normStairSurface": "階面參考",
+      "hofHeading": "Hof (1996) 無因次正規化 · 身體負荷:",
+      "hofLeg": "腿長 l₀",
+      "hofFr": "弗勞德數 Fr",
+      "hofNormRange": "參考 0.14–0.25",
+      "hofSpeed": "無因次速度 v̂",
+      "hofStride": "無因次步幅 ŝ",
+      "hofCadence": "無因次步頻 f̂",
+      "hofKneeLoad": "相對膝負荷",
+      "hofKneeLoadTip": "相對於理想 BMI 22 與 1.35 m/s 之估算相對內側膝關節負荷 (Messier 2014 · Browning & Kram 2007)",
+      "frontalHeading": "冠狀面指標",
+      "frontalObliq": "骨盆傾斜範圍",
+      "frontalSway": "軀幹橫向晃動",
+      "frontalStepWidth": "平均步寬"
+    },
+    "findings": {
+      "sectionAria": "臨床觀察摘要",
+      "title": "臨床觀察",
+      "disclaimer": "本模擬器與影片分析工具僅供研究、教學與篩檢參考使用，不可取代經 MFDS/FDA 核准之醫療器材或臨床診斷。實際用於病患前，請與 3D 光學動作捕捉系統進行驗證。"
+    },
+    "modal": {
+      "title": "臨床標準 · 範例指南",
+      "closeAria": "關閉指南",
+      "close": "關閉",
+      "tabsAria": "指南分頁",
+      "tabClinical": "標準與公式",
+      "tabSample": "範例影片指南",
+      "secRancho": "1. Rancho Los Amigos 8 期步態週期",
+      "secStairs": "2. 上樓 5 期 (McFadyen & Winter 1988)",
+      "secFormulas": "3. 生物力學公式與符號約定",
+      "secRefs": "4. 主要參考文獻",
+      "colAbbr": "代碼",
+      "colName": "分期",
+      "colTask": "任務",
+      "colSpan": "區間 (% GC)",
+      "formulaSignTitle": "矢狀面符號約定 (ISB/Winter):",
+      "formulaSignBody": "髖與膝屈曲 (+)、伸展 (−)；踝背屈 (+)、蹠屈 (−)；軀幹前傾 (+)。",
+      "formulaEventTitle": "事件偵測 (Zeni + 離地混合法):",
+      "formulaEventBody": "初次著地 (HS) 取相對於骨盆之足跟前向最大值；足尖離地 (TO) 採用自適應離地演算法。",
+      "formulaMtcTitle": "最小足尖離地高度 (MTC):",
+      "formulaMtcBody": "擺動期 25–78% 區間之足尖高度局部極小值平均。健康成人參考值：1.2–2.0 cm。",
+      "formulaSiTitle": "Robinson 對稱性指數 (SI):",
+      "formulaSiBody": "|L − R| / (0.5 × (|L| + |R|)) × 100 (%)。健康成人參考值 < 5%。",
+      "formulaFilterTitle": "訊號濾波:",
+      "formulaFilterBody": "二階零相位 Butterworth 低通濾波器 (filtfilt，預設 5.5 Hz)。",
+      "sampleSecRec": "1. 建議拍攝條件",
+      "rec1": "以固定式側面 (矢狀面) 攝影機完整拍攝從頭到腳的全身畫面。",
+      "rec2": "建議 ≥ 30 fps、長度 5–15 秒（4–6 個以上步幅），以取得穩定的 0–100% 週期曲線。",
+      "rec3": "正面影片會自動啟用骨盆傾斜、橫向晃動與步寬指標。",
+      "rec4": "於上方輸入受測者身高 (cm)，即可校準步速 (m/s)、步幅 (cm) 與 MTC (cm)。",
+      "sampleSecData": "2. 公開步態障礙資料集",
+      "gavdDesc": "包含帕金森氏症、腦中風與腦性麻痺標註之真實臨床及日常 RGB 步行影片連結。",
+      "gaitItDesc": "收錄正常、帕金森氏症、偏癱、剪刀步與跨閾步態共 828 筆攝影棚側面序列。",
+      "sampleSecScript": "3. 內建 GAVD 索引腳本"
+    }
+  },
+  "presets": {
+    "normal": {
+      "name": "正常步態",
+      "summary": "對稱之 60% 支撐期 / 40% 擺動期、20% 雙支撐期，以及 1.2–2.0 cm 擺動中期 MTC 參考步態。",
+      "clinicalCause": "健康成人參考標準 (Winter / Perry & Burnfield)"
+    },
+    "parkinson": {
+      "name": "帕金森步態",
+      "summary": "駝背前傾姿勢、支撐期屈膝、短碎步、低 MTC (<1.0 cm) 與雙支撐期延長。",
+      "clinicalCause": "基底核多巴胺缺乏"
+    },
+    "hemiplegic": {
+      "name": "偏癱步態",
+      "summary": "右側僵直膝伸展、馬蹄足、患側低 MTC，伴隨左側代償性支撐期延長。",
+      "clinicalCause": "單側上運動神經元病灶（如腦中風）"
+    },
+    "steppage": {
+      "name": "跨閾步態",
+      "summary": "過度屈髖與屈膝以代償擺動期垂足，使 MTC 超過 3.5 cm。",
+      "clinicalCause": "腓總神經病變、L5 神經根病變、周邊神經病變"
+    },
+    "antalgic": {
+      "name": "避痛步態",
+      "summary": "疼痛的右側支撐期驟然縮短並將負荷轉移至左側，同時擺動期屈膝仍保持正常。",
+      "clinicalCause": "退化性關節炎、下肢外傷、疼痛迴避"
+    },
+    "ataxic": {
+      "name": "共濟失調步態",
+      "summary": "步幅時間與步長變異係數 (CV) 顯著升高，伴隨不規則軀幹與骨盆晃動。",
+      "clinicalCause": "小腦病灶、感覺性共濟失調"
+    }
+  },
+  "phases": {
+    "IC": {
+      "name": "初次著地",
+      "task": "承重接收"
+    },
+    "LR": {
+      "name": "承重反應",
+      "task": "承重接收"
+    },
+    "MSt": {
+      "name": "支撐中期",
+      "task": "單腿支撐"
+    },
+    "TSt": {
+      "name": "支撐末期",
+      "task": "單腿支撐"
+    },
+    "PSw": {
+      "name": "擺動前期",
+      "task": "下肢推進"
+    },
+    "ISw": {
+      "name": "擺動初期",
+      "task": "下肢推進"
+    },
+    "MSw": {
+      "name": "擺動中期",
+      "task": "下肢推進"
+    },
+    "TSw": {
+      "name": "擺動末期",
+      "task": "下肢推進"
+    },
+    "WA": {
+      "name": "承重接收",
+      "task": "重心轉移"
+    },
+    "PU": {
+      "name": "拉起期",
+      "task": "垂直抬升"
+    },
+    "FCn": {
+      "name": "前向延續",
+      "task": "前進推進"
+    },
+    "FCl": {
+      "name": "足部離隙",
+      "task": "跨越階緣"
+    },
+    "FP": {
+      "name": "足部放置",
+      "task": "階面著地"
+    }
+  },
+  "bmi": {
+    "underweight": "過輕",
+    "normal": "正常",
+    "overweight": "過重",
+    "obese1": "肥胖 I 級",
+    "obese2": "肥胖 II 級",
+    "obese3": "重度肥胖"
+  },
+  "samples": {
+    "outdoor-multiangle": {
+      "title": "戶外步行（多角度）",
+      "subtitle": "背面 → 斜向 → 側面轉換之單人全身影片",
+      "angle": "背面 · 斜向 · 側面"
+    },
+    "nih-crouch-gait-lr": {
+      "title": "NIH 實驗室 · 蹲伏步態（左 → 右）",
+      "subtitle": "兒童腦性麻痺基線蹲伏步態，純側面視角",
+      "angle": "側面（左 → 右）"
+    },
+    "nih-crouch-gait-rl": {
+      "title": "NIH 實驗室 · 蹲伏步態（右 → 左）",
+      "subtitle": "反方向通過，用於左右對稱性交叉核對",
+      "angle": "側面（右 → 左）"
+    }
+  },
+  "viewpoints": {
+    "side_right": "側面（面朝右）",
+    "side_left": "側面（面朝左）",
+    "front": "正面視角",
+    "back": "背面視角",
+    "oblique": "斜向視角",
+    "guideSagittal": "矢狀面關節角度（髖/膝/踝）在固定側面視角下最為準確。",
+    "guideNonSagittal": "非矢狀面視角：已啟用 3D 解剖投影；建議搭配純側面影片交叉核對。"
+  },
+  "clinical": {
+    "patterns": {
+      "normal": {
+        "name": "正常步態模式",
+        "category": "正常",
+        "conditions": [
+          "未觀察到病理性步態表現"
+        ],
+        "summary": "左右對稱性、關節活動度 (ROM)、足尖離地高度 (MTC) 以及依年齡/性別校正之步速均符合健康參考標準。",
+        "recommendation": "若無症狀，建議維持規律身體活動與下肢肌力訓練。",
+        "rehabTips": [
+          "左右對稱性與正常閉環範圍維持良好。",
+          "建議每週進行 3 次下肢肌力與踝關節活動度訓練，以維持推蹬力與 MTC。"
+        ]
+      },
+      "parkinson": {
+        "name": "帕金森型（碎步）步態",
+        "category": "疑似神經系統異常",
+        "conditions": [
+          "帕金森氏症 (PD)",
+          "血管性帕金森症候群",
+          "非典型帕金森症候群 (MSA · PSP)",
+          "排除正常壓腦積水 (NPH)"
+        ],
+        "summary": "軀幹前傾駝背、支撐期屈膝、短碎步、低 MTC 與雙支撐期延長提示錐體外系步態特徵。",
+        "recommendation": "建議諮詢神經內科評估顫抖、僵硬、動作遲緩 (UPDRS) 與凍結步態 (FOG)。",
+        "rehabTips": [
+          "使用地面視覺提示與節律性聽覺刺激 (RAS) 以加長步幅並穩定步頻。",
+          "伸展胸椎/屈髖肌群並強化伸肌，以緩解前傾與支撐期屈膝。",
+          "練習擺動中期足尖離隙 (MTC >= 1.2 cm) 與跨障訓練以降低絆倒風險。"
+        ]
+      },
+      "hemiplegic": {
+        "name": "偏癱（痙攣性）步態",
+        "category": "疑似神經系統異常",
+        "conditions": [
+          "腦中風後偏癱",
+          "單側腦性麻痺",
+          "單側上運動神經元病灶"
+        ],
+        "summary": "擺動期屈膝減少（僵直膝）、支撐期不對稱及低足尖離隙指向單側痙攣性步態。",
+        "recommendation": "建議復健科或神經內科評估痙攣程度 (MAS)、肌力 (MRC) 及踝足矯形器 (AFO) 適配性。",
+        "rehabTips": [
+          "漸進式增加患側單腿支撐時間以減少不對稱性。",
+          "促進擺動早期屈髖/屈膝以降低畫圈步態與提髖代償。",
+          "若持續存在馬蹄足或垂足，請與臨床醫師評估 AFO 處方。"
+        ]
+      },
+      "crouch": {
+        "name": "蹲伏（屈膝）步態",
+        "category": "疑似神經系統異常",
+        "conditions": [
+          "痙攣型雙癱腦性麻痺",
+          "膕繩肌攣縮 · 股四頭肌/比目魚肌無力",
+          "排除不完全性脊髓損傷 (AIS C/D)"
+        ],
+        "summary": "支撐期持續屈膝但無過度軀幹前傾，顯著增加伸膝肌群負荷。",
+        "recommendation": "建議評估膕繩肌/髂腰肌攣縮、3D 步態分析，並評估地面反力型 AFO (GRAFO) 適用性。",
+        "rehabTips": [
+          "伸展膕繩肌與屈髖肌群以改善支撐期屈膝攣縮。",
+          "優先強化股四頭肌與比目魚肌，促進蹠屈-伸膝耦合機制。",
+          "中重度持續性屈膝可考慮使用 GRAFO 矯形器。"
+        ]
+      },
+      "steppage": {
+        "name": "跨閾（垂足）步態",
+        "category": "疑似神經系統異常",
+        "conditions": [
+          "腓總神經病變",
+          "L5 腰椎神經根病變",
+          "周邊神經病變 · CMT"
+        ],
+        "summary": "擺動期過度屈髖與屈膝以代償踝背屈無力（垂足），藉此避免絆倒。",
+        "recommendation": "建議評估神經傳導/肌電圖 (NCS/EMG)、脛骨前肌肌力分級，並諮詢 AFO 評估。",
+        "rehabTips": [
+          "強化踝背屈肌（脛骨前肌）並可考慮功能性電刺激 (FES)。",
+          "使用 AFO 以減少代償性過度屈髖與屈膝。",
+          "練習初次著地時的受控足跟接觸，避免足掌拍地。"
+        ]
+      },
+      "antalgic": {
+        "name": "避痛步態",
+        "category": "疑似肌肉骨骼異常",
+        "conditions": [
+          "髖/膝退化性關節炎 (OA)",
+          "下肢外傷 / 半月板損傷",
+          "足踝疼痛性病灶"
+        ],
+        "summary": "雙側擺動期屈膝保留完整，但疼痛側支撐期驟然縮短以卸載重量。",
+        "recommendation": "建議骨科/復健科安排影像評估並檢視減負荷策略。",
+        "rehabTips": [
+          "急性疼痛期請於健側手持枴杖以分擔疼痛關節之負荷。",
+          "疼痛緩解後，可利用節拍器或鏡像回饋恢復左右支撐時間對稱性。",
+          "留意鄰近關節與對側下肢是否出現繼發性過負荷。"
+        ]
+      },
+      "ataxic": {
+        "name": "共濟失調步態",
+        "category": "疑似神經系統異常",
+        "conditions": [
+          "小腦性共濟失調",
+          "感覺性共濟失調",
+          "前庭功能障礙"
+        ],
+        "summary": "步幅時間與步長變異係數 (CV) 顯著上升，伴隨不規則軀幹晃動及不穩定的支撐底面積。",
+        "recommendation": "建議神經內科進行 SARA 評分、Romberg 徵象、本體感覺及前庭功能檢查。",
+        "rehabTips": [
+          "執行核心穩定與動態重心轉移平衡訓練，以抑制軀幹晃動。",
+          "運用穩定節律提示與安全步寬以降低步幅及步長 CV。",
+          "跌倒風險高時，請於室內外使用輔具（助行器/枴杖）。"
+        ]
+      },
+      "sarcopenic_slow": {
+        "name": "肌少症 / 衰弱性緩慢步態",
+        "category": "疑似衰弱",
+        "conditions": [
+          "疑似肌少症 (AWGS 2019 · EWGSOP2)",
+          "衰弱症候群",
+          "全身性體能退化"
+        ],
+        "summary": "無局部神經學不對稱，但呈現對稱性慢速步行、雙支撐期延長及踝推蹬力下降。",
+        "recommendation": "建議搭配握力、5 次起坐測試與身體組成（骨骼肌質量）進行肌少症篩檢。",
+        "rehabTips": [
+          "結合下肢阻力訓練（小腿推蹬肌與股四頭肌）與充足蛋白質攝取。",
+          "採漸進式間歇步行，以 >= 1.0 m/s 為目標重建步幅與推蹬力量。",
+          "伸展踝關節以恢復支撐末期之推進效率。"
+        ]
+      }
+    },
+    "criteriaLabels": {
+      "si_low": "對稱性指數 (SI)",
+      "age_speed": "年齡/性別參考步速 (含 Hof v̂)",
+      "stride_cv": "步幅時間 CV",
+      "swing_knee": "雙側擺動期屈膝",
+      "stance_knee_ext": "支撐期伸膝維持",
+      "mid_mtc": "擺動中期 MTC",
+      "gps": "步態輪廓評分 (GPS)",
+      "trunk_lean": "軀幹前傾角",
+      "stooped": "軀幹前傾姿勢",
+      "stance_knee_rigid": "支撐期屈膝僵直",
+      "slow_speed": "步速下降",
+      "short_step": "短步長 (%身高)",
+      "long_stance_ds": "支撐期 / 雙支撐延長",
+      "low_mtc": "低足尖離隙 (MTC)",
+      "low_knee_rom": "膝關節 ROM 下降",
+      "sym_excl_hemi": "對稱模式（排除偏癱）",
+      "high_si": "顯著不對稱 (SI)",
+      "stiff_knee": "單側擺動期僵直膝",
+      "stance_asym": "支撐期不對稱",
+      "low_mtc_equinus": "低 MTC / 馬蹄足",
+      "reg_rhythm_ataxia": "規律節律（排除共濟失調）",
+      "crouch_mean": "支撐期持續屈膝",
+      "crouch_min": "最小支撐屈膝升高",
+      "no_stoop": "無過度前傾",
+      "swing_knee_ok": "擺動期屈膝保留",
+      "foot_drop": "垂足（蹠屈）",
+      "knee_hyperflex": "代償性膝過度屈曲",
+      "excess_mtc": "擺動中期 MTC 過高",
+      "hip_elev": "髖關節過度抬高 (ROM)",
+      "stance_time_asym": "顯著支撐時間不對稱",
+      "overall_si": "整體對稱性指數 (SI)",
+      "bilat_swing_ok": "雙側擺動屈膝保留",
+      "reg_rhythm": "規律步行節律",
+      "step_cv": "步長 CV",
+      "sway_wide": "軀幹晃動 / 寬步寬",
+      "rom_ok": "關節 ROM 保留",
+      "non_lat": "非單側性",
+      "sarc_slow": "緩慢步速（AWGS + 年齡）",
+      "sym_gait": "對稱步態",
+      "long_ds": "雙支撐期延長",
+      "upright_trunk": "軀幹直立",
+      "no_crouch": "無蹲伏屈膝",
+      "low_ankle_rom": "踝關節 ROM 下降"
+    },
+    "tokens": {
+      "or": "或",
+      "and": "及",
+      "diff": "差",
+      "min": "最小",
+      "stanceDiff": "支撐差",
+      "stance": "支撐",
+      "ankle": "踝",
+      "sway": "晃動",
+      "width": "步寬"
+    },
+    "confidence": {
+      "ok": "依據充足的步態週期與清晰關鍵點能見度計算。",
+      "nonLevel": "篩檢模型針對平地步行校準；上坡/上樓屈曲可能影響評分。",
+      "lowQuality": "偵測率 ({pct}%) 或週期數 ({cycles}) 偏低，請審慎判讀。",
+      "fewCycles": "僅偵測到 {cycles} 個完整週期；4 步以上可提升分類穩定度。"
+    },
+    "fallReasons": {
+      "lowMtc": "最小足尖離隙過低 (MTC {val} cm < 1.0 cm)",
+      "slowSpeed": "步速緩慢 ({val} m/s < 0.8 m/s)",
+      "highCv": "高步幅變異性 (CV {val}% ≥ 5.0%)",
+      "longDs": "雙支撐期延長 ({val}% ≥ 30%)",
+      "highSi": "顯著不對稱 (SI {val}% ≥ 14%)"
+    },
+    "correction": {
+      "areas": {
+        "step_reach": "前向延伸 · 步長",
+        "mtc_height": "足尖離隙 (MTC)",
+        "knee_curve": "膝關節曲線 ({side})",
+        "hip_curve": "髖伸展 · ROM ({side})",
+        "ankle_curve": "踝關節曲線 ({side})",
+        "symmetry_trunk": "對稱性 (SI) · 軀幹"
+      },
+      "sideShort": {
+        "left": "左",
+        "right": "右"
+      },
+      "tokens": {
+        "onTarget": "達標",
+        "longer": "加大",
+        "adjust": "調整",
+        "lift": "抬高",
+        "reduce": "減少",
+        "stance": "支撐",
+        "swingMin": "擺動最小",
+        "swing": "擺動",
+        "tst": "TSt",
+        "pushOff": "推蹬",
+        "push": "推蹬",
+        "dorsi": "背屈",
+        "extend": "伸直",
+        "flex": "屈曲",
+        "ext": "伸展",
+        "upright": "直立",
+        "trunk": "軀幹",
+        "improve": "改善",
+        "extendFwd": "向前延伸",
+        "adjustStep": "調整步長",
+        "liftToe": "抬高足尖",
+        "reduceLift": "降低抬高",
+        "extendStance": "支撐伸膝",
+        "flexSwing": "擺動屈膝",
+        "reduceFlex": "減少屈曲",
+        "hipExtend": "髖後伸",
+        "incRom": "增加 ROM",
+        "dorsiflex": "背屈",
+        "pushPlus": "強化推蹬",
+        "posture": "姿勢",
+        "symmetry": "對稱性",
+        "maintain": "維持"
+      },
+      "guides": {
+        "step_reach": "將前足著地延伸至綠色目標虛線，以恢復步長。",
+        "mtc_height": "維持擺動中期足尖離隙於 1.2–2.0 cm，兼顧防絆安全與效率。",
+        "knee_curve": "使支撐伸膝 (0–8°) 與擺動屈膝 (56–66°) 落於 ±1SD 參考範圍內。",
+        "hip_curve": "恢復支撐末期髖後伸 (−12°)，以提升步幅與推進力。",
+        "ankle_curve": "平衡擺動期背屈 (0~+2°) 與擺動前期推蹬 (−14~−16°)。",
+        "symmetry_trunk": "維持軀幹直立 (0–8°) 並平衡左右支撐時間，以達成 SI < 5%。",
+        "ok": "位於健康參考範圍內。"
+      },
+      "summaryOptimal": "目前軌跡與健康參考閉環高度吻合 (GPS {gps}°)。",
+      "summaryNeeds": "為趨近正常步態閉環：共識別出 {priority} 項優先矯正與 {adjust} 項輕度調整面向。",
+      "speedLowNote": " 步速低於年齡/性別參考範圍 ({lo}–{hi} m/s)。"
+    },
+    "findings": {
+      "incline1": "上坡步行 {slope}° ({grade}% 坡度)：水平速度 {spd} m/s，垂直上升 {vspd} m/s，步頻 {cad} spm。",
+      "incline2": "上坡適應顯示軀幹前傾 {trunk}°、髖 ROM {lHip}°/{rHip}°、膝 ROM {lKnee}°/{rKnee}° (Lay 2006 · McIntosh 2006)。",
+      "stairs1": "上樓（踢面 {riser} cm × 踏面 {tread} cm，傾角 {pitch}°）：垂直上升 {vspd} m/s，步頻 {cad} spm。",
+      "stairs2": "支撐期占比 左 {lSt}% / 右 {rSt}%，峰值屈膝 左 {lPk}° / 右 {rPk}° (McFadyen & Winter 1988 · Riener 2002)。",
+      "speedLine": "步速 {spd} m/s（參考 {lo}–{hi} m/s），步頻 {cad} spm，步幅 {stride} cm（Hof Fr {fr}，v̂ {vhat}）。",
+      "bmiLoad": "高 BMI（{bmi}，{bmiCat}）使估算相對內側膝關節負荷升至 {load}×，並伴隨較寬步寬（{width} cm）。",
+      "asymHigh": "顯著左右不對稱（SI {si}%，參考 < 5%）。請檢視支撐時間與擺動屈膝差異。",
+      "asymOk": "節律平衡，對稱性指數 {si}%（參考 < 5%），步幅 CV {cv}%。",
+      "mtcLow": "擺動中期 MTC 偏低（左 {lMtc} / 右 {rMtc} cm，參考 1.2–2.0 cm），提示絆倒/跌倒風險升高。",
+      "mtcHigh": "擺動中期 MTC 過高（左 {lMtc} / 右 {rMtc} cm），提示代償性跨閾步態。",
+      "trunkHigh": "平均軀幹前傾 {trunk}°，提示前傾駝背（類帕金森）姿勢。",
+      "cvHigh": "步幅時間變異性升高（CV {cv}%，參考 < 3%），提示共濟失調或不規則步態節律。"
+    }
+  }
+}

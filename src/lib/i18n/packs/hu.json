@@ -1,0 +1,759 @@
+{
+  "messages": {
+    "appTitle": "GaitLab — Járászavar-pálya szimulátor",
+    "header": {
+      "language": "Nyelv",
+      "modeAria": "Elemzési mód",
+      "simulator": "Szimuláció",
+      "upload": "Videó feltöltése",
+      "guideShort": "Útmutató",
+      "guideFull": "Klinikai útmutató",
+      "saveCsv": "CSV exportálás"
+    },
+    "controls": {
+      "patternAria": "Járászavar-mintázat",
+      "presetTabsAria": "Előre beállított járásmintázatok",
+      "age": "Életkor",
+      "yearsUnit": "év",
+      "sexAria": "Biológiai nem",
+      "male": "F",
+      "female": "N",
+      "height": "Magasság",
+      "weight": "Testsúly",
+      "bmiTooltip": "KSSO / WHO ázsiai–csendes-óceáni BMI-besorolás",
+      "severity": "Súlyosság",
+      "modelLevel": "Irodalomra épülő parametrikus modell (Winter 2009 · Kadaba 1990 · Bovi 2011) · Valódi betegfelvételekhez használja a Videó feltöltése módot",
+      "modelIncline": "Irodalomra épülő emelkedőn járási modell (Lay 2006 · McIntosh 2006 · Leroux 2002)",
+      "modelStairs": "Irodalomra épülő lépcsőn felfelé járási modell (McFadyen & Winter 1988 · Riener 2002 · Protopapadaki 2007)",
+      "terrain": "Terep",
+      "terrainAria": "Terep kiválasztása",
+      "level": "Sík",
+      "incline": "Emelkedő",
+      "stairs": "Lépcső",
+      "slopeAngle": "Lejtésszög",
+      "riser": "Fellépő",
+      "tread": "Belépő",
+      "pitchLabel": "Meredekség",
+      "standardStairs": "Szabv. lépcső",
+      "thigh": "Comb",
+      "shank": "Lábszár",
+      "footSize": "Lábfejhossz",
+      "legLength": "Alsóvégtag-hossz",
+      "resetRatio": "Arány visszaállítása"
+    },
+    "upload": {
+      "sectionAria": "Videó feltöltése és testtartás-elemzés",
+      "dropAria": "Videófájl-ejtési zóna",
+      "readyTitle": "Húzzon ide egy járásvideót, vagy válasszon fájlt",
+      "doneTitle": "Elemezve:",
+      "subtitle": "Eszközön futó MediaPipe Pose (nincs szerverre feltöltés · max. 20 mp) · Adja meg a magasságot (cm) az SI mértékegység-kalibráláshoz.",
+      "cancel": "Mégse",
+      "viewAria": "Kameraszög",
+      "viewAuto": "Auto",
+      "viewSagittal": "Oldalsó",
+      "viewFrontal": "Elölnézeti",
+      "viewPosterior": "Hátulnézeti",
+      "viewOblique": "Ferde",
+      "modelQualityAria": "Modellminőség",
+      "pickVideo": "Videó kiválasztása",
+      "otherVideo": "Másik videó",
+      "samplesHeading": "Valódi klinikai és többszögű minták (kattintson az elemzéshez)",
+      "samplesSub": "Nyílt hozzáférésű valódi felvételek · MediaPipe 3D testtartás-kalibráció",
+      "detectedAngle": "Észlelt nézet:",
+      "world3dApplied": "· 3D anatómiai vetítés aktív",
+      "lowVisibility": "· Észlelési arány",
+      "invalidFileError": "Kérjük, válasszon MP4, WebM vagy MOV videófájlt.",
+      "loadSampleError": "A mintavideó betöltése sikertelen.",
+      "extractError": "Nem sikerült kinyerni a test tájékozódási pontjait. Használjon tiszta, teljes alakos járásvideót.",
+      "cancelledStatus": "Az elemzés megszakítva.",
+      "preparingStatus": "Videó előkészítése..."
+    },
+    "stage": {
+      "sectionAria": "Járáselemző színpad",
+      "title": "Mozgásszínpad",
+      "leftLegend": "Bal (L)",
+      "rightLegend": "Jobb (R)",
+      "comLegend": "Medence (CoM)",
+      "normalTargetLegend": "Normál cél",
+      "layersAria": "Megjelenítési rétegek",
+      "skeleton": "Csontváz",
+      "trails": "Pályák",
+      "angles": "Ízületi szögek",
+      "normalTarget": "Cél",
+      "trailLenAria": "Pályahossz",
+      "stance": "Támaszfázis",
+      "swing": "Lengőfázis",
+      "leftShort": "L",
+      "rightShort": "R",
+      "pelvicTilt": "Medencebillenés",
+      "lumbarTrunk": "Ágyéki szakasz / Törzs",
+      "pelvis": "Medence",
+      "lumbar": "Ágyék",
+      "thigh": "Comb",
+      "hip": "Csípő",
+      "knee": "Térd",
+      "ankle": "Boka",
+      "prevFrame": "Előző képkocka",
+      "nextFrame": "Következő képkocka",
+      "play": "Lejátszás",
+      "pause": "Szünet",
+      "seekAria": "Ugrás járásképkockára",
+      "speedAria": "Lejátszási sebesség"
+    },
+    "ribbon": {
+      "sectionAria": "Járási események idővonala",
+      "title": "Járásesemény-szalag",
+      "legend": "Vastag sáv = Támasz, vékony vonal = Lengés · Kattintson vagy húzza a léptetéshez",
+      "hsLegend": "HS: Saroktámasz",
+      "toLegend": "TO: Lábujjelrugaszkodás",
+      "scrubberAria": "Járásciklus idővonal-csúszka",
+      "left": "Bal",
+      "right": "Jobb"
+    },
+    "kpi": {
+      "sectionAria": "Fő klinikai járásparaméterek",
+      "speed": "Járássebesség",
+      "horizSpeed": "Vízszintes sebesség",
+      "verticalSpeed": "Emelkedés",
+      "cadence": "Lépésszám (kadencia)",
+      "norm": "Norma",
+      "stanceRatio": "Támaszarány (L / R)",
+      "doubleSupport": "Kettős támasz",
+      "normStairsDs": "Lépcső norma 20–36%",
+      "normInclineDs": "Emelkedő norma 18–32%",
+      "normLevelDs": "Norma 18–22%",
+      "mtc": "Min. lábujj-emelkedés MTC (L / R)",
+      "maxKneeFlex": "Csúcs térdhajlítás (L / R)",
+      "stairClearNote": "Lépcsőél-clearance · Norma 78–96°",
+      "inclineMtcNote": "Emelkedő norma 1.00–2.80 cm",
+      "levelMtcNote": "Középlengés norma 1.20–2.00 cm",
+      "symmetryIndex": "Szimmetriaindex (SI)",
+      "cvNote": "Lépésciklus CV"
+    },
+    "inference": {
+      "sectionAria": "Inverz járászavar differenciálszűrés",
+      "title": "Inverz járászavar-szűrés",
+      "subVideo": "Automatikus következtetés a mért kinematikából",
+      "subSim": "Vak kinematikai következtetés",
+      "confHigh": "Magas megbízhatóság",
+      "confMed": "Közepes megbízhatóság",
+      "confLow": "Alacsony megbízhatóság",
+      "fallHigh": "Magas eséskockázat",
+      "fallMed": "Közepes eséskockázat",
+      "fallLow": "Alacsony eséskockázat",
+      "gpsTitle": "Baker et al. (2009) Gait Profile Score — Egészséges felnőtt ref. < 7.0°",
+      "sideRight": "Jobb oldali érintettség gyanúja",
+      "sideLeft": "Bal oldali érintettség gyanúja",
+      "sideBilateral": "Kétoldali mintázat",
+      "sideNone": "Szimmetrikus / Normál",
+      "matchPct": "Egyezés",
+      "associatedHeading": "Társuló állapotok (differenciáldiagnózis)",
+      "ewgsopTitle": "Járássebesség-figyelmeztetés (EWGSOP2 ≤ 0.8 m/s):",
+      "ewgsopBody": "A súlyos szarkopénia és a csökkent önállóság küszöbértéke alatt.",
+      "awgsTitle": "Járássebesség-megjegyzés (AWGS 2019 < 1.0 m/s):",
+      "awgsBody": "Az ázsiai munkacsoport alacsony fizikai teljesítmény határértéke alatt.",
+      "bmiNoteTitle": "BMI-korrekció",
+      "bmiNoteBody": "A sebesség- és lépésszélesség-normák automatikusan módosítva lettek.",
+      "kneeLoadPrefix": "Becsült relatív mediális térdterhelési tényező:",
+      "recommendationLabel": "Javasolt utánkövetés:",
+      "top4Heading": "Top 4 differenciáljelölt (kattintson a részletekhez)",
+      "speedNormLabel": "Kor/nem szerinti sebességnorma",
+      "candidatesAria": "Differenciáljelölt kiválasztása",
+      "checklistTitle": "Kritérium-ellenőrzőlista",
+      "colMetric": "Biomechanikai mutató",
+      "colObserved": "Mért",
+      "colThreshold": "Kritérium",
+      "colMet": "Állapot",
+      "metYes": "Teljesült",
+      "metNo": "Nem teljesült",
+      "disclaimer": "Ez az inverz következtetés kinematikai szűrőreferencia, nem helyettesíti a klinikai diagnózist vagy az MFDS/FDA által jóváhagyott orvostechnikai eszközöket. Hivatalos kivizsgáláshoz forduljon neurológushoz, rehabilitációs szakorvoshoz vagy ortopédushoz."
+    },
+    "correction": {
+      "sectionAria": "Normál célpálya és korrekciós útmutató",
+      "title": "Normál célpálya · Korrekciós útmutató",
+      "subtitle": "Eltérés (Δ) az egészséges felnőtt célhoz képest (szaggatott smaragdzöld)",
+      "focusLeft": "Fókuszvégtag: Bal (L)",
+      "focusRight": "Fókuszvégtag: Jobb (R)",
+      "overallOptimal": "Normál hurkon belül",
+      "overallMild": "Enyhe korrekció",
+      "overallPriority": "Korrekciós prioritás",
+      "colArea": "Célterület",
+      "colCurrent": "Jelenlegi",
+      "colTarget": "Normál cél",
+      "colDelta": "Szükséges Δ",
+      "colGuide": "Út a normál pályához",
+      "tipsHeading": "Fő rehabilitációs irányelvek",
+      "note": "Megjegyzés: A járáskorrekciós tréninget és a sínellátást (AFO/GRAFO) rehabilitációs szakorvos és gyógytornász felügyelete mellett végezze."
+    },
+    "trajectory": {
+      "sectionAria": "Valós idejű járáspálya-diagram",
+      "title": "Valós idejű láb- és medencepálya (cm)",
+      "trackPointAria": "Követett pont",
+      "toe": "Lábujj",
+      "ankle": "Boka",
+      "modeAria": "Pályanézet",
+      "loop": "Hurok",
+      "world": "Térbeli pálya",
+      "com": "Medence CoM",
+      "xLoop": "AP pozíció a medencéhez képest (cm) — Előre +",
+      "yLevel": "Magasság a talajtól (cm)",
+      "yIncline": "Távolság a lejtőtől (cm)",
+      "yStairs": "Távolság a lépcsőtől (cm)",
+      "xWorld": "Vízszintes haladás (cm)",
+      "yWorldLevel": "Lábujjmagasság (cm)",
+      "yWorldElev": "Térbeli magasság (cm)",
+      "xCom": "Oldalirányú medencekilengés (cm)",
+      "yCom": "Függőleges medenceelmozdulás (cm)",
+      "hintLoopToe": "Szaggatott zöld: célhurok · Nyíl: korrekció",
+      "hintLoopAnkle": "Szaggatott zöld: normál bokahurok",
+      "hintTerrain": "Függőleges távolság a tereptől (cm)",
+      "comVert": "Medence függőleges:",
+      "comLat": "Medence oldalirányú:",
+      "leftLabel": "Bal",
+      "rightLabel": "Jobb"
+    },
+    "waveform": {
+      "sectionAria": "Valós idejű idősoros hullámforma",
+      "title": "Valós idejű idősoros görbe",
+      "tabsAria": "Hullámforma-mutató választó",
+      "toe": "Lábujj M",
+      "knee": "Térd",
+      "hip": "Csípő",
+      "ankle": "Boka",
+      "com": "Medence",
+      "obliquity": "Billenés",
+      "yToe": "Lábujjmagasság (cm)",
+      "yKnee": "Térdszög (°)",
+      "yHip": "Csípőszög (°)",
+      "yAnkle": "Bokaszög (°)",
+      "yCom": "Medenceelmozdulás (cm)",
+      "yObliquity": "Medencebillenés (°)",
+      "curCom": "Medence elmozdulása:",
+      "left": "Bal:",
+      "right": "Jobb:",
+      "mtcBand": "Zöld sáv: normál MTC 1.2–2.0 cm · ",
+      "dragHint": "Húzza a képkockák léptetéséhez"
+    },
+    "kinematics": {
+      "sectionAria": "Klinikai 3-ízületi járásciklus-diagramok",
+      "titleLevel": "Klinikai 3-ízületi kinematika (Rancho Los Amigos 8 fázis · 0–100% GC)",
+      "titleIncline": "Klinikai 3-ízületi kinematika (Emelkedőn járás · 0–100% GC)",
+      "titleStairs": "Klinikai 3-ízületi kinematika (McFadyen & Winter 5 fázisú lépcső · 0–100% GC)",
+      "subLevel": "Sáv: normál ref. (±1SD) · Szaggatott függőleges: L-TO / R-TO",
+      "subIncline": "Sáv: emelkedő ref. (Lay 2006 · McIntosh 2006) · Szaggatott: L/R-TO",
+      "subStairs": "Sáv: lépcső ref. (McFadyen & Winter 1988 · Riener 2002) · Szaggatott: L/R-TO",
+      "deviationToggle": "Eltérés-útmutató",
+      "cycleCount": "Átlagolt ciklusok:",
+      "leftShort": "L",
+      "rightShort": "R",
+      "chartAria": "Szinkronizált csípő-, térd- és bokadiagramok",
+      "hipTitle": "Csípő (Flexió / Extenzió)",
+      "kneeTitle": "Térd (Flexió / Extenzió)",
+      "ankleTitle": "Boka (Dorzálflexió / Plantárflexió)",
+      "flexPos": "Flex +",
+      "extNeg": "Ext −",
+      "dorsiPos": "Dorzi +",
+      "plantarNeg": "Plantár −",
+      "hoverHint": "Vigye az egeret a diagramok fölé, hogy azonos %GC ponton összehasonlítsa mindhárom ízületi szöget és a normál értékeket.",
+      "hipShort": "Csípő",
+      "kneeShort": "Térd",
+      "ankleShort": "Boka",
+      "normShort": "Norma",
+      "mtcTitle": "Lábemelés-ciklus (MTC)",
+      "mtcSubLevel": "Normál MTC 1.2–2.0 cm",
+      "mtcSubStairs": "Függőleges távolság a lépcsőfoktól",
+      "mtcXLevel": "Járásciklus (% GC) · Zöld zóna: Középlengés (MSw)",
+      "mtcXStairs": "Járásciklus (% GC) · Kék zóna: Lábemelés (FCl)",
+      "mtcY": "Lábujjmagasság (cm)",
+      "mtcPeakLabel": "Csúcs clearance:",
+      "mtcMidLabel": "Középlengés MTC:",
+      "refHeight": "Magasság ref.",
+      "cycloTitle": "Csípő–térd ciklogram",
+      "cycloSub": "Szaggatott: normál ref.",
+      "cycloX": "Csípőszög (Ext − / Flex +)",
+      "cycloY": "Térdszög (°)",
+      "cycloDesc": "A hurok területe és szimmetriája megmutatja a merev térdű járást, a kompenzatórikus flexiót és a koordinációvesztést."
+    },
+    "table": {
+      "sectionAria": "Klinikai térbeli-időbeli és ROM táblázat",
+      "title": "Klinikai térbeli-időbeli · Ízületi ROM táblázat",
+      "heightLabel": "Magasság",
+      "weightLabel": "Testsúly",
+      "refLabel": "kalibrálva · Ref.:",
+      "colMetric": "Klinikai mutató",
+      "colLeftAll": "Bal / Összes",
+      "colRight": "Jobb (R)",
+      "colNorm": "Referencia",
+      "colFlag": "Állapot",
+      "flagNormal": "Normál",
+      "flagLow": "Alacsony",
+      "flagHigh": "Magas",
+      "rowVertSpeedSlope": "Függőleges sebesség (m/s) · Lejtés",
+      "rowSpeedLevel": "Járássebesség (m/s)",
+      "rowSpeedHoriz": "Vízszintes sebesség (m/s)",
+      "rowCadence": "Lépésszám (spm)",
+      "rowStride": "Kettőslépés-hossz (cm)",
+      "rowStep": "Lépéshossz (cm)",
+      "rowStanceSwing": "Támasz / Lengés (%)",
+      "rowSingleSupport": "Egylábas támasz (%)",
+      "rowDoubleSupport": "Kettős támasz (%)",
+      "rowMtcLevel": "Min. lábujj-emelkedés MTC (cm)",
+      "rowMtcStairs": "Csúcs függőleges távolság (cm)",
+      "rowSi": "Szimmetriaindex SI (%)",
+      "rowCv": "Lépésciklusidő CV (%)",
+      "rowHipRom": "Csípő ROM (°)",
+      "rowKneeRom": "Térd ROM (°)",
+      "rowAnkleRom": "Boka ROM (°)",
+      "rowTrunkLean": "Törzs előredőlése (°)",
+      "normStairsLabel": "Lépcsőn felfelé",
+      "normInclineLabel": "Emelkedő",
+      "normStairSurface": "Lépcső ref.",
+      "hofHeading": "Hof (1996) dimenziótlan skálázás · Terhelés:",
+      "hofLeg": "Láb l₀",
+      "hofFr": "Froude-szám Fr",
+      "hofNormRange": "Norma 0.14–0.25",
+      "hofSpeed": "Dim. sebesség v̂",
+      "hofStride": "Dim. lépéshossz ŝ",
+      "hofCadence": "Dim. kadencia f̂",
+      "hofKneeLoad": "Rel. térdterhelés",
+      "hofKneeLoadTip": "Becsült relatív mediális térdterhelés az ideális BMI 22 és 1.35 m/s értékhez képest (Messier 2014 · Browning & Kram 2007)",
+      "frontalHeading": "Frontális sík mutatói",
+      "frontalObliq": "Medencebillenés tartománya",
+      "frontalSway": "Oldalirányú törzskilengés",
+      "frontalStepWidth": "Átlagos lépésszélesség"
+    },
+    "findings": {
+      "sectionAria": "Klinikai megfigyelések összegzése",
+      "title": "Klinikai megfigyelések",
+      "disclaimer": "Ez a szimulátor és videóelemző kizárólag kutatási, oktatási és szűrési tájékoztató célt szolgál. Nem helyettesíti az MFDS/FDA által jóváhagyott orvostechnikai eszközöket vagy a klinikai diagnózist. Betegellátás előtt validálja 3D optikai mozgáselemzéssel."
+    },
+    "modal": {
+      "title": "Klinikai szabványok · Mintaútmutató",
+      "closeAria": "Útmutató bezárása",
+      "close": "Bezárás",
+      "tabsAria": "Útmutató fülek",
+      "tabClinical": "Szabványok és képletek",
+      "tabSample": "Mintavideó-útmutató",
+      "secRancho": "1. Rancho Los Amigos 8 fázisú járásciklus",
+      "secStairs": "2. 5 fázisú lépcsőn felfelé járás (McFadyen & Winter 1988)",
+      "secFormulas": "3. Biomechanikai képletek és előjelszabály",
+      "secRefs": "4. Fő irodalmi hivatkozások",
+      "colAbbr": "Kód",
+      "colName": "Fázis",
+      "colTask": "Feladat",
+      "colSpan": "Tartomány (% GC)",
+      "formulaSignTitle": "Szagittális előjelszabály (ISB/Winter):",
+      "formulaSignBody": "Csípő- és térdflexió (+), extenzió (−); boka dorzálflexió (+), plantárflexió (−); törzs előredőlése (+).",
+      "formulaEventTitle": "Eseményészlelés (Zeni + elemelkedés hibrid):",
+      "formulaEventBody": "A kezdeti talajérintés (HS) a medencéhez viszonyított elülső sarokmaximumot használja; a lábujjelrugaszkodás (TO) adaptív talajról való elemelkedést.",
+      "formulaMtcTitle": "Minimális lábujj-emelkedés (MTC):",
+      "formulaMtcBody": "A lábujjmagasság lokális minimumainak átlaga a lengőfázis 25–78%-ában. Egészséges felnőtt norma: 1.2–2.0 cm.",
+      "formulaSiTitle": "Robinson-féle szimmetriaindex (SI):",
+      "formulaSiBody": "|L − R| / (0.5 × (|L| + |R|)) × 100 (%). Egészséges felnőtt norma < 5%.",
+      "formulaFilterTitle": "Jelszűrés:",
+      "formulaFilterBody": "Másodrendű zéró fázisú Butterworth aluláteresztő szűrő (filtfilt, alapértelmezett 5.5 Hz).",
+      "sampleSecRec": "1. Ajánlott felvételi feltételek",
+      "rec1": "Rögzítse a teljes testet tetőtől talpig rögzített oldalnézeti (szagittális) kamerával.",
+      "rec2": "Használjon ≥ 30 fps-t és 5–15 másodpercet (4–6+ kettőslépés) a stabil 0–100%-os görbékhez.",
+      "rec3": "Az elölnézeti videók automatikusan bekapcsolják a medencebillenés, az oldalirányú kilengés és a lépésszélesség mutatóit.",
+      "rec4": "Adja meg fent a testmagasságot (cm) a sebesség (m/s), lépéshossz (cm) és MTC (cm) kalibrálásához.",
+      "sampleSecData": "2. Nyilvános járászavar-adatkészletek",
+      "gavdDesc": "Valódi klinikai és mindennapi RGB járásvideó-hivatkozások Parkinson-, stroke- és CP-címkékkel.",
+      "gaitItDesc": "828 stúdió oldalnézeti sorozat normál, parkinsonos, hemiplégiás, ollózó és steppelő járáshoz.",
+      "sampleSecScript": "3. Beépített GAVD indexelő szkript"
+    }
+  },
+  "presets": {
+    "normal": {
+      "name": "Normál",
+      "summary": "Szimmetrikus 60% támasz / 40% lengés, 20% kettős támasz és 1.2–2.0 cm középlengés-MTC referenciajárás.",
+      "clinicalCause": "Egészséges felnőtt referencia (Winter / Perry & Burnfield)"
+    },
+    "parkinson": {
+      "name": "Parkinsonos",
+      "summary": "Görnyedt tartás, támaszfázisban hajlított térdek, rövid csoszogó lépések, alacsony MTC (<1.0 cm) és megnyúlt kettős támasz.",
+      "clinicalCause": "Bazális ganglion dopaminhiány"
+    },
+    "hemiplegic": {
+      "name": "Hemiplégiás",
+      "summary": "Jobb oldali merev térdextenzió, lólábállás (equinus) a bokában, alacsony paretikus MTC és kompenzatórikusan megnyúlt bal támasz.",
+      "clinicalCause": "Egyoldali felső motoneuron-lézió (pl. stroke)"
+    },
+    "steppage": {
+      "name": "Steppelő",
+      "summary": "Túlzott csípő- és térdflexió kompenzálja a lengőfázisú lógó lábat, 3.5 cm fölé emelve az MTC-t.",
+      "clinicalCause": "Peroneus neuropátia, L5 radikulopátia, perifériás neuropátia"
+    },
+    "antalgic": {
+      "name": "Antalgikus",
+      "summary": "Hirtelen megrövidített fájdalmas jobb támaszfázis, amely balra helyezi a terhelést, miközben a lengőfázisú térdflexió ép marad.",
+      "clinicalCause": "Oszteoartrózis, alsó végtagi sérülés, fájdalomkerülés"
+    },
+    "ataxic": {
+      "name": "Ataxiás",
+      "summary": "Kifejezetten megnövekedett lépésciklusidő- és lépéshossz-variabilitás (CV) szabálytalan törzs- és medencekilengéssel.",
+      "clinicalCause": "Kisagyi lézió, szenzoros ataxia"
+    }
+  },
+  "phases": {
+    "IC": {
+      "name": "Kezdeti érintkezés",
+      "task": "Súlyátvétel"
+    },
+    "LR": {
+      "name": "Terhelési válasz",
+      "task": "Súlyátvétel"
+    },
+    "MSt": {
+      "name": "Középtámasz",
+      "task": "Egylábas támasz"
+    },
+    "TSt": {
+      "name": "Végtámasz",
+      "task": "Egylábas támasz"
+    },
+    "PSw": {
+      "name": "Előlengés",
+      "task": "Végtag előrelendítése"
+    },
+    "ISw": {
+      "name": "Kezdeti lengés",
+      "task": "Végtag előrelendítése"
+    },
+    "MSw": {
+      "name": "Középlengés",
+      "task": "Végtag előrelendítése"
+    },
+    "TSw": {
+      "name": "Véglengés",
+      "task": "Végtag előrelendítése"
+    },
+    "WA": {
+      "name": "Súlyátvétel",
+      "task": "Súlyáthelyezés"
+    },
+    "PU": {
+      "name": "Felhúzás",
+      "task": "Függőleges emelés"
+    },
+    "FCn": {
+      "name": "Előrehaladás",
+      "task": "Haladás"
+    },
+    "FCl": {
+      "name": "Lábemelés",
+      "task": "Lépcsőél-clearance"
+    },
+    "FP": {
+      "name": "Lábhelyezés",
+      "task": "Fellépés"
+    }
+  },
+  "bmi": {
+    "underweight": "Sovány",
+    "normal": "Normál",
+    "overweight": "Túlsúlyos",
+    "obese1": "Elhízott I",
+    "obese2": "Elhízott II",
+    "obese3": "Súlyosan elhízott"
+  },
+  "samples": {
+    "outdoor-multiangle": {
+      "title": "Kültéri séta (többszögű)",
+      "subtitle": "Hátulnézet → ferde → oldalnézet átmenet, teljes alakos egyetlen személy",
+      "angle": "Hátul · Ferde · Oldal"
+    },
+    "nih-crouch-gait-lr": {
+      "title": "NIH Lab · Guggoló járás (L → R)",
+      "subtitle": "Gyermekkori cerebralis paresis alap guggoló járás, tiszta oldalnézet",
+      "angle": "Oldal (L → R)"
+    },
+    "nih-crouch-gait-rl": {
+      "title": "NIH Lab · Guggoló járás (R → L)",
+      "subtitle": "Ellentétes irányú áthaladás a bal/jobb szimmetria keresztellenőrzéséhez",
+      "angle": "Oldal (R → L)"
+    }
+  },
+  "viewpoints": {
+    "side_right": "Oldal (jobbra néz)",
+    "side_left": "Oldal (balra néz)",
+    "front": "Elölnézet",
+    "back": "Hátulnézet",
+    "oblique": "Ferde nézet",
+    "guideSagittal": "A szagittális ízületi szögek (csípő/térd/boka) rögzített oldalnézetből a legpontosabbak.",
+    "guideNonSagittal": "Nem szagittális nézet: 3D anatómiai vetítés van használatban; ellenőrizze tiszta oldalnézeti felvétellel is."
+  },
+  "clinical": {
+    "patterns": {
+      "normal": {
+        "name": "Normál járásmintázat",
+        "category": "Normál",
+        "conditions": [
+          "Nem észlelhető kóros járáslelet"
+        ],
+        "summary": "A bal/jobb szimmetria, az ízületi ROM, a lábujj-emelkedés (MTC) és az életkorhoz/nemhez igazított járássebesség mind megfelel az egészséges referenciáknak.",
+        "recommendation": "Tünetmentesség esetén tartsa fenn a rendszeres testmozgást és az alsó végtagi izomerősítést.",
+        "rehabTips": [
+          "A bal/jobb szimmetria és a normál hurokhatárok jól megmaradtak.",
+          "Folytassa heti 3 alkalommal az alsó végtagi erősítést és a bokamobilizációt az elrugaszkodás és az MTC megőrzéséhez."
+        ]
+      },
+      "parkinson": {
+        "name": "Parkinsonos (csoszogó) járás",
+        "category": "Neurológiai gyanú",
+        "conditions": [
+          "Parkinson-kór (PD)",
+          "Vaszkuláris parkinsonizmus",
+          "Atípusos parkinsonizmus (MSA · PSP)",
+          "NPH kizárandó"
+        ],
+        "summary": "A görnyedt törzstartás, a támaszfázisban hajlított térdek, a rövid csoszogó lépések, az alacsony MTC és a megnyúlt kettős támasz extrapiramidális mintázatra utalnak.",
+        "recommendation": "Forduljon neurológushoz tremor, rigiditás, bradikinézia (UPDRS) és járáslefagyás (FOG) vizsgálatára.",
+        "rehabTips": [
+          "Használjon padlóra helyezett vizuális jeleket és ritmikus auditív ingerlést (RAS) a lépéshossz növeléséhez és a kadencia stabilizálásához.",
+          "Nyújtsa a mellkasi/csípőhajlítókat és erősítse a feszítőket a görnyedés és a hajlított térdű támasz mérséklésére.",
+          "Gyakorolja a középlengésű lábujj-emelést (MTC >= 1.2 cm) és az akadályátlépést a botlásveszély csökkentésére."
+        ]
+      },
+      "hemiplegic": {
+        "name": "Hemiplégiás (spasztikus) járás",
+        "category": "Neurológiai gyanú",
+        "conditions": [
+          "Stroke utáni hemiplégia",
+          "Egyoldali cerebralis paresis",
+          "Egyoldali UMN-lézió"
+        ],
+        "summary": "A csökkent lengőfázisú térdflexió (merev térd), a támaszaszimmetria és az alacsony MTC egyoldali spasztikus járásra utal.",
+        "recommendation": "Rehabilitációs vagy neurológiai vizsgálat spaszticitás (MAS), izomerő (MRC) és boka-láb ortézis (AFO) illesztése céljából.",
+        "rehabTips": [
+          "Fokozatosan növelje a paretikus egylábas támaszidőt az aszimmetria csökkentésére.",
+          "Segítse elő a korai lengőfázisú csípő-/térdflexiót a cirkumdukció és csípőemelés minimalizálásához.",
+          "Tartós equinus vagy lógó láb esetén egyeztessen szakorvosával AFO ortézisről."
+        ]
+      },
+      "crouch": {
+        "name": "Guggoló (crouch · hajlított térdű) járás",
+        "category": "Neurológiai gyanú",
+        "conditions": [
+          "Spasztikus diplégiás cerebralis paresis",
+          "Hamstring-kontraktúra · Quadriceps/soleus-gyengeség",
+          "Inkomplett gerincvelő-sérülés (AIS C/D) kizárandó"
+        ],
+        "summary": "Tartós támaszfázisú térdflexió túlzott törzsgörnyedés nélkül, amely jelentősen fokozza a térdfeszítők terhelését.",
+        "recommendation": "Hamstring/iliopsoas-kontraktúra vizsgálata, 3D járáslabor és talajreakciós AFO (GRAFO) mérlegelése.",
+        "rehabTips": [
+          "Nyújtsa a térdhajlítókat és a csípőhajlítókat a támaszfázisú térdflexiós kontraktúrák oldásához.",
+          "Helyezze előtérbe a quadriceps és soleus erősítését a plantárflexió–térdextenzió kapcsolásért.",
+          "Mérsékelt–súlyos tartós térdflexió esetén mérlegeljen GRAFO ortézist."
+        ]
+      },
+      "steppage": {
+        "name": "Steppelő (lógó láb) járás",
+        "category": "Neurológiai gyanú",
+        "conditions": [
+          "Peroneus neuropátia",
+          "L5 lumbális radikulopátia",
+          "Perifériás neuropátia · CMT"
+        ],
+        "summary": "A lengőfázisban túlzott csípő- és térdemelés kompenzálja a gyenge boka dorzálflexiót (lógó láb) a botlás elkerülésére.",
+        "recommendation": "Mérlegeljen NCS/EMG vizsgálatot, tibialis anterior erővizsgálatot és AFO konzultációt.",
+        "rehabTips": [
+          "Erősítse a boka dorzálflexorait (tibialis anterior) és fontolja meg a funkcionális elektromos stimulációt (FES).",
+          "Használjon AFO-t a kompenzatórikus túlzott csípő- és térdflexió csökkentéséhez.",
+          "Gyakorolja a kontrollált sarokérkezést a talpcsapódás helyett."
+        ]
+      },
+      "antalgic": {
+        "name": "Antalgikus (fájdalomkerülő) járás",
+        "category": "Mozgásszervi gyanú",
+        "conditions": [
+          "Csípő-/térd-oszteoartrózis (OA)",
+          "Alsó végtagi trauma / meniszkusz-sérülés",
+          "Fájdalmas láb-/boka-elváltozás"
+        ],
+        "summary": "A lengőfázisú térdflexió kétoldalt megtartott, míg a fájdalmas támaszfázis hirtelen megrövidül a tehermentesítés érdekében.",
+        "recommendation": "Ortopédiai/rehabilitációs képalkotó vizsgálat és tehermentesítési stratégia áttekintése.",
+        "rehabTips": [
+          "Akut fájdalom esetén tartson botot az ellenoldalon a fájdalmas ízület tehermentesítésére.",
+          "A fájdalom csökkenése után állítsa helyre a bal/jobb támaszszimmetriát metronómmal vagy tükörrel.",
+          "Figyelje a szomszédos és ellenoldali ízületeket másodlagos túlterhelés szempontjából."
+        ]
+      },
+      "ataxic": {
+        "name": "Ataxiás járás",
+        "category": "Neurológiai gyanú",
+        "conditions": [
+          "Kisagyi ataxia",
+          "Szenzoros ataxia",
+          "Vesztibuláris diszfunkció"
+        ],
+        "summary": "A lépésciklusidő- és lépéshossz-variabilitás (CV) kifejezetten megemelkedik szabálytalan törzskilengéssel és instabil támaszalappal.",
+        "recommendation": "Neurológiai vizsgálat SARA-pontszámmal, Romberg-tünettel, propriocepció- és vesztibuláris tesztekkel.",
+        "rehabTips": [
+          "Végezzen törzsstabilizáló és dinamikus súlyáthelyezési egyensúlygyakorlatokat a törzskilengés csökkentésére.",
+          "Használjon egyenletes ritmikus ingereket és biztonságos alap-szélességet a lépés CV csökkentéséhez.",
+          "Magas eséskockázat esetén használjon segédeszközt (járókeret/bot) beltéren és kültéren."
+        ]
+      },
+      "sarcopenic_slow": {
+        "name": "Szarkopéniás / lassú törékenységi járás",
+        "category": "Törékenység gyanúja",
+        "conditions": [
+          "Szarkopénia gyanúja (AWGS 2019 · EWGSOP2)",
+          "Törékenységi szindróma",
+          "Általános dekondicionáltság"
+        ],
+        "summary": "Szimmetrikus lassú járás megnyúlt kettős támasszal és csökkent boka-elrugaszkodással, gócos neurológiai aszimmetria nélkül.",
+        "recommendation": "Szűrés kézszorító erővel, 5-szörös székből felállással és testösszetétel-vizsgálattal (vázizomtömeg).",
+        "rehabTips": [
+          "Kombinálja az alsó végtagi ellenállásos edzést (vádli és quadriceps) megfelelő fehérjebevitellel.",
+          "Alkalmazzon fokozatos intervallumjárást >= 1.0 m/s céllal a lépéshossz és az elrugaszkodás visszaépítésére.",
+          "Nyújtsa a bokát a végtámaszbeli hajtóerő hatékonyságának helyreállításához."
+        ]
+      }
+    },
+    "criteriaLabels": {
+      "si_low": "Szimmetriaindex (SI)",
+      "age_speed": "Kor/nem sebességnorma (Hof v̂-vel)",
+      "stride_cv": "Lépésciklusidő CV",
+      "swing_knee": "Kétoldali lengőfázisú térdflexió",
+      "stance_knee_ext": "Támaszfázisú térdextenzió",
+      "mid_mtc": "Középlengés MTC",
+      "gps": "Gait Profile Score (GPS)",
+      "trunk_lean": "Törzs előredőlése",
+      "stooped": "Görnyedt törzstartás",
+      "stance_knee_rigid": "Támaszfázisú hajlított térdmerevség",
+      "slow_speed": "Csökkent járássebesség",
+      "short_step": "Rövid lépéshossz (%H)",
+      "long_stance_ds": "Megnyúlt támasz / DS",
+      "low_mtc": "Alacsony lábujj-emelkedés (MTC)",
+      "low_knee_rom": "Csökkent térd ROM",
+      "sym_excl_hemi": "Szimmetrikus mintázat (hemi kizárva)",
+      "high_si": "Kifejezett aszimmetria (SI)",
+      "stiff_knee": "Egyoldali merev térdű lengés",
+      "stance_asym": "Támaszfázis-aszimmetria",
+      "low_mtc_equinus": "Alacsony MTC / Equinus boka",
+      "reg_rhythm_ataxia": "Szabályos ritmus (ataxia kizárva)",
+      "crouch_mean": "Tartós támaszfázisú térdflexió",
+      "crouch_min": "Emelt min. támasz térdflexió",
+      "no_stoop": "Nincs túlzott görnyedés",
+      "swing_knee_ok": "Megtartott lengőfázisú térdflexió",
+      "foot_drop": "Lógó láb (plantárflexió)",
+      "knee_hyperflex": "Kompenzatórikus térd-hiperflexió",
+      "excess_mtc": "Túlzott középlengés MTC",
+      "hip_elev": "Magas csípőemelés (ROM)",
+      "stance_time_asym": "Kifejezett támaszidő-aszimmetria",
+      "overall_si": "Összesített szimmetriaindex (SI)",
+      "bilat_swing_ok": "Kétoldali lengő térd megtartva",
+      "reg_rhythm": "Szabályos járásritmus",
+      "step_cv": "Lépéshossz CV",
+      "sway_wide": "Törzskilengés / Széles alap",
+      "rom_ok": "Megtartott ízületi ROM",
+      "non_lat": "Nem lateralizált",
+      "sarc_slow": "Lassú sebesség (AWGS + kor)",
+      "sym_gait": "Szimmetrikus járás",
+      "long_ds": "Megnyúlt kettős támasz",
+      "upright_trunk": "Egyenes törzs",
+      "no_crouch": "Nincs guggoló térdflexió",
+      "low_ankle_rom": "Csökkent boka ROM"
+    },
+    "tokens": {
+      "or": "vagy",
+      "and": "és",
+      "diff": "eltér.",
+      "min": "min",
+      "stanceDiff": "támasz elt.",
+      "stance": "támasz",
+      "ankle": "boka",
+      "sway": "kileng.",
+      "width": "szélesség"
+    },
+    "confidence": {
+      "ok": "Elegendő járásciklusból és tiszta pontláthatóságból számítva.",
+      "nonLevel": "A szűrőmodell sík járásra van kalibrálva; az emelkedő/lépcső befolyásolhatja a pontszámokat.",
+      "lowQuality": "Alacsony észlelési arány ({pct}%) vagy kevés ciklus ({cycles}); óvatosan értelmezendő.",
+      "fewCycles": "Csak {cycles} teljes ciklus észlelhető; 4+ kettőslépés javítja az osztályozás stabilitását."
+    },
+    "fallReasons": {
+      "lowMtc": "Alacsony min. lábujj-emelkedés (MTC {val} cm < 1.0 cm)",
+      "slowSpeed": "Lassú járássebesség ({val} m/s < 0.8 m/s)",
+      "highCv": "Magas lépésvariabilitás (CV {val}% ≥ 5.0%)",
+      "longDs": "Megnyúlt kettős támasz ({val}% ≥ 30%)",
+      "highSi": "Kifejezett aszimmetria (SI {val}% ≥ 14%)"
+    },
+    "correction": {
+      "areas": {
+        "step_reach": "Előrenyúlás · Lépés",
+        "mtc_height": "Lábujj-emelkedés (MTC)",
+        "knee_curve": "Térdgörbe ({side})",
+        "hip_curve": "Csípő ext. · ROM ({side})",
+        "ankle_curve": "Bokagörbe ({side})",
+        "symmetry_trunk": "Szimmetria (SI) · Törzs"
+      },
+      "sideShort": {
+        "left": "L",
+        "right": "R"
+      },
+      "tokens": {
+        "onTarget": "Célon",
+        "longer": "hosszabb",
+        "adjust": "korrigál",
+        "lift": "emel",
+        "reduce": "csökkent",
+        "stance": "Támasz",
+        "swingMin": "Lengés min",
+        "swing": "Lengés",
+        "tst": "TSt",
+        "pushOff": "Elrugaszk.",
+        "push": "Tolás",
+        "dorsi": "Dorzi",
+        "extend": "feszít",
+        "flex": "hajlít",
+        "ext": "ext.",
+        "upright": "egyenes",
+        "trunk": "Törzs",
+        "improve": "javít",
+        "extendFwd": "Előrenyújt",
+        "adjustStep": "Lépés állítása",
+        "liftToe": "Lábujj emelés",
+        "reduceLift": "Emelés csökk.",
+        "extendStance": "Támasz nyújtás",
+        "flexSwing": "Lengés hajlítás",
+        "reduceFlex": "Flexió csökk.",
+        "hipExtend": "Csípő extenzió",
+        "incRom": "ROM növelés",
+        "dorsiflex": "Dorzálflexió",
+        "pushPlus": "Elrugaszk. +",
+        "posture": "Testtartás",
+        "symmetry": "Szimmetria",
+        "maintain": "Megtartás"
+      },
+      "guides": {
+        "step_reach": "A lépéshossz helyreállításához nyújtsa az előláb talajfogását a szaggatott célvonal felé.",
+        "mtc_height": "Tartsa a középlengésű MTC-t 1.2–2.0 cm között a biztonság és hatékonyság egyensúlyáért.",
+        "knee_curve": "Igazítsa a támasz térdextenzióját (0–8°) és a lengés flexióját (56–66°) a ±1SD referenciához.",
+        "hip_curve": "Állítsa helyre a végtámaszbeli csípőextenziót (−12°) a hosszabb lépésért és a hajtóerőért.",
+        "ankle_curve": "Egyensúlyozza a lengés dorzálflexióját (0~+2°) és az előlengés elrugaszkodását (−14~−16°).",
+        "symmetry_trunk": "Tartsa egyenesen a törzset (0–8°) és egyenlítse ki a bal/jobb támaszidőt az SI < 5% eléréséhez.",
+        "ok": "Egészséges referenciatartományon belül."
+      },
+      "summaryOptimal": "A jelenlegi pálya szorosan illeszkedik az egészséges referenciahurokhoz (GPS {gps}°).",
+      "summaryNeeds": "A normál járáshurok eléréséhez: {priority} prioritású és {adjust} enyhe korrekciós terület azonosítva.",
+      "speedLowNote": " A járássebesség az életkor/nem referencia ({lo}–{hi} m/s) alatt van."
+    },
+    "findings": {
+      "incline1": "Emelkedőn járás {slope}° szögben ({grade}% meredekség): vízszintes sebesség {spd} m/s, függőleges emelkedés {vspd} m/s, kadencia {cad} spm.",
+      "incline2": "Az emelkedőhöz való alkalmazkodás: törzsdőlés {trunk}°, csípő ROM {lHip}°/{rHip}°, térd ROM {lKnee}°/{rKnee}° (Lay 2006 · McIntosh 2006).",
+      "stairs1": "Lépcsőn felfelé járás ({riser} cm fellépő × {tread} cm belépő, {pitch}° meredekség): függőleges emelkedés {vspd} m/s, kadencia {cad} spm.",
+      "stairs2": "Támaszarány L {lSt}% / R {rSt}%, csúcs térdhajlítás L {lPk}° / R {rPk}° (McFadyen & Winter 1988 · Riener 2002).",
+      "speedLine": "Járássebesség {spd} m/s (ref. {lo}–{hi} m/s), kadencia {cad} spm, kettőslépés {stride} cm (Hof Fr {fr}, v̂ {vhat}).",
+      "bmiLoad": "A magas BMI ({bmi}, {bmiCat}) {load}×-esére növeli a becsült relatív mediális térdterhelést szélesebb lépésszélességgel ({width} cm).",
+      "asymHigh": "Kifejezett bal/jobb aszimmetria (SI {si}%, norma < 5%). Vizsgálja meg a támaszidő és a lengőfázisú térdflexió különbségeit.",
+      "asymOk": "Kiegyensúlyozott ritmus {si}% szimmetriaindexszel (norma < 5%) és {cv}% lépésciklus CV-vel.",
+      "mtcLow": "Alacsony középlengésű MTC (L {lMtc} / R {rMtc} cm, norma 1.2–2.0 cm), amely fokozott botlás-/eséskockázatra utal.",
+      "mtcHigh": "Emelkedett középlengésű MTC (L {lMtc} / R {rMtc} cm), amely kompenzatórikus steppelő járásra utal.",
+      "trunkHigh": "A {trunk}° átlagos törzselőredőlés görnyedt (parkinsonos jellegű) testtartásra utal.",
+      "cvHigh": "A megemelkedett lépésciklusidő-variabilitás (CV {cv}%, norma < 3%) ataxiás vagy szabálytalan járásidőzítésre utal."
+    }
+  }
+}

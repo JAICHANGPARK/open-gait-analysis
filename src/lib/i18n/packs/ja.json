@@ -1,0 +1,759 @@
+{
+  "messages": {
+    "appTitle": "GaitLab — 歩行障害軌跡解析シミュレーター",
+    "header": {
+      "language": "言語",
+      "modeAria": "解析モード",
+      "simulator": "シミュレーション",
+      "upload": "動画解析",
+      "guideShort": "ガイド",
+      "guideFull": "臨床基準・ガイド",
+      "saveCsv": "CSV保存"
+    },
+    "controls": {
+      "patternAria": "歩行障害パターン選択",
+      "presetTabsAria": "歩行パターンプリセット",
+      "age": "年齢",
+      "yearsUnit": "歳",
+      "sexAria": "性別",
+      "male": "男",
+      "female": "女",
+      "height": "身長",
+      "weight": "体重",
+      "bmiTooltip": "KSSO / WHO アジア太平洋 BMI 分類",
+      "severity": "重症度",
+      "modelLevel": "文献ベース数理モデル (Winter 2009 · Kadaba 1990 · Bovi 2011) · 実動画解析は「動画解析」タブ",
+      "modelIncline": "文献ベース坂道歩行モデル (Lay 2006 · McIntosh 2006 · Leroux 2002)",
+      "modelStairs": "文献ベース階段昇段モデル (McFadyen & Winter 1988 · Riener 2002 · Protopapadaki 2007)",
+      "terrain": "地形環境",
+      "terrainAria": "地形環境選択",
+      "level": "平地",
+      "incline": "坂道",
+      "stairs": "階段",
+      "slopeAngle": "勾配角",
+      "riser": "蹴上げ",
+      "tread": "踏面",
+      "pitchLabel": "勾配",
+      "standardStairs": "標準階段",
+      "thigh": "大腿",
+      "shank": "下腿",
+      "footSize": "足サイズ",
+      "legLength": "下肢長",
+      "resetRatio": "標準比に戻す"
+    },
+    "upload": {
+      "sectionAria": "動画アップロードと関節解析",
+      "dropAria": "動画ドロップ領域",
+      "readyTitle": "歩行動画をドラッグ＆ドロップまたは選択",
+      "doneTitle": "解析完了:",
+      "subtitle": "ブラウザ内 MediaPipe Pose 解析（サーバー送信なし・最大20秒）· 身長(cm)でSI単位補正。",
+      "cancel": "中止",
+      "viewAria": "撮影方向",
+      "viewAuto": "自動",
+      "viewSagittal": "側面",
+      "viewFrontal": "正面",
+      "viewPosterior": "背面",
+      "viewOblique": "斜め",
+      "modelQualityAria": "モデル品質",
+      "pickVideo": "動画を選択",
+      "otherVideo": "別の動画",
+      "samplesHeading": "実臨床・多角度サンプル動画（クリックで解析）",
+      "samplesSub": "オープンライセンス実写映像 · MediaPipe 3D 姿勢補正",
+      "detectedAngle": "検出角度:",
+      "world3dApplied": "· 3D解剖学座標補正を適用",
+      "lowVisibility": "· 関節検出率",
+      "invalidFileError": "MP4・WebM・MOV などの動画ファイルを選択してください。",
+      "loadSampleError": "サンプル動画の読み込みに失敗しました。",
+      "extractError": "関節を抽出できませんでした。全身が映る動画を使用してください。",
+      "cancelledStatus": "解析をキャンセルしました。",
+      "preparingStatus": "動画を準備中..."
+    },
+    "stage": {
+      "sectionAria": "歩行解析ステージ",
+      "title": "モーションステージ",
+      "leftLegend": "左脚 (L)",
+      "rightLegend": "右脚 (R)",
+      "comLegend": "骨盤 (CoM)",
+      "normalTargetLegend": "正常目標",
+      "layersAria": "表示レイヤー",
+      "skeleton": "骨格",
+      "trails": "軌跡残像",
+      "angles": "関節角度",
+      "normalTarget": "目標軌跡",
+      "trailLenAria": "軌跡の長さ",
+      "stance": "立脚期",
+      "swing": "遊脚期",
+      "leftShort": "左",
+      "rightShort": "右",
+      "pelvicTilt": "骨盤傾斜",
+      "lumbarTrunk": "腰部・体幹",
+      "pelvis": "骨盤",
+      "lumbar": "腰部",
+      "thigh": "大腿",
+      "hip": "股関節",
+      "knee": "膝関節",
+      "ankle": "足関節",
+      "prevFrame": "前フレーム",
+      "nextFrame": "次フレーム",
+      "play": "再生",
+      "pause": "停止",
+      "seekAria": "フレーム移動",
+      "speedAria": "再生速度"
+    },
+    "ribbon": {
+      "sectionAria": "歩行イベントタイムライン",
+      "title": "歩行イベントリボン",
+      "legend": "太線 = 立脚期 (Stance)、細線 = 遊脚期 (Swing) · クリック／ドラッグで移動",
+      "hsLegend": "HS: 踵接地",
+      "toLegend": "TO: つま先離地",
+      "scrubberAria": "歩行周期スクラバー",
+      "left": "左脚",
+      "right": "右脚"
+    },
+    "kpi": {
+      "sectionAria": "主要臨床歩行指標",
+      "speed": "歩行速度",
+      "horizSpeed": "水平速度",
+      "verticalSpeed": "上昇速度",
+      "cadence": "ケイデンス",
+      "norm": "基準",
+      "stanceRatio": "立脚期比率 (左 / 右)",
+      "doubleSupport": "両脚支持期",
+      "normStairsDs": "階段基準 20–36%",
+      "normInclineDs": "坂道基準 18–32%",
+      "normLevelDs": "基準 18–22%",
+      "mtc": "最小つま先クリアランス MTC (左 / 右)",
+      "maxKneeFlex": "最大膝屈曲 (左 / 右)",
+      "stairClearNote": "段鼻通過 · 基準 78–96°",
+      "inclineMtcNote": "坂道基準 1.00–2.80 cm",
+      "levelMtcNote": "遊脚中期基準 1.20–2.00 cm",
+      "symmetryIndex": "左右非対称指数 (SI)",
+      "cvNote": "変動係数 CV"
+    },
+    "inference": {
+      "sectionAria": "逆推論・歩行障害鑑別スクリーニング",
+      "title": "逆推論 歩行障害鑑別解析",
+      "subVideo": "実測指標から自動推論",
+      "subSim": "運動学ブラインド逆推論",
+      "confHigh": "信頼度 高",
+      "confMed": "信頼度 中",
+      "confLow": "信頼度 低",
+      "fallHigh": "転倒リスク 高",
+      "fallMed": "転倒リスク 中",
+      "fallLow": "転倒リスク 低",
+      "gpsTitle": "Baker et al. (2009) Gait Profile Score — 健常成人基準 < 7.0°",
+      "sideRight": "右側患肢の疑い",
+      "sideLeft": "左側患肢の疑い",
+      "sideBilateral": "両側性パターン",
+      "sideNone": "対称・正常",
+      "matchPct": "一致度",
+      "associatedHeading": "関連が疑われる疾患（鑑別対象）",
+      "ewgsopTitle": "歩行速度警告 (EWGSOP2 ≤ 0.8 m/s):",
+      "ewgsopBody": "重症サルコペニアおよび自立度低下の基準値以下です。",
+      "awgsTitle": "歩行速度注意 (AWGS 2019 < 1.0 m/s):",
+      "awgsBody": "アジア人サルコペニア身体機能低下の基準未満です。",
+      "bmiNoteTitle": "BMI補正案内",
+      "bmiNoteBody": "速度・歩隔の正常基準を自動補正しました。",
+      "kneeLoadPrefix": "推定相対膝関節負荷指数:",
+      "recommendationLabel": "推奨評価:",
+      "top4Heading": "上位4つの鑑別候補（クリックで比較）",
+      "speedNormLabel": "年齢・性別基準速度",
+      "candidatesAria": "鑑別候補選択",
+      "checklistTitle": "根拠指標チェックリスト",
+      "colMetric": "生体力学指標",
+      "colObserved": "実測値",
+      "colThreshold": "判定基準",
+      "colMet": "一致",
+      "metYes": "該当",
+      "metNo": "非該当",
+      "disclaimer": "本結果は運動学的指標に基づくスクリーニング参考値であり、確定診断や承認医療機器の代替にはなりません。正確な鑑別は神経内科・リハビリテーション科・整形外科を受診してください。"
+    },
+    "correction": {
+      "sectionAria": "正常目標軌跡・矯正ガイド",
+      "title": "正常歩行目標軌跡・矯正ガイド",
+      "subtitle": "健常成人目標（緑破線）との差分（Δ）",
+      "focusLeft": "対象下肢: 左脚 (L)",
+      "focusRight": "対象下肢: 右脚 (R)",
+      "overallOptimal": "正常軌跡範囲",
+      "overallMild": "軽度調整を推奨",
+      "overallPriority": "重点矯正が必要",
+      "colArea": "評価領域",
+      "colCurrent": "現在値",
+      "colTarget": "正常目標",
+      "colDelta": "目標変化量 (Δ)",
+      "colGuide": "正常軌跡へのガイド",
+      "tipsHeading": "正常歩行回復のためのリハビリ指針",
+      "note": "※ 実際の矯正訓練や装具(AFO/GRAFO)処方は必ず専門医・理学療法士の評価下で実施してください。"
+    },
+    "trajectory": {
+      "sectionAria": "リアルタイム歩行軌跡グラフ",
+      "title": "リアルタイム足部・骨盤軌跡 (cm)",
+      "trackPointAria": "追跡部位",
+      "toe": "つま先",
+      "ankle": "足首",
+      "modeAria": "表示切替",
+      "loop": "軌跡ループ",
+      "world": "空間移動",
+      "com": "骨盤 CoM",
+      "xLoop": "骨盤基準 前後位置 (cm) — 前方 +",
+      "yLevel": "床面からの高さ (cm)",
+      "yIncline": "坂道表面からの高さ (cm)",
+      "yStairs": "階段面からの高さ (cm)",
+      "xWorld": "水平進行距離 (cm)",
+      "yWorldLevel": "つま先高さ (cm)",
+      "yWorldElev": "絶対高度 (cm)",
+      "xCom": "骨盤左右揺れ (cm)",
+      "yCom": "骨盤上下動 (cm)",
+      "hintLoopToe": "緑破線: 正常目標 · 矢印: 矯正方向",
+      "hintLoopAnkle": "緑破線: 正常足首軌跡",
+      "hintTerrain": "地形表面に対するクリアランス (cm)",
+      "comVert": "骨盤上下:",
+      "comLat": "骨盤左右:",
+      "leftLabel": "左脚",
+      "rightLabel": "右脚"
+    },
+    "waveform": {
+      "sectionAria": "リアルタイム時系列波形",
+      "title": "リアルタイム時系列波形",
+      "tabsAria": "波形指標選択",
+      "toe": "つま先高",
+      "knee": "膝関節",
+      "hip": "股関節",
+      "ankle": "足関節",
+      "com": "骨盤",
+      "obliquity": "骨盤傾斜",
+      "yToe": "つま先高さ (cm)",
+      "yKnee": "膝角度 (°)",
+      "yHip": "股関節角度 (°)",
+      "yAnkle": "足関節角度 (°)",
+      "yCom": "骨盤変位 (cm)",
+      "yObliquity": "骨盤傾斜角 (°)",
+      "curCom": "現在骨盤変位:",
+      "left": "左脚:",
+      "right": "右脚:",
+      "mtcBand": "緑帯: 正常 MTC 1.2–2.0 cm · ",
+      "dragHint": "ドラッグでフレーム同期"
+    },
+    "kinematics": {
+      "sectionAria": "臨床3関節歩行周期グラフ",
+      "titleLevel": "臨床3関節運動学 (Rancho Los Amigos 8相 · 0–100% GC)",
+      "titleIncline": "臨床3関節運動学 (坂道昇り · 0–100% GC)",
+      "titleStairs": "臨床3関節運動学 (McFadyen & Winter 階段5相 · 0–100% GC)",
+      "subLevel": "網掛け: 正常参照 (±1SD) · 破線: L-TO / R-TO",
+      "subIncline": "網掛け: 坂道参照 (Lay 2006 · McIntosh 2006) · 破線: L/R-TO",
+      "subStairs": "網掛け: 階段参照 (McFadyen & Winter 1988 · Riener 2002) · 破線: L/R-TO",
+      "deviationToggle": "逸脱ガイド",
+      "cycleCount": "平均周期:",
+      "leftShort": "左",
+      "rightShort": "右",
+      "chartAria": "股関節・膝・足関節同期チャート",
+      "hipTitle": "股関節 (屈曲 / 伸展)",
+      "kneeTitle": "膝関節 (屈曲 / 伸展)",
+      "ankleTitle": "足関節 (背屈 / 底屈)",
+      "flexPos": "屈曲 +",
+      "extNeg": "伸展 −",
+      "dorsiPos": "背屈 +",
+      "plantarNeg": "底屈 −",
+      "hoverHint": "グラフにカーソルを合わせると同一 %GC の3関節角度と正常値を比較できます。",
+      "hipShort": "股関節",
+      "kneeShort": "膝",
+      "ankleShort": "足関節",
+      "normShort": "正常",
+      "mtcTitle": "つま先クリアランス周期 (MTC)",
+      "mtcSubLevel": "正常 MTC 1.2–2.0 cm",
+      "mtcSubStairs": "段面からの垂直クリアランス",
+      "mtcXLevel": "歩行周期 (% GC) · 緑帯: 遊脚中期 (MSw)",
+      "mtcXStairs": "歩行周期 (% GC) · 青帯: 足部通過 (FCl)",
+      "mtcY": "つま先高さ (cm)",
+      "mtcPeakLabel": "最大クリアランス:",
+      "mtcMidLabel": "遊脚中期 MTC:",
+      "refHeight": "基準身長",
+      "cycloTitle": "関節協調ループ (Hip–Knee Cyclogram)",
+      "cycloSub": "破線: 正常参照",
+      "cycloX": "股関節角度 (伸展 − / 屈曲 +)",
+      "cycloY": "膝角度 (°)",
+      "cycloDesc": "左右ループの面積・対称性から膝硬直や過屈曲代償、協調性低下を把握できます。"
+    },
+    "table": {
+      "sectionAria": "臨床時空間・ROM指標表",
+      "title": "臨床時空間・関節可動域(ROM) 指標表",
+      "heightLabel": "身長",
+      "weightLabel": "体重",
+      "refLabel": "補正 · 参照基準:",
+      "colMetric": "臨床指標",
+      "colLeftAll": "左 / 全体",
+      "colRight": "右 (R)",
+      "colNorm": "正常参照",
+      "colFlag": "判定",
+      "flagNormal": "正常範囲",
+      "flagLow": "低下",
+      "flagHigh": "増加",
+      "rowVertSpeedSlope": "垂直上昇速度 (m/s)・勾配角",
+      "rowSpeedLevel": "歩行速度 (m/s)",
+      "rowSpeedHoriz": "水平進行速度 (m/s)",
+      "rowCadence": "ケイデンス (spm)",
+      "rowStride": "ストライド長 (cm)",
+      "rowStep": "ステップ長 (cm)",
+      "rowStanceSwing": "立脚期 / 遊脚期 (%)",
+      "rowSingleSupport": "単脚支持期 (%)",
+      "rowDoubleSupport": "両脚支持期 (%)",
+      "rowMtcLevel": "最小つま先余裕高 MTC (cm)",
+      "rowMtcStairs": "最大垂直余裕高 (cm)",
+      "rowSi": "非対称指数 SI (%)",
+      "rowCv": "周期変動係数 CV (%)",
+      "rowHipRom": "股関節 ROM (°)",
+      "rowKneeRom": "膝関節 ROM (°)",
+      "rowAnkleRom": "足関節 ROM (°)",
+      "rowTrunkLean": "体幹前傾角 (°)",
+      "normStairsLabel": "階段昇段",
+      "normInclineLabel": "坂道歩行",
+      "normStairSurface": "段面基準",
+      "hofHeading": "Hof (1996) 無次元正規化・負荷指標:",
+      "hofLeg": "下肢長 l₀",
+      "hofFr": "Froude数 Fr",
+      "hofNormRange": "正常 0.14–0.25",
+      "hofSpeed": "無次元速度 v̂",
+      "hofStride": "無次元ストライド ŝ",
+      "hofCadence": "無次元ケイデンス f̂",
+      "hofKneeLoad": "相対膝関節負荷",
+      "hofKneeLoadTip": "理想体重(BMI 22)・速度 1.35 m/s 比の推定相対膝負荷指数 (Messier 2014 · Browning & Kram 2007)",
+      "frontalHeading": "前額面(Frontal)指標",
+      "frontalObliq": "骨盤傾斜範囲",
+      "frontalSway": "体幹左右揺れ",
+      "frontalStepWidth": "平均歩隔"
+    },
+    "findings": {
+      "sectionAria": "臨床観察サマリー",
+      "title": "臨床観察サマリー",
+      "disclaimer": "本シミュレーターおよび動画解析結果は研究・教育・補助スクリーニング目的であり、医療機器または確定診断を代替しません。臨床適用前に3D光学式モーションキャプチャとの交差検証が必要です。"
+    },
+    "modal": {
+      "title": "臨床基準・サンプルガイド",
+      "closeAria": "ガイドを閉じる",
+      "close": "閉じる",
+      "tabsAria": "ガイドタブ",
+      "tabClinical": "臨床基準・数式",
+      "tabSample": "サンプル動画ガイド",
+      "secRancho": "1. Rancho Los Amigos 8相歩行周期",
+      "secStairs": "2. 階段昇段 5相 (McFadyen & Winter 1988)",
+      "secFormulas": "3. 生体力学計算式と符号規約",
+      "secRefs": "4. 参考文献",
+      "colAbbr": "略語",
+      "colName": "名称",
+      "colTask": "機能課題",
+      "colSpan": "区間 (% GC)",
+      "formulaSignTitle": "矢状面角度符号 (ISB/Winter):",
+      "formulaSignBody": "股関節・膝屈曲(+)、伸展(−)、足関節背屈(+)、底屈(−)、体幹前傾(+)。",
+      "formulaEventTitle": "イベント検出 (Zeni + 離地ハイブリッド):",
+      "formulaEventBody": "踵接地(HS)は骨盤基準の踵前方最大点、離地(TO)は適応型床面離地判定を使用。",
+      "formulaMtcTitle": "最小つま先クリアランス (MTC):",
+      "formulaMtcBody": "遊脚期 25–78% のつま先高さ極小値の平均(cm)。健常成人基準 1.2–2.0 cm。",
+      "formulaSiTitle": "対称性指数 (Robinson SI):",
+      "formulaSiBody": "|L − R| / (0.5 × (|L| + |R|)) × 100 (%)。健常成人基準 < 5%。",
+      "formulaFilterTitle": "信号フィルタリング:",
+      "formulaFilterBody": "2次ゼロ位相 Butterworth ローパスフィルタ (filtfilt, 既定 5.5 Hz)。",
+      "sampleSecRec": "1. 推奨撮影条件",
+      "rec1": "固定カメラで側面(Sagittal)から頭からつま先まで全身が映るように撮影してください。",
+      "rec2": "30fps以上、5〜15秒(4〜6歩以上)で 0–100% 周期曲線が安定します。",
+      "rec3": "正面映像では骨盤傾斜・体幹左右揺れ・歩隔指標も併せて算出します。",
+      "rec4": "身長(cm)を入力すると速度(m/s)・歩幅(cm)・MTC(cm)が補正されます。",
+      "sampleSecData": "2. 公開歩行障害データセット",
+      "gavdDesc": "パーキンソン病・脳卒中・脳性麻痺などの実環境歩行動画URLと臨床ラベル集。",
+      "gaitItDesc": "正常・パーキンソン・片麻痺・はさみ足・鶏歩の828側面シーケンス。",
+      "sampleSecScript": "3. GAVDインデックス取得スクリプト"
+    }
+  },
+  "presets": {
+    "normal": {
+      "name": "正常歩行",
+      "summary": "対称な立脚60%・遊脚40%、両脚支持20%、遊脚中期 MTC 1.2–2.0cm の標準歩行です。",
+      "clinicalCause": "健常成人基準 (Winter / Perry & Burnfield)"
+    },
+    "parkinson": {
+      "name": "パーキンソン",
+      "summary": "前傾姿勢、立脚期の膝屈曲、小刻み歩幅、低い MTC (<1.0cm)、両脚支持の延長が特徴です。",
+      "clinicalCause": "大脳基底核ドパミン欠乏"
+    },
+    "hemiplegic": {
+      "name": "片麻痺歩行",
+      "summary": "右側患肢の膝伸展硬直・尖足・低MTCと、左側健肢の代償的立脚延長が見られます。",
+      "clinicalCause": "脳卒中など一側上位運動ニューロン障害"
+    },
+    "steppage": {
+      "name": "鶏歩（下垂足）",
+      "summary": "遊脚期の下垂足を補うため股・膝関節を過屈曲し、MTCが3.5cm以上に上昇します。",
+      "clinicalCause": "腓骨神経麻痺・L5神経根症・末梢神経障害"
+    },
+    "antalgic": {
+      "name": "逃避性跛行",
+      "summary": "疼痛のある右立脚期を短縮して左へ素早く荷重移動しますが、膝遊脚屈曲は保持されます。",
+      "clinicalCause": "関節炎・下肢外傷・疼痛回避"
+    },
+    "ataxic": {
+      "name": "失調性歩行",
+      "summary": "歩行ごとの周期時間・歩幅の変動係数(CV)が著増し、体幹・骨盤の不規則な動揺を伴います。",
+      "clinicalCause": "小脳病変・深部感覚失調"
+    }
+  },
+  "phases": {
+    "IC": {
+      "name": "初期接地",
+      "task": "荷重応答"
+    },
+    "LR": {
+      "name": "荷重応答期",
+      "task": "荷重応答"
+    },
+    "MSt": {
+      "name": "立脚中期",
+      "task": "単脚支持"
+    },
+    "TSt": {
+      "name": "立脚終期",
+      "task": "単脚支持"
+    },
+    "PSw": {
+      "name": "前遊脚期",
+      "task": "下肢振出"
+    },
+    "ISw": {
+      "name": "遊脚初期",
+      "task": "下肢振出"
+    },
+    "MSw": {
+      "name": "遊脚中期",
+      "task": "下肢振出"
+    },
+    "TSw": {
+      "name": "遊脚終期",
+      "task": "下肢振出"
+    },
+    "WA": {
+      "name": "体重受容",
+      "task": "荷重移動"
+    },
+    "PU": {
+      "name": "引き上げ",
+      "task": "垂直上昇"
+    },
+    "FCn": {
+      "name": "前方進行",
+      "task": "推進"
+    },
+    "FCl": {
+      "name": "足部通過",
+      "task": "段鼻通過"
+    },
+    "FP": {
+      "name": "着地準備",
+      "task": "踏面接地"
+    }
+  },
+  "bmi": {
+    "underweight": "低体重",
+    "normal": "標準",
+    "overweight": "過体重",
+    "obese1": "肥満 1度",
+    "obese2": "肥満 2度",
+    "obese3": "高度肥満"
+  },
+  "samples": {
+    "outdoor-multiangle": {
+      "title": "屋外通常歩行（多角度）",
+      "subtitle": "背面→斜め→側面に切り替わる単一人物の全身映像",
+      "angle": "背面・斜め・側面"
+    },
+    "nih-crouch-gait-lr": {
+      "title": "NIH 臨床歩行室・クラウチ歩行（左→右）",
+      "subtitle": "脳性麻痺小児のクラウチ歩行（純側面映像）",
+      "angle": "側面（左→右）"
+    },
+    "nih-crouch-gait-rl": {
+      "title": "NIH 臨床歩行室・クラウチ歩行（右→左）",
+      "subtitle": "逆方向側面通過による左右対称性の交差比較",
+      "angle": "側面（右→左）"
+    }
+  },
+  "viewpoints": {
+    "side_right": "側面（右向き）",
+    "side_left": "側面（左向き）",
+    "front": "正面",
+    "back": "背面",
+    "oblique": "斜め",
+    "guideSagittal": "矢状面の関節角度（股・膝・足）は固定側面撮影で最も高精度に算出されます。",
+    "guideNonSagittal": "非側面映像のため3D解剖座標で補正中。側面映像との併用を推奨します。"
+  },
+  "clinical": {
+    "patterns": {
+      "normal": {
+        "name": "正常歩行パターン",
+        "category": "正常",
+        "conditions": [
+          "特異な病的歩行所見なし"
+        ],
+        "summary": "左右対称性・関節ROM・つま先クリアランス(MTC)・年齢性別基準速度はいずれも健常範囲に収まっています。",
+        "recommendation": "自覚症状がなければ定期的な運動と筋力維持を継続してください。",
+        "rehabTips": [
+          "左右対称性と正常軌跡ループが良好に保たれています。",
+          "週3回以上の下肢筋力・足関節柔軟性運動で推進力とMTCを維持しましょう。"
+        ]
+      },
+      "parkinson": {
+        "name": "パーキンソン型（小刻み）歩行",
+        "category": "神経学的疑い",
+        "conditions": [
+          "パーキンソン病 (PD)",
+          "血管性パーキンソニズム",
+          "非定型パーキンソニズム (MSA・PSP)",
+          "正常圧水頭症 (NPH) 鑑別"
+        ],
+        "summary": "体幹前傾、立脚期の膝屈曲、小刻みな歩幅、低いMTC、両脚支持の延長を伴う錐体外路系パターンです。",
+        "recommendation": "神経内科で振戦・筋強剛・無動(UPDRS)およびすくみ足(FOG)の評価を推奨します。",
+        "rehabTips": [
+          "床面視覚キューや聴覚リズム刺激(RAS)を用いて歩幅拡大とケイデンス安定を促します。",
+          "胸椎・股関節屈筋ストレッチと伸筋強化で前傾姿勢と立脚膝屈曲を改善します。",
+          "遊脚中期のつま先挙上(MTC ≥ 1.2 cm)練習でつまずき転倒を予防します。"
+        ]
+      },
+      "hemiplegic": {
+        "name": "片麻痺（痙性）歩行",
+        "category": "神経学的疑い",
+        "conditions": [
+          "脳卒中後片麻痺",
+          "一側性脳性麻痺",
+          "一側上位運動ニューロン病変"
+        ],
+        "summary": "患側の遊脚膝屈曲制限(Stiff-knee)、立脚非対称、低MTCが認められる一側痙性パターンです。",
+        "recommendation": "リハビリ科・神経内科で痙縮(MAS)・筋力(MRC)・短下肢装具(AFO)適合評価を推奨します。",
+        "rehabTips": [
+          "患側の単脚支持時間を段階的に延ばし、立脚非対称を改善します。",
+          "遊脚初期の股・膝屈曲促通により分回し歩行や骨盤挙上代償を抑えます。",
+          "尖足・下垂足を伴う場合はAFO装着の適合を主治医と検討してください。"
+        ]
+      },
+      "crouch": {
+        "name": "クラウチ歩行（膝屈曲歩行）",
+        "category": "神経学的疑い",
+        "conditions": [
+          "痙直型両麻痺性脳性麻痺 (CP)",
+          "ハムストリング短縮・大腿四頭筋／ヒラメ筋低下",
+          "不全脊髄損傷 (AIS C/D) 鑑別"
+        ],
+        "summary": "過度な体幹前傾を伴わずに立脚期を通じて膝屈曲が持続し、膝伸筋負荷が増大するパターンです。",
+        "recommendation": "ハムストリング・腸腰筋拘縮評価、3D歩行分析、GRAFO等の装具検討を推奨します。",
+        "rehabTips": [
+          "ハムストリングと腸腰筋ストレッチで立脚膝屈曲拘縮を緩和します。",
+          "大腿四頭筋とヒラメ筋を強化し、底屈-膝伸展カップリングを改善します。",
+          "中等度以上の持続屈曲には床反力型AFO(GRAFO)の検討が有効です。"
+        ]
+      },
+      "steppage": {
+        "name": "鶏歩（下垂足歩行）",
+        "category": "神経学的疑い",
+        "conditions": [
+          "総腓骨神経麻痺",
+          "L5腰椎神経根症",
+          "末梢神経障害・CMT"
+        ],
+        "summary": "遊脚期の足背屈不全(下垂足)によるつまずきを防ぐため、股・膝を過度に持ち上げる代償歩行です。",
+        "recommendation": "神経伝導検査・筋電図(NCS/EMG)、前脛骨筋筋力評価、AFO相談を推奨します。",
+        "rehabTips": [
+          "前脛骨筋（足背屈筋）強化と機能的電気刺激(FES)の適用を検討します。",
+          "AFO装着で過度な股・膝挙上代償を軽減できます。",
+          "初期接地では足底全面接地(Slap)ではなく踵接地を意識して練習します。"
+        ]
+      },
+      "antalgic": {
+        "name": "逃避性跛行（疼痛回避）",
+        "category": "筋骨格系の疑い",
+        "conditions": [
+          "膝・股関節変形性関節症 (OA)",
+          "下肢外傷・靱帯・半月板損傷",
+          "足部疼痛性病変"
+        ],
+        "summary": "両側とも膝遊脚屈曲は保持されていますが、疼痛側の立脚期が短縮し健側へ早期に荷重移動します。",
+        "recommendation": "整形外科・リハビリ科で疼痛部位の画像検査および荷重分散の評価を推奨します。",
+        "rehabTips": [
+          "急性疼痛期は健側手で杖を使い患側関節への負荷を軽減します。",
+          "疼痛軽減後はメトロノームや鏡を用いて左右立脚時間の対称性を回復します。",
+          "健側膝や隣接関節への二次的過負荷もあわせて確認してください。"
+        ]
+      },
+      "ataxic": {
+        "name": "失調性歩行",
+        "category": "神経学的疑い",
+        "conditions": [
+          "小脳性失調症",
+          "深部感覚性失調症",
+          "前庭機能障害"
+        ],
+        "summary": "一歩ごとの周期時間・歩幅の変動係数(CV)が著増し、体幹・支持基底の安定性が低下したパターンです。",
+        "recommendation": "神経内科でSARA評価・Romberg試験・深部感覚・前庭機能検査を推奨します。",
+        "rehabTips": [
+          "体幹安定化と動的荷重移動訓練で左右の揺れを抑えます。",
+          "一定のテンポキューイングと安定した歩隔で周期・歩幅CVを下げます。",
+          "転倒リスクが高い場合は室内外で歩行器・杖などの補助具を併用します。"
+        ]
+      },
+      "sarcopenic_slow": {
+        "name": "フレイル・サルコペニア性徐行歩行",
+        "category": "虚弱・機能低下疑い",
+        "conditions": [
+          "サルコペニア疑い (AWGS 2019・EWGSOP2)",
+          "フレイル症候群",
+          "全身筋力・持久力低下"
+        ],
+        "summary": "一側性の神経学的非対称を伴わず、歩行速度低下・両脚支持延長・足関節推進力低下が見られます。",
+        "recommendation": "握力・5回立ち上がり・体組成(骨格筋量)によるサルコペニア評価を推奨します。",
+        "rehabTips": [
+          "下肢レジスタンス運動（下腿底屈筋・大腿四頭筋）と十分なタンパク質摂取を併用します。",
+          "目標速度(≥ 1.0 m/s)に向けた段階的インターバル歩行で歩幅と推進力を高めます。",
+          "足関節可動域ストレッチで立脚終期の蹴り出し効率を改善します。"
+        ]
+      }
+    },
+    "criteriaLabels": {
+      "si_low": "左右非対称指数 (SI)",
+      "age_speed": "年齢・性別基準速度 (Hof v̂含む)",
+      "stride_cv": "歩行周期変動係数 (CV)",
+      "swing_knee": "両側遊脚膝屈曲",
+      "stance_knee_ext": "立脚膝伸展保持",
+      "mid_mtc": "遊脚中期 MTC",
+      "gps": "Gait Profile Score (GPS)",
+      "trunk_lean": "体幹前傾角",
+      "stooped": "体幹前傾姿勢",
+      "stance_knee_rigid": "立脚期膝屈曲硬直",
+      "slow_speed": "歩行速度低下",
+      "short_step": "身長比で短い歩幅",
+      "long_stance_ds": "立脚期・両脚支持延長",
+      "low_mtc": "低いつま先余裕高 (MTC)",
+      "low_knee_rom": "膝関節ROM減少",
+      "sym_excl_hemi": "対称パターン（片麻痺鑑別）",
+      "high_si": "顕著な左右非対称 (SI)",
+      "stiff_knee": "一側遊脚膝屈曲制限",
+      "stance_asym": "一側立脚非対称",
+      "low_mtc_equinus": "低MTC・尖足傾向",
+      "reg_rhythm_ataxia": "規則的リズム（失調鑑別）",
+      "crouch_mean": "立脚期持続膝屈曲",
+      "crouch_min": "立脚最小膝屈曲上昇",
+      "no_stoop": "過度な前傾なし",
+      "swing_knee_ok": "遊脚期膝屈曲の保持",
+      "foot_drop": "下垂足（強い底屈）",
+      "knee_hyperflex": "代償的膝過屈曲",
+      "excess_mtc": "遊脚中期 MTC 過大",
+      "hip_elev": "股関節過大挙上 (ROM)",
+      "stance_time_asym": "顕著な立脚時間非対称",
+      "overall_si": "全体非対称指数 (SI)",
+      "bilat_swing_ok": "両側遊脚膝屈曲保持",
+      "reg_rhythm": "規則的歩行リズム",
+      "step_cv": "歩幅変動係数 (CV)",
+      "sway_wide": "体幹揺れ・広い歩隔",
+      "rom_ok": "関節ROM保持",
+      "non_lat": "非偏側性",
+      "sarc_slow": "歩行速度低下（AWGS・年齢基準）",
+      "sym_gait": "対称歩行",
+      "long_ds": "両脚支持期延長",
+      "upright_trunk": "直立姿勢",
+      "no_crouch": "立脚膝クラウチなし",
+      "low_ankle_rom": "足関節推進ROM低下"
+    },
+    "tokens": {
+      "or": "または",
+      "and": "および",
+      "diff": "差",
+      "min": "最小",
+      "stanceDiff": "立脚差",
+      "stance": "立脚",
+      "ankle": "足関節",
+      "sway": "揺れ",
+      "width": "幅"
+    },
+    "confidence": {
+      "ok": "十分な歩行周期と高い関節検出率から算出されました。",
+      "nonLevel": "本逆推論は平地歩行基準です。坂道・階段では正常な適応屈曲が影響する場合があります。",
+      "lowQuality": "検出率({pct}%)または周期数({cycles})が低いため参考値としてご覧ください。",
+      "fewCycles": "完全周期が{cycles}回のため、4歩以上の撮影で判定が安定します。"
+    },
+    "fallReasons": {
+      "lowMtc": "低いつま先余裕高 (MTC {val} cm < 1.0 cm)",
+      "slowSpeed": "歩行速度低下 ({val} m/s < 0.8 m/s)",
+      "highCv": "高い周期変動性 (CV {val}% ≥ 5.0%)",
+      "longDs": "両脚支持期延長 ({val}% ≥ 30%)",
+      "highSi": "大きな左右非対称 (SI {val}% ≥ 14%)"
+    },
+    "correction": {
+      "areas": {
+        "step_reach": "前方到達・歩幅",
+        "mtc_height": "つま先クリアランス (MTC)",
+        "knee_curve": "膝軌跡 ({side})",
+        "hip_curve": "股関節伸展・ROM ({side})",
+        "ankle_curve": "足関節軌跡 ({side})",
+        "symmetry_trunk": "対称性 (SI)・体幹"
+      },
+      "sideShort": {
+        "left": "左",
+        "right": "右"
+      },
+      "tokens": {
+        "onTarget": "正常範囲",
+        "longer": "拡大",
+        "adjust": "調整",
+        "lift": "挙上",
+        "reduce": "緩和",
+        "stance": "立脚",
+        "swingMin": "遊脚最小",
+        "swing": "遊脚",
+        "tst": "終期",
+        "pushOff": "推進底屈",
+        "push": "推進",
+        "dorsi": "背屈",
+        "extend": "伸展",
+        "flex": "屈曲",
+        "ext": "伸展",
+        "upright": "起こす",
+        "trunk": "体幹",
+        "improve": "改善",
+        "extendFwd": "前方拡大",
+        "adjustStep": "歩幅調整",
+        "liftToe": "つま先挙上",
+        "reduceLift": "過挙上緩和",
+        "extendStance": "立脚伸展",
+        "flexSwing": "遊脚屈曲",
+        "reduceFlex": "過屈曲緩和",
+        "hipExtend": "後方伸展",
+        "incRom": "可動拡大",
+        "dorsiflex": "背屈確保",
+        "pushPlus": "推進強化",
+        "posture": "姿勢矯正",
+        "symmetry": "対称回復",
+        "maintain": "維持"
+      },
+      "guides": {
+        "step_reach": "初期接地(IC)の足先を目標破線まで前方に運び、歩幅を確保します。",
+        "mtc_height": "遊脚中期のつま先余裕高を1.2–2.0 cmに保ち、転倒リスクと効率を両立します。",
+        "knee_curve": "立脚膝伸展(0–8°)と遊脚屈曲(56–66°)を正常±1SD範囲へ近づけます。",
+        "hip_curve": "立脚終期(TSt)の股関節伸展(−12°)を確保し、歩幅と推進力を高めます。",
+        "ankle_curve": "遊脚期の背屈確保(0〜+2°)と前遊脚期の底屈推進(−14〜−16°)を整えます。",
+        "symmetry_trunk": "体幹を直立(0–8°)に保ち左右立脚時間を揃えて SI < 5% を目指します。",
+        "ok": "正常参照範囲を維持しています。"
+      },
+      "summaryOptimal": "現在の軌跡は正常歩行目標ループに近い状態です（GPS {gps}°）。",
+      "summaryNeeds": "正常歩行軌跡に近づけるため、重点矯正 {priority}件・調整 {adjust}件が抽出されました。",
+      "speedLowNote": " 歩行速度は年齢・性別基準({lo}–{hi} m/s)を下回っています。"
+    },
+    "findings": {
+      "incline1": "坂道歩行 {slope}° ({grade}%勾配): 水平速度 {spd} m/s、上昇速度 {vspd} m/s、ケイデンス {cad} spm。",
+      "incline2": "坂道適応として体幹前傾 {trunk}°、股ROM {lHip}°/{rHip}°、膝ROM {lKnee}°/{rKnee}° が観察されます。",
+      "stairs1": "階段昇段（蹴上げ {riser} cm × 踏面 {tread} cm・勾配 {pitch}°）: 上昇速度 {vspd} m/s、ケイデンス {cad} spm。",
+      "stairs2": "立脚比率 左 {lSt}% / 右 {rSt}%、最大膝屈曲 左 {lPk}° / 右 {rPk}°。",
+      "speedLine": "歩行速度 {spd} m/s（基準 {lo}–{hi} m/s）、ケイデンス {cad} spm、ストライド {stride} cm（Fr {fr}、v̂ {vhat}）。",
+      "bmiLoad": "高BMI（{bmi}・{bmiCat}）により推定相対膝負荷指数は {load}× となり、歩隔拡大（{width} cm）が伴います。",
+      "asymHigh": "左右非対称指数が {si}%（基準 < 5%）と大きく、立脚時間と膝屈曲差の確認を推奨します。",
+      "asymOk": "対称性指数 {si}%（基準 < 5%）・周期CV {cv}% です。",
+      "mtcLow": "遊脚中期MTCが低下（左 {lMtc} / 右 {rMtc} cm、基準 1.2–2.0 cm）しており転倒リスクに注意が必要です。",
+      "mtcHigh": "遊脚中期MTCが高値（左 {lMtc} / 右 {rMtc} cm）で、下垂足代償（鶏歩）が疑われます。",
+      "trunkHigh": "体幹平均前傾角 {trunk}° と前傾姿勢（パーキンソン型）が認められます。",
+      "cvHigh": "歩行周期CVが {cv}%（基準 < 3%）と高く、失調性リズム不安定が疑われます。"
+    }
+  }
+}

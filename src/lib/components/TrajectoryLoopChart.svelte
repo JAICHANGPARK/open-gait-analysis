@@ -589,7 +589,7 @@
 		</div>
 	</div>
 
-	<div bind:this={wrapEl} class="w-full" style="height: 290px;">
+	<div bind:this={wrapEl} dir="ltr" class="w-full" style="height: 290px;">
 		<canvas bind:this={canvasEl} class="w-full h-full block"></canvas>
 	</div>
 

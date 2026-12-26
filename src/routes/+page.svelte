@@ -415,8 +415,10 @@
 				<select
 					aria-label={t.header.language}
 					value={i18n.locale}
-					onchange={(e) => i18n.setLocale((e.currentTarget as HTMLSelectElement).value as Locale)}
-					class="btn-ghost py-[5px] px-2 pr-6 text-[13px] cursor-pointer"
+					onchange={(e) => {
+						void i18n.setLocale((e.currentTarget as HTMLSelectElement).value as Locale);
+					}}
+					class="btn-ghost py-[5px] px-2 pr-6 text-[13px] cursor-pointer max-w-[148px]"
 				>
 					{#each LOCALES as loc}
 						<option value={loc.id}>{loc.label}</option>

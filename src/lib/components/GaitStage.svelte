@@ -1048,6 +1048,7 @@
 	<!-- Dark Stage Canvas + Optional Video -->
 	<div
 		bind:this={containerEl}
+		dir="ltr"
 		class="relative w-full select-none"
 		style="background-color: var(--bg-stage); height: clamp(330px, 44vw, 470px);"
 	>
@@ -1144,6 +1145,7 @@
 
 	<!-- Transport controls -->
 	<div
+		dir="ltr"
 		class="flex flex-wrap items-center gap-3 px-4 py-3 border-t"
 		style="border-color: var(--border-hairline); background-color: var(--bg-surface);"
 	>

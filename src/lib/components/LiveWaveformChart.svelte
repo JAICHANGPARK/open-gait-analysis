@@ -285,7 +285,7 @@
 		</div>
 	</div>
 
-	<div bind:this={wrapEl} class="w-full touch-none cursor-ew-resize" style="height: 290px;">
+	<div bind:this={wrapEl} dir="ltr" class="w-full touch-none cursor-ew-resize" style="height: 290px;">
 		<canvas
 			bind:this={canvasEl}
 			class="w-full h-full block"

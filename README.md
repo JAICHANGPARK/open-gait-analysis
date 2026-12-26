@@ -63,8 +63,9 @@
   - **골반 기준 2D 발끝/발목 궤적 루프**, **공간 이동 고도 프로파일**, **골반 CoM 궤적**
   - **3관절(고관절/무릎/발목) 동기화 스택** (`0–100% GC`), **발끝 여유고(MTC) 주기**, **Hip–Knee 사이클로그램**
   - **SI 단위 임상 지표표**, **관상면(Frontal) 지표**, **UTF-8 BOM CSV 내보내기**
-- **4개 국어 다국어 UI 지원 (`한국어 · English · 日本語 · 中文`)**
-  - 상단 헤더 언어 선택기로 UI 텍스트, 캔버스 축·온바디 관절 각도, 역추론 감별 리포트, 정상 목표 교정 가이드, 임상 관찰 요약을 즉시 전환 (`localStorage` 및 `?lang=` 쿼리 유지)
+- **30개 국어 다국어 UI & RTL 지원 (Lazy-Loaded Locale Packs)**
+  - `ko · en · ja · zh · zh-TW · es · fr · de · it · pt · ru · ar(RTL) · hi · id · vi · th · tr · pl · nl · sv · uk · cs · ro · hu · el · he(RTL) · da · fi · no · ms`
+  - 상단 헤더 언어 선택기로 UI, 캔버스 축·온바디 관절 각도, 역추론 감별 리포트, 정상 목표 교정 가이드, 임상 관찰 요약을 즉시 전환하며, 언어별 JSON 팩을 지연 로딩(Lazy-load)해 초기 번들 크기를 최소화합니다 (`localStorage` 및 `?lang=` 쿼리 지원)
 
 ---
 

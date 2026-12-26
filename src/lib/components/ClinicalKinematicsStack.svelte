@@ -781,6 +781,7 @@
 
 		<!-- Rancho Los Amigos 8-phase aligned header bar -->
 		<div
+			dir="ltr"
 			class="hidden sm:flex items-center text-[11px] font-semibold tabular-nums select-none relative"
 			style="padding-left: {STACK_PAD.left}px; padding-right: {STACK_PAD.right}px; color: var(--ink-muted);"
 		>
@@ -798,6 +799,7 @@
 		<!-- Synchronized 3-joint canvases -->
 		<div
 			bind:this={stackWrapEl}
+			dir="ltr"
 			class="w-full flex flex-col cursor-crosshair"
 			role="region"
 			aria-label={t.kinematics.chartAria}
@@ -855,7 +857,7 @@
 					{isStairs ? t.kinematics.mtcSubStairs : t.kinematics.mtcSubLevel}
 				</span>
 			</div>
-			<div bind:this={mtcWrapEl} class="w-full" style="height: {SUB_H}px;">
+			<div bind:this={mtcWrapEl} dir="ltr" class="w-full" style="height: {SUB_H}px;">
 				<canvas bind:this={mtcCanvas} class="w-full h-full block"></canvas>
 			</div>
 			<div class="flex flex-wrap items-center justify-between gap-2 text-sm-ui tabular-nums" style="color: var(--ink-muted);">
@@ -881,7 +883,7 @@
 				</h2>
 				<span class="text-sm-ui" style="color: var(--ink-muted);">{t.kinematics.cycloSub}</span>
 			</div>
-			<div bind:this={cycloWrapEl} class="w-full" style="height: {SUB_H}px;">
+			<div bind:this={cycloWrapEl} dir="ltr" class="w-full" style="height: {SUB_H}px;">
 				<canvas bind:this={cycloCanvas} class="w-full h-full block"></canvas>
 			</div>
 			<div class="text-sm-ui" style="color: var(--ink-muted);">

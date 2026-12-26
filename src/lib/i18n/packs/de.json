@@ -1,0 +1,759 @@
+{
+  "messages": {
+    "appTitle": "GaitLab — Trajektorien-Simulator für Gangstörungen",
+    "header": {
+      "language": "Sprache",
+      "modeAria": "Analysemodus",
+      "simulator": "Simulation",
+      "upload": "Video-Upload",
+      "guideShort": "Leitfaden",
+      "guideFull": "Klinischer Leitfaden",
+      "saveCsv": "CSV exportieren"
+    },
+    "controls": {
+      "patternAria": "Gangstörungsmuster",
+      "presetTabsAria": "Gangmuster-Voreinstellungen",
+      "age": "Alter",
+      "yearsUnit": "J.",
+      "sexAria": "Biologisches Geschlecht",
+      "male": "M",
+      "female": "W",
+      "height": "Größe",
+      "weight": "Gewicht",
+      "bmiTooltip": "KSSO / WHO Asien-Pazifik BMI-Klassifikation",
+      "severity": "Schweregrad",
+      "modelLevel": "Literaturbasiertes parametrisches Modell (Winter 2009 · Kadaba 1990 · Bovi 2011) · Video-Upload für reale Patientenclips",
+      "modelIncline": "Literaturbasiertes Steigungsmodell (Lay 2006 · McIntosh 2006 · Leroux 2002)",
+      "modelStairs": "Literaturbasiertes Treppensteigmodell (McFadyen & Winter 1988 · Riener 2002 · Protopapadaki 2007)",
+      "terrain": "Gelände",
+      "terrainAria": "Geländeauswahl",
+      "level": "Ebene",
+      "incline": "Steigung",
+      "stairs": "Treppe",
+      "slopeAngle": "Neigung",
+      "riser": "Steigung",
+      "tread": "Auftritt",
+      "pitchLabel": "Winkel",
+      "standardStairs": "Std.-Treppe",
+      "thigh": "Obersch.",
+      "shank": "Untersch.",
+      "footSize": "Fußgröße",
+      "legLength": "Beinlänge",
+      "resetRatio": "Verhältnis zurücksetzen"
+    },
+    "upload": {
+      "sectionAria": "Video-Upload und Haltungsanalyse",
+      "dropAria": "Video-Ablagebereich",
+      "readyTitle": "Gehvideo hier ablegen oder Datei auswählen",
+      "doneTitle": "Analysiert:",
+      "subtitle": "MediaPipe Pose lokal auf dem Gerät (kein Server-Upload · max. 20 s) · Größe (cm) für SI-Kalibrierung eingeben.",
+      "cancel": "Abbrechen",
+      "viewAria": "Kamerawinkel",
+      "viewAuto": "Auto",
+      "viewSagittal": "Seite",
+      "viewFrontal": "Front",
+      "viewPosterior": "Hinten",
+      "viewOblique": "Schräg",
+      "modelQualityAria": "Modellqualität",
+      "pickVideo": "Video wählen",
+      "otherVideo": "Video ändern",
+      "samplesHeading": "Reale klinische & Multi-Winkel-Beispiele (zum Analysieren klicken)",
+      "samplesSub": "Frei zugängliches Echtweltmaterial · MediaPipe 3D-Anatomiekalibrierung",
+      "detectedAngle": "Erkannte Ansicht:",
+      "world3dApplied": "· 3D-Anatomieprojektion aktiv",
+      "lowVisibility": "· Erkennungsrate",
+      "invalidFileError": "Bitte wählen Sie eine MP4-, WebM- oder MOV-Videodatei.",
+      "loadSampleError": "Beispielvideo konnte nicht geladen werden.",
+      "extractError": "Körper-Landmarken konnten nicht extrahiert werden. Bitte verwenden Sie eine klare Ganzkörperaufnahme beim Gehen.",
+      "cancelledStatus": "Analyse abgebrochen.",
+      "preparingStatus": "Video wird vorbereitet..."
+    },
+    "stage": {
+      "sectionAria": "Ganganalyse-Bühne",
+      "title": "Bewegungsbühne",
+      "leftLegend": "Links (L)",
+      "rightLegend": "Rechts (R)",
+      "comLegend": "Becken (CoM)",
+      "normalTargetLegend": "Normziel",
+      "layersAria": "Darstellungsebenen",
+      "skeleton": "Skelett",
+      "trails": "Spuren",
+      "angles": "Gelenkwinkel",
+      "normalTarget": "Ziel",
+      "trailLenAria": "Spurlänge",
+      "stance": "Standphase",
+      "swing": "Schwungphase",
+      "leftShort": "L",
+      "rightShort": "R",
+      "pelvicTilt": "Beckenneigung",
+      "lumbarTrunk": "LWS / Rumpf",
+      "pelvis": "Becken",
+      "lumbar": "LWS",
+      "thigh": "Obersch.",
+      "hip": "Hüfte",
+      "knee": "Knie",
+      "ankle": "Sprunggelenk",
+      "prevFrame": "Vorheriges Bild",
+      "nextFrame": "Nächstes Bild",
+      "play": "Abspielen",
+      "pause": "Pause",
+      "seekAria": "Gangbild anspringen",
+      "speedAria": "Wiedergabegeschwindigkeit"
+    },
+    "ribbon": {
+      "sectionAria": "Gangereignis-Zeitachse",
+      "title": "Gangereignis-Band",
+      "legend": "Dicker Balken = Standphase, dünne Linie = Schwungphase · Klicken oder ziehen",
+      "hsLegend": "HS: Fersenkontakt",
+      "toLegend": "TO: Zehenablösung",
+      "scrubberAria": "Schieberegler für Gangzyklus-Zeitachse",
+      "left": "Links",
+      "right": "Rechts"
+    },
+    "kpi": {
+      "sectionAria": "Primäre klinische Gangparameter",
+      "speed": "Gehgeschwindigkeit",
+      "horizSpeed": "Horizontalgeschwindigkeit",
+      "verticalSpeed": "Steiggeschw.",
+      "cadence": "Kadenz",
+      "norm": "Norm",
+      "stanceRatio": "Standphasenanteil (L / R)",
+      "doubleSupport": "Doppelstandphase",
+      "normStairsDs": "Treppe Norm 20–36%",
+      "normInclineDs": "Steigung Norm 18–32%",
+      "normLevelDs": "Norm 18–22%",
+      "mtc": "Min. Zehenfreiheit MTC (L / R)",
+      "maxKneeFlex": "Max. Knieflexion (L / R)",
+      "stairClearNote": "Stufenkantenfreiheit · Norm 78–96°",
+      "inclineMtcNote": "Steigung Norm 1.00–2.80 cm",
+      "levelMtcNote": "Mittlere Schwungphase Norm 1.20–2.00 cm",
+      "symmetryIndex": "Symmetrieindex (SI)",
+      "cvNote": "Schritt-CV"
+    },
+    "inference": {
+      "sectionAria": "Inverse Differenzial-Screeninganalyse für Gangstörungen",
+      "title": "Inverses Gangstörungs-Screening",
+      "subVideo": "Automatische Inferenz aus gemessener Kinematik",
+      "subSim": "Blinde kinematische Inferenz",
+      "confHigh": "Hohe Konfidenz",
+      "confMed": "Mittlere Konfidenz",
+      "confLow": "Geringe Konfidenz",
+      "fallHigh": "Hohes Sturzrisiko",
+      "fallMed": "Mittleres Sturzrisiko",
+      "fallLow": "Geringes Sturzrisiko",
+      "gpsTitle": "Gait Profile Score (GPS) nach Baker et al. (2009) — Gesunde Erwachsene < 7.0°",
+      "sideRight": "Rechtsseitige Störung vermutet",
+      "sideLeft": "Linksseitige Störung vermutet",
+      "sideBilateral": "Bilaterales Muster",
+      "sideNone": "Symmetrisch / Normal",
+      "matchPct": "Treffer",
+      "associatedHeading": "Assoziierte Erkrankungen (Differenzial)",
+      "ewgsopTitle": "Warnung Gehgeschwindigkeit (EWGSOP2 ≤ 0.8 m/s):",
+      "ewgsopBody": "Unterhalb des Schwellenwerts für schwere Sarkopenie und eingeschränkte Selbstständigkeit.",
+      "awgsTitle": "Hinweis Gehgeschwindigkeit (AWGS 2019 < 1.0 m/s):",
+      "awgsBody": "Unterhalb des asiatischen Grenzwerts für verminderte körperliche Leistungsfähigkeit.",
+      "bmiNoteTitle": "BMI-Anpassung",
+      "bmiNoteBody": "Normwerte für Geschwindigkeit und Schrittbreite wurden automatisch angepasst.",
+      "kneeLoadPrefix": "Geschätzter relativer medialer Kniebelastungsfaktor:",
+      "recommendationLabel": "Empfohlene Abklärung:",
+      "top4Heading": "Top-4-Differenzialkandidaten (zur Prüfung klicken)",
+      "speedNormLabel": "Alters-/Geschlechtsnorm Geschw.",
+      "candidatesAria": "Differenzialkandidaten wählen",
+      "checklistTitle": "Kriterien-Checkliste",
+      "colMetric": "Biomechanischer Parameter",
+      "colObserved": "Messwert",
+      "colThreshold": "Kriterium",
+      "colMet": "Status",
+      "metYes": "Erfüllt",
+      "metNo": "Nicht erfüllt",
+      "disclaimer": "Diese inverse Inferenz dient lediglich als kinematische Screening-Referenz und ersetzt weder eine ärztliche Diagnose noch MFDS/FDA-zugelassene Medizinprodukte. Bitte konsultieren Sie Neurologie, PRM oder Orthopädie zur formalen Abklärung."
+    },
+    "correction": {
+      "sectionAria": "Normale Zieltrajektorie und Korrekturanleitung",
+      "title": "Normale Zieltrajektorie · Korrekturanleitung",
+      "subtitle": "Differenz (Δ) zum gesunden Erwachsenenziel (grün gestrichelt)",
+      "focusLeft": "Fokusseite: Links (L)",
+      "focusRight": "Fokusseite: Rechts (R)",
+      "overallOptimal": "Innerhalb der Normschleife",
+      "overallMild": "Geringe Anpassung",
+      "overallPriority": "Korrekturpriorität",
+      "colArea": "Zielbereich",
+      "colCurrent": "Aktuell",
+      "colTarget": "Normziel",
+      "colDelta": "Erforderl. Δ",
+      "colGuide": "Weg zur Normtrajektorie",
+      "tipsHeading": "Wichtige Reha-Hinweise",
+      "note": "Hinweis: Führen Sie korrigierendes Gangtraining oder Orthesenversorgungen (AFO/GRAFO) nur unter Anleitung von Fachärzten (PRM) und Physiotherapeuten durch."
+    },
+    "trajectory": {
+      "sectionAria": "Echtzeit-Gangtrajektoriendiagramm",
+      "title": "Echtzeit-Fuß- & Beckentrajektorie (cm)",
+      "trackPointAria": "Verfolgter Referenzpunkt",
+      "toe": "Zehe",
+      "ankle": "Sprunggelenk",
+      "modeAria": "Trajektorienansicht",
+      "loop": "Schleife",
+      "world": "Raumpfad",
+      "com": "Becken-CoM",
+      "xLoop": "AP-Position rel. Becken (cm) — Vorwärts +",
+      "yLevel": "Höhe über Boden (cm)",
+      "yIncline": "Abstand über Steigung (cm)",
+      "yStairs": "Abstand über Stufen (cm)",
+      "xWorld": "Horizontale Strecke (cm)",
+      "yWorldLevel": "Zehenhöhe (cm)",
+      "yWorldElev": "Raumhöhe (cm)",
+      "xCom": "Seitliche Beckenbewegung (cm)",
+      "yCom": "Vertikale Beckenbewegung (cm)",
+      "hintLoopToe": "Grün gestrichelt: Zielschleife · Pfeil: Korrektur",
+      "hintLoopAnkle": "Grün gestrichelt: normale Sprunggelenksschleife",
+      "hintTerrain": "Senkrechter Abstand zum Untergrund (cm)",
+      "comVert": "Becken vertikal:",
+      "comLat": "Becken lateral:",
+      "leftLabel": "Links",
+      "rightLabel": "Rechts"
+    },
+    "waveform": {
+      "sectionAria": "Echtzeit-Zeitreihenkurve",
+      "title": "Echtzeit-Zeitreihenkurve",
+      "tabsAria": "Kurvenparameter wählen",
+      "toe": "Zehenhöhe",
+      "knee": "Knie",
+      "hip": "Hüfte",
+      "ankle": "Sprunggelenk",
+      "com": "Becken",
+      "obliquity": "Beckenschief.",
+      "yToe": "Zehenhöhe (cm)",
+      "yKnee": "Kniewinkel (°)",
+      "yHip": "Hüftwinkel (°)",
+      "yAnkle": "Sprunggelenkswinkel (°)",
+      "yCom": "Beckenversatz (cm)",
+      "yObliquity": "Beckenobliquität (°)",
+      "curCom": "Beckenauslenkung:",
+      "left": "Links:",
+      "right": "Rechts:",
+      "mtcBand": "Grünes Band: Norm-MTC 1.2–2.0 cm · ",
+      "dragHint": "Ziehen zum Bildwechsel"
+    },
+    "kinematics": {
+      "sectionAria": "Klinische 3-Gelenk-Gangzyklusdiagramme",
+      "titleLevel": "Klinische 3-Gelenk-Kinematik (Rancho Los Amigos 8 Phasen · 0–100% GC)",
+      "titleIncline": "Klinische 3-Gelenk-Kinematik (Bergaufgehen · 0–100% GC)",
+      "titleStairs": "Klinische 3-Gelenk-Kinematik (McFadyen & Winter 5 Phasen Treppe · 0–100% GC)",
+      "subLevel": "Band: Normref. (±1SD) · Gestrichelt vertikal: L-TO / R-TO",
+      "subIncline": "Band: Steigungsref. (Lay 2006 · McIntosh 2006) · Gestrichelt: L/R-TO",
+      "subStairs": "Band: Treppenref. (McFadyen & Winter 1988 · Riener 2002) · Gestrichelt: L/R-TO",
+      "deviationToggle": "Abweichungshilfe",
+      "cycleCount": "Gemittelte Zyklen:",
+      "leftShort": "L",
+      "rightShort": "R",
+      "chartAria": "Synchronisierte Hüft-, Knie- und Sprunggelenksdiagramme",
+      "hipTitle": "Hüfte (Flexion / Extension)",
+      "kneeTitle": "Knie (Flexion / Extension)",
+      "ankleTitle": "Sprunggelenk (Dorsalext. / Plantarflex.)",
+      "flexPos": "Flex +",
+      "extNeg": "Ext −",
+      "dorsiPos": "Dorsal +",
+      "plantarNeg": "Plantar −",
+      "hoverHint": "Bewegen Sie den Mauszeiger über die Diagramme, um alle 3 Gelenkwinkel und Normwerte am selben %GC zu vergleichen.",
+      "hipShort": "Hüfte",
+      "kneeShort": "Knie",
+      "ankleShort": "Sprunggel.",
+      "normShort": "Norm",
+      "mtcTitle": "Fußfreiheitszyklus (MTC)",
+      "mtcSubLevel": "Norm-MTC 1.2–2.0 cm",
+      "mtcSubStairs": "Vertikale Freiheit über Stufe",
+      "mtcXLevel": "Gangzyklus (% GC) · Grüne Zone: Mittlere Schwungphase (MSw)",
+      "mtcXStairs": "Gangzyklus (% GC) · Blaue Zone: Fußfreiheit (FCl)",
+      "mtcY": "Zehenhöhe (cm)",
+      "mtcPeakLabel": "Spitzenfreiheit:",
+      "mtcMidLabel": "Mittlere Schwung-MTC:",
+      "refHeight": "Ref. Größe",
+      "cycloTitle": "Hüft–Knie-Zyklogramm",
+      "cycloSub": "Gestrichelt: Normref.",
+      "cycloX": "Hüftwinkel (Ext − / Flex +)",
+      "cycloY": "Kniewinkel (°)",
+      "cycloDesc": "Schleifenfläche und Symmetrie zeigen Stiff-Knee-Gang, kompensatorische Flexion und Koordinationsverlust."
+    },
+    "table": {
+      "sectionAria": "Klinische räumlich-zeitliche und ROM-Tabelle",
+      "title": "Klinische Raum-Zeit- · Gelenk-ROM-Tabelle",
+      "heightLabel": "Größe",
+      "weightLabel": "Gewicht",
+      "refLabel": "kalibriert · Ref.:",
+      "colMetric": "Klinischer Parameter",
+      "colLeftAll": "Links / Gesamt",
+      "colRight": "Rechts (R)",
+      "colNorm": "Referenz",
+      "colFlag": "Status",
+      "flagNormal": "Normal",
+      "flagLow": "Niedrig",
+      "flagHigh": "Hoch",
+      "rowVertSpeedSlope": "Vertikale Geschw. (m/s) · Steigung",
+      "rowSpeedLevel": "Gehgeschwindigkeit (m/s)",
+      "rowSpeedHoriz": "Horizontalgeschwindigkeit (m/s)",
+      "rowCadence": "Kadenz (Schr./min)",
+      "rowStride": "Doppelschrittlänge (cm)",
+      "rowStep": "Schrittlänge (cm)",
+      "rowStanceSwing": "Stand- / Schwungphase (%)",
+      "rowSingleSupport": "Einbeinstand (%)",
+      "rowDoubleSupport": "Doppelstandphase (%)",
+      "rowMtcLevel": "Min. Zehenfreiheit MTC (cm)",
+      "rowMtcStairs": "Max. vertikale Freiheit (cm)",
+      "rowSi": "Symmetrieindex SI (%)",
+      "rowCv": "Schrittzeit-CV (%)",
+      "rowHipRom": "Hüft-ROM (°)",
+      "rowKneeRom": "Knie-ROM (°)",
+      "rowAnkleRom": "Sprunggelenks-ROM (°)",
+      "rowTrunkLean": "Rumpfvorneigung (°)",
+      "normStairsLabel": "Treppensteigen",
+      "normInclineLabel": "Steigung",
+      "normStairSurface": "Stufenref.",
+      "hofHeading": "Dimensionslose Skalierung nach Hof (1996) · Last:",
+      "hofLeg": "Bein l₀",
+      "hofFr": "Froude Fr",
+      "hofNormRange": "Norm 0.14–0.25",
+      "hofSpeed": "Dim. Geschw. v̂",
+      "hofStride": "Dim. Doppelschr. ŝ",
+      "hofCadence": "Dim. Kadenz f̂",
+      "hofKneeLoad": "Rel. Knielast",
+      "hofKneeLoadTip": "Geschätzte relative mediale Knielast vs Ideal-BMI 22 und 1.35 m/s (Messier 2014 · Browning & Kram 2007)",
+      "frontalHeading": "Frontalebenen-Parameter",
+      "frontalObliq": "Beckenobliquität (Spanne)",
+      "frontalSway": "Seitl. Rumpfschwanken",
+      "frontalStepWidth": "Mittlere Schrittbreite"
+    },
+    "findings": {
+      "sectionAria": "Zusammenfassung klinischer Beobachtungen",
+      "title": "Klinische Beobachtungen",
+      "disclaimer": "Dieser Simulator und Videoanalysator dienen ausschließlich Forschung, Lehre und orientierendem Screening. Sie ersetzen keine MFDS/FDA-zugelassenen Medizinprodukte oder ärztliche Diagnostik. Vor klinischer Anwendung gegen optische 3D-Bewegungsanalyse validieren."
+    },
+    "modal": {
+      "title": "Klinische Standards · Beispiel-Leitfaden",
+      "closeAria": "Leitfaden schließen",
+      "close": "Schließen",
+      "tabsAria": "Leitfaden-Reiter",
+      "tabClinical": "Standards & Formeln",
+      "tabSample": "Beispielvideo-Leitfaden",
+      "secRancho": "1. Rancho Los Amigos 8-Phasen-Gangzyklus",
+      "secStairs": "2. 5-Phasen-Treppensteigen (McFadyen & Winter 1988)",
+      "secFormulas": "3. Biomechanische Formeln & Vorzeichenkonvention",
+      "secRefs": "4. Zentrale Literatur",
+      "colAbbr": "Kürzel",
+      "colName": "Phase",
+      "colTask": "Aufgabe",
+      "colSpan": "Bereich (% GC)",
+      "formulaSignTitle": "Sagittale Vorzeichenkonvention (ISB/Winter):",
+      "formulaSignBody": "Hüft- & Knieflexion (+), Extension (−); Dorsalextension (+), Plantarflexion (−); Rumpfvorneigung (+).",
+      "formulaEventTitle": "Ereigniserkennung (Zeni + Abheben hybrid):",
+      "formulaEventBody": "Fersenkontakt (HS) nutzt das vordere Fersenmaximum rel. zum Becken; Zehenablösung (TO) nutzt adaptives Bodenabheben.",
+      "formulaMtcTitle": "Minimale Zehenfreiheit (MTC):",
+      "formulaMtcBody": "Mittleres lokales Minimum der Zehenhöhe zwischen 25–78% der Schwungphase. Norm gesunder Erwachsener: 1.2–2.0 cm.",
+      "formulaSiTitle": "Robinson-Symmetrieindex (SI):",
+      "formulaSiBody": "|L − R| / (0.5 × (|L| + |R|)) × 100 (%). Norm gesunder Erwachsener < 5%.",
+      "formulaFilterTitle": "Signalfilterung:",
+      "formulaFilterBody": "Nullphasiger Butterworth-Tiefpassfilter 2. Ordnung (filtfilt, Standard 5.5 Hz).",
+      "sampleSecRec": "1. Empfohlene Aufnahmebedingungen",
+      "rec1": "Ganzkörperaufnahme von Kopf bis Fuß mit fester Seitenkamera (sagittal).",
+      "rec2": "≥ 30 fps und 5–15 Sekunden (4–6+ Doppelschritte) für stabile 0–100%-Zykluskurven.",
+      "rec3": "Frontale Clips aktivieren automatisch Beckenobliquität, seitliches Schwanken und Schrittbreite.",
+      "rec4": "Größe (cm) oben eingeben, um Geschwindigkeit (m/s), Doppelschritt (cm) und MTC (cm) zu kalibrieren.",
+      "sampleSecData": "2. Öffentliche Gangstörungs-Datensätze",
+      "gavdDesc": "Reale klinische & alltägliche RGB-Gehvideo-URLs mit Labels für Parkinson, Schlaganfall und Zerebralparese.",
+      "gaitItDesc": "828 seitliche Studiosequenzen für normales, parkinsonoides, hemiplegisches, Scherengang- und Steppergang-Muster.",
+      "sampleSecScript": "3. Mitgeliefertes GAVD-Indexskript"
+    }
+  },
+  "presets": {
+    "normal": {
+      "name": "Normal",
+      "summary": "Symmetrischer Referenzgang: 60% Stand / 40% Schwung, 20% Doppelstand und 1.2–2.0 cm MTC in der mittleren Schwungphase.",
+      "clinicalCause": "Referenz gesunder Erwachsener (Winter / Perry & Burnfield)"
+    },
+    "parkinson": {
+      "name": "Parkinsonoid",
+      "summary": "Vorgebeugte Haltung, gebeugte Knie im Stand, kurze schlurfende Schritte, niedriges MTC (<1.0 cm) und verlängerte Doppelstandphase.",
+      "clinicalCause": "Dopaminmangel der Basalganglien"
+    },
+    "hemiplegic": {
+      "name": "Hemiplegisch",
+      "summary": "Rechtsseitiges steifes Knie in Extension, Spitzfuß, niedriges paretisches MTC und kompensatorisch verlängerter linker Stand.",
+      "clinicalCause": "Einseitige Läsion des 1. Motoneurons (z. B. Schlaganfall)"
+    },
+    "steppage": {
+      "name": "Steppergang",
+      "summary": "Übermäßige Hüft- und Knieflexion kompensiert die Fallfußschwäche im Schwung und hebt das MTC über 3.5 cm.",
+      "clinicalCause": "Peroneusläsion, L5-Radikulopathie, Polyneuropathie"
+    },
+    "antalgic": {
+      "name": "Antalgisch",
+      "summary": "Schmerzbedingt stark verkürzter rechter Stand mit Lastverlagerung nach links bei erhaltener Knieflexion im Schwung.",
+      "clinicalCause": "Arthrose, Trauma der unteren Extremität, Schmerzvermeidung"
+    },
+    "ataxic": {
+      "name": "Ataktisch",
+      "summary": "Deutlich erhöhte Variabilität (CV) von Schrittzeit und Schrittlänge mit unregelmäßigem Rumpf- und Beckenschwanken.",
+      "clinicalCause": "Kleinhirnläsion, sensible Ataxie"
+    }
+  },
+  "phases": {
+    "IC": {
+      "name": "Initialer Kontakt",
+      "task": "Lastübernahme"
+    },
+    "LR": {
+      "name": "Lastübernahme",
+      "task": "Lastübernahme"
+    },
+    "MSt": {
+      "name": "Mittlere Standphase",
+      "task": "Einbeinstand"
+    },
+    "TSt": {
+      "name": "Terminale Standphase",
+      "task": "Einbeinstand"
+    },
+    "PSw": {
+      "name": "Vorschwungphase",
+      "task": "Beinvorschub"
+    },
+    "ISw": {
+      "name": "Initiale Schwungphase",
+      "task": "Beinvorschub"
+    },
+    "MSw": {
+      "name": "Mittlere Schwungphase",
+      "task": "Beinvorschub"
+    },
+    "TSw": {
+      "name": "Terminale Schwungphase",
+      "task": "Beinvorschub"
+    },
+    "WA": {
+      "name": "Lastübernahme",
+      "task": "Gewichtsverlagerung"
+    },
+    "PU": {
+      "name": "Hochziehen (Pull-Up)",
+      "task": "Vertikales Anheben"
+    },
+    "FCn": {
+      "name": "Vorwärtsfortsetzung",
+      "task": "Progression"
+    },
+    "FCl": {
+      "name": "Fußfreiheit",
+      "task": "Kantenfreiheit"
+    },
+    "FP": {
+      "name": "Fußaufsatz",
+      "task": "Stufenlandung"
+    }
+  },
+  "bmi": {
+    "underweight": "Untergewicht",
+    "normal": "Normal",
+    "overweight": "Übergewicht",
+    "obese1": "Adipositas I",
+    "obese2": "Adipositas II",
+    "obese3": "Schwere Adipositas"
+  },
+  "samples": {
+    "outdoor-multiangle": {
+      "title": "Gehen im Freien (Multi-Winkel)",
+      "subtitle": "Übergang Hinten → Schräg → Seite, Ganzkörper-Einzelperson",
+      "angle": "Hinten · Schräg · Seite"
+    },
+    "nih-crouch-gait-lr": {
+      "title": "NIH Labor · Kauerstellung (L → R)",
+      "subtitle": "Pädiatrische Zerebralparese Crouch-Gang, reine Seitenansicht",
+      "angle": "Seite (L → R)"
+    },
+    "nih-crouch-gait-rl": {
+      "title": "NIH Labor · Kauerstellung (R → L)",
+      "subtitle": "Gegenrichtungs-Durchgang zur Kreuzprüfung der L/R-Symmetrie",
+      "angle": "Seite (R → L)"
+    }
+  },
+  "viewpoints": {
+    "side_right": "Seite (nach rechts)",
+    "side_left": "Seite (nach links)",
+    "front": "Frontansicht",
+    "back": "Rückansicht",
+    "oblique": "Schrägansicht",
+    "guideSagittal": "Sagittale Gelenkwinkel (Hüfte/Knie/Sprunggelenk) sind aus fester Seitenansicht optimal.",
+    "guideNonSagittal": "Nicht-sagittale Ansicht: 3D-Anatomieprojektion aktiv; mit reinem Seitenclip gegenprüfen."
+  },
+  "clinical": {
+    "patterns": {
+      "normal": {
+        "name": "Normales Gangbild",
+        "category": "Normal",
+        "conditions": [
+          "Kein pathologischer Gangbefund beobachtet"
+        ],
+        "summary": "L/R-Symmetrie, Gelenk-ROM, Zehenfreiheit (MTC) und alters-/geschlechtsnormierte Gehgeschwindigkeit entsprechen gesunden Referenzen.",
+        "recommendation": "Bei Beschwerdefreiheit regelmäßige Bewegung und Kräftigung der unteren Extremität fortführen.",
+        "rehabTips": [
+          "L/R-Symmetrie und Normschleifengrenzen bleiben gut erhalten.",
+          "Kräftigung der unteren Extremität und Sprunggelenksmobilität 3×/Woche für Abstoßkraft und MTC fortsetzen."
+        ]
+      },
+      "parkinson": {
+        "name": "Parkinsonoides (schlurfendes) Gangbild",
+        "category": "Neurologischer Verdacht",
+        "conditions": [
+          "Morbus Parkinson (PD)",
+          "Vaskulärer Parkinsonismus",
+          "Atypischer Parkinsonismus (MSA · PSP)",
+          "Normaldruckhydrozephalus (NPH) ausschließen"
+        ],
+        "summary": "Vorgebeugter Rumpf, gebeugte Knie im Stand, kurze schlurfende Schritte, niedriges MTC und verlängerter Doppelstand deuten auf ein extrapyramidales Muster hin.",
+        "recommendation": "Neurologische Vorstellung zur Beurteilung von Tremor, Rigor, Bradykinese (UPDRS) und Freezing of Gait (FOG).",
+        "rehabTips": [
+          "Visuelle Bodenreize und rhythmische akustische Stimulation (RAS) nutzen, um Schrittlänge und Kadenz zu stabilisieren.",
+          "Brustwirbelsäule/Hüftbeuger dehnen und Strecker kräftigen, um Vorneigung und gebeugte Standhaltung zu mindern.",
+          "Zehenfreiheit in der mittleren Schwungphase (MTC >= 1.2 cm) und Übersteigen von Hindernissen trainieren."
+        ]
+      },
+      "hemiplegic": {
+        "name": "Hemiplegisches (spastisches) Gangbild",
+        "category": "Neurologischer Verdacht",
+        "conditions": [
+          "Hemiparese nach Schlaganfall",
+          "Einseitige Zerebralparese",
+          "Einseitige Läsion des 1. Motoneurons"
+        ],
+        "summary": "Reduzierte Knieflexion im Schwung (Stiff-Knee), Standasymmetrie und geringe Zehenfreiheit sprechen für einen einseitig spastischen Gang.",
+        "recommendation": "PRM- oder neurologische Beurteilung von Spastik (MAS), Kraft (MRC) und Unterschenkelorthese (AFO).",
+        "rehabTips": [
+          "Einbeinstandzeit der paretischen Seite schrittweise verlängern, um Asymmetrie abzubauen.",
+          "Frühe Hüft-/Knieflexion im Schwung anbahnen, um Zirkumduktion und Beckenhochziehen zu mindern.",
+          "Bei persistierendem Spitzfuß oder Fallfuß eine AFO ärztlich prüfen lassen."
+        ]
+      },
+      "crouch": {
+        "name": "Crouch-Gang (Kauerstellung)",
+        "category": "Neurologischer Verdacht",
+        "conditions": [
+          "Spastisch-diplegische Zerebralparese",
+          "Ischiokruralkontraktur · Quadrizeps-/Soleusschwäche",
+          "Inkomplette Querschnittslähmung (AIS C/D) ausschließen"
+        ],
+        "summary": "Anhaltende Knieflexion in der Standphase ohne übermäßige Rumpfvorneigung mit deutlich erhöhter Kniestreckerlast.",
+        "recommendation": "Beurteilung von Ischiokrural-/Iliopsoaskontrakturen, 3D-Ganganalyse und Prüfung einer Bodenreaktions-AFO (GRAFO).",
+        "rehabTips": [
+          "Ischiokrurale Muskulatur und Hüftbeuger dehnen, um Beugekontrakturen im Stand zu lösen.",
+          "Quadrizeps und Soleus gezielt für die Plantarflexions-Knieextensions-Kopplung kräftigen.",
+          "Bei mäßig bis schwer persistierender Knieflexion eine GRAFO-Orthese erwägen."
+        ]
+      },
+      "steppage": {
+        "name": "Steppergang (Fallfuß)",
+        "category": "Neurologischer Verdacht",
+        "conditions": [
+          "Peroneusneuropathie",
+          "Lumbale L5-Radikulopathie",
+          "Periphere Neuropathie · CMT"
+        ],
+        "summary": "Übermäßige Hüft- und Knieanhebung im Schwung kompensiert eine schwache Dorsalextension (Fallfuß) zur Stolpervermeidung.",
+        "recommendation": "NLG/EMG-Diagnostik (NCS/EMG), Kraftgradung des M. tibialis anterior und AFO-Beratung erwägen.",
+        "rehabTips": [
+          "Dorsalextensoren (M. tibialis anterior) kräftigen und funktionelle Elektrostimulation (FES) erwägen.",
+          "AFO nutzen, um kompensatorische Hüft- und Knieüberflexion zu verringern.",
+          "Kontrollierten Fersenkontakt statt Fußklatschen beim initialen Bodenkontakt üben."
+        ]
+      },
+      "antalgic": {
+        "name": "Antalgisches Gangbild (Schonhinken)",
+        "category": "Muskuloskelettaler Verdacht",
+        "conditions": [
+          "Hüft-/Kniearthrose (OA)",
+          "Trauma der unteren Extremität / Meniskusläsion",
+          "Schmerzhafte Fuß-/Sprunggelenksläsion"
+        ],
+        "summary": "Beidseitige Knieflexion im Schwung bleibt erhalten, während die schmerzhafte Standphase abrupt zur Entlastung verkürzt wird.",
+        "recommendation": "Orthopädische/PRM-Bildgebung und Prüfung der Entlastungsstrategie.",
+        "rehabTips": [
+          "Bei akuten Schmerzen einen Gehstock auf der Gegenseite nutzen, um das schmerzhafte Gelenk zu entlasten.",
+          "Nach Schmerzlinderung L/R-Standsymmetrie mittels Metronom oder Spiegelfeedback wiederherstellen.",
+          "Benachbarte und kontralaterale Gelenke auf sekundäre Überlastung beobachten."
+        ]
+      },
+      "ataxic": {
+        "name": "Ataktisches Gangbild",
+        "category": "Neurologischer Verdacht",
+        "conditions": [
+          "Zerebelläre Ataxie",
+          "Sensible Ataxie",
+          "Vestibuläre Dysfunktion"
+        ],
+        "summary": "Variabilität (CV) von Schrittzeit und Schrittlänge steigt deutlich bei unregelmäßigem Rumpfschwanken und instabiler Standbasis.",
+        "recommendation": "Neurologische Untersuchung mit SARA-Score, Romberg-Test, Propriozeption und Vestibularisprüfung.",
+        "rehabTips": [
+          "Rumpfstabilisation und dynamische Gewichtsverlagerung trainieren, um Rumpfschwanken zu begrenzen.",
+          "Gleichmäßige rhythmische Taktung und sichere Basisbreite zur Senkung des Schritt-CV nutzen.",
+          "Bei hohem Sturzrisiko drinnen und draußen Gehhilfen (Rollator/Gehstock) einsetzen."
+        ]
+      },
+      "sarcopenic_slow": {
+        "name": "Sarkopenisches / langsames Gebrechlichkeitsgangbild",
+        "category": "Verdacht auf Gebrechlichkeit",
+        "conditions": [
+          "Verdacht auf Sarkopenie (AWGS 2019 · EWGSOP2)",
+          "Frailty-Syndrom",
+          "Allgemeine Dekonditionierung"
+        ],
+        "summary": "Symmetrisch langsames Gehen mit verlängerter Doppelstandphase und vermindertem Abstoß ohne fokale neurologische Asymmetrie.",
+        "recommendation": "Screening mit Handkraft, 5-fach-Aufstehtest und Körperzusammensetzung (Skelettmuskelmasse).",
+        "rehabTips": [
+          "Krafttraining der unteren Extremität (Wadenabstoß & Quadrizeps) mit ausreichender Proteinzufuhr kombinieren.",
+          "Stufenweises Intervallgehen mit Ziel >= 1.0 m/s zum Wiederaufbau von Schrittlänge und Abstoßkraft.",
+          "Sprunggelenke dehnen, um die Vortriebseffizienz in der terminalen Standphase zu verbessern."
+        ]
+      }
+    },
+    "criteriaLabels": {
+      "si_low": "Symmetrieindex (SI)",
+      "age_speed": "Alters-/Geschlechtsnorm (inkl. Hof v̂)",
+      "stride_cv": "Schrittzeit-CV",
+      "swing_knee": "Bilat. Knieflexion im Schwung",
+      "stance_knee_ext": "Knieextension im Stand",
+      "mid_mtc": "Mittlere Schwung-MTC",
+      "gps": "Gait Profile Score (GPS)",
+      "trunk_lean": "Rumpfvorneigung",
+      "stooped": "Vorgebeugte Rumpfhaltung",
+      "stance_knee_rigid": "Beugesteife Knie im Stand",
+      "slow_speed": "Reduzierte Gehgeschwindigkeit",
+      "short_step": "Kurze Schrittlänge (%Gr.)",
+      "long_stance_ds": "Verlängerter Stand / Doppelstand",
+      "low_mtc": "Geringe Zehenfreiheit (MTC)",
+      "low_knee_rom": "Reduziertes Knie-ROM",
+      "sym_excl_hemi": "Symmetrisch (Ausschl. Hemi.)",
+      "high_si": "Ausgeprägte Asymmetrie (SI)",
+      "stiff_knee": "Unilat. Stiff-Knee im Schwung",
+      "stance_asym": "Standphasen-Asymmetrie",
+      "low_mtc_equinus": "Niedriges MTC / Spitzfuß",
+      "reg_rhythm_ataxia": "Regelmäßiger Rhythmus (ohne Ataxie)",
+      "crouch_mean": "Anhaltende Knieflexion im Stand",
+      "crouch_min": "Erhöhte min. Stand-Knieflexion",
+      "no_stoop": "Keine übermäßige Vorneigung",
+      "swing_knee_ok": "Schwung-Knieflexion erhalten",
+      "foot_drop": "Fallfuß (Plantarflexion)",
+      "knee_hyperflex": "Kompensator. Knieüberflexion",
+      "excess_mtc": "Überhöhtes mittleres MTC",
+      "hip_elev": "Hohe Hüfthebung (ROM)",
+      "stance_time_asym": "Deutliche Standzeit-Asymmetrie",
+      "overall_si": "Gesamt-Symmetrieindex (SI)",
+      "bilat_swing_ok": "Bilat. Schwung-Knie erhalten",
+      "reg_rhythm": "Regelmäßiger Gehrhythmus",
+      "step_cv": "Schrittlängen-CV",
+      "sway_wide": "Rumpfschwanken / breite Basis",
+      "rom_ok": "Gelenk-ROM erhalten",
+      "non_lat": "Nicht lateralisiert",
+      "sarc_slow": "Langsames Tempo (AWGS + Alter)",
+      "sym_gait": "Symmetrisches Gangbild",
+      "long_ds": "Verlängerte Doppelstandphase",
+      "upright_trunk": "Aufrechter Rumpf",
+      "no_crouch": "Keine Crouch-Knieflexion",
+      "low_ankle_rom": "Reduziertes Sprunggelenks-ROM"
+    },
+    "tokens": {
+      "or": "oder",
+      "and": "&",
+      "diff": "Diff.",
+      "min": "min.",
+      "stanceDiff": "Standdiff.",
+      "stance": "Stand",
+      "ankle": "Sprunggel.",
+      "sway": "Schwank.",
+      "width": "Breite"
+    },
+    "confidence": {
+      "ok": "Aus ausreichenden Gangzyklen und klarer Landmarken-Sichtbarkeit berechnet.",
+      "nonLevel": "Screening-Modell ist auf ebenes Gehen kalibriert; Steigung/Treppe können Werte beeinflussen.",
+      "lowQuality": "Geringe Erkennungsrate ({pct}%) oder wenige Zyklen ({cycles}); vorsichtig interpretieren.",
+      "fewCycles": "Nur {cycles} vollständige Zyklen erkannt; 4+ Doppelschritte verbessern die Stabilität."
+    },
+    "fallReasons": {
+      "lowMtc": "Niedrige min. Zehenfreiheit (MTC {val} cm < 1.0 cm)",
+      "slowSpeed": "Geringe Gehgeschwindigkeit ({val} m/s < 0.8 m/s)",
+      "highCv": "Hohe Schrittvariabilität (CV {val}% ≥ 5.0%)",
+      "longDs": "Verlängerte Doppelstandphase ({val}% ≥ 30%)",
+      "highSi": "Ausgeprägte Asymmetrie (SI {val}% ≥ 14%)"
+    },
+    "correction": {
+      "areas": {
+        "step_reach": "Reichweite vorn · Schritt",
+        "mtc_height": "Zehenfreiheit (MTC)",
+        "knee_curve": "Kniekurve ({side})",
+        "hip_curve": "Hüftext. · ROM ({side})",
+        "ankle_curve": "Sprunggelenkskurve ({side})",
+        "symmetry_trunk": "Symmetrie (SI) · Rumpf"
+      },
+      "sideShort": {
+        "left": "L",
+        "right": "R"
+      },
+      "tokens": {
+        "onTarget": "Im Ziel",
+        "longer": "länger",
+        "adjust": "anpassen",
+        "lift": "heben",
+        "reduce": "reduzieren",
+        "stance": "Stand",
+        "swingMin": "Schwung min",
+        "swing": "Schwung",
+        "tst": "TSt",
+        "pushOff": "Abstoß",
+        "push": "Abstoß",
+        "dorsi": "Dorsal",
+        "extend": "strecken",
+        "flex": "beugen",
+        "ext": "Ext.",
+        "upright": "aufrecht",
+        "trunk": "Rumpf",
+        "improve": "verbessern",
+        "extendFwd": "Weiter vor",
+        "adjustStep": "Schritt anp.",
+        "liftToe": "Zehe heben",
+        "reduceLift": "Weniger heben",
+        "extendStance": "Stand strecken",
+        "flexSwing": "Schwung beug.",
+        "reduceFlex": "Weniger beug.",
+        "hipExtend": "Hüftext.",
+        "incRom": "ROM erhöhen",
+        "dorsiflex": "Dorsalext.",
+        "pushPlus": "Abstoß +",
+        "posture": "Haltung",
+        "symmetry": "Symmetrie",
+        "maintain": "Halten"
+      },
+      "guides": {
+        "step_reach": "Vorfußaufsatz in Richtung der gestrichelten Ziellinie erweitern, um die Schrittlänge wiederherzustellen.",
+        "mtc_height": "Zehenfreiheit in der mittleren Schwungphase bei 1.2–2.0 cm halten für Sicherheit und Effizienz.",
+        "knee_curve": "Stand-Knieextension (0–8°) und Schwung-Flexion (56–66°) innerhalb ±1SD anpassen.",
+        "hip_curve": "Hüftextension in der terminalen Standphase (−12°) für Schrittlänge und Vortrieb wiederherstellen.",
+        "ankle_curve": "Dorsalextension im Schwung (0~+2°) und Abstoß im Vorschwung (−14~−16°) ausbalancieren.",
+        "symmetry_trunk": "Rumpf aufrecht (0–8°) halten und L/R-Standzeit angleichen für SI < 5%.",
+        "ok": "Innerhalb des gesunden Referenzbereichs."
+      },
+      "summaryOptimal": "Die aktuelle Trajektorie stimmt eng mit der gesunden Referenzschleife überein (GPS {gps}°).",
+      "summaryNeeds": "Zur Annäherung an die Normschleife: {priority} prioritäre(r) und {adjust} geringfügig anzupassende(r) Bereich(e).",
+      "speedLowNote": " Gehgeschwindigkeit unterhalb der Alters-/Geschlechtsnorm ({lo}–{hi} m/s)."
+    },
+    "findings": {
+      "incline1": "Bergaufgehen bei {slope}° ({grade}% Steigung): Horizontalgeschw. {spd} m/s, Steiggeschw. {vspd} m/s, Kadenz {cad} Schr./min.",
+      "incline2": "Steigungsanpassung zeigt Rumpfneigung {trunk}°, Hüft-ROM {lHip}°/{rHip}°, Knie-ROM {lKnee}°/{rKnee}° (Lay 2006 · McIntosh 2006).",
+      "stairs1": "Treppensteigen (Steigung {riser} cm × Auftritt {tread} cm, Winkel {pitch}°): Steiggeschw. {vspd} m/s, Kadenz {cad} Schr./min.",
+      "stairs2": "Standanteil L {lSt}% / R {rSt}%, max. Knieflexion L {lPk}° / R {rPk}° (McFadyen & Winter 1988 · Riener 2002).",
+      "speedLine": "Gehgeschwindigkeit {spd} m/s (Ref. {lo}–{hi} m/s), Kadenz {cad} Schr./min, Doppelschritt {stride} cm (Hof Fr {fr}, v̂ {vhat}).",
+      "bmiLoad": "Hoher BMI ({bmi}, {bmiCat}) erhöht die geschätzte relative mediale Knielast auf {load}× bei breiterer Schrittbreite ({width} cm).",
+      "asymHigh": "Ausgeprägte L/R-Asymmetrie (SI {si}%, Norm < 5%). Standzeit- und Schwung-Knieflexionsdifferenzen prüfen.",
+      "asymOk": "Ausgeglichener Rhythmus mit Symmetrieindex {si}% (Norm < 5%) und Schritt-CV {cv}%.",
+      "mtcLow": "Niedriges MTC in der mittleren Schwungphase (L {lMtc} / R {rMtc} cm, Norm 1.2–2.0 cm) — erhöhtes Stolper-/Sturzrisiko.",
+      "mtcHigh": "Erhöhtes MTC in der mittleren Schwungphase (L {lMtc} / R {rMtc} cm) — Hinweis auf kompensatorischen Steppergang.",
+      "trunkHigh": "Mittlere Rumpfvorneigung von {trunk}° deutet auf eine vorgebeugte (parkinsonoide) Haltung hin.",
+      "cvHigh": "Erhöhte Schrittzeitvariabilität (CV {cv}%, Norm < 3%) weist auf ataktisches oder unregelmäßiges Gangtiming hin."
+    }
+  }
+}

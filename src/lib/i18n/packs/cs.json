@@ -1,0 +1,759 @@
+{
+  "messages": {
+    "appTitle": "GaitLab — Simulátor trajektorií poruch chůze",
+    "header": {
+      "language": "Jazyk",
+      "modeAria": "Režim analýzy",
+      "simulator": "Simulace",
+      "upload": "Nahrát video",
+      "guideShort": "Průvodce",
+      "guideFull": "Klinický průvodce",
+      "saveCsv": "Exportovat CSV"
+    },
+    "controls": {
+      "patternAria": "Vzorec poruchy chůze",
+      "presetTabsAria": "Předvolby vzorců chůze",
+      "age": "Věk",
+      "yearsUnit": "let",
+      "sexAria": "Biologické pohlaví",
+      "male": "M",
+      "female": "Ž",
+      "height": "Výška",
+      "weight": "Hmotnost",
+      "bmiTooltip": "KSSO / WHO Asijsko-pacifická klasifikace BMI",
+      "severity": "Závažnost",
+      "modelLevel": "Parametrický model založený na literatuře (Winter 2009 · Kadaba 1990 · Bovi 2011) · Pro skutečná videa pacientů použijte Nahrát video",
+      "modelIncline": "Model chůze do svahu založený na literatuře (Lay 2006 · McIntosh 2006 · Leroux 2002)",
+      "modelStairs": "Model chůze do schodů založený na literatuře (McFadyen & Winter 1988 · Riener 2002 · Protopapadaki 2007)",
+      "terrain": "Terén",
+      "terrainAria": "Výběr terénu",
+      "level": "Rovina",
+      "incline": "Svah",
+      "stairs": "Schody",
+      "slopeAngle": "Sklon",
+      "riser": "Výška stupně",
+      "tread": "Hloubka stupně",
+      "pitchLabel": "Úhel schodiště",
+      "standardStairs": "Standardní schody",
+      "thigh": "Stehno",
+      "shank": "Bérec",
+      "footSize": "Velikost chodidla",
+      "legLength": "Délka nohy",
+      "resetRatio": "Obnovit poměr"
+    },
+    "upload": {
+      "sectionAria": "Nahrání videa a analýza postoje",
+      "dropAria": "Zóna pro přetažení videosouboru",
+      "readyTitle": "Přetáhněte video chůze nebo vyberte soubor",
+      "doneTitle": "Analyzováno:",
+      "subtitle": "Lokální MediaPipe Pose v zařízení (bez odeslání na server · až 20 s) · Zadejte výšku (cm) pro kalibraci jednotek SI.",
+      "cancel": "Zrušit",
+      "viewAria": "Úhel kamery",
+      "viewAuto": "Auto",
+      "viewSagittal": "Bok",
+      "viewFrontal": "Zepředu",
+      "viewPosterior": "Zezadu",
+      "viewOblique": "Šikmo",
+      "modelQualityAria": "Kvalita modelu",
+      "pickVideo": "Vybrat video",
+      "otherVideo": "Změnit video",
+      "samplesHeading": "Skutečné klinické a víceúhlové ukázky (klikněte pro analýzu)",
+      "samplesSub": "Volně dostupné reálné záznamy · 3D kalibrace pózy MediaPipe",
+      "detectedAngle": "Rozpoznaný pohled:",
+      "world3dApplied": "· 3D anatomická projekce aktivní",
+      "lowVisibility": "· Míra detekce",
+      "invalidFileError": "Vyberte prosím videosoubor MP4, WebM nebo MOV.",
+      "loadSampleError": "Ukázkové video se nepodařilo načíst.",
+      "extractError": "Nepodařilo se extrahovat orientační body těla. Použijte zřetelný záznam celé postavy při chůzi.",
+      "cancelledStatus": "Analýza byla zrušena.",
+      "preparingStatus": "Příprava videa..."
+    },
+    "stage": {
+      "sectionAria": "Scéna analýzy chůze",
+      "title": "Pohybová scéna",
+      "leftLegend": "Levá (L)",
+      "rightLegend": "Pravá (P)",
+      "comLegend": "Pánev (CoM)",
+      "normalTargetLegend": "Normální cíl",
+      "layersAria": "Vrstvy vizualizace",
+      "skeleton": "Skelet",
+      "trails": "Dráhy",
+      "angles": "Kloubní úhly",
+      "normalTarget": "Cíl",
+      "trailLenAria": "Délka dráhy",
+      "stance": "Stojná fáze",
+      "swing": "Švihová fáze",
+      "leftShort": "L",
+      "rightShort": "P",
+      "pelvicTilt": "Náklon pánve",
+      "lumbarTrunk": "Bedra / Trup",
+      "pelvis": "Pánev",
+      "lumbar": "Bedra",
+      "thigh": "Stehno",
+      "hip": "Kyčel",
+      "knee": "Koleno",
+      "ankle": "Kotník",
+      "prevFrame": "Předchozí snímek",
+      "nextFrame": "Další snímek",
+      "play": "Přehrát",
+      "pause": "Pozastavit",
+      "seekAria": "Posunout snímek chůze",
+      "speedAria": "Rychlost přehrávání"
+    },
+    "ribbon": {
+      "sectionAria": "Časová osa událostí chůze",
+      "title": "Pás událostí chůze",
+      "legend": "Silný pruh = Stojná fáze, tenká čára = Švihová fáze · Kliknutím nebo tažením posunete",
+      "hsLegend": "HS: Dopad paty",
+      "toLegend": "TO: Odraz špičky",
+      "scrubberAria": "Posuvník časové osy krokového cyklu",
+      "left": "Levá",
+      "right": "Pravá"
+    },
+    "kpi": {
+      "sectionAria": "Hlavní klinické metriky chůze",
+      "speed": "Rychlost chůze",
+      "horizSpeed": "Horizontální rychlost",
+      "verticalSpeed": "Stoupání",
+      "cadence": "Kadence",
+      "norm": "Norma",
+      "stanceRatio": "Podíl stojné fáze (L / P)",
+      "doubleSupport": "Dvojí opora",
+      "normStairsDs": "Norma schody 20–36 %",
+      "normInclineDs": "Norma svah 18–32 %",
+      "normLevelDs": "Norma 18–22 %",
+      "mtc": "Min. výška špičky MTC (L / P)",
+      "maxKneeFlex": "Max. flexe kolene (L / P)",
+      "stairClearNote": "Výška nad hranou stupně · Norma 78–96°",
+      "inclineMtcNote": "Norma svah 1,00–2,80 cm",
+      "levelMtcNote": "Norma středního švihu 1,20–2,00 cm",
+      "symmetryIndex": "Index symetrie (SI)",
+      "cvNote": "CV kroku"
+    },
+    "inference": {
+      "sectionAria": "Inverzní diferenciální screening poruch chůze",
+      "title": "Inverzní screening poruch chůze",
+      "subVideo": "Automatická inference z naměřené kinematiky",
+      "subSim": "Slepá kinematická inference",
+      "confHigh": "Vysoká spolehlivost",
+      "confMed": "Střední spolehlivost",
+      "confLow": "Nízká spolehlivost",
+      "fallHigh": "Vysoké riziko pádu",
+      "fallMed": "Střední riziko pádu",
+      "fallLow": "Nízké riziko pádu",
+      "gpsTitle": "Baker et al. (2009) Gait Profile Score — Referenční zdraví dospělí < 7,0°",
+      "sideRight": "Podezření na postižení vpravo",
+      "sideLeft": "Podezření na postižení vlevo",
+      "sideBilateral": "Oboustranný vzorec",
+      "sideNone": "Symetrický / Normální",
+      "matchPct": "Shoda",
+      "associatedHeading": "Přidružené stavy (diferenciální diagnostika)",
+      "ewgsopTitle": "Upozornění na rychlost chůze (EWGSOP2 ≤ 0,8 m/s):",
+      "ewgsopBody": "Pod hranicí těžké sarkopenie a snížené soběstačnosti.",
+      "awgsTitle": "Poznámka k rychlosti chůze (AWGS 2019 < 1,0 m/s):",
+      "awgsBody": "Pod prahem nízké fyzické výkonnosti podle Asian Working Group.",
+      "bmiNoteTitle": "Úprava podle BMI",
+      "bmiNoteBody": "Normy rychlosti a šířky kroku byly automaticky upraveny.",
+      "kneeLoadPrefix": "Odhadovaný relativní faktor zátěže mediálního kolene:",
+      "recommendationLabel": "Doporučený další postup:",
+      "top4Heading": "Top 4 diferenciální kandidáti (klikněte pro zobrazení)",
+      "speedNormLabel": "Norma rychlosti podle věku/pohlaví",
+      "candidatesAria": "Vybrat diferenciálního kandidáta",
+      "checklistTitle": "Kontrolní seznam kritérií",
+      "colMetric": "Biomechanická metrika",
+      "colObserved": "Naměřeno",
+      "colThreshold": "Kritérium",
+      "colMet": "Stav",
+      "metYes": "Splněno",
+      "metNo": "Nesplněno",
+      "disclaimer": "Tato inverzní inference slouží jako kinematická screeningová reference a nenahrazuje klinickou diagnózu ani zdravotnické prostředky schválené MFDS/FDA. Pro formální vyšetření se obraťte na neurologii, rehabilitaci nebo ortopedii."
+    },
+    "correction": {
+      "sectionAria": "Normální cílová trajektorie a průvodce korekcí",
+      "title": "Normální cílová trajektorie · Průvodce korekcí",
+      "subtitle": "Odchylka (Δ) oproti zdravému dospělému cíli (přerušovaná smaragdová)",
+      "focusLeft": "Sledovaná končetina: Levá (L)",
+      "focusRight": "Sledovaná končetina: Pravá (P)",
+      "overallOptimal": "V normální smyčce",
+      "overallMild": "Mírná úprava",
+      "overallPriority": "Priorita korekce",
+      "colArea": "Cílová oblast",
+      "colCurrent": "Aktuální",
+      "colTarget": "Normální cíl",
+      "colDelta": "Požadované Δ",
+      "colGuide": "Cesta k normální trajektorii",
+      "tipsHeading": "Klíčová rehabilitační doporučení",
+      "note": "Poznámka: Korekční nácvik chůze nebo předpis ortéz (AFO/GRAFO) provádějte pod dohledem rehabilitačního lékaře a fyzioterapeuta."
+    },
+    "trajectory": {
+      "sectionAria": "Graf trajektorie chůze v reálném čase",
+      "title": "Trajektorie chodidla a pánve v reálném čase (cm)",
+      "trackPointAria": "Sledovaný bod",
+      "toe": "Špička",
+      "ankle": "Kotník",
+      "modeAria": "Zobrazení trajektorie",
+      "loop": "Smyčka",
+      "world": "Světová dráha",
+      "com": "Pánev CoM",
+      "xLoop": "AP poloha vůči pánvi (cm) — Vpřed +",
+      "yLevel": "Výška nad zemí (cm)",
+      "yIncline": "Výška nad svahem (cm)",
+      "yStairs": "Výška nad stupni (cm)",
+      "xWorld": "Horizontální postup (cm)",
+      "yWorldLevel": "Výška špičky (cm)",
+      "yWorldElev": "Světová elevace (cm)",
+      "xCom": "Laterální výchylka pánve (cm)",
+      "yCom": "Vertikální posun pánve (cm)",
+      "hintLoopToe": "Přerušovaná zelená: cílová smyčka · Šipka: korekce",
+      "hintLoopAnkle": "Přerušovaná zelená: normální smyčka kotníku",
+      "hintTerrain": "Kolmá světlá výška nad terénem (cm)",
+      "comVert": "Pánev vertikálně:",
+      "comLat": "Pánev laterálně:",
+      "leftLabel": "Levá",
+      "rightLabel": "Pravá"
+    },
+    "waveform": {
+      "sectionAria": "Časový průběh v reálném čase",
+      "title": "Časový průběh v reálném čase",
+      "tabsAria": "Výběr metriky průběhu",
+      "toe": "Špička V",
+      "knee": "Koleno",
+      "hip": "Kyčel",
+      "ankle": "Kotník",
+      "com": "Pánev",
+      "obliquity": "Sklon",
+      "yToe": "Výška špičky (cm)",
+      "yKnee": "Úhel kolene (°)",
+      "yHip": "Úhel kyčle (°)",
+      "yAnkle": "Úhel kotníku (°)",
+      "yCom": "Posun pánve (cm)",
+      "yObliquity": "Obliquita pánve (°)",
+      "curCom": "Posun pánve:",
+      "left": "Levá:",
+      "right": "Pravá:",
+      "mtcBand": "Zelený pás: norma MTC 1,2–2,0 cm · ",
+      "dragHint": "Tažením posunete snímky"
+    },
+    "kinematics": {
+      "sectionAria": "Klinické grafy 3 kloubů krokového cyklu",
+      "titleLevel": "Klinická kinematika 3 kloubů (Rancho Los Amigos 8 fází · 0–100 % GC)",
+      "titleIncline": "Klinická kinematika 3 kloubů (Chůze do svahu · 0–100 % GC)",
+      "titleStairs": "Klinická kinematika 3 kloubů (McFadyen & Winter 5 fází schody · 0–100 % GC)",
+      "subLevel": "Pás: normativní ref. (±1SD) · Přerušovaná svislice: L-TO / P-TO",
+      "subIncline": "Pás: ref. svahu (Lay 2006 · McIntosh 2006) · Přerušovaná: L/P-TO",
+      "subStairs": "Pás: ref. schodů (McFadyen & Winter 1988 · Riener 2002) · Přerušovaná: L/P-TO",
+      "deviationToggle": "Průvodce odchylkami",
+      "cycleCount": "Průměr z cyklů:",
+      "leftShort": "L",
+      "rightShort": "P",
+      "chartAria": "Synchronizované grafy kyčle, kolene a kotníku",
+      "hipTitle": "Kyčel (flexe / extenze)",
+      "kneeTitle": "Koleno (flexe / extenze)",
+      "ankleTitle": "Kotník (dorzální / plantární flexe)",
+      "flexPos": "Flexe +",
+      "extNeg": "Ext −",
+      "dorsiPos": "Dorz +",
+      "plantarNeg": "Plant −",
+      "hoverHint": "Najeďte kurzorem na grafy pro porovnání všech 3 kloubních úhlů a norem ve stejném % GC.",
+      "hipShort": "Kyčel",
+      "kneeShort": "Koleno",
+      "ankleShort": "Kotník",
+      "normShort": "Norma",
+      "mtcTitle": "Cyklus světlé výšky chodidla (MTC)",
+      "mtcSubLevel": "Normální MTC 1,2–2,0 cm",
+      "mtcSubStairs": "Vertikální výška nad stupněm",
+      "mtcXLevel": "Krokový cyklus (% GC) · Zelená zóna: Střední švih (MSw)",
+      "mtcXStairs": "Krokový cyklus (% GC) · Modrá zóna: Přenos chodidla (FCl)",
+      "mtcY": "Výška špičky (cm)",
+      "mtcPeakLabel": "Max. výška:",
+      "mtcMidLabel": "MTC středního švihu:",
+      "refHeight": "Ref. výška",
+      "cycloTitle": "Cyklogram kyčel–koleno",
+      "cycloSub": "Přerušovaná: normativní ref.",
+      "cycloX": "Úhel kyčle (Ext − / Flexe +)",
+      "cycloY": "Úhel kolene (°)",
+      "cycloDesc": "Plocha a symetrie smyčky odhalují ztuhlé koleno, kompenzační flexi a poruchu koordinace."
+    },
+    "table": {
+      "sectionAria": "Klinická tabulka časoprostorových parametrů a ROM",
+      "title": "Klinické časoprostorové parametry · Kloubní ROM",
+      "heightLabel": "Výška",
+      "weightLabel": "Hmotnost",
+      "refLabel": "kalibrováno · Ref.:",
+      "colMetric": "Klinická metrika",
+      "colLeftAll": "Levá / Celkem",
+      "colRight": "Pravá (P)",
+      "colNorm": "Reference",
+      "colFlag": "Stav",
+      "flagNormal": "Norma",
+      "flagLow": "Nízké",
+      "flagHigh": "Vysoké",
+      "rowVertSpeedSlope": "Vertikální rychlost (m/s) · Sklon",
+      "rowSpeedLevel": "Rychlost chůze (m/s)",
+      "rowSpeedHoriz": "Horizontální rychlost (m/s)",
+      "rowCadence": "Kadence (kroky/min)",
+      "rowStride": "Délka dvojkroku (cm)",
+      "rowStep": "Délka kroku (cm)",
+      "rowStanceSwing": "Stojná / Švihová fáze (%)",
+      "rowSingleSupport": "Jednoduchá opora (%)",
+      "rowDoubleSupport": "Dvojí opora (%)",
+      "rowMtcLevel": "Min. výška špičky MTC (cm)",
+      "rowMtcStairs": "Max. vertikální výška (cm)",
+      "rowSi": "Index symetrie SI (%)",
+      "rowCv": "CV času dvojkroku (%)",
+      "rowHipRom": "ROM kyčle (°)",
+      "rowKneeRom": "ROM kolene (°)",
+      "rowAnkleRom": "ROM kotníku (°)",
+      "rowTrunkLean": "Předklon trupu (°)",
+      "normStairsLabel": "Chůze do schodů",
+      "normInclineLabel": "Svah",
+      "normStairSurface": "Ref. stupně",
+      "hofHeading": "Hof (1996) bezrozměrné škálování · Zátěž:",
+      "hofLeg": "Končetina l₀",
+      "hofFr": "Froude Fr",
+      "hofNormRange": "Norma 0,14–0,25",
+      "hofSpeed": "Bezr. rychlost v̂",
+      "hofStride": "Bezr. dvojkrok ŝ",
+      "hofCadence": "Bezr. kadence f̂",
+      "hofKneeLoad": "Rel. zátěž kolene",
+      "hofKneeLoadTip": "Odhadovaná relativní zátěž mediálního kolene oproti ideálnímu BMI 22 a 1,35 m/s (Messier 2014 · Browning & Kram 2007)",
+      "frontalHeading": "Metriky frontální roviny",
+      "frontalObliq": "Rozsah obliquity pánve",
+      "frontalSway": "Laterální výkyv trupu",
+      "frontalStepWidth": "Průměrná šířka kroku"
+    },
+    "findings": {
+      "sectionAria": "Souhrn klinických pozorování",
+      "title": "Klinická pozorování",
+      "disclaimer": "Tento simulátor a analyzátor videa slouží výhradně pro výzkum, vzdělávání a screeningovou referenci. Nenahrazuje zdravotnické prostředky schválené MFDS/FDA ani klinickou diagnózu. Před použitím u pacientů ověřte pomocí 3D optické analýzy pohybu."
+    },
+    "modal": {
+      "title": "Klinické standardy · Průvodce ukázkami",
+      "closeAria": "Zavřít průvodce",
+      "close": "Zavřít",
+      "tabsAria": "Karty průvodce",
+      "tabClinical": "Standardy a vzorce",
+      "tabSample": "Průvodce ukázkovými videi",
+      "secRancho": "1. Osmifázový krokový cyklus Rancho Los Amigos",
+      "secStairs": "2. Pětifázová chůze do schodů (McFadyen & Winter 1988)",
+      "secFormulas": "3. Biomechanické vzorce a znaménková konvence",
+      "secRefs": "4. Klíčová literatura",
+      "colAbbr": "Kód",
+      "colName": "Fáze",
+      "colTask": "Úkol",
+      "colSpan": "Rozsah (% GC)",
+      "formulaSignTitle": "Sagitální znaménková konvence (ISB/Winter):",
+      "formulaSignBody": "Flexe kyčle a kolene (+), extenze (−); dorzální flexe kotníku (+), plantární flexe (−); předklon trupu (+).",
+      "formulaEventTitle": "Detekce událostí (hybrid Zeni + odlep):",
+      "formulaEventBody": "První kontakt (HS) využívá přední maximum paty vzhledem k pánvi; odraz špičky (TO) využívá adaptivní odlepení od podložky.",
+      "formulaMtcTitle": "Minimální výška špičky (MTC):",
+      "formulaMtcBody": "Průměr lokálního minima výšky špičky mezi 25–78 % švihové fáze. Norma zdravých dospělých: 1,2–2,0 cm.",
+      "formulaSiTitle": "Robinsonův index symetrie (SI):",
+      "formulaSiBody": "|L − P| / (0,5 × (|L| + |P|)) × 100 (%). Norma zdravých dospělých < 5 %.",
+      "formulaFilterTitle": "Filtrace signálu:",
+      "formulaFilterBody": "Dolní propust Butterworth 2. řádu s nulovou fází (filtfilt, výchozí 5,5 Hz).",
+      "sampleSecRec": "1. Doporučené podmínky záznamu",
+      "rec1": "Natáčejte celou postavu od hlavy k patě pevnou boční kamerou (sagitální pohled).",
+      "rec2": "Použijte ≥ 30 fps a 5–15 sekund (4–6+ dvojkroků) pro stabilní křivky 0–100 % cyklu.",
+      "rec3": "Záběry zepředu automaticky aktivují metriky obliquity pánve, laterálního výkyvu a šířky kroku.",
+      "rec4": "Výše zadejte výšku osoby (cm) pro kalibraci rychlosti (m/s), dvojkroku (cm) a MTC (cm).",
+      "sampleSecData": "2. Veřejné datasety poruch chůze",
+      "gavdDesc": "Reálná klinická a běžná RGB videa chůze se štítky Parkinsonovy nemoci, cévní mozkové příhody a DMO.",
+      "gaitItDesc": "828 studiových bočních sekvencí normální, parkinsonské, hemiplegické, nůžkovité a steppage chůze.",
+      "sampleSecScript": "3. Přiložený indexační skript GAVD"
+    }
+  },
+  "presets": {
+    "normal": {
+      "name": "Normální",
+      "summary": "Symetrická 60 % stojná / 40 % švihová fáze, 20 % dvojí opora a referenční chůze s MTC 1,2–2,0 cm ve středním švihu.",
+      "clinicalCause": "Reference zdravých dospělých (Winter / Perry & Burnfield)"
+    },
+    "parkinson": {
+      "name": "Parkinsonská",
+      "summary": "Předkloněné držení těla, flektovaná kolena ve stojné fázi, krátké šouravé kroky, nízké MTC (< 1,0 cm) a prodloužená dvojí opora.",
+      "clinicalCause": "Deficit dopaminu v bazálních gangliích"
+    },
+    "hemiplegic": {
+      "name": "Hemiplegická",
+      "summary": "Pravostranná ztuhlá extenze kolene, equinózní kotník, nízké paretické MTC a kompenzačně prodloužená levá stojná fáze.",
+      "clinicalCause": "Jednostranná léze horního motoneuronu (např. CMP)"
+    },
+    "steppage": {
+      "name": "Steppage (kohoutí)",
+      "summary": "Nadměrná flexe kyčle a kolene kompenzuje přepadávání špičky ve švihu a zvyšuje MTC nad 3,5 cm.",
+      "clinicalCause": "Neuropatie n. peroneus, radikulopatie L5, periferní neuropatie"
+    },
+    "antalgic": {
+      "name": "Antalgická",
+      "summary": "Náhle zkrácená bolestivá pravá stojná fáze přenáší zátěž doleva, zatímco švihová flexe kolene zůstává zachována.",
+      "clinicalCause": "Osteoartróza, trauma dolní končetiny, vyhýbání se bolesti"
+    },
+    "ataxic": {
+      "name": "Ataktická",
+      "summary": "Výrazně zvýšená variabilita času dvojkroku a délky kroku (CV) s nepravidelným výkyvem trupu a pánve.",
+      "clinicalCause": "Cerebelární léze, senzorická ataxie"
+    }
+  },
+  "phases": {
+    "IC": {
+      "name": "První kontakt",
+      "task": "Přijetí váhy"
+    },
+    "LR": {
+      "name": "Reakce na zátěž",
+      "task": "Přijetí váhy"
+    },
+    "MSt": {
+      "name": "Střed stojné fáze",
+      "task": "Jednoduchá opora"
+    },
+    "TSt": {
+      "name": "Závěr stojné fáze",
+      "task": "Jednoduchá opora"
+    },
+    "PSw": {
+      "name": "Předšvihová fáze",
+      "task": "Posun končetiny"
+    },
+    "ISw": {
+      "name": "Počáteční švih",
+      "task": "Posun končetiny"
+    },
+    "MSw": {
+      "name": "Střední švih",
+      "task": "Posun končetiny"
+    },
+    "TSw": {
+      "name": "Závěrečný švih",
+      "task": "Posun končetiny"
+    },
+    "WA": {
+      "name": "Přijetí váhy",
+      "task": "Přenos váhy"
+    },
+    "PU": {
+      "name": "Vytažení",
+      "task": "Vertikální zdvih"
+    },
+    "FCn": {
+      "name": "Pokračování vpřed",
+      "task": "Progrese"
+    },
+    "FCl": {
+      "name": "Přenos chodidla",
+      "task": "Překročení hrany"
+    },
+    "FP": {
+      "name": "Umístění chodidla",
+      "task": "Došlap"
+    }
+  },
+  "bmi": {
+    "underweight": "Podváha",
+    "normal": "Normální hmotnost",
+    "overweight": "Nadváha",
+    "obese1": "Obezita I",
+    "obese2": "Obezita II",
+    "obese3": "Těžká obezita"
+  },
+  "samples": {
+    "outdoor-multiangle": {
+      "title": "Venkovní chůze (více úhlů)",
+      "subtitle": "Přechod zezadu → šikmo → z boku, celá postava jedné osoby",
+      "angle": "Zezadu · Šikmo · Bok"
+    },
+    "nih-crouch-gait-lr": {
+      "title": "NIH Lab · Crouch chůze (L → P)",
+      "subtitle": "Pediatrická dětská mozková obrna, výchozí crouch chůze, čistý boční pohled",
+      "angle": "Bok (L → P)"
+    },
+    "nih-crouch-gait-rl": {
+      "title": "NIH Lab · Crouch chůze (P → L)",
+      "subtitle": "Průchod v opačném směru pro křížovou kontrolu symetrie L/P",
+      "angle": "Bok (P → L)"
+    }
+  },
+  "viewpoints": {
+    "side_right": "Bok (směr vpravo)",
+    "side_left": "Bok (směr vlevo)",
+    "front": "Zepředu",
+    "back": "Zezadu",
+    "oblique": "Šikmý pohled",
+    "guideSagittal": "Sagitální kloubní úhly (kyčel/koleno/kotník) jsou nejpřesnější z pevného bočního pohledu.",
+    "guideNonSagittal": "Nesagitální pohled: používá se 3D anatomická projekce; ověřte čistým bočním záběrem."
+  },
+  "clinical": {
+    "patterns": {
+      "normal": {
+        "name": "Normální vzorec chůze",
+        "category": "Normální",
+        "conditions": [
+          "Nebyl zjištěn patologický nález chůze"
+        ],
+        "summary": "Symetrie vlevo/vpravo, kloubní ROM, výška špičky (MTC) a rychlost chůze upravená podle věku a pohlaví odpovídají normám zdravých osob.",
+        "recommendation": "Udržujte pravidelnou fyzickou aktivitu a sílu dolních končetin, pokud jste bez potíží.",
+        "rehabTips": [
+          "Symetrie vlevo/vpravo a meze normální smyčky jsou dobře zachovány.",
+          "Pokračujte v posilování dolních končetin a mobilitě kotníků 3× týdně pro zachování odrazu a MTC."
+        ]
+      },
+      "parkinson": {
+        "name": "Parkinsonská (šouravá) chůze",
+        "category": "Neurologické podezření",
+        "conditions": [
+          "Parkinsonova nemoc (PD)",
+          "Vaskulární parkinsonismus",
+          "Atypický parkinsonismus (MSA · PSP)",
+          "Vyloučit NPH"
+        ],
+        "summary": "Předkloněný trup, flektovaná kolena ve stojné fázi, krátké šouravé kroky, nízké MTC a prodloužená dvojí opora naznačují extrapyramidový vzorec.",
+        "recommendation": "Konzultujte neurologa pro vyšetření třesu, rigidity, bradykineze (UPDRS) a zamrzání chůze (FOG).",
+        "rehabTips": [
+          "Používejte vizuální vodítka na podlaze a rytmickou sluchovou stimulaci (RAS) k prodloužení kroku a stabilizaci kadence.",
+          "Protahujte flexory hrudníku a kyčlí a posilujte extenzory pro zmírnění předklonu a flexe kolen ve stojné fázi.",
+          "Cvičte světlou výšku špičky ve středním švihu (MTC >= 1,2 cm) a překračování překážek pro snížení rizika zakopnutí."
+        ]
+      },
+      "hemiplegic": {
+        "name": "Hemiplegická (spastická) chůze",
+        "category": "Neurologické podezření",
+        "conditions": [
+          "Hemiplegie po cévní mozkové příhodě",
+          "Jednostranná dětská mozková obrna",
+          "Jednostranná léze UMN"
+        ],
+        "summary": "Snížená flexe kolene ve švihu (ztuhlé koleno), asymetrie stojné fáze a nízké MTC poukazují na jednostrannou spastickou chůzi.",
+        "recommendation": "Vyšetření rehabilitačním lékařem nebo neurologem pro spasticitu (MAS), svalovou sílu (MRC) a indikaci kotníkové ortézy (AFO).",
+        "rehabTips": [
+          "Postupně prodlužujte dobu jednoduché opory na paretické straně ke snížení asymetrie.",
+          "Podporujte časnou švihovou flexi kyčle a kolene pro omezení cirkumdukce a elevace pánve.",
+          "Zvažte s lékařem ortézu AFO při přetrvávajícím equinu nebo přepadávání špičky."
+        ]
+      },
+      "crouch": {
+        "name": "Crouch chůze (s flektovanými koleny)",
+        "category": "Neurologické podezření",
+        "conditions": [
+          "Spastická diplegická dětská mozková obrna",
+          "Kontraktura hamstringů · Slabost quadricepsu/soleu",
+          "Vyloučit nekompletní míšní lézi (SCI, AIS C/D)"
+        ],
+        "summary": "Přetrvávající flexe kolen ve stojné fázi bez nadměrného předklonu trupu výrazně zvyšuje nároky na extenzory kolene.",
+        "recommendation": "Posuďte kontrakturu hamstringů/iliopsoasu, 3D analýzu chůze a vhodnost reakční ortézy (GRAFO).",
+        "rehabTips": [
+          "Protahujte hamstringy a flexory kyčlí pro uvolnění flekčních kontraktur kolene ve stojné fázi.",
+          "Zaměřte se na posilování quadricepsu a soleu pro vazbu plantární flexe a extenze kolene.",
+          "U středně těžké až těžké přetrvávající flexe kolen zvažte ortézu GRAFO."
+        ]
+      },
+      "steppage": {
+        "name": "Steppage (kohoutí) chůze",
+        "category": "Neurologické podezření",
+        "conditions": [
+          "Neuropatie n. peroneus",
+          "Lumbální radikulopatie L5",
+          "Periferní neuropatie · CMT"
+        ],
+        "summary": "Nadměrné zvedání kyčle a kolene ve švihové fázi kompenzuje slabou dorzální flexi kotníku (foot-drop) proti zakopnutí.",
+        "recommendation": "Zvažte NCS/EMG vyšetření, hodnocení síly m. tibialis anterior a konzultaci ohledně AFO.",
+        "rehabTips": [
+          "Posilujte dorzální flexory kotníku (m. tibialis anterior) a zvažte funkční elektrickou stimulaci (FES).",
+          "Používejte ortézu AFO ke snížení kompenzační hyperflexe kyčle a kolene.",
+          "Cvičte kontrolovaný dopad paty místo plácnutí chodidla (foot-slap) při prvním kontaktu."
+        ]
+      },
+      "antalgic": {
+        "name": "Antalgická (úlevová) chůze",
+        "category": "Muskuloskeletální podezření",
+        "conditions": [
+          "Osteoartróza kyčle/kolene (OA)",
+          "Trauma dolní končetiny / poranění menisku",
+          "Bolestivá léze chodidla/kotníku"
+        ],
+        "summary": "Švihová flexe kolene je zachována oboustranně, zatímco bolestivá stojná fáze je náhle zkrácena pro odlehčení.",
+        "recommendation": "Ortopedické/rehabilitační zobrazovací vyšetření a revize strategie odlehčení.",
+        "rehabTips": [
+          "Při akutní bolesti držte hůl na protilehlé straně pro odlehčení bolestivého kloubu.",
+          "Po ústupu bolesti obnovte symetrii levé/pravé stojné fáze pomocí metronomu nebo zrcadla.",
+          "Sledujte sousední a protilehlé klouby kvůli sekundárnímu přetížení."
+        ]
+      },
+      "ataxic": {
+        "name": "Ataktická chůze",
+        "category": "Neurologické podezření",
+        "conditions": [
+          "Cerebelární ataxie",
+          "Senzorická ataxie",
+          "Vestibulární dysfunkce"
+        ],
+        "summary": "Variabilita času dvojkroku a délky kroku (CV) výrazně stoupá spolu s nepravidelným výkyvem trupu a nestabilní bází.",
+        "recommendation": "Neurologické vyšetření včetně skóre SARA, Rombergovy zkoušky, propriocepce a vestibulárního testování.",
+        "rehabTips": [
+          "Provádějte stabilizaci trupu a dynamický nácvik přenosu váhy pro omezení výkyvů trupu.",
+          "Používejte stálé rytmické vedení a bezpečnou šířku kroku ke snížení CV kroku a dvojkroku.",
+          "Při vysokém riziku pádu používejte pomůcky (chodítko/hůl) uvnitř i venku."
+        ]
+      },
+      "sarcopenic_slow": {
+        "name": "Sarkopenická / pomalá křehká chůze",
+        "category": "Podezření na křehkost",
+        "conditions": [
+          "Podezření na sarkopenii (AWGS 2019 · EWGSOP2)",
+          "Syndrom křehkosti (frailty)",
+          "Celková dekondice"
+        ],
+        "summary": "Symetrická pomalá chůze s prodlouženou dvojí oporou a oslabeným odrazem kotníku bez fokální neurologické asymetrie.",
+        "recommendation": "Proveďte screening síly stisku ruky, test 5× vstání ze židle a složení těla (svalová hmota).",
+        "rehabTips": [
+          "Kombinujte odporový trénink dolních končetin (lýtko a quadriceps) s dostatečným příjmem bílkovin.",
+          "Zařaďte postupnou intervalovou chůzi s cílem >= 1,0 m/s pro obnovu délky kroku a odrazové síly.",
+          "Protahujte kotníky pro obnovu efektivity odrazu v závěru stojné fáze."
+        ]
+      }
+    },
+    "criteriaLabels": {
+      "si_low": "Index symetrie (SI)",
+      "age_speed": "Norma rychlosti podle věku/pohlaví (vč. Hof v̂)",
+      "stride_cv": "CV času dvojkroku",
+      "swing_knee": "Oboustranná švihová flexe kolene",
+      "stance_knee_ext": "Extenze kolene ve stojné fázi",
+      "mid_mtc": "MTC ve středním švihu",
+      "gps": "Gait Profile Score (GPS)",
+      "trunk_lean": "Předklon trupu",
+      "stooped": "Předkloněné držení trupu",
+      "stance_knee_rigid": "Rigidní flexe kolene ve stojné fázi",
+      "slow_speed": "Snížená rychlost chůze",
+      "short_step": "Krátká délka kroku (%H)",
+      "long_stance_ds": "Prodloužená stojná fáze / DS",
+      "low_mtc": "Nízká výška špičky (MTC)",
+      "low_knee_rom": "Snížené ROM kolene",
+      "sym_excl_hemi": "Symetrický vzorec (kromě hemi)",
+      "high_si": "Výrazná asymetrie (SI)",
+      "stiff_knee": "Jednostranně ztuhlé koleno ve švihu",
+      "stance_asym": "Asymetrie stojné fáze",
+      "low_mtc_equinus": "Nízké MTC / equinózní kotník",
+      "reg_rhythm_ataxia": "Pravidelný rytmus (kromě ataxie)",
+      "crouch_mean": "Přetrvávající flexe kolene ve stojné fázi",
+      "crouch_min": "Zvýšené min. koleno ve stojné fázi",
+      "no_stoop": "Bez nadměrného předklonu",
+      "swing_knee_ok": "Zachovaná švihová flexe kolene",
+      "foot_drop": "Přepadávání špičky (plantární flexe)",
+      "knee_hyperflex": "Kompenzační hyperflexe kolene",
+      "excess_mtc": "Nadměrné MTC ve středním švihu",
+      "hip_elev": "Vysoké zvedání kyčle (ROM)",
+      "stance_time_asym": "Výrazná asymetrie času stojné fáze",
+      "overall_si": "Celkový index symetrie (SI)",
+      "bilat_swing_ok": "Oboustranný švih kolene zachován",
+      "reg_rhythm": "Pravidelný rytmus chůze",
+      "step_cv": "CV délky kroku",
+      "sway_wide": "Výkyv trupu / široká báze",
+      "rom_ok": "Zachované kloubní ROM",
+      "non_lat": "Nelateralizovaný",
+      "sarc_slow": "Pomalá rychlost (AWGS + věk)",
+      "sym_gait": "Symetrická chůze",
+      "long_ds": "Prodloužená dvojí opora",
+      "upright_trunk": "Vzpřímený trup",
+      "no_crouch": "Bez crouch flexe kolene",
+      "low_ankle_rom": "Snížené ROM kotníku"
+    },
+    "tokens": {
+      "or": "nebo",
+      "and": "a",
+      "diff": "rozdíl",
+      "min": "min",
+      "stanceDiff": "rozdíl stoje",
+      "stance": "stoj",
+      "ankle": "kotník",
+      "sway": "výkyv",
+      "width": "šířka"
+    },
+    "confidence": {
+      "ok": "Vypočteno z dostatečného počtu krokových cyklů a dobré viditelnosti orientačních bodů.",
+      "nonLevel": "Screeningový model je kalibrován pro chůzi po rovině; flexe do svahu/schodů může ovlivnit skóre.",
+      "lowQuality": "Nízká míra detekce ({pct} %) nebo málo cyklů ({cycles}); interpretujte opatrně.",
+      "fewCycles": "Detekováno pouze {cycles} úplných cyklů; 4+ dvojkroků zlepšuje stabilitu klasifikace."
+    },
+    "fallReasons": {
+      "lowMtc": "Nízká min. výška špičky (MTC {val} cm < 1,0 cm)",
+      "slowSpeed": "Nízká rychlost chůze ({val} m/s < 0,8 m/s)",
+      "highCv": "Vysoká variabilita kroku (CV {val} % ≥ 5,0 %)",
+      "longDs": "Prodloužená dvojí opora ({val} % ≥ 30 %)",
+      "highSi": "Výrazná asymetrie (SI {val} % ≥ 14 %)"
+    },
+    "correction": {
+      "areas": {
+        "step_reach": "Dosah vpřed · Krok",
+        "mtc_height": "Výška špičky (MTC)",
+        "knee_curve": "Křivka kolene ({side})",
+        "hip_curve": "Ext. kyčle · ROM ({side})",
+        "ankle_curve": "Křivka kotníku ({side})",
+        "symmetry_trunk": "Symetrie (SI) · Trup"
+      },
+      "sideShort": {
+        "left": "L",
+        "right": "P"
+      },
+      "tokens": {
+        "onTarget": "V cíli",
+        "longer": "delší",
+        "adjust": "upravit",
+        "lift": "zvednout",
+        "reduce": "snížit",
+        "stance": "Stoj",
+        "swingMin": "Švih min",
+        "swing": "Švih",
+        "tst": "TSt",
+        "pushOff": "Odraz",
+        "push": "Odraz",
+        "dorsi": "Dorz",
+        "extend": "extendovat",
+        "flex": "flektovat",
+        "ext": "ext",
+        "upright": "vzpřímený",
+        "trunk": "Trup",
+        "improve": "zlepšit",
+        "extendFwd": "Protáhnout vpřed",
+        "adjustStep": "Upravit krok",
+        "liftToe": "Zvednout špičku",
+        "reduceLift": "Snížit zdvih",
+        "extendStance": "Ext. ve stoji",
+        "flexSwing": "Flexe ve švihu",
+        "reduceFlex": "Snížit flexi",
+        "hipExtend": "Extenze kyčle",
+        "incRom": "Zvýšit ROM",
+        "dorsiflex": "Dorz. flexe",
+        "pushPlus": "Odraz +",
+        "posture": "Držení",
+        "symmetry": "Symetrie",
+        "maintain": "Udržet"
+      },
+      "guides": {
+        "step_reach": "Prodlužte došlap předonoží směrem k přerušované cílové čáře pro obnovu délky kroku.",
+        "mtc_height": "Udržujte výšku špičky ve středním švihu v rozmezí 1,2–2,0 cm pro rovnováhu mezi bezpečností a efektivitou.",
+        "knee_curve": "Slaďte extenzi kolene ve stojné fázi (0–8°) a flexi ve švihu (56–66°) uvnitř reference ±1SD.",
+        "hip_curve": "Obnovte extenzi kyčle v závěru stojné fáze (−12°) pro delší krok a lepší odraz.",
+        "ankle_curve": "Vyvažte dorzální flexi ve švihu (0~+2°) a odraz v předšvihu (−14~−16°).",
+        "symmetry_trunk": "Udržujte trup vzpřímený (0–8°) a vyvažte dobu levé a pravé stojné fáze pro SI < 5 %.",
+        "ok": "V rámci zdravého referenčního rozmezí."
+      },
+      "summaryOptimal": "Aktuální trajektorie úzce odpovídá zdravé referenční smyčce (GPS {gps}°).",
+      "summaryNeeds": "Pro přiblížení k normální smyčce chůze bylo určeno {priority} prioritních a {adjust} oblastí pro drobnou úpravu.",
+      "speedLowNote": " Rychlost chůze je pod referencí pro věk/pohlaví ({lo}–{hi} m/s)."
+    },
+    "findings": {
+      "incline1": "Chůze do svahu {slope}° (sklon {grade} %): horizontální rychlost {spd} m/s, vertikální stoupání {vspd} m/s, kadence {cad} kroků/min.",
+      "incline2": "Adaptace na svah vykazuje předklon trupu {trunk}°, ROM kyčle {lHip}°/{rHip}°, ROM kolene {lKnee}°/{rKnee}° (Lay 2006 · McIntosh 2006).",
+      "stairs1": "Chůze do schodů (výška {riser} cm × hloubka {tread} cm, úhel {pitch}°): vertikální stoupání {vspd} m/s, kadence {cad} kroků/min.",
+      "stairs2": "Podíl stojné fáze L {lSt} % / P {rSt} %, max. flexe kolene L {lPk}° / P {rPk}° (McFadyen & Winter 1988 · Riener 2002).",
+      "speedLine": "Rychlost chůze {spd} m/s (ref. {lo}–{hi} m/s), kadence {cad} kroků/min, dvojkrok {stride} cm (Hof Fr {fr}, v̂ {vhat}).",
+      "bmiLoad": "Vysoké BMI ({bmi}, {bmiCat}) zvyšuje odhadovanou relativní zátěž mediálního kolene na {load}× při širším kroku ({width} cm).",
+      "asymHigh": "Výrazná asymetrie vlevo/vpravo (SI {si} %, norma < 5 %). Zkontrolujte rozdíly doby stojné fáze a švihové flexe kolene.",
+      "asymOk": "Vyvážený rytmus s indexem symetrie {si} % (norma < 5 %) a CV dvojkroku {cv} %.",
+      "mtcLow": "Nízké MTC ve středním švihu (L {lMtc} / P {rMtc} cm, norma 1,2–2,0 cm), což značí zvýšené riziko zakopnutí/pádu.",
+      "mtcHigh": "Zvýšené MTC ve středním švihu (L {lMtc} / P {rMtc} cm), což naznačuje kompenzační steppage chůzi.",
+      "trunkHigh": "Průměrný předklon trupu {trunk}° naznačuje předkloněné (parkinsonské) držení těla.",
+      "cvHigh": "Zvýšená variabilita času dvojkroku (CV {cv} %, norma < 3 %) naznačuje ataktické nebo nepravidelné časování chůze."
+    }
+  }
+}

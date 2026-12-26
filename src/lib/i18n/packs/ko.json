@@ -1,0 +1,759 @@
+{
+  "messages": {
+    "appTitle": "GaitLab — 보행 장애 궤적 분석 시뮬레이터",
+    "header": {
+      "language": "언어 선택",
+      "modeAria": "분석 모드",
+      "simulator": "시뮬레이션",
+      "upload": "영상 업로드",
+      "guideShort": "임상·가이드",
+      "guideFull": "임상 기준 · 가이드",
+      "saveCsv": "CSV 저장"
+    },
+    "controls": {
+      "patternAria": "보행 장애 패턴 선택",
+      "presetTabsAria": "보행 패턴 프리셋",
+      "age": "나이",
+      "yearsUnit": "세",
+      "sexAria": "성별 선택",
+      "male": "남",
+      "female": "여",
+      "height": "신장",
+      "weight": "체중",
+      "bmiTooltip": "대한비만학회(KSSO) / WHO 아시아-태평양 BMI 분류",
+      "severity": "중증도",
+      "modelLevel": "문헌 기반 파라메트릭 모델 (Winter 2009 · Kadaba 1990 · Bovi 2011) · 실제 환자 영상 분석은 상단 「영상 업로드」 탭 사용",
+      "modelIncline": "문헌 기반 경사 오르기 모델 (Lay 2006 · McIntosh 2006 · Leroux 2002)",
+      "modelStairs": "문헌 기반 계단 오르기 모델 (McFadyen & Winter 1988 · Riener 2002 · Protopapadaki 2007)",
+      "terrain": "지형 환경",
+      "terrainAria": "지형 환경 선택",
+      "level": "평지",
+      "incline": "경사 오르기",
+      "stairs": "계단 오르기",
+      "slopeAngle": "경사각",
+      "riser": "단높이",
+      "tread": "디딤판",
+      "pitchLabel": "경사",
+      "standardStairs": "표준 계단",
+      "thigh": "허벅지",
+      "shank": "종아리",
+      "footSize": "발 사이즈",
+      "legLength": "하지장",
+      "resetRatio": "표준 비율 복원"
+    },
+    "upload": {
+      "sectionAria": "영상 업로드 및 관절 분석",
+      "dropAria": "영상 파일 드롭 영역",
+      "readyTitle": "보행 영상을 끌어다 놓거나 파일을 선택하세요",
+      "doneTitle": "분석 완료:",
+      "subtitle": "브라우저 내 MediaPipe Pose 분석 (서버 전송 없음 · 최대 20초) · 신장(cm) 입력으로 SI 단위 보정.",
+      "cancel": "취소",
+      "viewAria": "촬영 방향",
+      "viewAuto": "자동",
+      "viewSagittal": "측면",
+      "viewFrontal": "정면",
+      "viewPosterior": "후면",
+      "viewOblique": "사선",
+      "modelQualityAria": "모델 품질",
+      "pickVideo": "영상 선택",
+      "otherVideo": "다른 영상",
+      "samplesHeading": "실제 임상·다각도 샘플 영상 (클릭 즉시 분석)",
+      "samplesSub": "CC-BY 오픈 액세스 실제 촬영본 · MediaPipe 3D 관절 보정",
+      "detectedAngle": "감지 각도:",
+      "world3dApplied": "· 3D 해부학 좌표 보정 적용",
+      "lowVisibility": "· 관절 감지율",
+      "invalidFileError": "MP4, WebM, MOV 등 영상 파일을 선택해 주세요.",
+      "loadSampleError": "샘플 영상을 불러오지 못했습니다.",
+      "extractError": "영상에서 관절을 추출하지 못했습니다. 전신이 잘 보이는 측면 영상을 사용해 주세요.",
+      "cancelledStatus": "분석이 취소되었습니다.",
+      "preparingStatus": "영상 준비 중..."
+    },
+    "stage": {
+      "sectionAria": "보행 분석 스테이지",
+      "title": "모션 스테이지",
+      "leftLegend": "좌측 (L)",
+      "rightLegend": "우측 (R)",
+      "comLegend": "골반 (CoM)",
+      "normalTargetLegend": "정상 목표",
+      "layersAria": "시각화 레이어",
+      "skeleton": "뼈대",
+      "trails": "궤적 잔상",
+      "angles": "관절 각도",
+      "normalTarget": "정상 목표",
+      "trailLenAria": "궤적 잔상 길이",
+      "stance": "입각기",
+      "swing": "유각기",
+      "leftShort": "좌",
+      "rightShort": "우",
+      "pelvicTilt": "골반 경사",
+      "lumbarTrunk": "허리 / 체간",
+      "pelvis": "골반",
+      "lumbar": "허리",
+      "thigh": "허벅지",
+      "hip": "고관절",
+      "knee": "무릎",
+      "ankle": "발목",
+      "prevFrame": "이전 프레임",
+      "nextFrame": "다음 프레임",
+      "play": "재생",
+      "pause": "정지",
+      "seekAria": "보행 프레임 탐색",
+      "speedAria": "재생 속도"
+    },
+    "ribbon": {
+      "sectionAria": "보행 이벤트 타임라인",
+      "title": "보행 이벤트 리본",
+      "legend": "진한 막대 = 입각기(Stance), 얇은 선 = 유각기(Swing) · 클릭/드래그로 프레임 이동",
+      "hsLegend": "HS: 발뒤꿈치 접지",
+      "toLegend": "TO: 발끝 이지",
+      "scrubberAria": "보행 주기 타임라인 스크러버",
+      "left": "좌측",
+      "right": "우측"
+    },
+    "kpi": {
+      "sectionAria": "핵심 임상 보행 지표",
+      "speed": "보행 속도",
+      "horizSpeed": "수평 전진 속도",
+      "verticalSpeed": "수직 등반",
+      "cadence": "케이던스",
+      "norm": "정상",
+      "stanceRatio": "입각기 비율 (좌 / 우)",
+      "doubleSupport": "양하지 지지",
+      "normStairsDs": "계단 정상 20–36%",
+      "normInclineDs": "경사 정상 18–32%",
+      "normLevelDs": "정상 18–22%",
+      "mtc": "최소 발끝 여유고 MTC (좌 / 우)",
+      "maxKneeFlex": "최대 무릎 굴곡 (좌 / 우)",
+      "stairClearNote": "계단 모서리 통과 · 정상 78–96°",
+      "inclineMtcNote": "경사면 기준 정상 1.00–2.80 cm",
+      "levelMtcNote": "중간 유각기 정상 1.20–2.00 cm",
+      "symmetryIndex": "좌·우 비대칭 지수 (SI)",
+      "cvNote": "변동계수 CV"
+    },
+    "inference": {
+      "sectionAria": "역추론 보행 장애 감별 분석",
+      "title": "역추론 보행 장애 감별 분석",
+      "subVideo": "영상 측정 지표 기반 자동 추론",
+      "subSim": "운동학 블라인드 역추론",
+      "confHigh": "신뢰도 높음",
+      "confMed": "신뢰도 보통",
+      "confLow": "신뢰도 낮음",
+      "fallHigh": "낙상 위험 높음",
+      "fallMed": "낙상 위험 중등도",
+      "fallLow": "낙상 위험 낮음",
+      "gpsTitle": "Baker et al. (2009) Gait Profile Score — 정상 성인 참조 < 7.0°",
+      "sideRight": "우측 환측 의심",
+      "sideLeft": "좌측 환측 의심",
+      "sideBilateral": "양측성 패턴",
+      "sideNone": "대칭 / 정상",
+      "matchPct": "일치도",
+      "associatedHeading": "연관 의심 질환 (감별 대상)",
+      "ewgsopTitle": "보행 속도 경계 경고 (EWGSOP2 ≤ 0.8 m/s):",
+      "ewgsopBody": "중증 근감소증 및 기능적 독립성 저하 기준치 이하입니다.",
+      "awgsTitle": "보행 속도 경계 알림 (AWGS 2019 < 1.0 m/s):",
+      "awgsBody": "아시아 근감소증 신체기능 저하 선별 기준 미만입니다.",
+      "bmiNoteTitle": "BMI 보정 안내",
+      "bmiNoteBody": "속도·보간 폭 정상 기준을 자동 보정했습니다.",
+      "kneeLoadPrefix": "추정 상대 슬관절 부하 지수는",
+      "recommendationLabel": "권장 평가:",
+      "top4Heading": "상위 4개 감별 후보 (클릭해 근거 지표 비교)",
+      "speedNormLabel": "연령·성별 정상 속도",
+      "candidatesAria": "감별 후보 선택",
+      "checklistTitle": "근거 지표 체크리스트",
+      "colMetric": "생체역학 지표",
+      "colObserved": "측정값",
+      "colThreshold": "판별 기준",
+      "colMet": "충족 여부",
+      "metYes": "일치",
+      "metNo": "미충족",
+      "disclaimer": "본 역추론 결과는 운동학적 지표 기반의 패턴 선별(Screening) 참고치이며, 의학적 확진이나 식약처(MFDS)/FDA 인허가 진단을 대체하지 않습니다. 정확한 질환 감별은 신경과·재활의학과·정형외과 전문의 진료가 필요합니다."
+    },
+    "correction": {
+      "sectionAria": "정상 보행 목표 궤적 및 교정 가이드",
+      "title": "정상 보행 목표 궤적 · 교정 가이드",
+      "subtitle": "정상 성인 목표(녹색 점선) 대비 변화량(Δ)",
+      "focusLeft": "기준하지: 좌측 (L)",
+      "focusRight": "기준하지: 우측 (R)",
+      "overallOptimal": "정상 궤적 범위",
+      "overallMild": "경도 교정 권장",
+      "overallPriority": "집중 궤적 교정 필요",
+      "colArea": "교정 영역",
+      "colCurrent": "현재 측정",
+      "colTarget": "정상 목표",
+      "colDelta": "목표 변화량 (Δ)",
+      "colGuide": "정상 궤적 도달 가이드",
+      "tipsHeading": "정상 보행 회복을 위한 핵심 재활 포인트",
+      "note": "※ 실제 교정 훈련·보조기(AFO/GRAFO) 처방은 반드시 재활의학과 전문의 및 물리치료사 평가 하에 단계적으로 진행하세요."
+    },
+    "trajectory": {
+      "sectionAria": "실시간 보행 궤적 그래프",
+      "title": "실시간 발·골반 궤적 (cm)",
+      "trackPointAria": "추적 기준점",
+      "toe": "발끝",
+      "ankle": "발목",
+      "modeAria": "궤적 보기 전환",
+      "loop": "궤적 루프",
+      "world": "공간 이동",
+      "com": "골반 CoM",
+      "xLoop": "골반 기준 전후 위치 (cm) — 앞쪽 +",
+      "yLevel": "지면 기준 높이 (cm)",
+      "yIncline": "경사면 기준 수직 높이 (cm)",
+      "yStairs": "계단면 기준 수직 높이 (cm)",
+      "xWorld": "수평 진행 거리 (cm)",
+      "yWorldLevel": "발끝 높이 (cm)",
+      "yWorldElev": "지면 절대 고도 (cm)",
+      "xCom": "골반 수평 흔들림 (cm)",
+      "yCom": "골반 상하 이동 (cm)",
+      "hintLoopToe": "녹색 점선: 정상 목표 궤적 · 화살표: 교정 방향",
+      "hintLoopAnkle": "녹색 점선: 정상 발목 목표 궤적",
+      "hintTerrain": "지형 표면 대비 수직 여유고 (cm)",
+      "comVert": "골반 상하:",
+      "comLat": "골반 수평:",
+      "leftLabel": "좌측",
+      "rightLabel": "우측"
+    },
+    "waveform": {
+      "sectionAria": "실시간 보행 파형 그래프",
+      "title": "실시간 시계열 파형",
+      "tabsAria": "시계열 지표 선택",
+      "toe": "발끝 높이",
+      "knee": "무릎",
+      "hip": "고관절",
+      "ankle": "발목",
+      "com": "골반",
+      "obliquity": "골반 기울기",
+      "yToe": "발끝 높이 (cm)",
+      "yKnee": "무릎 각도 (°)",
+      "yHip": "고관절 각도 (°)",
+      "yAnkle": "발목 각도 (°)",
+      "yCom": "골반 이동 (cm)",
+      "yObliquity": "골반 기울기 (°)",
+      "curCom": "현재 골반 변위:",
+      "left": "좌측:",
+      "right": "우측:",
+      "mtcBand": "녹색 띠: 정상 MTC 1.2–2.0 cm · ",
+      "dragHint": "드래그로 프레임 동기화"
+    },
+    "kinematics": {
+      "sectionAria": "임상 3관절 보행 주기 그래프",
+      "titleLevel": "임상 3관절 운동학 (Rancho Los Amigos 8단계 · 0–100% GC)",
+      "titleIncline": "임상 3관절 운동학 (오르막 경사 · 0–100% GC)",
+      "titleStairs": "임상 3관절 운동학 (McFadyen & Winter 계단 오르기 5단계 · 0–100% GC)",
+      "subLevel": "음영: 정상 참조 (±1SD) · 점선 세로: 실제 발끝 이지(L-TO / R-TO)",
+      "subIncline": "음영: 경사 참조(Lay 2006 · McIntosh 2006) · 점선 세로: L/R-TO",
+      "subStairs": "음영: 계단 참조(McFadyen & Winter 1988 · Riener 2002) · 점선 세로: L/R-TO",
+      "deviationToggle": "정상 교정 영역",
+      "cycleCount": "평균 주기:",
+      "leftShort": "좌",
+      "rightShort": "우",
+      "chartAria": "고관절 무릎 발목 동기화 차트",
+      "hipTitle": "고관절 (Hip Flexion / Extension)",
+      "kneeTitle": "무릎 관절 (Knee Flexion / Extension)",
+      "ankleTitle": "발목 관절 (Ankle Dorsi / Plantarflexion)",
+      "flexPos": "굴곡 +",
+      "extNeg": "신전 −",
+      "dorsiPos": "배측굴곡 +",
+      "plantarNeg": "저측굴곡 −",
+      "hoverHint": "그래프 위에 마우스를 올리면 3개 관절의 %GC 각도와 정상 참조값을 동시에 비교합니다.",
+      "hipShort": "고관절",
+      "kneeShort": "무릎",
+      "ankleShort": "발목",
+      "normShort": "정상",
+      "mtcTitle": "발끝 여유고 주기 (Foot Clearance)",
+      "mtcSubLevel": "정상 MTC 1.2–2.0 cm",
+      "mtcSubStairs": "계단면 기준 수직 여유고",
+      "mtcXLevel": "보행 주기 (% GC) · 녹색 구간: 중간 유각기(MSw)",
+      "mtcXStairs": "보행 주기 (% GC) · 파란 구간: 계단 모서리 통과(FCl)",
+      "mtcY": "발끝 높이 (cm)",
+      "mtcPeakLabel": "최대 수직 여유고:",
+      "mtcMidLabel": "중간 유각기 MTC:",
+      "refHeight": "기준 신장",
+      "cycloTitle": "관절 협응 루프 (Hip–Knee Cyclogram)",
+      "cycloSub": "점선: 정상 참조",
+      "cycloX": "고관절 각도 (신전 − / 굴곡 +)",
+      "cycloY": "무릎 각도 (°)",
+      "cycloDesc": "좌·우 루프의 면적·대칭성으로 무릎 강직, 과굴곡 보상, 협응 저하를 즉시 판별합니다."
+    },
+    "table": {
+      "sectionAria": "임상 시공간 및 ROM 리포트 표",
+      "title": "임상 시공간 · 관절 가동범위(ROM) 지표표",
+      "heightLabel": "신장",
+      "weightLabel": "체중",
+      "refLabel": "보정 · 참조 기준:",
+      "colMetric": "임상 지표",
+      "colLeftAll": "좌측 / 전체",
+      "colRight": "우측 (R)",
+      "colNorm": "정상 참조",
+      "colFlag": "판정",
+      "flagNormal": "정상 범위",
+      "flagLow": "감소",
+      "flagHigh": "증가",
+      "rowVertSpeedSlope": "수직 등반 속도 (m/s) · 경사각",
+      "rowSpeedLevel": "보행 속도 (m/s)",
+      "rowSpeedHoriz": "수평 전진 속도 (m/s)",
+      "rowCadence": "케이던스 (spm)",
+      "rowStride": "활보장 Stride (cm)",
+      "rowStep": "보폭 Step (cm)",
+      "rowStanceSwing": "입각기 / 유각기 (%)",
+      "rowSingleSupport": "단하지 지지기 (%)",
+      "rowDoubleSupport": "양하지 지지기 (%)",
+      "rowMtcLevel": "최소 발끝 여유고 MTC (cm)",
+      "rowMtcStairs": "최대 수직 여유고 (cm)",
+      "rowSi": "비대칭 지수 SI (%)",
+      "rowCv": "주기 변동계수 CV (%)",
+      "rowHipRom": "고관절 ROM (°)",
+      "rowKneeRom": "무릎 관절 ROM (°)",
+      "rowAnkleRom": "발목 관절 ROM (°)",
+      "rowTrunkLean": "체간 전방 숙임 (°)",
+      "normStairsLabel": "계단 오르기",
+      "normInclineLabel": "경사 오르기",
+      "normStairSurface": "계단면 기준",
+      "hofHeading": "Hof (1996) 무차원 정규화 · 신체 부하:",
+      "hofLeg": "하지장 l₀",
+      "hofFr": "Froude 수 Fr",
+      "hofNormRange": "정상 0.14–0.25",
+      "hofSpeed": "무차원 속도 v̂",
+      "hofStride": "무차원 활보장 ŝ",
+      "hofCadence": "무차원 케이던스 f̂",
+      "hofKneeLoad": "상대 슬관절 부하",
+      "hofKneeLoadTip": "이상 체중(BMI 22) 및 속도 1.35 m/s 대비 추정 상대 슬관절 부하 지수 (Messier 2014 · Browning & Kram 2007)",
+      "frontalHeading": "관상면(Frontal) 지표",
+      "frontalObliq": "골반 기울기 범위",
+      "frontalSway": "상체 좌우 흔들림",
+      "frontalStepWidth": "평균 보간 폭"
+    },
+    "findings": {
+      "sectionAria": "임상 관찰 요약",
+      "title": "임상 관찰 요약",
+      "disclaimer": "본 시뮬레이터와 영상 분석 결과는 연구·교육·임상 보조 참고용이며, 식약처/FDA 인허가 의료기기 또는 확정 의학적 진단을 대체하지 않습니다. 실제 환자 적용 전 마커 기반 3D 보행 분석실 데이터와의 교차 검증이 필요합니다."
+    },
+    "modal": {
+      "title": "임상 기준 · 샘플 가이드",
+      "closeAria": "가이드 닫기",
+      "close": "닫기",
+      "tabsAria": "가이드 탭",
+      "tabClinical": "임상 기준·수식 검증",
+      "tabSample": "샘플 영상 가이드",
+      "secRancho": "1. Rancho Los Amigos 8단계 보행 주기",
+      "secStairs": "2. 계단 오르기 5단계 (McFadyen & Winter 1988)",
+      "secFormulas": "3. 생체역학 계산식 및 부호 규약",
+      "secRefs": "4. 참고 문헌",
+      "colAbbr": "약어",
+      "colName": "명칭",
+      "colTask": "기능 과제",
+      "colSpan": "구간 (% GC)",
+      "formulaSignTitle": "시상면 관절 부호 (ISB/Winter 규약):",
+      "formulaSignBody": "고관절·무릎 굴곡(+), 신전(−), 발목 배측굴곡(+), 저측굴곡(−), 체간 전방 숙임(+).",
+      "formulaEventTitle": "이벤트 검출 (Zeni + 지면 이지 하이브리드):",
+      "formulaEventBody": "Initial Contact(HS)는 골반 기준 뒤꿈치 전방 최대점, Toe-Off(TO)는 적응형 지면 이지 전환점.",
+      "formulaMtcTitle": "최소 발끝 여유고 (MTC):",
+      "formulaMtcBody": "유각기 25–78%(중간 유각기) 구간에서 발끝 높이 극소값 평균(cm). 정상 성인 약 1.2–2.0 cm.",
+      "formulaSiTitle": "대칭성 지수 (Robinson SI):",
+      "formulaSiBody": "|L − R| / (0.5 × (|L| + |R|)) × 100 (%). 정상 성인 < 5%.",
+      "formulaFilterTitle": "신호 필터링:",
+      "formulaFilterBody": "2차 제로-위상 Butterworth 저역통과 필터 (filtfilt, 기본 5.5 Hz).",
+      "sampleSecRec": "1. 영상 촬영 권장 조건",
+      "rec1": "측면(Sagittal) 고정 카메라로 머리부터 발끝(신발)까지 전신이 들어오게 촬영합니다.",
+      "rec2": "최소 30fps 이상, 5~15초 길이로 4~6걸음 이상 포함되면 0–100% 주기 곡선이 안정화됩니다.",
+      "rec3": "정면(Frontal) 촬영 시 골반 기울기(Trendelenburg)·상체 흔들림·보간 폭 지표가 함께 표시됩니다.",
+      "rec4": "상단 입력란에 대상자 신장(cm)을 맞추면 속도(m/s)·보폭(cm)·MTC(cm)가 보정됩니다.",
+      "sampleSecData": "2. 보행 장애 공개 데이터셋",
+      "gavdDesc": "실제 임상·일상 환경의 파킨슨, 뇌졸중(편마비), 뇌성마비 등 RGB 보행 영상 URL 및 임상 라벨 모음.",
+      "gaitItDesc": "정상·파킨슨·편마비·가위보행·계족보행을 스튜디오 배경에서 중증도별로 촬영한 828개 측면 시퀀스.",
+      "sampleSecScript": "3. 프로젝트 내 GAVD 목록 조회 스크립트"
+    }
+  },
+  "presets": {
+    "normal": {
+      "name": "정상 보행",
+      "summary": "대칭적 입각기(60%)/유각기(40%), 양하지 지지 20%, 중간 유각기 MTC 1.2~2.0cm의 표준 보행입니다.",
+      "clinicalCause": "건강한 성인 참조 기준 (Winter / Perry & Burnfield)"
+    },
+    "parkinson": {
+      "name": "파킨슨 보행",
+      "summary": "상체 전방 숙임, 굴곡된 입각기 무릎, 짧은 보폭, 낮은 MTC(<1.0cm)와 긴 양하지 지지기가 특징입니다.",
+      "clinicalCause": "기저핵 도파민 결핍 (서동·강직)"
+    },
+    "hemiplegic": {
+      "name": "편마비 보행",
+      "summary": "우측 환측 무릎 신전 강직·첨족(Equinus)·낮은 MTC와 좌측 건측의 보상적 입각기 연장이 나타납니다.",
+      "clinicalCause": "뇌졸중 등 편측 상위운동신경원 병변"
+    },
+    "steppage": {
+      "name": "계족 보행",
+      "summary": "유각기 발처짐(Foot-drop)을 보상하려 고관절과 무릎을 과굴곡해 MTC가 3.5cm 이상 높아집니다.",
+      "clinicalCause": "비골신경 마비, L5 신경근병증, 말초신경병증"
+    },
+    "antalgic": {
+      "name": "진통성 보행",
+      "summary": "통증이 있는 우측 입각기를 급격히 줄이고 좌측으로 체중을 빨리 옮기되, 무릎 유각 굴곡은 유지됩니다.",
+      "clinicalCause": "관절염, 하지 외상, 통증 회피 반응"
+    },
+    "ataxic": {
+      "name": "실조성 보행",
+      "summary": "걸음마다 주기 시간과 보폭 변동계수(CV)가 크게 증가하며 상체·골반의 불규칙한 동요가 관찰됩니다.",
+      "clinicalCause": "소뇌 병변, 심부감각 실조"
+    }
+  },
+  "phases": {
+    "IC": {
+      "name": "초기 접지",
+      "task": "체중 수용"
+    },
+    "LR": {
+      "name": "부하 반응기",
+      "task": "체중 수용"
+    },
+    "MSt": {
+      "name": "중간 입각기",
+      "task": "단하지 지지"
+    },
+    "TSt": {
+      "name": "말기 입각기",
+      "task": "단하지 지지"
+    },
+    "PSw": {
+      "name": "전유각기",
+      "task": "하지 전진"
+    },
+    "ISw": {
+      "name": "초기 유각기",
+      "task": "하지 전진"
+    },
+    "MSw": {
+      "name": "중간 유각기",
+      "task": "하지 전진"
+    },
+    "TSw": {
+      "name": "말기 유각기",
+      "task": "하지 전진"
+    },
+    "WA": {
+      "name": "체중 수용",
+      "task": "체중 이동"
+    },
+    "PU": {
+      "name": "끌어올림",
+      "task": "수직 상승"
+    },
+    "FCn": {
+      "name": "전방 진행",
+      "task": "전진·추진"
+    },
+    "FCl": {
+      "name": "발 여유 통과",
+      "task": "계단 모서리 통과"
+    },
+    "FP": {
+      "name": "발 착지 준비",
+      "task": "상단 디딤판 착지"
+    }
+  },
+  "bmi": {
+    "underweight": "저체중",
+    "normal": "정상",
+    "overweight": "과체중",
+    "obese1": "비만 1단계",
+    "obese2": "비만 2단계",
+    "obese3": "고도비만"
+  },
+  "samples": {
+    "outdoor-multiangle": {
+      "title": "실외 일반 보행 (다각도)",
+      "subtitle": "후면 → 사선 → 측면 전환 단일 인물 전신 영상",
+      "angle": "후면 · 사선 · 측면"
+    },
+    "nih-crouch-gait-lr": {
+      "title": "NIH 임상 보행실 · 웅크림 보행 (좌→우)",
+      "subtitle": "뇌성마비 소아 기저 웅크림 보행(Crouch Gait) 순수 측면",
+      "angle": "측면 (좌 → 우)"
+    },
+    "nih-crouch-gait-rl": {
+      "title": "NIH 임상 보행실 · 웅크림 보행 (우→좌)",
+      "subtitle": "반대 방향 측면 통과 — 좌·우 관절 대칭성 교차 비교",
+      "angle": "측면 (우 → 좌)"
+    }
+  },
+  "viewpoints": {
+    "side_right": "측면 (우향)",
+    "side_left": "측면 (좌향)",
+    "front": "정면",
+    "back": "후면",
+    "oblique": "사선",
+    "guideSagittal": "시상면 관절 각도(고관절/무릎/발목)는 고정 측면 촬영에서 가장 정확합니다.",
+    "guideNonSagittal": "비측면 영상으로 3D 해부학 투영이 적용됩니다. 순수 측면 영상과 교차 확인을 권장합니다."
+  },
+  "clinical": {
+    "patterns": {
+      "normal": {
+        "name": "정상 보행 패턴",
+        "category": "정상",
+        "conditions": [
+          "특이 병적 보행 소견 미관찰"
+        ],
+        "summary": "좌·우 대칭성, 관절 가동범위(ROM), 발끝 여유고(MTC), 연령·성별 기준 보행 속도가 모두 건강한 참조 범위와 부합합니다.",
+        "recommendation": "임상적 이상 증상이 없다면 정기적 신체활동 및 근력 유지를 권장합니다.",
+        "rehabTips": [
+          "현재 좌·우 대칭성과 정상 궤적 범위를 잘 유지하고 있습니다.",
+          "주 3회 이상 하지 근력 및 발목 유연성 운동으로 정상 추진력과 MTC 여유고를 지속 유지하세요."
+        ]
+      },
+      "parkinson": {
+        "name": "파킨슨형 (종종걸음) 보행",
+        "category": "신경학적 의심",
+        "conditions": [
+          "파킨슨병 (PD)",
+          "혈관성 파킨슨증",
+          "비정형 파킨슨증 (MSA · PSP)",
+          "정상압 수두증 (NPH) 감별"
+        ],
+        "summary": "상체 전방 숙임, 굴곡된 입각기 무릎, 짧은 보폭, 낮은 발끝 여유고(MTC) 및 양하지 지지 연장이 동반되는 추체외로계 패턴입니다.",
+        "recommendation": "신경과 전문의 진료를 통해 안정 시 떨림·경직·서동 여부(UPDRS)와 보행 동결(FOG) 평가를 권장합니다.",
+        "rehabTips": [
+          "바닥 시각선(Visual Cue) 및 리듬 청각 자극(RAS)을 활용해 전방 보폭과 일정한 케이던스를 유도합니다.",
+          "흉추·고관절 굴근 스트레칭과 신전근 강화로 상체 전방 숙임 및 입각기 무릎 굴곡을 완화합니다.",
+          "중간 유각기 발끝 거상(MTC ≥ 1.2 cm) 연습과 장애물 넘기 훈련으로 걸림 낙상을 예방합니다."
+        ]
+      },
+      "hemiplegic": {
+        "name": "편마비 (경직성) 보행",
+        "category": "신경학적 의심",
+        "conditions": [
+          "뇌졸중 후 편마비 (Stroke)",
+          "편측 뇌성마비",
+          "편측 상위운동신경원 병변"
+        ],
+        "summary": "하지의 유각기 무릎 굴곡 제한(Stiff-knee)과 입각기 비대칭, 발끝 여유고 저하가 함께 관찰됩니다.",
+        "recommendation": "재활의학과/신경과에서 경직 척도(MAS), 근력(MRC), 단하지보조기(AFO) 적합성 평가를 권장합니다.",
+        "rehabTips": [
+          "환측 단하지 체중 지지 시간을 점진적으로 늘려 건측 의존과 입각기 비대칭을 줄입니다.",
+          "유각기 초반 고관절·무릎 굴곡 촉진 훈련으로 Stiff-knee 보상(휘돌림·골반 거상)을 완화합니다.",
+          "첨족(Equinus) 및 발처짐이 동반된 경우 단하지보조기(AFO) 적합성을 전문의와 평가합니다."
+        ]
+      },
+      "crouch": {
+        "name": "웅크림 보행 (Crouch Gait)",
+        "category": "신경학적 의심",
+        "conditions": [
+          "경직성 양하지 뇌성마비 (CP)",
+          "슬굴곡근 구축 · 대퇴사두근/가자미근 약화",
+          "불완전 척수손상 (AIS C/D) 감별"
+        ],
+        "summary": "과도한 상체 숙임 없이 입각기 내내 무릎이 굴곡된 상태로 체중을 지지하는 패턴으로 슬관절 신전근 피로도가 매우 큽니다.",
+        "recommendation": "슬굴곡근·장요근 구축 평가, 정형외과/재활의학과 3D 보행 분석 및 보조기(GRAFO 등) 검토를 권장합니다.",
+        "rehabTips": [
+          "슬굴곡근(햄스트링)·장요근 스트레칭으로 입각기 무릎 굴곡 구축을 완화합니다.",
+          "대퇴사두근(무릎 신전)과 가자미근(발목 저측굴곡-무릎 신전 커플) 근력 강화를 우선합니다.",
+          "중등도 이상 지속 굴곡 시 지면반력형 AFO(GRAFO) 적용으로 입각기 신전 정렬을 보조합니다."
+        ]
+      },
+      "steppage": {
+        "name": "계족 (발처짐) 보행",
+        "category": "신경학적 의심",
+        "conditions": [
+          "총비골신경 마비 (Peroneal Neuropathy)",
+          "L5 요추 신경근병증",
+          "말초신경병증 · CMT"
+        ],
+        "summary": "유각기 발목 배측굴곡 부전(Foot-drop)으로 인한 발 걸림을 피하기 위해 고관절과 무릎을 과도하게 들어 올리는 보상 패턴입니다.",
+        "recommendation": "신경전도검사·근전도(NCS/EMG) 및 발목 배측굴곡근(전경골근) 근력 평가와 AFO 보조기 상담을 권장합니다.",
+        "rehabTips": [
+          "전경골근(발목 배측굴곡근) 근력 강화 및 기능적 전기자극(FES) 적용을 검토합니다.",
+          "발목 배측굴곡 보조기(AFO)를 착용하면 과도한 고관절·무릎 거상 보상을 줄일 수 있습니다.",
+          "초기 접지(IC) 시 발바닥 전체가 먼저 닿는 Slap 대신 뒤꿈치 접지(Heel strike) 연습을 병행합니다."
+        ]
+      },
+      "antalgic": {
+        "name": "진통성 (통증 회피) 보행",
+        "category": "근골격계 의심",
+        "conditions": [
+          "슬관절 / 고관절 골관절염 (OA)",
+          "하지 외상 · 인대 염좌 · 반월판 손상",
+          "족부 / 발목 통증성 병변"
+        ],
+        "summary": "양측 무릎 유각 굴곡은 보존되나, 통증이 의심되는 입각기가 급격히 짧아지며 반대측으로 체중을 조기 이동합니다.",
+        "recommendation": "정형외과/재활의학과에서 통증 부위 영상 평가(X-ray/MRI) 및 하중 분산·보조도구 사용 여부를 확인하세요.",
+        "rehabTips": [
+          "급성 통증 시기에는 건측 손에 지팡이를 사용해 환측 관절 하중을 분산하고 통증을 먼저 조절합니다.",
+          "통증 완화 후 거울·메트로놈 피드백으로 좌·우 입각기 시간 대칭성을 회복합니다.",
+          "하중 회피가 길어질 경우 인접 관절·건측 무릎의 이차 과부하 여부를 함께 점검합니다."
+        ]
+      },
+      "ataxic": {
+        "name": "실조성 보행",
+        "category": "신경학적 의심",
+        "conditions": [
+          "소뇌 실조증 (Cerebellar Ataxia)",
+          "말초 심부감각성 실조 (Sensory Ataxia)",
+          "전정 기능 장애 (Vestibular)"
+        ],
+        "summary": "걸음마다 주기 시간과 보폭 변동계수(CV)가 뚜렷하게 상승하고 상체·보간 안정성이 흔들리는 실조성 패턴입니다.",
+        "recommendation": "신경과에서 소뇌 기능 검사(SARA), Romberg 검사, 심부감각·전정 기능 평가를 권장합니다.",
+        "rehabTips": [
+          "코어 안정화 및 동적 체중 이동 균형 훈련으로 상체 좌우 동요를 줄입니다.",
+          "일정한 템포 큐잉과 안정적인 보간 폭 유지로 걸음별 주기·보폭 변동계수(CV)를 낮춥니다.",
+          "낙상 위험이 높은 경우 실내외 이동 시 보행기·지팡이 등 안전 보조도구를 병행합니다."
+        ]
+      },
+      "sarcopenic_slow": {
+        "name": "노쇠 · 근감소증성 서행 보행",
+        "category": "노쇠·기능저하 의심",
+        "conditions": [
+          "근감소증 의심 (AWGS 2019 · EWGSOP2)",
+          "노쇠 증후군 (Frailty)",
+          "전신 근력 · 심폐 지구력 저하"
+        ],
+        "summary": "특정 편측 신경학적 비대칭이나 과도한 상체 숙임 없이 보행 속도 저하, 양하지 지지 연장, 발목 추진력 감소가 나타납니다.",
+        "recommendation": "악력 측정, 하지 근력(5회 일어서기), 체성분(골격근량) 검사를 통한 근감소증 선별을 권장합니다.",
+        "rehabTips": [
+          "하지 저항성 근력 운동(특히 종아리 저측굴곡근 추진력·대퇴사두근)과 단백질 섭취를 병행합니다.",
+          "속도 목표(≥ 1.0 m/s)에 맞춘 점진적 인터벌 보행으로 활보장과 추진력을 개선합니다.",
+          "발목 가동성 스트레칭으로 말기 입각기(TSt) 푸시오프 효율을 회복합니다."
+        ]
+      }
+    },
+    "criteriaLabels": {
+      "si_low": "좌·우 비대칭 지수 (SI)",
+      "age_speed": "연령·성별 정상 보행 속도 (Hof 무차원 포함)",
+      "stride_cv": "보행 주기 변동계수 (CV)",
+      "swing_knee": "양측 유각기 무릎 굴곡",
+      "stance_knee_ext": "입각기 무릎 신전 유지",
+      "mid_mtc": "중간 유각기 MTC",
+      "gps": "Gait Profile Score (GPS)",
+      "trunk_lean": "상체 전방 숙임",
+      "stooped": "체간 전방 숙임 (Stooped Posture)",
+      "stance_knee_rigid": "입각기 무릎 굴곡 강직",
+      "slow_speed": "보행 속도 저하",
+      "short_step": "신장 대비 짧은 보폭",
+      "long_stance_ds": "입각기 / 양하지 지지 연장",
+      "low_mtc": "낮은 발끝 여유고 (MTC)",
+      "low_knee_rom": "무릎 가동범위 (ROM) 감소",
+      "sym_excl_hemi": "대칭적 패턴 (편마비 감별)",
+      "high_si": "뚜렷한 좌·우 비대칭 지수 (SI)",
+      "stiff_knee": "편측 무릎 유각 굴곡 제한 (Stiff Knee)",
+      "stance_asym": "편측 입각기 비대칭",
+      "low_mtc_equinus": "환측 발끝 여유고 저하 또는 첨족",
+      "reg_rhythm_ataxia": "규칙적 리듬 (실조 감별)",
+      "crouch_mean": "입각기 지속 무릎 굴곡 (15–45% GC)",
+      "crouch_min": "입각기 최소 무릎 굴곡 상승",
+      "no_stoop": "파킨슨형 과다 숙임 부재 (감별)",
+      "swing_knee_ok": "유각기 무릎 굴곡 보존 (편마비 감별)",
+      "foot_drop": "발처짐 (심한 저측굴곡)",
+      "knee_hyperflex": "보상적 무릎 과굴곡",
+      "excess_mtc": "중간 유각기 과다 MTC",
+      "hip_elev": "고관절 과다 거상 (ROM 증가)",
+      "stance_time_asym": "뚜렷한 입각기 시간 비대칭",
+      "overall_si": "전체 비대칭 지수 (SI)",
+      "bilat_swing_ok": "양측 무릎 유각 굴곡 보존 (편마비 감별)",
+      "reg_rhythm": "규칙적 보행 리듬 (실조 감별)",
+      "step_cv": "보폭 변동계수 (Step CV)",
+      "sway_wide": "상체 좌우 동요 / 넓은 보간",
+      "rom_ok": "관절 ROM 보존 (강직 감별)",
+      "non_lat": "비편측성 (편마비·진통 감별)",
+      "sarc_slow": "느린 보행 속도 (AWGS · 연령 기준 미달)",
+      "sym_gait": "대칭적 보행 (편측 질환 감별)",
+      "long_ds": "양하지 지지기 연장",
+      "upright_trunk": "직립 체간 (파킨슨 감별)",
+      "no_crouch": "입각기 무릎 웅크림 부재",
+      "low_ankle_rom": "발목 추진 가동범위 (ROM) 감소"
+    },
+    "tokens": {
+      "or": "또는",
+      "and": "및",
+      "diff": "차이",
+      "min": "최소",
+      "stanceDiff": "입각 차이",
+      "stance": "입각",
+      "ankle": "발목",
+      "sway": "동요",
+      "width": "폭"
+    },
+    "confidence": {
+      "ok": "충분한 보행 주기와 높은 관절 가시성을 바탕으로 산출되었습니다.",
+      "nonLevel": "현재 역추론 모델은 평지 보행 기준에 최적화되어 있습니다. 경사·계단 환경에서는 정상 적응 굴곡이 패턴 점수에 섞일 수 있습니다.",
+      "lowQuality": "관절 감지율({pct}%) 또는 완전 보행 주기({cycles}회)가 낮아 참고용으로만 해석하세요.",
+      "fewCycles": "완전 보행 주기가 {cycles}회로 적어 4회 이상 촬영 시 판별 안정성이 높아집니다."
+    },
+    "fallReasons": {
+      "lowMtc": "낮은 최소 발끝 여유고 (MTC {val} cm < 1.0 cm)",
+      "slowSpeed": "느린 보행 속도 ({val} m/s < 0.8 m/s)",
+      "highCv": "높은 주기 변동성 (CV {val}% ≥ 5.0%)",
+      "longDs": "양하지 지지기 연장 ({val}% ≥ 30%)",
+      "highSi": "큰 좌·우 비대칭 (SI {val}% ≥ 14%)"
+    },
+    "correction": {
+      "areas": {
+        "step_reach": "전방 도달 · 보폭",
+        "mtc_height": "발끝 여유고 궤적 (MTC)",
+        "knee_curve": "무릎 궤적 ({side})",
+        "hip_curve": "고관절 신전 · ROM ({side})",
+        "ankle_curve": "발목 궤적 ({side})",
+        "symmetry_trunk": "대칭성 (SI) · 상체 정렬"
+      },
+      "sideShort": {
+        "left": "좌",
+        "right": "우"
+      },
+      "tokens": {
+        "onTarget": "정상 범위",
+        "longer": "확장",
+        "adjust": "조절",
+        "lift": "거상",
+        "reduce": "완화",
+        "stance": "입각",
+        "swingMin": "유각 최저",
+        "swing": "유각",
+        "tst": "말기",
+        "pushOff": "추진 저측",
+        "push": "추진",
+        "dorsi": "배측",
+        "extend": "펴기",
+        "flex": "굴곡",
+        "ext": "신전",
+        "upright": "세우기",
+        "trunk": "상체",
+        "improve": "개선",
+        "extendFwd": "전방 확장",
+        "adjustStep": "보폭 조절",
+        "liftToe": "발끝 거상",
+        "reduceLift": "과거상 완화",
+        "extendStance": "입각 신전",
+        "flexSwing": "유각 굴곡",
+        "reduceFlex": "과굴곡 완화",
+        "hipExtend": "후방 신전",
+        "incRom": "가동 확대",
+        "dorsiflex": "배측 확보",
+        "pushPlus": "추진 강화",
+        "posture": "자세 교정",
+        "symmetry": "대칭 회복",
+        "maintain": "유지"
+      },
+      "guides": {
+        "step_reach": "초기 접지(IC) 발끝을 정상 목표만큼 더 앞으로 내디뎌 보폭을 확보하세요.",
+        "mtc_height": "중간 유각기 발끝 여유고를 1.2–2.0 cm 범위로 유지해 걸림 위험을 줄이세요.",
+        "knee_curve": "입각기 신전(0–8°)과 유각기 굴곡(56–66°) 곡선을 정상 ±1SD 범위에 맞추세요.",
+        "hip_curve": "말기 입각기(TSt)에 허벅지를 뒤로 더 펴주면 보폭과 추진력이 함께 회복됩니다.",
+        "ankle_curve": "유각기 배측굴곡(0~+2°)과 전유각기(PSw) 밀어내기 각도(−14~−16°)를 조율하세요.",
+        "symmetry_trunk": "상체 전방 숙임을 정상 범위(0–8°)로 세우고 좌·우 입각기 대칭성(SI < 5%)을 회복하세요.",
+        "ok": "정상 참조 범위를 잘 유지하고 있습니다."
+      },
+      "summaryOptimal": "현재 궤적은 정상 보행 목표 루프와 매우 가깝습니다(GPS {gps}°).",
+      "summaryNeeds": "정상 보행 궤적으로 접근하기 위해 집중 교정 {priority}개 · 보완 {adjust}개 영역이 도출되었습니다.",
+      "speedLowNote": " 보행 속도는 연령·성별 정상 범위({lo}–{hi} m/s) 대비 낮습니다."
+    },
+    "findings": {
+      "incline1": "경사 {slope}° ({grade}%) 오르막 보행: 수평 속도 {spd} m/s, 수직 등반 {vspd} m/s, 케이던스 {cad} spm입니다.",
+      "incline2": "경사 적응으로 체간 전방 숙임 {trunk}°, 고관절 ROM {lHip}°/{rHip}°, 무릎 ROM {lKnee}°/{rKnee}°가 관찰됩니다 (Lay 2006 · McIntosh 2006).",
+      "stairs1": "계단 오르기(단높이 {riser} cm × 디딤판 {tread} cm, 경사 {pitch}°): 수직 등반 {vspd} m/s, 케이던스 {cad} spm입니다.",
+      "stairs2": "입각기 비율 좌 {lSt}% / 우 {rSt}%, 최대 무릎 굴곡 좌 {lPk}° / 우 {rPk}°입니다 (McFadyen & Winter 1988 · Riener 2002).",
+      "speedLine": "보행 속도 {spd} m/s (기준 {lo}–{hi} m/s), 케이던스 {cad} spm, 활보장 {stride} cm (Hof Fr {fr}, v̂ {vhat}).",
+      "bmiLoad": "고BMI(BMI {bmi}, {bmiCat})로 추정 상대 슬관절 부하 지수가 {load}×로 상승해 보간 폭 확대({width} cm) 적응이 나타날 수 있습니다.",
+      "asymHigh": "좌·우 비대칭 지수가 {si}%로 큽니다(정상 < 5%). 입각기 비율과 무릎 유각 굴곡 차이를 확인하세요.",
+      "asymOk": "좌·우 비대칭 지수 {si}% (정상 < 5%), 주기 변동계수 {cv}%입니다.",
+      "mtcLow": "중간 유각기 최소 발끝 여유고(MTC)가 낮습니다(좌 {lMtc} / 우 {rMtc} cm, 정상 1.2–2.0 cm). 낙상 위험 지표입니다.",
+      "mtcHigh": "중간 유각기 MTC가 과도하게 높습니다(좌 {lMtc} / 우 {rMtc} cm). 계족(Steppage) 패턴이 의심됩니다.",
+      "trunkHigh": "상체가 평균 {trunk}° 앞으로 숙여져 파킨슨형 자세가 관찰됩니다.",
+      "cvHigh": "보행 주기 변동계수(CV)가 {cv}%로 높아(정상 < 3%) 실조성 리듬 불안정이 의심됩니다."
+    }
+  }
+}

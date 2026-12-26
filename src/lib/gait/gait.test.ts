@@ -3,10 +3,14 @@ import { inferGaitDisorders } from './classifier';
 import { butterworthLowPassZeroPhase, interpolateLowVisibility } from './filter';
 import { buildGaitCorrectionPlan } from './guidance';
 import { analyzeGaitFrames } from './kinematics';
+import fs from 'node:fs';
+import path from 'node:path';
 import { getAgeSexSpeedNorm } from './normative';
 import { generateSimulatedGait } from './simulator';
 import { buildLocalizedFindings, localizeCorrectionPlan, localizeInferenceReport } from '../i18n/clinical';
-import { MESSAGES } from '../i18n/messages';
+import { LOCALES } from '../i18n/locales';
+import { registerLocalePack } from '../i18n/registry';
+import type { LocalePack } from '../i18n/schema';
 import { KEYPOINT_NAMES, type PoseKeypoints3D, type RawPoseFrame } from './types';
 
 describe('signal filter', () => {
@@ -543,39 +547,75 @@ describe('age, sex, BMI & Hof (1996) dimensionless biomechanics', () => {
 	});
 });
 
-describe('multilingual i18n (ko / en / ja / zh)', () => {
-	function collectKeys(obj: Record<string, unknown>, prefix = ''): string[] {
-		const keys: string[] = [];
-		for (const [k, v] of Object.entries(obj)) {
-			const full = prefix ? `${prefix}.${k}` : k;
-			if (v && typeof v === 'object' && !Array.isArray(v)) {
-				keys.push(...collectKeys(v as Record<string, unknown>, full));
-			} else {
-				keys.push(full);
+describe('multilingual i18n (30 languages, key/placeholder parity & RTL)', () => {
+	const packDir = path.join(import.meta.dir, '../i18n/packs');
+
+	function flattenStrings(obj: unknown, prefix = '', out: Map<string, string> = new Map()) {
+		if (typeof obj === 'string') {
+			out.set(prefix, obj);
+		} else if (Array.isArray(obj)) {
+			obj.forEach((item, i) => flattenStrings(item, `${prefix}[${i}]`, out));
+		} else if (obj && typeof obj === 'object') {
+			for (const [k, v] of Object.entries(obj)) {
+				flattenStrings(v, prefix ? `${prefix}.${k}` : k, out);
 			}
 		}
-		return keys.sort();
+		return out;
 	}
 
-	test('all 4 locales share identical message keys and non-empty strings', () => {
-		const baseKeys = collectKeys(MESSAGES.ko as unknown as Record<string, unknown>);
-		for (const loc of ['en', 'ja', 'zh'] as const) {
-			const keys = collectKeys(MESSAGES[loc] as unknown as Record<string, unknown>);
-			expect(keys).toEqual(baseKeys);
-			expect(JSON.stringify(MESSAGES[loc])).not.toMatch(/[가-힣]/);
+	function extractPlaceholders(s: string): string[] {
+		return [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+	}
+
+	test('defines 30 unique locales with proper RTL flags for ar and he', () => {
+		expect(LOCALES.length).toBe(30);
+		expect(new Set(LOCALES.map((l) => l.id)).size).toBe(30);
+		const rtlIds = LOCALES.filter((l) => l.dir === 'rtl').map((l) => l.id).sort();
+		expect(rtlIds).toEqual(['ar', 'he']);
+	});
+
+	test('all 30 locale packs match en.json key tree, placeholders, and non-empty strings with zero Hangul outside ko', () => {
+		const enRaw = JSON.parse(fs.readFileSync(path.join(packDir, 'en.json'), 'utf8')) as LocalePack;
+		const enMap = flattenStrings(enRaw);
+		const enKeys = [...enMap.keys()].sort();
+
+		for (const loc of LOCALES) {
+			const filePath = path.join(packDir, `${loc.id}.json`);
+			expect(fs.existsSync(filePath)).toBe(true);
+			const pack = JSON.parse(fs.readFileSync(filePath, 'utf8')) as LocalePack;
+			registerLocalePack(loc.id, pack);
+
+			const map = flattenStrings(pack);
+			const keys = [...map.keys()].sort();
+			expect(keys).toEqual(enKeys);
+
+			for (const [k, enVal] of enMap.entries()) {
+				const val = map.get(k) ?? '';
+				expect(val.trim().length).toBeGreaterThan(0);
+				expect(extractPlaceholders(val)).toEqual(extractPlaceholders(enVal));
+			}
+
+			if (loc.id !== 'ko') {
+				expect(JSON.stringify(pack)).not.toMatch(/[가-힣]/);
+			}
 		}
 	});
 
-	test('localized inference, correction guide, and findings contain no Hangul in en/ja/zh', () => {
+	test('localized inference, correction guide, and findings contain no Hangul across all 29 non-Korean locales', () => {
 		const sim = generateSimulatedGait('parkinson', {
 			heightCm: 170,
 			demographics: { ageYears: 70, sex: 'male', weightKg: 105 }
 		});
 		const plan = buildGaitCorrectionPlan(sim);
-		for (const loc of ['en', 'ja', 'zh'] as const) {
-			const inf = localizeInferenceReport(sim.inference!, sim, loc);
-			const cp = localizeCorrectionPlan(plan, sim, loc);
-			const findings = buildLocalizedFindings(sim, loc);
+		for (const loc of LOCALES) {
+			if (loc.id === 'ko') continue;
+			const filePath = path.join(packDir, `${loc.id}.json`);
+			const pack = JSON.parse(fs.readFileSync(filePath, 'utf8')) as LocalePack;
+			registerLocalePack(loc.id, pack);
+
+			const inf = localizeInferenceReport(sim.inference!, sim, loc.id);
+			const cp = localizeCorrectionPlan(plan, sim, loc.id);
+			const findings = buildLocalizedFindings(sim, loc.id);
 			expect(findings.length).toBeGreaterThan(0);
 			expect(JSON.stringify(inf)).not.toMatch(/[가-힣]/);
 			expect(JSON.stringify(cp)).not.toMatch(/[가-힣]/);

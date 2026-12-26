@@ -1,0 +1,759 @@
+{
+  "messages": {
+    "appTitle": "GaitLab — Gait Disorder Trajectory Simulator",
+    "header": {
+      "language": "Language",
+      "modeAria": "Analysis mode",
+      "simulator": "Simulation",
+      "upload": "Video Upload",
+      "guideShort": "Guide",
+      "guideFull": "Clinical Guide",
+      "saveCsv": "Export CSV"
+    },
+    "controls": {
+      "patternAria": "Gait disorder pattern",
+      "presetTabsAria": "Gait pattern presets",
+      "age": "Age",
+      "yearsUnit": "yr",
+      "sexAria": "Biological sex",
+      "male": "M",
+      "female": "F",
+      "height": "Height",
+      "weight": "Weight",
+      "bmiTooltip": "KSSO / WHO Asia-Pacific BMI Classification",
+      "severity": "Severity",
+      "modelLevel": "Literature-grounded parametric model (Winter 2009 · Kadaba 1990 · Bovi 2011) · Use Video Upload for real patient clips",
+      "modelIncline": "Literature-grounded incline ascent model (Lay 2006 · McIntosh 2006 · Leroux 2002)",
+      "modelStairs": "Literature-grounded stair ascent model (McFadyen & Winter 1988 · Riener 2002 · Protopapadaki 2007)",
+      "terrain": "Terrain",
+      "terrainAria": "Terrain selection",
+      "level": "Level",
+      "incline": "Incline",
+      "stairs": "Stairs",
+      "slopeAngle": "Slope",
+      "riser": "Riser",
+      "tread": "Tread",
+      "pitchLabel": "Pitch",
+      "standardStairs": "Std. Stairs",
+      "thigh": "Thigh",
+      "shank": "Shank",
+      "footSize": "Foot Size",
+      "legLength": "Leg length",
+      "resetRatio": "Reset Ratio"
+    },
+    "upload": {
+      "sectionAria": "Video upload and pose analysis",
+      "dropAria": "Video file drop zone",
+      "readyTitle": "Drop a walking video or select a file",
+      "doneTitle": "Analyzed:",
+      "subtitle": "On-device MediaPipe Pose (zero server upload · up to 20s) · Enter height (cm) for SI unit calibration.",
+      "cancel": "Cancel",
+      "viewAria": "Camera angle",
+      "viewAuto": "Auto",
+      "viewSagittal": "Side",
+      "viewFrontal": "Front",
+      "viewPosterior": "Back",
+      "viewOblique": "Oblique",
+      "modelQualityAria": "Model quality",
+      "pickVideo": "Select Video",
+      "otherVideo": "Change Video",
+      "samplesHeading": "Real clinical & multi-angle samples (click to analyze)",
+      "samplesSub": "Open-access real footage · MediaPipe 3D pose calibration",
+      "detectedAngle": "Detected view:",
+      "world3dApplied": "· 3D anatomical projection active",
+      "lowVisibility": "· Detection rate",
+      "invalidFileError": "Please choose an MP4, WebM, or MOV video file.",
+      "loadSampleError": "Failed to load sample video.",
+      "extractError": "Could not extract body landmarks. Please use a clear full-body walking clip.",
+      "cancelledStatus": "Analysis cancelled.",
+      "preparingStatus": "Preparing video..."
+    },
+    "stage": {
+      "sectionAria": "Gait analysis stage",
+      "title": "Motion Stage",
+      "leftLegend": "Left (L)",
+      "rightLegend": "Right (R)",
+      "comLegend": "Pelvis (CoM)",
+      "normalTargetLegend": "Normal Target",
+      "layersAria": "Visualization layers",
+      "skeleton": "Skeleton",
+      "trails": "Trails",
+      "angles": "Joint Angles",
+      "normalTarget": "Target",
+      "trailLenAria": "Trail length",
+      "stance": "Stance",
+      "swing": "Swing",
+      "leftShort": "L",
+      "rightShort": "R",
+      "pelvicTilt": "Pelvic Tilt",
+      "lumbarTrunk": "Lumbar / Trunk",
+      "pelvis": "Pelvis",
+      "lumbar": "Lumbar",
+      "thigh": "Thigh",
+      "hip": "Hip",
+      "knee": "Knee",
+      "ankle": "Ankle",
+      "prevFrame": "Previous frame",
+      "nextFrame": "Next frame",
+      "play": "Play",
+      "pause": "Pause",
+      "seekAria": "Seek gait frame",
+      "speedAria": "Playback speed"
+    },
+    "ribbon": {
+      "sectionAria": "Gait event timeline",
+      "title": "Gait Event Ribbon",
+      "legend": "Thick bar = Stance, thin line = Swing · Click or drag to scrub",
+      "hsLegend": "HS: Heel Strike",
+      "toLegend": "TO: Toe Off",
+      "scrubberAria": "Gait cycle timeline scrubber",
+      "left": "Left",
+      "right": "Right"
+    },
+    "kpi": {
+      "sectionAria": "Primary clinical gait metrics",
+      "speed": "Gait Speed",
+      "horizSpeed": "Horizontal Speed",
+      "verticalSpeed": "Ascent",
+      "cadence": "Cadence",
+      "norm": "Norm",
+      "stanceRatio": "Stance Ratio (L / R)",
+      "doubleSupport": "Double support",
+      "normStairsDs": "Stairs norm 20–36%",
+      "normInclineDs": "Incline norm 18–32%",
+      "normLevelDs": "Norm 18–22%",
+      "mtc": "Min Toe Clearance MTC (L / R)",
+      "maxKneeFlex": "Peak Knee Flexion (L / R)",
+      "stairClearNote": "Nosing clearance · Norm 78–96°",
+      "inclineMtcNote": "Incline norm 1.00–2.80 cm",
+      "levelMtcNote": "Mid-swing norm 1.20–2.00 cm",
+      "symmetryIndex": "Symmetry Index (SI)",
+      "cvNote": "Stride CV"
+    },
+    "inference": {
+      "sectionAria": "Inverse gait disorder differential screening",
+      "title": "Inverse Gait Disorder Screening",
+      "subVideo": "Automated inference from measured kinematics",
+      "subSim": "Blind kinematic inference",
+      "confHigh": "High Confidence",
+      "confMed": "Moderate Confidence",
+      "confLow": "Low Confidence",
+      "fallHigh": "High Fall Risk",
+      "fallMed": "Moderate Fall Risk",
+      "fallLow": "Low Fall Risk",
+      "gpsTitle": "Baker et al. (2009) Gait Profile Score — Healthy adult ref < 7.0°",
+      "sideRight": "Right affected suspected",
+      "sideLeft": "Left affected suspected",
+      "sideBilateral": "Bilateral pattern",
+      "sideNone": "Symmetric / Normal",
+      "matchPct": "Match",
+      "associatedHeading": "Associated Conditions (Differential)",
+      "ewgsopTitle": "Gait Speed Alert (EWGSOP2 ≤ 0.8 m/s):",
+      "ewgsopBody": "Below threshold for severe sarcopenia and reduced independence.",
+      "awgsTitle": "Gait Speed Notice (AWGS 2019 < 1.0 m/s):",
+      "awgsBody": "Below the Asian Working Group low physical performance cutoff.",
+      "bmiNoteTitle": "BMI Adjustment",
+      "bmiNoteBody": "Speed and step-width norms were automatically adjusted.",
+      "kneeLoadPrefix": "Estimated relative medial knee load factor:",
+      "recommendationLabel": "Recommended follow-up:",
+      "top4Heading": "Top 4 Differential Candidates (click to inspect)",
+      "speedNormLabel": "Age/Sex speed norm",
+      "candidatesAria": "Select differential candidate",
+      "checklistTitle": "Criteria Checklist",
+      "colMetric": "Biomechanical Metric",
+      "colObserved": "Observed",
+      "colThreshold": "Criterion",
+      "colMet": "Status",
+      "metYes": "Met",
+      "metNo": "Not met",
+      "disclaimer": "This inverse inference is a kinematic screening reference and does not replace clinical diagnosis or MFDS/FDA-cleared medical devices. Consult neurology, physiatry, or orthopedics for formal evaluation."
+    },
+    "correction": {
+      "sectionAria": "Normal target trajectory and correction guide",
+      "title": "Normal Target Trajectory · Correction Guide",
+      "subtitle": "Delta (Δ) vs healthy adult target (dashed emerald)",
+      "focusLeft": "Focus limb: Left (L)",
+      "focusRight": "Focus limb: Right (R)",
+      "overallOptimal": "Within Normal Loop",
+      "overallMild": "Minor Adjustment",
+      "overallPriority": "Correction Priority",
+      "colArea": "Target Domain",
+      "colCurrent": "Current",
+      "colTarget": "Normal Target",
+      "colDelta": "Required Δ",
+      "colGuide": "Path to Normal Trajectory",
+      "tipsHeading": "Key Rehabilitation Pointers",
+      "note": "Note: Perform corrective gait training or orthotic (AFO/GRAFO) prescriptions under physiatrist and physical therapist supervision."
+    },
+    "trajectory": {
+      "sectionAria": "Real-time gait trajectory chart",
+      "title": "Real-Time Foot & Pelvis Trajectory (cm)",
+      "trackPointAria": "Tracked landmark",
+      "toe": "Toe",
+      "ankle": "Ankle",
+      "modeAria": "Trajectory view",
+      "loop": "Loop",
+      "world": "World Path",
+      "com": "Pelvis CoM",
+      "xLoop": "AP Position vs Pelvis (cm) — Forward +",
+      "yLevel": "Height above Ground (cm)",
+      "yIncline": "Clearance above Slope (cm)",
+      "yStairs": "Clearance above Steps (cm)",
+      "xWorld": "Horizontal Progression (cm)",
+      "yWorldLevel": "Toe Height (cm)",
+      "yWorldElev": "World Elevation (cm)",
+      "xCom": "Lateral Pelvis Sway (cm)",
+      "yCom": "Vertical Pelvis Shift (cm)",
+      "hintLoopToe": "Dashed green: target loop · Arrow: correction",
+      "hintLoopAnkle": "Dashed green: normal ankle loop",
+      "hintTerrain": "Perpendicular clearance above terrain (cm)",
+      "comVert": "Pelvis vertical:",
+      "comLat": "Pelvis lateral:",
+      "leftLabel": "Left",
+      "rightLabel": "Right"
+    },
+    "waveform": {
+      "sectionAria": "Real-time time-series waveform",
+      "title": "Real-Time Time-Series Waveform",
+      "tabsAria": "Waveform metric selector",
+      "toe": "Toe H",
+      "knee": "Knee",
+      "hip": "Hip",
+      "ankle": "Ankle",
+      "com": "Pelvis",
+      "obliquity": "Obliquity",
+      "yToe": "Toe Height (cm)",
+      "yKnee": "Knee Angle (°)",
+      "yHip": "Hip Angle (°)",
+      "yAnkle": "Ankle Angle (°)",
+      "yCom": "Pelvis Shift (cm)",
+      "yObliquity": "Pelvic Obliquity (°)",
+      "curCom": "Pelvis displacement:",
+      "left": "Left:",
+      "right": "Right:",
+      "mtcBand": "Green band: norm MTC 1.2–2.0 cm · ",
+      "dragHint": "Drag to scrub frames"
+    },
+    "kinematics": {
+      "sectionAria": "Clinical 3-joint gait cycle charts",
+      "titleLevel": "Clinical 3-Joint Kinematics (Rancho Los Amigos 8-Phase · 0–100% GC)",
+      "titleIncline": "Clinical 3-Joint Kinematics (Uphill Incline · 0–100% GC)",
+      "titleStairs": "Clinical 3-Joint Kinematics (McFadyen & Winter 5-Phase Stairs · 0–100% GC)",
+      "subLevel": "Band: normal ref (±1SD) · Dashed vertical: L-TO / R-TO",
+      "subIncline": "Band: incline ref (Lay 2006 · McIntosh 2006) · Dashed: L/R-TO",
+      "subStairs": "Band: stair ref (McFadyen & Winter 1988 · Riener 2002) · Dashed: L/R-TO",
+      "deviationToggle": "Deviation Guide",
+      "cycleCount": "Averaged cycles:",
+      "leftShort": "L",
+      "rightShort": "R",
+      "chartAria": "Synchronized hip, knee, and ankle charts",
+      "hipTitle": "Hip (Flexion / Extension)",
+      "kneeTitle": "Knee (Flexion / Extension)",
+      "ankleTitle": "Ankle (Dorsi / Plantarflexion)",
+      "flexPos": "Flex +",
+      "extNeg": "Ext −",
+      "dorsiPos": "Dorsi +",
+      "plantarNeg": "Plantar −",
+      "hoverHint": "Hover over the charts to compare all 3 joint angles and normative values at the same %GC.",
+      "hipShort": "Hip",
+      "kneeShort": "Knee",
+      "ankleShort": "Ankle",
+      "normShort": "Norm",
+      "mtcTitle": "Foot Clearance Cycle (MTC)",
+      "mtcSubLevel": "Normal MTC 1.2–2.0 cm",
+      "mtcSubStairs": "Vertical clearance above step",
+      "mtcXLevel": "Gait Cycle (% GC) · Green zone: Mid-Swing (MSw)",
+      "mtcXStairs": "Gait Cycle (% GC) · Blue zone: Foot Clearance (FCl)",
+      "mtcY": "Toe Height (cm)",
+      "mtcPeakLabel": "Peak clearance:",
+      "mtcMidLabel": "Mid-swing MTC:",
+      "refHeight": "Height ref",
+      "cycloTitle": "Hip–Knee Cyclogram",
+      "cycloSub": "Dashed: normal ref",
+      "cycloX": "Hip Angle (Ext − / Flex +)",
+      "cycloY": "Knee Angle (°)",
+      "cycloDesc": "Loop area and symmetry reveal stiff-knee gait, compensatory flexion, and coordination loss."
+    },
+    "table": {
+      "sectionAria": "Clinical spatiotemporal and ROM table",
+      "title": "Clinical Spatiotemporal · Joint ROM Table",
+      "heightLabel": "Height",
+      "weightLabel": "Weight",
+      "refLabel": "calibrated · Ref:",
+      "colMetric": "Clinical Metric",
+      "colLeftAll": "Left / All",
+      "colRight": "Right (R)",
+      "colNorm": "Reference",
+      "colFlag": "Status",
+      "flagNormal": "Normal",
+      "flagLow": "Low",
+      "flagHigh": "High",
+      "rowVertSpeedSlope": "Vertical Speed (m/s) · Slope",
+      "rowSpeedLevel": "Gait Speed (m/s)",
+      "rowSpeedHoriz": "Horizontal Speed (m/s)",
+      "rowCadence": "Cadence (spm)",
+      "rowStride": "Stride Length (cm)",
+      "rowStep": "Step Length (cm)",
+      "rowStanceSwing": "Stance / Swing (%)",
+      "rowSingleSupport": "Single Support (%)",
+      "rowDoubleSupport": "Double Support (%)",
+      "rowMtcLevel": "Min Toe Clearance MTC (cm)",
+      "rowMtcStairs": "Peak Vertical Clearance (cm)",
+      "rowSi": "Symmetry Index SI (%)",
+      "rowCv": "Stride Time CV (%)",
+      "rowHipRom": "Hip ROM (°)",
+      "rowKneeRom": "Knee ROM (°)",
+      "rowAnkleRom": "Ankle ROM (°)",
+      "rowTrunkLean": "Trunk Forward Lean (°)",
+      "normStairsLabel": "Stair Ascent",
+      "normInclineLabel": "Incline",
+      "normStairSurface": "Step ref",
+      "hofHeading": "Hof (1996) Dimensionless Scaling · Load:",
+      "hofLeg": "Leg l₀",
+      "hofFr": "Froude Fr",
+      "hofNormRange": "Norm 0.14–0.25",
+      "hofSpeed": "Dim. Speed v̂",
+      "hofStride": "Dim. Stride ŝ",
+      "hofCadence": "Dim. Cadence f̂",
+      "hofKneeLoad": "Rel. Knee Load",
+      "hofKneeLoadTip": "Estimated relative medial knee load vs ideal BMI 22 and 1.35 m/s (Messier 2014 · Browning & Kram 2007)",
+      "frontalHeading": "Frontal Plane Metrics",
+      "frontalObliq": "Pelvic obliquity range",
+      "frontalSway": "Lateral trunk sway",
+      "frontalStepWidth": "Mean step width"
+    },
+    "findings": {
+      "sectionAria": "Clinical observations summary",
+      "title": "Clinical Observations",
+      "disclaimer": "This simulator and video analyzer are for research, education, and screening reference only. They do not replace MFDS/FDA-cleared medical devices or clinical diagnosis. Validate against 3D optical motion capture before patient use."
+    },
+    "modal": {
+      "title": "Clinical Standards · Sample Guide",
+      "closeAria": "Close guide",
+      "close": "Close",
+      "tabsAria": "Guide tabs",
+      "tabClinical": "Standards & Formulas",
+      "tabSample": "Sample Video Guide",
+      "secRancho": "1. Rancho Los Amigos 8-Phase Gait Cycle",
+      "secStairs": "2. 5-Phase Stair Ascent (McFadyen & Winter 1988)",
+      "secFormulas": "3. Biomechanical Formulas & Sign Convention",
+      "secRefs": "4. Key References",
+      "colAbbr": "Code",
+      "colName": "Phase",
+      "colTask": "Task",
+      "colSpan": "Window (% GC)",
+      "formulaSignTitle": "Sagittal sign convention (ISB/Winter):",
+      "formulaSignBody": "Hip & knee flexion (+), extension (−); ankle dorsiflexion (+), plantarflexion (−); trunk forward lean (+).",
+      "formulaEventTitle": "Event detection (Zeni + liftoff hybrid):",
+      "formulaEventBody": "Initial Contact (HS) uses anterior heel maximum relative to pelvis; Toe-Off (TO) uses adaptive ground-liftoff.",
+      "formulaMtcTitle": "Minimum Toe Clearance (MTC):",
+      "formulaMtcBody": "Mean local minimum toe height across 25–78% of swing. Healthy adult norm: 1.2–2.0 cm.",
+      "formulaSiTitle": "Robinson Symmetry Index (SI):",
+      "formulaSiBody": "|L − R| / (0.5 × (|L| + |R|)) × 100 (%). Healthy adult norm < 5%.",
+      "formulaFilterTitle": "Signal filtering:",
+      "formulaFilterBody": "2nd-order zero-phase Butterworth low-pass filter (filtfilt, default 5.5 Hz).",
+      "sampleSecRec": "1. Recommended Recording Conditions",
+      "rec1": "Record full body head-to-toe with a fixed side-view (sagittal) camera.",
+      "rec2": "Use ≥ 30 fps and 5–15 seconds (4–6+ strides) for stable 0–100% cycle curves.",
+      "rec3": "Front-view clips automatically enable pelvic obliquity, lateral sway, and step width metrics.",
+      "rec4": "Set subject height (cm) above to calibrate speed (m/s), stride (cm), and MTC (cm).",
+      "sampleSecData": "2. Public Gait Disorder Datasets",
+      "gavdDesc": "Real-world clinical & everyday RGB walking video URLs with Parkinson’s, stroke, and CP labels.",
+      "gaitItDesc": "828 studio side-view sequences across normal, Parkinson’s, hemiplegic, scissoring, and steppage gait.",
+      "sampleSecScript": "3. Bundled GAVD Index Script"
+    }
+  },
+  "presets": {
+    "normal": {
+      "name": "Normal",
+      "summary": "Symmetric 60% stance / 40% swing, 20% double support, and 1.2–2.0 cm mid-swing MTC reference gait.",
+      "clinicalCause": "Healthy adult reference (Winter / Perry & Burnfield)"
+    },
+    "parkinson": {
+      "name": "Parkinsonian",
+      "summary": "Stooped posture, flexed stance knees, short shuffling steps, low MTC (<1.0 cm), and prolonged double support.",
+      "clinicalCause": "Basal ganglia dopamine deficiency"
+    },
+    "hemiplegic": {
+      "name": "Hemiplegic",
+      "summary": "Right stiff-knee extension, equinus ankle, low paretic MTC, and compensatory prolonged left stance.",
+      "clinicalCause": "Unilateral upper motor neuron lesion (e.g., stroke)"
+    },
+    "steppage": {
+      "name": "Steppage",
+      "summary": "Excessive hip and knee flexion compensates for swing foot-drop, raising MTC above 3.5 cm.",
+      "clinicalCause": "Peroneal neuropathy, L5 radiculopathy, peripheral neuropathy"
+    },
+    "antalgic": {
+      "name": "Antalgic",
+      "summary": "Abruptly shortened painful right stance shifting load to the left while knee swing flexion remains intact.",
+      "clinicalCause": "Osteoarthritis, lower-limb trauma, pain avoidance"
+    },
+    "ataxic": {
+      "name": "Ataxic",
+      "summary": "Markedly elevated stride-time and step-length variability (CV) with irregular trunk and pelvis sway.",
+      "clinicalCause": "Cerebellar lesion, sensory ataxia"
+    }
+  },
+  "phases": {
+    "IC": {
+      "name": "Initial Contact",
+      "task": "Weight Acceptance"
+    },
+    "LR": {
+      "name": "Loading Response",
+      "task": "Weight Acceptance"
+    },
+    "MSt": {
+      "name": "Mid Stance",
+      "task": "Single Support"
+    },
+    "TSt": {
+      "name": "Terminal Stance",
+      "task": "Single Support"
+    },
+    "PSw": {
+      "name": "Pre-Swing",
+      "task": "Limb Advancement"
+    },
+    "ISw": {
+      "name": "Initial Swing",
+      "task": "Limb Advancement"
+    },
+    "MSw": {
+      "name": "Mid Swing",
+      "task": "Limb Advancement"
+    },
+    "TSw": {
+      "name": "Terminal Swing",
+      "task": "Limb Advancement"
+    },
+    "WA": {
+      "name": "Weight Acceptance",
+      "task": "Weight Transfer"
+    },
+    "PU": {
+      "name": "Pull-Up",
+      "task": "Vertical Lift"
+    },
+    "FCn": {
+      "name": "Forward Continuance",
+      "task": "Progression"
+    },
+    "FCl": {
+      "name": "Foot Clearance",
+      "task": "Nosing Clearance"
+    },
+    "FP": {
+      "name": "Foot Placement",
+      "task": "Step Landing"
+    }
+  },
+  "bmi": {
+    "underweight": "Underweight",
+    "normal": "Normal",
+    "overweight": "Overweight",
+    "obese1": "Obese I",
+    "obese2": "Obese II",
+    "obese3": "Severe Obese"
+  },
+  "samples": {
+    "outdoor-multiangle": {
+      "title": "Outdoor Walking (Multi-Angle)",
+      "subtitle": "Back → oblique → side transition full-body single subject",
+      "angle": "Back · Oblique · Side"
+    },
+    "nih-crouch-gait-lr": {
+      "title": "NIH Lab · Crouch Gait (L → R)",
+      "subtitle": "Pediatric cerebral palsy baseline crouch gait, pure side view",
+      "angle": "Side (L → R)"
+    },
+    "nih-crouch-gait-rl": {
+      "title": "NIH Lab · Crouch Gait (R → L)",
+      "subtitle": "Opposite-direction pass for left/right symmetry cross-check",
+      "angle": "Side (R → L)"
+    }
+  },
+  "viewpoints": {
+    "side_right": "Side (Facing Right)",
+    "side_left": "Side (Facing Left)",
+    "front": "Front View",
+    "back": "Rear View",
+    "oblique": "Oblique View",
+    "guideSagittal": "Sagittal joint angles (hip/knee/ankle) are optimal from a fixed side view.",
+    "guideNonSagittal": "Non-sagittal view: 3D anatomical projection is used; cross-check with a pure side clip."
+  },
+  "clinical": {
+    "patterns": {
+      "normal": {
+        "name": "Normal Gait Pattern",
+        "category": "Normal",
+        "conditions": [
+          "No pathological gait finding observed"
+        ],
+        "summary": "Left/right symmetry, joint ROM, toe clearance (MTC), and age/sex-adjusted walking speed all align with healthy references.",
+        "recommendation": "Maintain regular physical activity and lower-limb strength if asymptomatic.",
+        "rehabTips": [
+          "Left/right symmetry and normal loop bounds are well maintained.",
+          "Continue lower-limb strength and ankle mobility work 3x/week to preserve push-off and MTC."
+        ]
+      },
+      "parkinson": {
+        "name": "Parkinsonian (Shuffling) Gait",
+        "category": "Neurologic Suspect",
+        "conditions": [
+          "Parkinson's Disease (PD)",
+          "Vascular Parkinsonism",
+          "Atypical Parkinsonism (MSA · PSP)",
+          "Rule out NPH"
+        ],
+        "summary": "Stooped trunk posture, flexed stance knees, short shuffling steps, low MTC, and prolonged double support suggest an extrapyramidal pattern.",
+        "recommendation": "Consult neurology to assess tremor, rigidity, bradykinesia (UPDRS), and freezing of gait (FOG).",
+        "rehabTips": [
+          "Use floor visual cues and rhythmic auditory stimulation (RAS) to lengthen stride and stabilize cadence.",
+          "Stretch thoracic/hip flexors and strengthen extensors to ease stooping and flexed-knee stance.",
+          "Practice mid-swing toe clearance (MTC >= 1.2 cm) and obstacle stepping to reduce trip risk."
+        ]
+      },
+      "hemiplegic": {
+        "name": "Hemiplegic (Spastic) Gait",
+        "category": "Neurologic Suspect",
+        "conditions": [
+          "Post-stroke Hemiplegia",
+          "Unilateral Cerebral Palsy",
+          "Unilateral UMN Lesion"
+        ],
+        "summary": "Reduced swing knee flexion (stiff-knee), stance asymmetry, and low toe clearance point to unilateral spastic gait.",
+        "recommendation": "Physiatry or neurology assessment for spasticity (MAS), strength (MRC), and ankle-foot orthosis (AFO) fit.",
+        "rehabTips": [
+          "Gradually increase paretic single-limb support time to reduce asymmetry.",
+          "Facilitate early-swing hip/knee flexion to minimize circumduction and hip-hiking.",
+          "Evaluate an AFO with your clinician if equinus or foot-drop persists."
+        ]
+      },
+      "crouch": {
+        "name": "Crouch (Flexed-Knee) Gait",
+        "category": "Neurologic Suspect",
+        "conditions": [
+          "Spastic Diplegic Cerebral Palsy",
+          "Hamstring Contracture · Quadriceps/Soleus Weakness",
+          "Rule out Incomplete SCI (AIS C/D)"
+        ],
+        "summary": "Persistent stance-phase knee flexion without excessive trunk stooping, markedly increasing knee extensor demand.",
+        "recommendation": "Assess hamstring/iliopsoas contracture, 3D gait lab study, and ground-reaction AFO (GRAFO) candidacy.",
+        "rehabTips": [
+          "Stretch hamstrings and hip flexors to release stance knee flexion contractures.",
+          "Prioritize quadriceps and soleus strengthening for plantarflexion-knee extension coupling.",
+          "Consider a GRAFO orthosis for moderate-to-severe persistent knee flexion."
+        ]
+      },
+      "steppage": {
+        "name": "Steppage (Foot-Drop) Gait",
+        "category": "Neurologic Suspect",
+        "conditions": [
+          "Peroneal Neuropathy",
+          "L5 Lumbar Radiculopathy",
+          "Peripheral Neuropathy · CMT"
+        ],
+        "summary": "Excessive hip and knee elevation during swing compensates for weak ankle dorsiflexion (foot-drop) to avoid tripping.",
+        "recommendation": "Consider NCS/EMG testing, tibialis anterior strength grading, and AFO consultation.",
+        "rehabTips": [
+          "Strengthen ankle dorsiflexors (tibialis anterior) and consider functional electrical stimulation (FES).",
+          "Use an AFO to reduce compensatory hip and knee over-flexion.",
+          "Practice controlled heel-strike contact instead of foot-slap during initial contact."
+        ]
+      },
+      "antalgic": {
+        "name": "Antalgic (Pain-Avoidance) Gait",
+        "category": "Musculoskeletal Suspect",
+        "conditions": [
+          "Hip/Knee Osteoarthritis (OA)",
+          "Lower-Limb Trauma / Meniscal Injury",
+          "Painful Foot/Ankle Lesion"
+        ],
+        "summary": "Swing knee flexion is preserved bilaterally, while the painful stance phase is abruptly shortened to offload weight.",
+        "recommendation": "Orthopedic/physiatry imaging evaluation and offloading strategy review.",
+        "rehabTips": [
+          "During acute pain, hold a cane on the contralateral side to offload the painful joint.",
+          "After pain relief, restore left/right stance symmetry using metronome or mirror feedback.",
+          "Monitor adjacent and contralateral joints for secondary overload."
+        ]
+      },
+      "ataxic": {
+        "name": "Ataxic Gait",
+        "category": "Neurologic Suspect",
+        "conditions": [
+          "Cerebellar Ataxia",
+          "Sensory Ataxia",
+          "Vestibular Dysfunction"
+        ],
+        "summary": "Stride-time and step-length variability (CV) rise markedly with irregular trunk sway and unstable base of support.",
+        "recommendation": "Neurology evaluation including SARA score, Romberg sign, proprioception, and vestibular testing.",
+        "rehabTips": [
+          "Perform core stabilization and dynamic weight-shift balance drills to curb trunk sway.",
+          "Use steady rhythmic cueing and safe base width to lower stride and step CV.",
+          "Employ assistive devices (walker/cane) indoors and outdoors when fall risk is high."
+        ]
+      },
+      "sarcopenic_slow": {
+        "name": "Sarcopenic / Slow Frailty Gait",
+        "category": "Frailty Suspect",
+        "conditions": [
+          "Suspected Sarcopenia (AWGS 2019 · EWGSOP2)",
+          "Frailty Syndrome",
+          "Generalized Deconditioning"
+        ],
+        "summary": "Symmetric slow walking with prolonged double support and reduced ankle push-off without focal neurologic asymmetry.",
+        "recommendation": "Screen with handgrip strength, 5-time chair stand, and body composition (skeletal muscle mass).",
+        "rehabTips": [
+          "Combine lower-limb resistance training (calf push-off & quadriceps) with adequate protein intake.",
+          "Use gradual interval walking targeting >= 1.0 m/s to rebuild stride and push-off power.",
+          "Stretch ankles to restore terminal-stance propulsion efficiency."
+        ]
+      }
+    },
+    "criteriaLabels": {
+      "si_low": "Symmetry Index (SI)",
+      "age_speed": "Age/Sex Speed Norm (incl. Hof v̂)",
+      "stride_cv": "Stride Time CV",
+      "swing_knee": "Bilateral Swing Knee Flexion",
+      "stance_knee_ext": "Stance Knee Extension",
+      "mid_mtc": "Mid-Swing MTC",
+      "gps": "Gait Profile Score (GPS)",
+      "trunk_lean": "Trunk Forward Lean",
+      "stooped": "Stooped Trunk Posture",
+      "stance_knee_rigid": "Stance Flexed-Knee Rigidity",
+      "slow_speed": "Reduced Gait Speed",
+      "short_step": "Short Step Length (%H)",
+      "long_stance_ds": "Prolonged Stance / DS",
+      "low_mtc": "Low Toe Clearance (MTC)",
+      "low_knee_rom": "Reduced Knee ROM",
+      "sym_excl_hemi": "Symmetric Pattern (excl. hemi)",
+      "high_si": "Marked Asymmetry (SI)",
+      "stiff_knee": "Unilateral Stiff-Knee Swing",
+      "stance_asym": "Stance-Phase Asymmetry",
+      "low_mtc_equinus": "Low MTC / Equinus Ankle",
+      "reg_rhythm_ataxia": "Regular Rhythm (excl. ataxia)",
+      "crouch_mean": "Persistent Stance Knee Flexion",
+      "crouch_min": "Elevated Min Stance Knee",
+      "no_stoop": "No Excessive Stooping",
+      "swing_knee_ok": "Preserved Swing Knee Flexion",
+      "foot_drop": "Foot-Drop (Plantarflexion)",
+      "knee_hyperflex": "Compensatory Knee Hyperflexion",
+      "excess_mtc": "Excessive Mid-Swing MTC",
+      "hip_elev": "High Hip Elevation (ROM)",
+      "stance_time_asym": "Marked Stance Time Asymmetry",
+      "overall_si": "Overall Symmetry Index (SI)",
+      "bilat_swing_ok": "Bilateral Swing Knee Preserved",
+      "reg_rhythm": "Regular Walking Rhythm",
+      "step_cv": "Step Length CV",
+      "sway_wide": "Trunk Sway / Wide Base",
+      "rom_ok": "Preserved Joint ROM",
+      "non_lat": "Non-Lateralized",
+      "sarc_slow": "Slow Speed (AWGS + Age)",
+      "sym_gait": "Symmetric Gait",
+      "long_ds": "Prolonged Double Support",
+      "upright_trunk": "Upright Trunk",
+      "no_crouch": "No Crouch Knee Flexion",
+      "low_ankle_rom": "Reduced Ankle ROM"
+    },
+    "tokens": {
+      "or": "or",
+      "and": "&",
+      "diff": "diff",
+      "min": "min",
+      "stanceDiff": "stance diff",
+      "stance": "stance",
+      "ankle": "ankle",
+      "sway": "sway",
+      "width": "width"
+    },
+    "confidence": {
+      "ok": "Computed from sufficient gait cycles and clear landmark visibility.",
+      "nonLevel": "Screening model is calibrated for level walking; incline/stair flexion may affect scores.",
+      "lowQuality": "Low detection ratio ({pct}%) or cycles ({cycles}); interpret cautiously.",
+      "fewCycles": "Only {cycles} full cycles detected; 4+ strides improve classification stability."
+    },
+    "fallReasons": {
+      "lowMtc": "Low min toe clearance (MTC {val} cm < 1.0 cm)",
+      "slowSpeed": "Slow gait speed ({val} m/s < 0.8 m/s)",
+      "highCv": "High stride variability (CV {val}% ≥ 5.0%)",
+      "longDs": "Prolonged double support ({val}% ≥ 30%)",
+      "highSi": "Marked asymmetry (SI {val}% ≥ 14%)"
+    },
+    "correction": {
+      "areas": {
+        "step_reach": "Forward Reach · Step",
+        "mtc_height": "Toe Clearance (MTC)",
+        "knee_curve": "Knee Curve ({side})",
+        "hip_curve": "Hip Ext · ROM ({side})",
+        "ankle_curve": "Ankle Curve ({side})",
+        "symmetry_trunk": "Symmetry (SI) · Trunk"
+      },
+      "sideShort": {
+        "left": "L",
+        "right": "R"
+      },
+      "tokens": {
+        "onTarget": "On target",
+        "longer": "longer",
+        "adjust": "adjust",
+        "lift": "lift",
+        "reduce": "reduce",
+        "stance": "Stance",
+        "swingMin": "Swing min",
+        "swing": "Swing",
+        "tst": "TSt",
+        "pushOff": "Push-off",
+        "push": "Push",
+        "dorsi": "Dorsi",
+        "extend": "extend",
+        "flex": "flex",
+        "ext": "ext",
+        "upright": "upright",
+        "trunk": "Trunk",
+        "improve": "improve",
+        "extendFwd": "Extend forward",
+        "adjustStep": "Adjust step",
+        "liftToe": "Lift toe",
+        "reduceLift": "Reduce lift",
+        "extendStance": "Extend stance",
+        "flexSwing": "Flex swing",
+        "reduceFlex": "Reduce flex",
+        "hipExtend": "Hip extend",
+        "incRom": "Increase ROM",
+        "dorsiflex": "Dorsiflex",
+        "pushPlus": "Push-off +",
+        "posture": "Posture",
+        "symmetry": "Symmetry",
+        "maintain": "Maintain"
+      },
+      "guides": {
+        "step_reach": "Extend forefoot landing toward the dashed target line to restore step length.",
+        "mtc_height": "Keep mid-swing toe clearance within 1.2–2.0 cm to balance trip safety and efficiency.",
+        "knee_curve": "Match stance knee extension (0–8°) and swing flexion (56–66°) inside ±1SD reference.",
+        "hip_curve": "Restore terminal-stance hip extension (−12°) to improve stride length and propulsion.",
+        "ankle_curve": "Balance swing dorsiflexion (0~+2°) and pre-swing push-off (−14~−16°).",
+        "symmetry_trunk": "Keep trunk upright (0–8°) and balance left/right stance time to achieve SI < 5%.",
+        "ok": "Within healthy reference range."
+      },
+      "summaryOptimal": "Current trajectory closely matches the healthy reference loop (GPS {gps}°).",
+      "summaryNeeds": "To converge toward a normal gait loop: {priority} priority and {adjust} minor adjustment domain(s) identified.",
+      "speedLowNote": " Gait speed is below the age/sex reference ({lo}–{hi} m/s)."
+    },
+    "findings": {
+      "incline1": "Uphill walking at {slope}° ({grade}% grade): horizontal speed {spd} m/s, vertical ascent {vspd} m/s, cadence {cad} spm.",
+      "incline2": "Incline adaptation shows trunk lean {trunk}°, hip ROM {lHip}°/{rHip}°, knee ROM {lKnee}°/{rKnee}° (Lay 2006 · McIntosh 2006).",
+      "stairs1": "Stair ascent ({riser} cm riser × {tread} cm tread, pitch {pitch}°): vertical ascent {vspd} m/s, cadence {cad} spm.",
+      "stairs2": "Stance ratio L {lSt}% / R {rSt}%, peak knee flexion L {lPk}° / R {rPk}° (McFadyen & Winter 1988 · Riener 2002).",
+      "speedLine": "Gait speed {spd} m/s (ref {lo}–{hi} m/s), cadence {cad} spm, stride {stride} cm (Hof Fr {fr}, v̂ {vhat}).",
+      "bmiLoad": "High BMI ({bmi}, {bmiCat}) elevates estimated relative medial knee load to {load}× with wider step width ({width} cm).",
+      "asymHigh": "Marked left/right asymmetry (SI {si}%, norm < 5%). Inspect stance duration and swing knee flexion differences.",
+      "asymOk": "Balanced rhythm with symmetry index {si}% (norm < 5%) and stride CV {cv}%.",
+      "mtcLow": "Low mid-swing MTC (L {lMtc} / R {rMtc} cm, norm 1.2–2.0 cm), indicating elevated trip/fall risk.",
+      "mtcHigh": "Elevated mid-swing MTC (L {lMtc} / R {rMtc} cm), suggestive of compensatory steppage gait.",
+      "trunkHigh": "Mean forward trunk lean of {trunk}° suggests a stooped (Parkinsonian-like) posture.",
+      "cvHigh": "Elevated stride-time variability (CV {cv}%, norm < 3%) suggests ataxic or irregular gait timing."
+    }
+  }
+}

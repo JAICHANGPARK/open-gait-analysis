@@ -1,0 +1,759 @@
+{
+  "messages": {
+    "appTitle": "GaitLab — Simulatore di Traiettorie dei Disturbi del Cammino",
+    "header": {
+      "language": "Lingua",
+      "modeAria": "Modalità di analisi",
+      "simulator": "Simulazione",
+      "upload": "Carica video",
+      "guideShort": "Guida",
+      "guideFull": "Guida clinica",
+      "saveCsv": "Esporta CSV"
+    },
+    "controls": {
+      "patternAria": "Pattern di disturbo del cammino",
+      "presetTabsAria": "Preset di cammino",
+      "age": "Età",
+      "yearsUnit": "anni",
+      "sexAria": "Sesso biologico",
+      "male": "M",
+      "female": "F",
+      "height": "Altezza",
+      "weight": "Peso",
+      "bmiTooltip": "Classificazione BMI KSSO / OMS Asia-Pacifico",
+      "severity": "Gravità",
+      "modelLevel": "Modello parametrico basato sulla letteratura (Winter 2009 · Kadaba 1990 · Bovi 2011) · Usa Carica video per clip reali di pazienti",
+      "modelIncline": "Modello di salita in pendenza basato sulla letteratura (Lay 2006 · McIntosh 2006 · Leroux 2002)",
+      "modelStairs": "Modello di salita scale basato sulla letteratura (McFadyen & Winter 1988 · Riener 2002 · Protopapadaki 2007)",
+      "terrain": "Terreno",
+      "terrainAria": "Selezione terreno",
+      "level": "Pianura",
+      "incline": "Pendenza",
+      "stairs": "Scale",
+      "slopeAngle": "Pendenza",
+      "riser": "Alzata",
+      "tread": "Pedata",
+      "pitchLabel": "Inclinaz.",
+      "standardStairs": "Scale std.",
+      "thigh": "Coscia",
+      "shank": "Gamba",
+      "footSize": "Misura piede",
+      "legLength": "Lung. arto",
+      "resetRatio": "Ripristina rapporto"
+    },
+    "upload": {
+      "sectionAria": "Caricamento video e analisi della postura",
+      "dropAria": "Area di rilascio file video",
+      "readyTitle": "Trascina un video di cammino o seleziona un file",
+      "doneTitle": "Analizzato:",
+      "subtitle": "MediaPipe Pose locale sul dispositivo (nessun caricamento server · max 20 s) · Inserisci l'altezza (cm) per calibrazione in unità SI.",
+      "cancel": "Annulla",
+      "viewAria": "Angolo camera",
+      "viewAuto": "Auto",
+      "viewSagittal": "Laterale",
+      "viewFrontal": "Frontale",
+      "viewPosterior": "Posteriore",
+      "viewOblique": "Obliqua",
+      "modelQualityAria": "Qualità modello",
+      "pickVideo": "Seleziona video",
+      "otherVideo": "Cambia video",
+      "samplesHeading": "Campioni clinici reali e multi-angolo (clic per analizzare)",
+      "samplesSub": "Filmati reali ad accesso aperto · Calibrazione anatomica 3D MediaPipe",
+      "detectedAngle": "Vista rilevata:",
+      "world3dApplied": "· proiezione anatomica 3D attiva",
+      "lowVisibility": "· Tasso di rilevamento",
+      "invalidFileError": "Seleziona un file video MP4, WebM o MOV.",
+      "loadSampleError": "Impossibile caricare il video di esempio.",
+      "extractError": "Impossibile estrarre i landmark corporei. Usa una clip nitida di cammino a corpo intero.",
+      "cancelledStatus": "Analisi annullata.",
+      "preparingStatus": "Preparazione video..."
+    },
+    "stage": {
+      "sectionAria": "Palcoscenico di analisi del cammino",
+      "title": "Scena del Movimento",
+      "leftLegend": "Sinistra (L)",
+      "rightLegend": "Destra (R)",
+      "comLegend": "Bacino (CoM)",
+      "normalTargetLegend": "Target normale",
+      "layersAria": "Livelli di visualizzazione",
+      "skeleton": "Scheletro",
+      "trails": "Scie",
+      "angles": "Angoli artic.",
+      "normalTarget": "Target",
+      "trailLenAria": "Lunghezza scia",
+      "stance": "Appoggio",
+      "swing": "Oscillazione",
+      "leftShort": "S",
+      "rightShort": "D",
+      "pelvicTilt": "Inclinazione pelvica",
+      "lumbarTrunk": "Lombare / Tronco",
+      "pelvis": "Bacino",
+      "lumbar": "Lombare",
+      "thigh": "Coscia",
+      "hip": "Anca",
+      "knee": "Ginocchio",
+      "ankle": "Caviglia",
+      "prevFrame": "Fotogramma precedente",
+      "nextFrame": "Fotogramma successivo",
+      "play": "Riproduci",
+      "pause": "Pausa",
+      "seekAria": "Vai al fotogramma",
+      "speedAria": "Velocità di riproduzione"
+    },
+    "ribbon": {
+      "sectionAria": "Cronologia eventi del cammino",
+      "title": "Nastro Eventi del Cammino",
+      "legend": "Barra spessa = Appoggio, linea sottile = Oscillazione · Clic o trascina per scorrere",
+      "hsLegend": "HS: Contatto del tallone",
+      "toLegend": "TO: Distacco delle dita",
+      "scrubberAria": "Cursore cronologia ciclo del cammino",
+      "left": "Sinistra",
+      "right": "Destra"
+    },
+    "kpi": {
+      "sectionAria": "Metriche cliniche principali del cammino",
+      "speed": "Velocità di cammino",
+      "horizSpeed": "Velocità orizzontale",
+      "verticalSpeed": "Salita",
+      "cadence": "Cadenza",
+      "norm": "Norma",
+      "stanceRatio": "Rapporto appoggio (S / D)",
+      "doubleSupport": "Doppio appoggio",
+      "normStairsDs": "Norma scale 20–36%",
+      "normInclineDs": "Norma pendenza 18–32%",
+      "normLevelDs": "Norma 18–22%",
+      "mtc": "Clearance min. dita MTC (S / D)",
+      "maxKneeFlex": "Picco flessione ginocchio (S / D)",
+      "stairClearNote": "Clearance spigolo · Norma 78–96°",
+      "inclineMtcNote": "Norma pendenza 1.00–2.80 cm",
+      "levelMtcNote": "Norma oscill. intermed. 1.20–2.00 cm",
+      "symmetryIndex": "Indice di simmetria (SI)",
+      "cvNote": "CV falcata"
+    },
+    "inference": {
+      "sectionAria": "Screening differenziale inverso dei disturbi del cammino",
+      "title": "Screening Inverso Disturbi del Cammino",
+      "subVideo": "Inferenza automatica dalla cinematica misurata",
+      "subSim": "Inferenza cinematica in cieco",
+      "confHigh": "Alta confidenza",
+      "confMed": "Confidenza moderata",
+      "confLow": "Bassa confidenza",
+      "fallHigh": "Alto rischio caduta",
+      "fallMed": "Rischio caduta moderato",
+      "fallLow": "Basso rischio caduta",
+      "gpsTitle": "Gait Profile Score (GPS) di Baker et al. (2009) — Rif. adulto sano < 7.0°",
+      "sideRight": "Sospetta compromissione destra",
+      "sideLeft": "Sospetta compromissione sinistra",
+      "sideBilateral": "Pattern bilaterale",
+      "sideNone": "Simmetrico / Normale",
+      "matchPct": "Corrisp.",
+      "associatedHeading": "Condizioni associate (differenziale)",
+      "ewgsopTitle": "Allerta velocità di cammino (EWGSOP2 ≤ 0.8 m/s):",
+      "ewgsopBody": "Sotto la soglia di sarcopenia grave e ridotta autonomia.",
+      "awgsTitle": "Avviso velocità di cammino (AWGS 2019 < 1.0 m/s):",
+      "awgsBody": "Sotto la soglia asiatica di bassa prestazione fisica.",
+      "bmiNoteTitle": "Aggiustamento BMI",
+      "bmiNoteBody": "Le norme di velocità e larghezza passo sono state regolate automaticamente.",
+      "kneeLoadPrefix": "Fattore relativo stimato di carico mediale al ginocchio:",
+      "recommendationLabel": "Follow-up consigliato:",
+      "top4Heading": "Primi 4 candidati differenziali (clic per ispezionare)",
+      "speedNormLabel": "Norma velocità età/sesso",
+      "candidatesAria": "Seleziona candidato differenziale",
+      "checklistTitle": "Checklist dei criteri",
+      "colMetric": "Metrica biomeccanica",
+      "colObserved": "Osservato",
+      "colThreshold": "Criterio",
+      "colMet": "Stato",
+      "metYes": "Soddisfatto",
+      "metNo": "Non soddisfatto",
+      "disclaimer": "Questa inferenza inversa è un riferimento di screening cinematico e non sostituisce la diagnosi clinica né dispositivi medici approvati MFDS/FDA. Consultare neurologia, fisiatria o ortopedia per una valutazione formale."
+    },
+    "correction": {
+      "sectionAria": "Traiettoria target normale e guida alla correzione",
+      "title": "Traiettoria Target Normale · Guida alla Correzione",
+      "subtitle": "Differenza (Δ) vs target adulto sano (verde tratteggiato)",
+      "focusLeft": "Arto focus: Sinistra (L)",
+      "focusRight": "Arto focus: Destra (R)",
+      "overallOptimal": "Entro il loop normale",
+      "overallMild": "Lieve aggiustamento",
+      "overallPriority": "Priorità di correzione",
+      "colArea": "Dominio target",
+      "colCurrent": "Attuale",
+      "colTarget": "Target normale",
+      "colDelta": "Δ richiesto",
+      "colGuide": "Percorso verso traiettoria normale",
+      "tipsHeading": "Indicazioni chiave di riabilitazione",
+      "note": "Nota: Eseguire il training correttivo del cammino o la prescrizione di ortesi (AFO/GRAFO) sotto supervisione del fisiatra e del fisioterapista."
+    },
+    "trajectory": {
+      "sectionAria": "Grafico traiettoria cammino in tempo reale",
+      "title": "Traiettoria Piede & Bacino in Tempo Reale (cm)",
+      "trackPointAria": "Punto tracciato",
+      "toe": "Punta",
+      "ankle": "Caviglia",
+      "modeAria": "Vista traiettoria",
+      "loop": "Loop",
+      "world": "Percorso globale",
+      "com": "CoM bacino",
+      "xLoop": "Posizione AP vs bacino (cm) — Avanti +",
+      "yLevel": "Altezza dal suolo (cm)",
+      "yIncline": "Clearance sopra pendenza (cm)",
+      "yStairs": "Clearance sopra gradini (cm)",
+      "xWorld": "Progressione orizzontale (cm)",
+      "yWorldLevel": "Altezza punta (cm)",
+      "yWorldElev": "Elevazione globale (cm)",
+      "xCom": "Oscillazione laterale bacino (cm)",
+      "yCom": "Spostamento verticale bacino (cm)",
+      "hintLoopToe": "Verde tratteggiato: loop target · Freccia: correzione",
+      "hintLoopAnkle": "Verde tratteggiato: loop normale caviglia",
+      "hintTerrain": "Clearance perpendicolare sopra il terreno (cm)",
+      "comVert": "Bacino verticale:",
+      "comLat": "Bacino laterale:",
+      "leftLabel": "Sinistra",
+      "rightLabel": "Destra"
+    },
+    "waveform": {
+      "sectionAria": "Forma d'onda temporale in tempo reale",
+      "title": "Forma d'Onda Temporale in Tempo Reale",
+      "tabsAria": "Selettore metrica d'onda",
+      "toe": "Alt. punta",
+      "knee": "Ginocchio",
+      "hip": "Anca",
+      "ankle": "Caviglia",
+      "com": "Bacino",
+      "obliquity": "Obliquità",
+      "yToe": "Altezza punta (cm)",
+      "yKnee": "Angolo ginocchio (°)",
+      "yHip": "Angolo anca (°)",
+      "yAnkle": "Angolo caviglia (°)",
+      "yCom": "Spostamento bacino (cm)",
+      "yObliquity": "Obliquità pelvica (°)",
+      "curCom": "Spostamento bacino:",
+      "left": "Sinistra:",
+      "right": "Destra:",
+      "mtcBand": "Banda verde: MTC normale 1.2–2.0 cm · ",
+      "dragHint": "Trascina per scorrere i fotogrammi"
+    },
+    "kinematics": {
+      "sectionAria": "Grafici clinici ciclo del cammino 3 articolazioni",
+      "titleLevel": "Cinematica Clinica 3 Articolazioni (Rancho Los Amigos 8 Fasi · 0–100% GC)",
+      "titleIncline": "Cinematica Clinica 3 Articolazioni (Salita pendenza · 0–100% GC)",
+      "titleStairs": "Cinematica Clinica 3 Articolazioni (McFadyen & Winter 5 Fasi Scale · 0–100% GC)",
+      "subLevel": "Banda: rif. normale (±1SD) · Verticale tratteggiata: L-TO / R-TO",
+      "subIncline": "Banda: rif. pendenza (Lay 2006 · McIntosh 2006) · Tratteggiata: L/R-TO",
+      "subStairs": "Banda: rif. scale (McFadyen & Winter 1988 · Riener 2002) · Tratteggiata: L/R-TO",
+      "deviationToggle": "Guida deviazioni",
+      "cycleCount": "Cicli mediati:",
+      "leftShort": "S",
+      "rightShort": "D",
+      "chartAria": "Grafici sincronizzati anca, ginocchio e caviglia",
+      "hipTitle": "Anca (Flessione / Estensione)",
+      "kneeTitle": "Ginocchio (Flessione / Estensione)",
+      "ankleTitle": "Caviglia (Dorsiflessione / Plantarflessione)",
+      "flexPos": "Fless +",
+      "extNeg": "Est −",
+      "dorsiPos": "Dorsi +",
+      "plantarNeg": "Plantare −",
+      "hoverHint": "Passa il cursore sui grafici per confrontare i 3 angoli articolari e i valori di riferimento allo stesso %GC.",
+      "hipShort": "Anca",
+      "kneeShort": "Ginocchio",
+      "ankleShort": "Caviglia",
+      "normShort": "Norma",
+      "mtcTitle": "Ciclo Clearance del Piede (MTC)",
+      "mtcSubLevel": "MTC normale 1.2–2.0 cm",
+      "mtcSubStairs": "Clearance verticale sopra il gradino",
+      "mtcXLevel": "Ciclo cammino (% GC) · Zona verde: Oscillazione intermedia (MSw)",
+      "mtcXStairs": "Ciclo cammino (% GC) · Zona blu: Disimpegno piede (FCl)",
+      "mtcY": "Altezza punta (cm)",
+      "mtcPeakLabel": "Picco clearance:",
+      "mtcMidLabel": "MTC oscill. intermedia:",
+      "refHeight": "Rif. altezza",
+      "cycloTitle": "Ciclogramma Anca–Ginocchio",
+      "cycloSub": "Tratteggiata: rif. normale",
+      "cycloX": "Angolo anca (Est − / Fless +)",
+      "cycloY": "Angolo ginocchio (°)",
+      "cycloDesc": "Area e simmetria del loop rivelano ginocchio rigido, flessione compensatoria e perdita di coordinazione."
+    },
+    "table": {
+      "sectionAria": "Tabella clinica spaziotemporale e ROM",
+      "title": "Tabella Clinica Spaziotemporale · ROM Articolare",
+      "heightLabel": "Altezza",
+      "weightLabel": "Peso",
+      "refLabel": "calibrato · Rif.:",
+      "colMetric": "Metrica clinica",
+      "colLeftAll": "Sin. / Tot.",
+      "colRight": "Destra (R)",
+      "colNorm": "Riferimento",
+      "colFlag": "Stato",
+      "flagNormal": "Normale",
+      "flagLow": "Basso",
+      "flagHigh": "Alto",
+      "rowVertSpeedSlope": "Velocità verticale (m/s) · Pendenza",
+      "rowSpeedLevel": "Velocità di cammino (m/s)",
+      "rowSpeedHoriz": "Velocità orizzontale (m/s)",
+      "rowCadence": "Cadenza (passi/min)",
+      "rowStride": "Lunghezza falcata (cm)",
+      "rowStep": "Lunghezza passo (cm)",
+      "rowStanceSwing": "Appoggio / Oscillazione (%)",
+      "rowSingleSupport": "Appoggio monopodalico (%)",
+      "rowDoubleSupport": "Doppio appoggio (%)",
+      "rowMtcLevel": "Clearance min. punta MTC (cm)",
+      "rowMtcStairs": "Picco clearance verticale (cm)",
+      "rowSi": "Indice di simmetria SI (%)",
+      "rowCv": "CV tempo di falcata (%)",
+      "rowHipRom": "ROM anca (°)",
+      "rowKneeRom": "ROM ginocchio (°)",
+      "rowAnkleRom": "ROM caviglia (°)",
+      "rowTrunkLean": "Inclinazione ant. tronco (°)",
+      "normStairsLabel": "Salita scale",
+      "normInclineLabel": "Pendenza",
+      "normStairSurface": "Rif. gradino",
+      "hofHeading": "Normalizzazione adimensionale di Hof (1996) · Carico:",
+      "hofLeg": "Arto l₀",
+      "hofFr": "Froude Fr",
+      "hofNormRange": "Norma 0.14–0.25",
+      "hofSpeed": "Vel. adim. v̂",
+      "hofStride": "Falcata adim. ŝ",
+      "hofCadence": "Cadenza adim. f̂",
+      "hofKneeLoad": "Carico rel. ginocchio",
+      "hofKneeLoadTip": "Carico mediale relativo stimato al ginocchio vs BMI ideale 22 e 1.35 m/s (Messier 2014 · Browning & Kram 2007)",
+      "frontalHeading": "Metriche sul Piano Frontale",
+      "frontalObliq": "Range obliquità pelvica",
+      "frontalSway": "Oscillazione laterale tronco",
+      "frontalStepWidth": "Larghezza media passo"
+    },
+    "findings": {
+      "sectionAria": "Riepilogo osservazioni cliniche",
+      "title": "Osservazioni Cliniche",
+      "disclaimer": "Questo simulatore e analizzatore video sono destinati esclusivamente a ricerca, formazione e screening indicativo. Non sostituiscono dispositivi medici approvati MFDS/FDA né la diagnosi clinica. Validare con motion capture ottico 3D prima dell'uso su pazienti."
+    },
+    "modal": {
+      "title": "Standard Clinici · Guida ai Campioni",
+      "closeAria": "Chiudi guida",
+      "close": "Chiudi",
+      "tabsAria": "Schede guida",
+      "tabClinical": "Standard e formule",
+      "tabSample": "Guida video di esempio",
+      "secRancho": "1. Ciclo del Cammino in 8 Fasi Rancho Los Amigos",
+      "secStairs": "2. Salita Scale in 5 Fasi (McFadyen & Winter 1988)",
+      "secFormulas": "3. Formule Biomeccaniche e Convenzione dei Segni",
+      "secRefs": "4. Riferimenti Principali",
+      "colAbbr": "Codice",
+      "colName": "Fase",
+      "colTask": "Compito",
+      "colSpan": "Finestra (% GC)",
+      "formulaSignTitle": "Convenzione dei segni sagittale (ISB/Winter):",
+      "formulaSignBody": "Flessione anca e ginocchio (+), estensione (−); dorsiflessione caviglia (+), plantarflessione (−); inclinazione anteriore tronco (+).",
+      "formulaEventTitle": "Rilevamento eventi (ibrido Zeni + distacco):",
+      "formulaEventBody": "Il contatto iniziale (HS) usa il massimo anteriore del tallone rispetto al bacino; il distacco (TO) usa il sollevamento adattivo dal suolo.",
+      "formulaMtcTitle": "Clearance minima della punta (MTC):",
+      "formulaMtcBody": "Media del minimo locale dell'altezza della punta tra il 25–78% dell'oscillazione. Norma adulto sano: 1.2–2.0 cm.",
+      "formulaSiTitle": "Indice di Simmetria di Robinson (SI):",
+      "formulaSiBody": "|L − R| / (0.5 × (|L| + |R|)) × 100 (%). Norma adulto sano < 5%.",
+      "formulaFilterTitle": "Filtraggio segnale:",
+      "formulaFilterBody": "Filtro passa-basso Butterworth del 2° ordine a fase zero (filtfilt, predefinito 5.5 Hz).",
+      "sampleSecRec": "1. Condizioni Consigliate di Ripresa",
+      "rec1": "Riprendere il corpo intero dalla testa ai piedi con camera fissa laterale (sagittale).",
+      "rec2": "Usare ≥ 30 fps e 5–15 secondi (4–6+ falcate) per curve stabili 0–100% del ciclo.",
+      "rec3": "Le clip frontali abilitano automaticamente obliquità pelvica, oscillazione laterale e larghezza passo.",
+      "rec4": "Impostare sopra l'altezza del soggetto (cm) per calibrare velocità (m/s), falcata (cm) e MTC (cm).",
+      "sampleSecData": "2. Dataset Pubblici sui Disturbi del Cammino",
+      "gavdDesc": "URL reali di video RGB clinici e quotidiani con etichette per Parkinson, ictus e paralisi cerebrale.",
+      "gaitItDesc": "828 sequenze laterali da studio: cammino normale, parkinsoniano, emiplegico, a forbice e steppante.",
+      "sampleSecScript": "3. Script Integrato di Indice GAVD"
+    }
+  },
+  "presets": {
+    "normal": {
+      "name": "Normale",
+      "summary": "Cammino di riferimento simmetrico: 60% appoggio / 40% oscillazione, 20% doppio appoggio e MTC in oscillazione intermedia 1.2–2.0 cm.",
+      "clinicalCause": "Riferimento adulto sano (Winter / Perry & Burnfield)"
+    },
+    "parkinson": {
+      "name": "Parkinsoniano",
+      "summary": "Postura curva, ginocchia flesse in appoggio, passi brevi strascicati, MTC basso (<1.0 cm) e doppio appoggio prolungato.",
+      "clinicalCause": "Deficit dopaminergico dei gangli della base"
+    },
+    "hemiplegic": {
+      "name": "Emiplegico",
+      "summary": "Estensione rigida del ginocchio destro, caviglia in equino, MTC paretico basso e appoggio sinistro prolungato compensatorio.",
+      "clinicalCause": "Lesione unilaterale del motoneurone superiore (es. ictus)"
+    },
+    "steppage": {
+      "name": "Steppante",
+      "summary": "Eccessiva flessione di anca e ginocchio per compensare il piede cadente in oscillazione, elevando l'MTC oltre 3.5 cm.",
+      "clinicalCause": "Neuropatia peroneale, radicolopatia L5, neuropatia periferica"
+    },
+    "antalgic": {
+      "name": "Antalgico",
+      "summary": "Appoggio destro doloroso bruscamente accorciato trasferendo il carico a sinistra con flessione del ginocchio in oscillazione conservata.",
+      "clinicalCause": "Artrosi, trauma arto inferiore, evitamento del dolore"
+    },
+    "ataxic": {
+      "name": "Atassico",
+      "summary": "Variabilità (CV) marcatamente elevata di tempo di falcata e lunghezza passo con oscillazioni irregolari di tronco e bacino.",
+      "clinicalCause": "Lesione cerebellare, atassia sensitiva"
+    }
+  },
+  "phases": {
+    "IC": {
+      "name": "Contatto iniziale",
+      "task": "Accettazione carico"
+    },
+    "LR": {
+      "name": "Risposta al carico",
+      "task": "Accettazione carico"
+    },
+    "MSt": {
+      "name": "Appoggio intermedio",
+      "task": "Appoggio monopodalico"
+    },
+    "TSt": {
+      "name": "Appoggio terminale",
+      "task": "Appoggio monopodalico"
+    },
+    "PSw": {
+      "name": "Pre-oscillazione",
+      "task": "Avanzamento arto"
+    },
+    "ISw": {
+      "name": "Oscillazione iniziale",
+      "task": "Avanzamento arto"
+    },
+    "MSw": {
+      "name": "Oscillazione intermedia",
+      "task": "Avanzamento arto"
+    },
+    "TSw": {
+      "name": "Oscillazione terminale",
+      "task": "Avanzamento arto"
+    },
+    "WA": {
+      "name": "Accettazione del carico",
+      "task": "Trasferimento peso"
+    },
+    "PU": {
+      "name": "Sollevamento (Pull-Up)",
+      "task": "Elevazione verticale"
+    },
+    "FCn": {
+      "name": "Prosecuzione anteriore",
+      "task": "Progressione"
+    },
+    "FCl": {
+      "name": "Disimpegno piede",
+      "task": "Clearance spigolo"
+    },
+    "FP": {
+      "name": "Posizionamento piede",
+      "task": "Appoggio gradino"
+    }
+  },
+  "bmi": {
+    "underweight": "Sottopeso",
+    "normal": "Normale",
+    "overweight": "Sovrappeso",
+    "obese1": "Obesità I",
+    "obese2": "Obesità II",
+    "obese3": "Obesità grave"
+  },
+  "samples": {
+    "outdoor-multiangle": {
+      "title": "Cammino esterno (multi-angolo)",
+      "subtitle": "Transizione posteriore → obliqua → laterale, soggetto singolo intero",
+      "angle": "Posteriore · Obliqua · Laterale"
+    },
+    "nih-crouch-gait-lr": {
+      "title": "Lab NIH · Cammino crouch (S → D)",
+      "subtitle": "Cammino accovacciato basale in paralisi cerebrale pediatrica, vista laterale pura",
+      "angle": "Laterale (S → D)"
+    },
+    "nih-crouch-gait-rl": {
+      "title": "Lab NIH · Cammino crouch (D → S)",
+      "subtitle": "Passaggio in direzione opposta per controllo crociato simmetria sin./des.",
+      "angle": "Laterale (D → S)"
+    }
+  },
+  "viewpoints": {
+    "side_right": "Laterale (verso destra)",
+    "side_left": "Laterale (verso sinistra)",
+    "front": "Vista frontale",
+    "back": "Vista posteriore",
+    "oblique": "Vista obliqua",
+    "guideSagittal": "Gli angoli articolari sagittali (anca/ginocchio/caviglia) sono ottimali da una vista laterale fissa.",
+    "guideNonSagittal": "Vista non sagittale: proiezione anatomica 3D attiva; verificare con una clip laterale pura."
+  },
+  "clinical": {
+    "patterns": {
+      "normal": {
+        "name": "Pattern di Cammino Normale",
+        "category": "Normale",
+        "conditions": [
+          "Nessun reperto patologico del cammino osservato"
+        ],
+        "summary": "Simmetria sin./des., ROM articolare, clearance della punta (MTC) e velocità corretta per età/sesso coincidono con le norme sane.",
+        "recommendation": "Mantenere attività fisica regolare e forza degli arti inferiori in assenza di sintomi.",
+        "rehabTips": [
+          "Simmetria sin./des. e limiti del loop normale ben mantenuti.",
+          "Proseguire rinforzo arti inferiori e mobilità caviglia 3x/settimana per preservare spinta e MTC."
+        ]
+      },
+      "parkinson": {
+        "name": "Cammino Parkinsoniano (a Piccoli Passi)",
+        "category": "Sospetto neurologico",
+        "conditions": [
+          "Malattia di Parkinson (MP)",
+          "Parkinsonismo vascolare",
+          "Parkinsonismi atipici (MSA · PSP)",
+          "Escludere idrocefalo normoteso (NPH)"
+        ],
+        "summary": "Tronco curvo, ginocchia flesse in appoggio, passi brevi strascicati, MTC basso e doppio appoggio prolungato suggeriscono un pattern extrapiramidale.",
+        "recommendation": "Consulenza neurologica per valutare tremore, rigidità, bradicinesia (UPDRS) e freezing del cammino (FOG).",
+        "rehabTips": [
+          "Usare segnali visivi a terra e stimolazione uditiva ritmica (RAS) per allungare la falcata e stabilizzare la cadenza.",
+          "Allungare flessori toracici/anca e rinforzare gli estensori per ridurre flessione del tronco e del ginocchio in appoggio.",
+          "Allenare la clearance in oscillazione intermedia (MTC >= 1.2 cm) e il superamento ostacoli."
+        ]
+      },
+      "hemiplegic": {
+        "name": "Cammino Emiplegico (Spastico)",
+        "category": "Sospetto neurologico",
+        "conditions": [
+          "Emiplegia post-ictus",
+          "Paralisi cerebrale unilaterale",
+          "Lesione unilaterale del motoneurone superiore"
+        ],
+        "summary": "Ridotta flessione del ginocchio in oscillazione (ginocchio rigido), asimmetria d'appoggio e bassa clearance indicano un cammino spastico unilaterale.",
+        "recommendation": "Valutazione fisiatrica o neurologica per spasticità (MAS), forza (MRC) e ortesi caviglia-piede (AFO).",
+        "rehabTips": [
+          "Aumentare gradualmente il tempo di appoggio monopodalico paretico per ridurre l'asimmetria.",
+          "Facilitare la flessione precoce anca/ginocchio in oscillazione per limitare circonduzione e sollevamento d'anca.",
+          "Valutare una AFO con il clinico se persistono equinismo o piede cadente."
+        ]
+      },
+      "crouch": {
+        "name": "Cammino Accovacciato (Crouch)",
+        "category": "Sospetto neurologico",
+        "conditions": [
+          "Paralisi cerebrale diplegica spastica",
+          "Retrazione ischiocrurali · Debolezza quadricipite/soleo",
+          "Escludere lesione midollare incompleta (AIS C/D)"
+        ],
+        "summary": "Flessione persistente del ginocchio in appoggio senza eccessiva anteroversione del tronco, con netto aumento del carico estensorio.",
+        "recommendation": "Valutare retrazioni ischiocrurali/ileopsoas, analisi del cammino 3D e indicazione a AFO a reazione al suolo (GRAFO).",
+        "rehabTips": [
+          "Allungare ischiocrurali e flessori dell'anca per ridurre le contratture in flessione del ginocchio in appoggio.",
+          "Privilegiare il rinforzo di quadricipite e soleo per l'accoppiamento flessione plantare-estensione di ginocchio.",
+          "Considerare un'ortesi GRAFO per flessione persistente moderata-grave."
+        ]
+      },
+      "steppage": {
+        "name": "Cammino Steppante (Piede Cadente)",
+        "category": "Sospetto neurologico",
+        "conditions": [
+          "Neuropatia peroneale",
+          "Radicolopatia lombare L5",
+          "Neuropatia periferica · CMT"
+        ],
+        "summary": "Eccessiva elevazione di anca e ginocchio in oscillazione compensa la debolezza di dorsiflessione (piede cadente) per evitare inciampi.",
+        "recommendation": "Considerare esame NCS/EMG, valutazione forza tibiale anteriore e consulenza AFO.",
+        "rehabTips": [
+          "Rinforzare i dorsiflessori della caviglia (tibiale anteriore) e valutare la stimolazione elettrica funzionale (FES).",
+          "Usare una AFO per ridurre l'iperflessione compensatoria di anca e ginocchio.",
+          "Praticare un contatto iniziale controllato di tallone anziché lo schiaffo del piede."
+        ]
+      },
+      "antalgic": {
+        "name": "Cammino Antalgico (Evitamento Dolore)",
+        "category": "Sospetto muscoloscheletrico",
+        "conditions": [
+          "Artrosi anca/ginocchio (OA)",
+          "Trauma arto inferiore / lesione meniscale",
+          "Lesione dolorosa piede/caviglia"
+        ],
+        "summary": "La flessione del ginocchio in oscillazione è preservata bilateralmente, mentre l'appoggio doloroso si accorcia bruscamente per scaricare peso.",
+        "recommendation": "Valutazione per immagini ortopedica/fisiatrica e revisione della strategia di scarico.",
+        "rehabTips": [
+          "In fase dolorosa acuta usare un bastone dal lato controlaterale per scaricare l'articolazione dolente.",
+          "Dopo la riduzione del dolore, ripristinare la simmetria d'appoggio con metronomo o specchio.",
+          "Monitorare articolazioni adiacenti e controlaterali per sovraccarico secondario."
+        ]
+      },
+      "ataxic": {
+        "name": "Cammino Atassico",
+        "category": "Sospetto neurologico",
+        "conditions": [
+          "Atassia cerebellare",
+          "Atassia sensitiva",
+          "Disfunzione vestibolare"
+        ],
+        "summary": "Variabilità (CV) di tempo di falcata e lunghezza passo marcatamente aumentate con oscillazione irregolare del tronco e base instabile.",
+        "recommendation": "Valutazione neurologica con scala SARA, segno di Romberg, propriocezione e test vestibolari.",
+        "rehabTips": [
+          "Eseguire esercizi di stabilizzazione del core e spostamento dinamico del peso per contenere il tronco.",
+          "Usare cadenza ritmica costante e base sicura per ridurre il CV di falcata e passo.",
+          "Utilizzare ausili (deambulatore/bastone) in casa e fuori in caso di elevato rischio caduta."
+        ]
+      },
+      "sarcopenic_slow": {
+        "name": "Cammino Sarcopenico / Lento da Fragilità",
+        "category": "Sospetto di fragilità",
+        "conditions": [
+          "Sospetta sarcopenia (AWGS 2019 · EWGSOP2)",
+          "Sindrome da fragilità",
+          "Decondizionamento generalizzato"
+        ],
+        "summary": "Cammino lento simmetrico con doppio appoggio prolungato e spinta ridotta della caviglia senza asimmetria neurologica focale.",
+        "recommendation": "Screening con forza di presa, test 5 alzate dalla sedia e composizione corporea (massa muscolare scheletrica).",
+        "rehabTips": [
+          "Abbinare rinforzo degli arti inferiori (polpacci e quadricipiti) a un adeguato apporto proteico.",
+          "Eseguire cammino ad intervalli progressivo mirando a >= 1.0 m/s per recuperare falcata e spinta.",
+          "Allungare la caviglia per migliorare l'efficienza propulsiva in appoggio terminale."
+        ]
+      }
+    },
+    "criteriaLabels": {
+      "si_low": "Indice di simmetria (SI)",
+      "age_speed": "Norma velocità età/sesso (incl. Hof v̂)",
+      "stride_cv": "CV tempo di falcata",
+      "swing_knee": "Flessione ginocchio oscill. bilat.",
+      "stance_knee_ext": "Estensione ginocchio in appoggio",
+      "mid_mtc": "MTC oscillazione intermedia",
+      "gps": "Gait Profile Score (GPS)",
+      "trunk_lean": "Inclinazione ant. tronco",
+      "stooped": "Postura curva del tronco",
+      "stance_knee_rigid": "Rigidità ginocchio flesso appoggio",
+      "slow_speed": "Velocità di cammino ridotta",
+      "short_step": "Passo corto (%H)",
+      "long_stance_ds": "Appoggio / doppio app. prolungato",
+      "low_mtc": "Bassa clearance punta (MTC)",
+      "low_knee_rom": "ROM ginocchio ridotto",
+      "sym_excl_hemi": "Pattern simmetrico (escl. emi.)",
+      "high_si": "Asimmetria marcata (SI)",
+      "stiff_knee": "Ginocchio rigido unilat. oscill.",
+      "stance_asym": "Asimmetria fase d'appoggio",
+      "low_mtc_equinus": "MTC basso / caviglia equina",
+      "reg_rhythm_ataxia": "Ritmo regolare (escl. atassia)",
+      "crouch_mean": "Flessione persist. ginocchio app.",
+      "crouch_min": "Min. ginocchio in appoggio elevato",
+      "no_stoop": "Nessuna curva eccessiva",
+      "swing_knee_ok": "Flessione ginocchio oscill. pres.",
+      "foot_drop": "Piede cadente (plantarflessione)",
+      "knee_hyperflex": "Iperflessione compensatoria gin.",
+      "excess_mtc": "MTC eccessivo oscill. intermed.",
+      "hip_elev": "Elevazione anca alta (ROM)",
+      "stance_time_asym": "Asimmetria marcata tempo appoggio",
+      "overall_si": "Indice simmetria globale (SI)",
+      "bilat_swing_ok": "Flessione ginocchio oscill. bilat. OK",
+      "reg_rhythm": "Ritmo del cammino regolare",
+      "step_cv": "CV lunghezza passo",
+      "sway_wide": "Oscill. tronco / base larga",
+      "rom_ok": "ROM articolare preservato",
+      "non_lat": "Non lateralizzato",
+      "sarc_slow": "Velocità lenta (AWGS + età)",
+      "sym_gait": "Cammino simmetrico",
+      "long_ds": "Doppio appoggio prolungato",
+      "upright_trunk": "Tronco eretto",
+      "no_crouch": "Nessuna flessione crouch",
+      "low_ankle_rom": "ROM caviglia ridotto"
+    },
+    "tokens": {
+      "or": "o",
+      "and": "e",
+      "diff": "diff.",
+      "min": "min.",
+      "stanceDiff": "diff. app.",
+      "stance": "appoggio",
+      "ankle": "caviglia",
+      "sway": "oscill.",
+      "width": "largh."
+    },
+    "confidence": {
+      "ok": "Calcolato da un numero sufficiente di cicli e chiara visibilità dei landmark.",
+      "nonLevel": "Il modello di screening è calibrato per cammino in piano; pendenza/scale possono alterare i punteggi.",
+      "lowQuality": "Basso tasso di rilevamento ({pct}%) o pochi cicli ({cycles}); interpretare con cautela.",
+      "fewCycles": "Rilevati solo {cycles} cicli completi; 4+ falcate migliorano la stabilità."
+    },
+    "fallReasons": {
+      "lowMtc": "Bassa clearance minima (MTC {val} cm < 1.0 cm)",
+      "slowSpeed": "Velocità di cammino lenta ({val} m/s < 0.8 m/s)",
+      "highCv": "Elevata variabilità falcata (CV {val}% ≥ 5.0%)",
+      "longDs": "Doppio appoggio prolungato ({val}% ≥ 30%)",
+      "highSi": "Asimmetria marcata (SI {val}% ≥ 14%)"
+    },
+    "correction": {
+      "areas": {
+        "step_reach": "Estensione anteriore · Passo",
+        "mtc_height": "Clearance punta (MTC)",
+        "knee_curve": "Curva ginocchio ({side})",
+        "hip_curve": "Est. anca · ROM ({side})",
+        "ankle_curve": "Curva caviglia ({side})",
+        "symmetry_trunk": "Simmetria (SI) · Tronco"
+      },
+      "sideShort": {
+        "left": "S",
+        "right": "D"
+      },
+      "tokens": {
+        "onTarget": "In target",
+        "longer": "più lungo",
+        "adjust": "regolare",
+        "lift": "alzare",
+        "reduce": "ridurre",
+        "stance": "Appoggio",
+        "swingMin": "Min. oscill.",
+        "swing": "Oscill.",
+        "tst": "TSt",
+        "pushOff": "Spinta",
+        "push": "Spinta",
+        "dorsi": "Dorsi",
+        "extend": "estendere",
+        "flex": "flettere",
+        "ext": "est.",
+        "upright": "eretto",
+        "trunk": "Tronco",
+        "improve": "migliorare",
+        "extendFwd": "Estendere avanti",
+        "adjustStep": "Regolare passo",
+        "liftToe": "Alzare punta",
+        "reduceLift": "Ridurre elev.",
+        "extendStance": "Estend. appogg.",
+        "flexSwing": "Flett. oscill.",
+        "reduceFlex": "Ridurre fless.",
+        "hipExtend": "Est. anca",
+        "incRom": "Aumentare ROM",
+        "dorsiflex": "Dorsifless.",
+        "pushPlus": "Spinta +",
+        "posture": "Postura",
+        "symmetry": "Simmetria",
+        "maintain": "Mantenere"
+      },
+      "guides": {
+        "step_reach": "Estendi l'appoggio dell'avampiede verso la linea target tratteggiata per ripristinare la lunghezza del passo.",
+        "mtc_height": "Mantieni la clearance in oscillazione intermedia tra 1.2–2.0 cm per sicurezza ed efficienza.",
+        "knee_curve": "Allinea estensione in appoggio (0–8°) e flessione in oscillazione (56–66°) entro ±1SD.",
+        "hip_curve": "Ripristina l'estensione d'anca in appoggio terminale (−12°) per migliorare falcata e propulsione.",
+        "ankle_curve": "Bilancia dorsiflessione in oscillazione (0~+2°) e spinta in pre-oscillazione (−14~−16°).",
+        "symmetry_trunk": "Mantieni il tronco eretto (0–8°) e bilancia i tempi d'appoggio S/D per raggiungere SI < 5%.",
+        "ok": "Entro l'intervallo di riferimento sano."
+      },
+      "summaryOptimal": "La traiettoria attuale corrisponde strettamente al loop sano di riferimento (GPS {gps}°).",
+      "summaryNeeds": "Per convergere verso il loop normale: {priority} dominio/i prioritario/i e {adjust} di lieve aggiustamento.",
+      "speedLowNote": " Velocità di cammino sotto la norma età/sesso ({lo}–{hi} m/s)."
+    },
+    "findings": {
+      "incline1": "Cammino in pendenza a {slope}° ({grade}%): velocità orizzontale {spd} m/s, salita verticale {vspd} m/s, cadenza {cad} passi/min.",
+      "incline2": "L'adattamento in pendenza mostra inclinazione tronco {trunk}°, ROM anca {lHip}°/{rHip}°, ROM ginocchio {lKnee}°/{rKnee}° (Lay 2006 · McIntosh 2006).",
+      "stairs1": "Salita scale (alzata {riser} cm × pedata {tread} cm, inclinazione {pitch}°): salita verticale {vspd} m/s, cadenza {cad} passi/min.",
+      "stairs2": "Rapporto appoggio S {lSt}% / D {rSt}%, picco flessione ginocchio S {lPk}° / D {rPk}° (McFadyen & Winter 1988 · Riener 2002).",
+      "speedLine": "Velocità di cammino {spd} m/s (rif. {lo}–{hi} m/s), cadenza {cad} passi/min, falcata {stride} cm (Hof Fr {fr}, v̂ {vhat}).",
+      "bmiLoad": "BMI elevato ({bmi}, {bmiCat}) aumenta il carico mediale relativo stimato al ginocchio a {load}× con passo più largo ({width} cm).",
+      "asymHigh": "Asimmetria S/D marcata (SI {si}%, norma < 5%). Esaminare differenze di durata appoggio e flessione ginocchio in oscillazione.",
+      "asymOk": "Ritmo bilanciato con indice di simmetria {si}% (norma < 5%) e CV falcata {cv}%.",
+      "mtcLow": "MTC basso in oscillazione intermedia (S {lMtc} / D {rMtc} cm, norma 1.2–2.0 cm), indicando maggior rischio inciampo/caduta.",
+      "mtcHigh": "MTC elevato in oscillazione intermedia (S {lMtc} / D {rMtc} cm), suggestivo di cammino steppante compensatorio.",
+      "trunkHigh": "Inclinazione anteriore media del tronco di {trunk}° suggerisce una postura curva (tipo parkinsoniano).",
+      "cvHigh": "Elevata variabilità del tempo di falcata (CV {cv}%, norma < 3%) suggerisce cammino atassico o irregolare."
+    }
+  }
+}

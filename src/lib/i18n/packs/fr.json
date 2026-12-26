@@ -1,0 +1,759 @@
+{
+  "messages": {
+    "appTitle": "GaitLab — Simulateur de Trajectoires des Troubles de la Marche",
+    "header": {
+      "language": "Langue",
+      "modeAria": "Mode d'analyse",
+      "simulator": "Simulation",
+      "upload": "Importer vidéo",
+      "guideShort": "Guide",
+      "guideFull": "Guide clinique",
+      "saveCsv": "Exporter CSV"
+    },
+    "controls": {
+      "patternAria": "Type de trouble de la marche",
+      "presetTabsAria": "Préréglages de marche",
+      "age": "Âge",
+      "yearsUnit": "ans",
+      "sexAria": "Sexe biologique",
+      "male": "H",
+      "female": "F",
+      "height": "Taille",
+      "weight": "Poids",
+      "bmiTooltip": "Classification BMI KSSO / OMS Asie-Pacifique",
+      "severity": "Sévérité",
+      "modelLevel": "Modèle paramétrique issu de la littérature (Winter 2009 · Kadaba 1990 · Bovi 2011) · Utilisez Importer vidéo pour de vraies séquences patients",
+      "modelIncline": "Modèle de montée en pente issu de la littérature (Lay 2006 · McIntosh 2006 · Leroux 2002)",
+      "modelStairs": "Modèle de montée d'escaliers issu de la littérature (McFadyen & Winter 1988 · Riener 2002 · Protopapadaki 2007)",
+      "terrain": "Terrain",
+      "terrainAria": "Sélection du terrain",
+      "level": "Plat",
+      "incline": "Pente",
+      "stairs": "Escaliers",
+      "slopeAngle": "Pente",
+      "riser": "Hauteur",
+      "tread": "Giron",
+      "pitchLabel": "Inclinaison",
+      "standardStairs": "Esc. std.",
+      "thigh": "Cuisse",
+      "shank": "Jambe",
+      "footSize": "Pointure",
+      "legLength": "Long. jambe",
+      "resetRatio": "Réinit. ratio"
+    },
+    "upload": {
+      "sectionAria": "Import vidéo et analyse de pose",
+      "dropAria": "Zone de dépôt de fichier vidéo",
+      "readyTitle": "Déposez une vidéo de marche ou choisissez un fichier",
+      "doneTitle": "Analysé :",
+      "subtitle": "MediaPipe Pose local sur l'appareil (aucun envoi serveur · max 20 s) · Saisissez la taille (cm) pour le calibrage en unités SI.",
+      "cancel": "Annuler",
+      "viewAria": "Angle de caméra",
+      "viewAuto": "Auto",
+      "viewSagittal": "Profil",
+      "viewFrontal": "Face",
+      "viewPosterior": "Dos",
+      "viewOblique": "Oblique",
+      "modelQualityAria": "Qualité du modèle",
+      "pickVideo": "Choisir vidéo",
+      "otherVideo": "Changer vidéo",
+      "samplesHeading": "Échantillons cliniques réels et multi-angles (cliquer pour analyser)",
+      "samplesSub": "Séquences réelles en libre accès · Calibrage anatomique 3D MediaPipe",
+      "detectedAngle": "Vue détectée :",
+      "world3dApplied": "· projection anatomique 3D active",
+      "lowVisibility": "· Taux de détection",
+      "invalidFileError": "Veuillez sélectionner un fichier vidéo MP4, WebM ou MOV.",
+      "loadSampleError": "Échec du chargement de la vidéo d'exemple.",
+      "extractError": "Impossible d'extraire les repères corporels. Veuillez utiliser une vidéo claire de marche corps entier.",
+      "cancelledStatus": "Analyse annulée.",
+      "preparingStatus": "Préparation de la vidéo..."
+    },
+    "stage": {
+      "sectionAria": "Scène d'analyse de la marche",
+      "title": "Scène de Mouvement",
+      "leftLegend": "Gauche (L)",
+      "rightLegend": "Droite (R)",
+      "comLegend": "Bassin (CoM)",
+      "normalTargetLegend": "Cible normale",
+      "layersAria": "Couches d'affichage",
+      "skeleton": "Squelette",
+      "trails": "Trajectoires",
+      "angles": "Angles artic.",
+      "normalTarget": "Cible",
+      "trailLenAria": "Longueur de traînée",
+      "stance": "Appui",
+      "swing": "Oscillation",
+      "leftShort": "G",
+      "rightShort": "D",
+      "pelvicTilt": "Bascule pelvienne",
+      "lumbarTrunk": "Lombaire / Tronc",
+      "pelvis": "Bassin",
+      "lumbar": "Lombaire",
+      "thigh": "Cuisse",
+      "hip": "Hanche",
+      "knee": "Genou",
+      "ankle": "Cheville",
+      "prevFrame": "Image précédente",
+      "nextFrame": "Image suivante",
+      "play": "Lecture",
+      "pause": "Pause",
+      "seekAria": "Aller à une image du cycle",
+      "speedAria": "Vitesse de lecture"
+    },
+    "ribbon": {
+      "sectionAria": "Chronologie des événements de la marche",
+      "title": "Ruban des Événements de la Marche",
+      "legend": "Barre épaisse = Appui, ligne fine = Oscillation · Cliquer ou glisser pour parcourir",
+      "hsLegend": "HS : Attaque du talon",
+      "toLegend": "TO : Décollement des orteils",
+      "scrubberAria": "Curseur de la chronologie du cycle",
+      "left": "Gauche",
+      "right": "Droite"
+    },
+    "kpi": {
+      "sectionAria": "Indicateurs cliniques principaux de la marche",
+      "speed": "Vitesse de marche",
+      "horizSpeed": "Vitesse horizontale",
+      "verticalSpeed": "Ascension",
+      "cadence": "Cadence",
+      "norm": "Norme",
+      "stanceRatio": "Ratio d'appui (G / D)",
+      "doubleSupport": "Double appui",
+      "normStairsDs": "Norme escaliers 20–36%",
+      "normInclineDs": "Norme pente 18–32%",
+      "normLevelDs": "Norme 18–22%",
+      "mtc": "Garde au sol min. MTC (G / D)",
+      "maxKneeFlex": "Flexion max. genou (G / D)",
+      "stairClearNote": "Dégagement nez de marche · Norme 78–96°",
+      "inclineMtcNote": "Norme pente 1.00–2.80 cm",
+      "levelMtcNote": "Norme oscillation moy. 1.20–2.00 cm",
+      "symmetryIndex": "Indice de symétrie (SI)",
+      "cvNote": "CV foulée"
+    },
+    "inference": {
+      "sectionAria": "Dépistage différentiel inverse des troubles de la marche",
+      "title": "Dépistage Inverse des Troubles de la Marche",
+      "subVideo": "Inférence automatisée à partir de la cinématique mesurée",
+      "subSim": "Inférence cinématique en aveugle",
+      "confHigh": "Confiance élevée",
+      "confMed": "Confiance modérée",
+      "confLow": "Confiance faible",
+      "fallHigh": "Risque de chute élevé",
+      "fallMed": "Risque de chute modéré",
+      "fallLow": "Risque de chute faible",
+      "gpsTitle": "Gait Profile Score (GPS) de Baker et al. (2009) — Réf. adulte sain < 7.0°",
+      "sideRight": "Atteinte droite suspectée",
+      "sideLeft": "Atteinte gauche suspectée",
+      "sideBilateral": "Profil bilatéral",
+      "sideNone": "Symétrique / Normal",
+      "matchPct": "Corresp.",
+      "associatedHeading": "Pathologies associées (différentiel)",
+      "ewgsopTitle": "Alerte vitesse de marche (EWGSOP2 ≤ 0.8 m/s) :",
+      "ewgsopBody": "Sous le seuil de sarcopénie sévère et de perte d'autonomie.",
+      "awgsTitle": "Avis vitesse de marche (AWGS 2019 < 1.0 m/s) :",
+      "awgsBody": "Sous le seuil de faible performance physique du groupe asiatique.",
+      "bmiNoteTitle": "Ajustement BMI",
+      "bmiNoteBody": "Les normes de vitesse et de largeur de pas ont été ajustées automatiquement.",
+      "kneeLoadPrefix": "Facteur relatif estimé de charge médiale du genou :",
+      "recommendationLabel": "Suivi recommandé :",
+      "top4Heading": "4 principaux candidats différentiels (cliquer pour inspecter)",
+      "speedNormLabel": "Norme vitesse âge/sexe",
+      "candidatesAria": "Sélectionner un candidat différentiel",
+      "checklistTitle": "Liste des critères",
+      "colMetric": "Paramètre biomécanique",
+      "colObserved": "Observé",
+      "colThreshold": "Critère",
+      "colMet": "Statut",
+      "metYes": "Atteint",
+      "metNo": "Non atteint",
+      "disclaimer": "Cette inférence inverse est une référence de dépistage cinématique et ne remplace ni un diagnostic clinique ni des dispositifs médicaux agréés MFDS/FDA. Consultez un neurologue, un médecin MPR ou un orthopédiste pour une évaluation formelle."
+    },
+    "correction": {
+      "sectionAria": "Trajectoire cible normale et guide de correction",
+      "title": "Trajectoire Cible Normale · Guide de Correction",
+      "subtitle": "Écart (Δ) par rapport à la cible adulte saine (pointillés verts)",
+      "focusLeft": "Membre ciblé : Gauche (L)",
+      "focusRight": "Membre ciblé : Droite (R)",
+      "overallOptimal": "Dans la boucle normale",
+      "overallMild": "Ajustement mineur",
+      "overallPriority": "Priorité de correction",
+      "colArea": "Domaine cible",
+      "colCurrent": "Actuel",
+      "colTarget": "Cible normale",
+      "colDelta": "Δ requis",
+      "colGuide": "Vers la trajectoire normale",
+      "tipsHeading": "Points clés de rééducation",
+      "note": "Remarque : Réalisez l'entraînement correctif de la marche ou la prescription d'orthèses (AFO/GRAFO) sous supervision d'un médecin MPR et d'un kinésithérapeute."
+    },
+    "trajectory": {
+      "sectionAria": "Graphique de trajectoire de marche en temps réel",
+      "title": "Trajectoire Pied & Bassin en Temps Réel (cm)",
+      "trackPointAria": "Repère suivi",
+      "toe": "Orteils",
+      "ankle": "Cheville",
+      "modeAria": "Vue trajectoire",
+      "loop": "Boucle",
+      "world": "Trajet global",
+      "com": "CoM pelvien",
+      "xLoop": "Position AP / bassin (cm) — Avant +",
+      "yLevel": "Hauteur au-dessus du sol (cm)",
+      "yIncline": "Dégagement / pente (cm)",
+      "yStairs": "Dégagement / marches (cm)",
+      "xWorld": "Progression horizontale (cm)",
+      "yWorldLevel": "Hauteur orteils (cm)",
+      "yWorldElev": "Élévation globale (cm)",
+      "xCom": "Oscillation latérale bassin (cm)",
+      "yCom": "Déplacement vertical bassin (cm)",
+      "hintLoopToe": "Pointillés verts : boucle cible · Flèche : correction",
+      "hintLoopAnkle": "Pointillés verts : boucle cheville normale",
+      "hintTerrain": "Dégagement perpendiculaire au terrain (cm)",
+      "comVert": "Bassin vertical :",
+      "comLat": "Bassin latéral :",
+      "leftLabel": "Gauche",
+      "rightLabel": "Droite"
+    },
+    "waveform": {
+      "sectionAria": "Courbe temporelle en temps réel",
+      "title": "Courbe Temporelle en Temps Réel",
+      "tabsAria": "Sélecteur de courbe",
+      "toe": "H. orteils",
+      "knee": "Genou",
+      "hip": "Hanche",
+      "ankle": "Cheville",
+      "com": "Bassin",
+      "obliquity": "Obliquité",
+      "yToe": "Hauteur orteils (cm)",
+      "yKnee": "Angle genou (°)",
+      "yHip": "Angle hanche (°)",
+      "yAnkle": "Angle cheville (°)",
+      "yCom": "Déplacement bassin (cm)",
+      "yObliquity": "Obliquité pelvienne (°)",
+      "curCom": "Déplacement bassin :",
+      "left": "Gauche :",
+      "right": "Droite :",
+      "mtcBand": "Bande verte : MTC normal 1.2–2.0 cm · ",
+      "dragHint": "Glisser pour parcourir les images"
+    },
+    "kinematics": {
+      "sectionAria": "Graphiques cliniques du cycle de marche sur 3 articulations",
+      "titleLevel": "Cinématique Clinique 3 Articulations (Rancho Los Amigos 8 Phases · 0–100% GC)",
+      "titleIncline": "Cinématique Clinique 3 Articulations (Montée en pente · 0–100% GC)",
+      "titleStairs": "Cinématique Clinique 3 Articulations (McFadyen & Winter 5 Phases Escaliers · 0–100% GC)",
+      "subLevel": "Bande : réf. normale (±1SD) · Pointillés verticaux : L-TO / R-TO",
+      "subIncline": "Bande : réf. pente (Lay 2006 · McIntosh 2006) · Pointillés : L/R-TO",
+      "subStairs": "Bande : réf. escaliers (McFadyen & Winter 1988 · Riener 2002) · Pointillés : L/R-TO",
+      "deviationToggle": "Guide d'écart",
+      "cycleCount": "Cycles moyennés :",
+      "leftShort": "G",
+      "rightShort": "D",
+      "chartAria": "Graphiques synchronisés hanche, genou et cheville",
+      "hipTitle": "Hanche (Flexion / Extension)",
+      "kneeTitle": "Genou (Flexion / Extension)",
+      "ankleTitle": "Cheville (Flexion dorsale / plantaire)",
+      "flexPos": "Flex +",
+      "extNeg": "Ext −",
+      "dorsiPos": "Dorsale +",
+      "plantarNeg": "Plantaire −",
+      "hoverHint": "Survolez les graphiques pour comparer les 3 angles articulaires et les normes au même %GC.",
+      "hipShort": "Hanche",
+      "kneeShort": "Genou",
+      "ankleShort": "Cheville",
+      "normShort": "Norme",
+      "mtcTitle": "Cycle de Dégagement du Pied (MTC)",
+      "mtcSubLevel": "MTC normal 1.2–2.0 cm",
+      "mtcSubStairs": "Dégagement vertical au-dessus de la marche",
+      "mtcXLevel": "Cycle de marche (% GC) · Zone verte : Oscillation moy. (MSw)",
+      "mtcXStairs": "Cycle de marche (% GC) · Zone bleue : Dégagement du pied (FCl)",
+      "mtcY": "Hauteur orteils (cm)",
+      "mtcPeakLabel": "Dégagement pic :",
+      "mtcMidLabel": "MTC oscillation moy. :",
+      "refHeight": "Réf. taille",
+      "cycloTitle": "Cyclogramme Hanche–Genou",
+      "cycloSub": "Pointillés : réf. normale",
+      "cycloX": "Angle hanche (Ext − / Flex +)",
+      "cycloY": "Angle genou (°)",
+      "cycloDesc": "La surface et la symétrie de la boucle révèlent genou raide, flexion compensatoire et perte de coordination."
+    },
+    "table": {
+      "sectionAria": "Tableau clinique spatiotemporel et ROM",
+      "title": "Tableau Clinique Spatiotemporel · ROM Articulaire",
+      "heightLabel": "Taille",
+      "weightLabel": "Poids",
+      "refLabel": "calibré · Réf. :",
+      "colMetric": "Paramètre clinique",
+      "colLeftAll": "Gauche / Total",
+      "colRight": "Droite (R)",
+      "colNorm": "Référence",
+      "colFlag": "Statut",
+      "flagNormal": "Normal",
+      "flagLow": "Bas",
+      "flagHigh": "Élevé",
+      "rowVertSpeedSlope": "Vitesse verticale (m/s) · Pente",
+      "rowSpeedLevel": "Vitesse de marche (m/s)",
+      "rowSpeedHoriz": "Vitesse horizontale (m/s)",
+      "rowCadence": "Cadence (pas/min)",
+      "rowStride": "Longueur de foulée (cm)",
+      "rowStep": "Longueur de pas (cm)",
+      "rowStanceSwing": "Appui / Oscillation (%)",
+      "rowSingleSupport": "Appui unipodal (%)",
+      "rowDoubleSupport": "Double appui (%)",
+      "rowMtcLevel": "Garde au sol min. MTC (cm)",
+      "rowMtcStairs": "Dégagement vertical pic (cm)",
+      "rowSi": "Indice de symétrie SI (%)",
+      "rowCv": "CV durée de foulée (%)",
+      "rowHipRom": "ROM hanche (°)",
+      "rowKneeRom": "ROM genou (°)",
+      "rowAnkleRom": "ROM cheville (°)",
+      "rowTrunkLean": "Inclinaison ant. tronc (°)",
+      "normStairsLabel": "Montée escaliers",
+      "normInclineLabel": "Pente",
+      "normStairSurface": "Réf. marche",
+      "hofHeading": "Normalisation adimensionnelle de Hof (1996) · Charge :",
+      "hofLeg": "Jambe l₀",
+      "hofFr": "Froude Fr",
+      "hofNormRange": "Norme 0.14–0.25",
+      "hofSpeed": "Vit. adim. v̂",
+      "hofStride": "Foulée adim. ŝ",
+      "hofCadence": "Cadence adim. f̂",
+      "hofKneeLoad": "Charge rel. genou",
+      "hofKneeLoadTip": "Charge médiale relative estimée du genou vs BMI idéal 22 et 1.35 m/s (Messier 2014 · Browning & Kram 2007)",
+      "frontalHeading": "Paramètres du Plan Frontal",
+      "frontalObliq": "Amplitude obliquité pelvienne",
+      "frontalSway": "Oscillation latérale tronc",
+      "frontalStepWidth": "Largeur moyenne de pas"
+    },
+    "findings": {
+      "sectionAria": "Résumé des observations cliniques",
+      "title": "Observations Cliniques",
+      "disclaimer": "Ce simulateur et cet analyseur vidéo sont réservés à la recherche, à l'enseignement et au dépistage indicatif. Ils ne remplacent ni des dispositifs médicaux agréés MFDS/FDA ni un diagnostic clinique. Validez par capture optique 3D avant tout usage patient."
+    },
+    "modal": {
+      "title": "Normes Cliniques · Guide des Échantillons",
+      "closeAria": "Fermer le guide",
+      "close": "Fermer",
+      "tabsAria": "Onglets du guide",
+      "tabClinical": "Normes & formules",
+      "tabSample": "Guide vidéos d'exemple",
+      "secRancho": "1. Cycle de Marche en 8 Phases Rancho Los Amigos",
+      "secStairs": "2. Montée d'Escaliers en 5 Phases (McFadyen & Winter 1988)",
+      "secFormulas": "3. Formules Biomécaniques et Convention de Signes",
+      "secRefs": "4. Références Principales",
+      "colAbbr": "Code",
+      "colName": "Phase",
+      "colTask": "Tâche",
+      "colSpan": "Plage (% GC)",
+      "formulaSignTitle": "Convention de signes sagittale (ISB/Winter) :",
+      "formulaSignBody": "Flexion hanche & genou (+), extension (−) ; flexion dorsale cheville (+), flexion plantaire (−) ; inclinaison antérieure du tronc (+).",
+      "formulaEventTitle": "Détection d'événements (hybride Zeni + décollement) :",
+      "formulaEventBody": "Le contact initial (HS) utilise le maximum antérieur du talon par rapport au bassin ; le décollement (TO) utilise le lever adaptatif du sol.",
+      "formulaMtcTitle": "Garde au sol minimale des orteils (MTC) :",
+      "formulaMtcBody": "Moyenne du minimum local de hauteur des orteils entre 25–78% de l'oscillation. Norme adulte sain : 1.2–2.0 cm.",
+      "formulaSiTitle": "Indice de Symétrie de Robinson (SI) :",
+      "formulaSiBody": "|L − R| / (0.5 × (|L| + |R|)) × 100 (%). Norme adulte sain < 5%.",
+      "formulaFilterTitle": "Filtrage du signal :",
+      "formulaFilterBody": "Filtre passe-bas de Butterworth d'ordre 2 à phase nulle (filtfilt, 5.5 Hz par défaut).",
+      "sampleSecRec": "1. Conditions Recommandées d'Enregistrement",
+      "rec1": "Filmez le corps entier de la tête aux pieds avec une caméra fixe de profil (plan sagittal).",
+      "rec2": "Utilisez ≥ 30 fps et 5–15 secondes (4–6+ foulées) pour des courbes stables de 0–100%.",
+      "rec3": "Les séquences de face activent automatiquement l'obliquité pelvienne, l'oscillation latérale et la largeur de pas.",
+      "rec4": "Renseignez la taille du sujet (cm) ci-dessus pour calibrer vitesse (m/s), foulée (cm) et MTC (cm).",
+      "sampleSecData": "2. Bases de Données Publiques de Troubles de la Marche",
+      "gavdDesc": "URLs réelles de vidéos RGB cliniques et du quotidien annotées Parkinson, AVC et paralysie cérébrale.",
+      "gaitItDesc": "828 séquences de profil en studio : marche normale, parkinsonienne, hémiplégique, en ciseaux et steppage.",
+      "sampleSecScript": "3. Script Intégré d'Index GAVD"
+    }
+  },
+  "presets": {
+    "normal": {
+      "name": "Normale",
+      "summary": "Marche de référence symétrique : 60% appui / 40% oscillation, 20% double appui et MTC en oscillation moyenne 1.2–2.0 cm.",
+      "clinicalCause": "Référence adulte sain (Winter / Perry & Burnfield)"
+    },
+    "parkinson": {
+      "name": "Parkinsonienne",
+      "summary": "Posture voûtée, genoux fléchis en appui, petits pas traînants, MTC bas (<1.0 cm) et double appui prolongé.",
+      "clinicalCause": "Déficit dopaminergique des noyaux gris centraux"
+    },
+    "hemiplegic": {
+      "name": "Hémiplégique",
+      "summary": "Extension raide du genou droit, cheville en équin, MTC parétique bas et appui gauche prolongé compensatoire.",
+      "clinicalCause": "Lésion unilatérale du motoneurone supérieur (ex. AVC)"
+    },
+    "steppage": {
+      "name": "Steppage",
+      "summary": "Flexion excessive de hanche et genou compensant un pied tombant en oscillation, élevant le MTC au-delà de 3.5 cm.",
+      "clinicalCause": "Neuropathie fibulaire, radiculopathie L5, neuropathie périphérique"
+    },
+    "antalgic": {
+      "name": "Antalgique",
+      "summary": "Appui droit douloureux brutalement raccourci transférant la charge à gauche tandis que la flexion du genou en oscillation reste préservée.",
+      "clinicalCause": "Arthrose, traumatisme du membre inférieur, évitement de la douleur"
+    },
+    "ataxic": {
+      "name": "Ataxique",
+      "summary": "Variabilité (CV) nettement accrue du temps de foulée et de la longueur de pas avec balancement irrégulier du tronc et du bassin.",
+      "clinicalCause": "Lésion cérébelleuse, ataxie sensitive"
+    }
+  },
+  "phases": {
+    "IC": {
+      "name": "Contact initial",
+      "task": "Réception de charge"
+    },
+    "LR": {
+      "name": "Réponse à la charge",
+      "task": "Réception de charge"
+    },
+    "MSt": {
+      "name": "Appui unipodal moyen",
+      "task": "Appui unipodal"
+    },
+    "TSt": {
+      "name": "Appui unipodal terminal",
+      "task": "Appui unipodal"
+    },
+    "PSw": {
+      "name": "Pré-oscillation",
+      "task": "Avance du membre"
+    },
+    "ISw": {
+      "name": "Oscillation initiale",
+      "task": "Avance du membre"
+    },
+    "MSw": {
+      "name": "Oscillation moyenne",
+      "task": "Avance du membre"
+    },
+    "TSw": {
+      "name": "Oscillation terminale",
+      "task": "Avance du membre"
+    },
+    "WA": {
+      "name": "Réception de charge",
+      "task": "Transfert de poids"
+    },
+    "PU": {
+      "name": "Traction verticale (Pull-Up)",
+      "task": "Élévation verticale"
+    },
+    "FCn": {
+      "name": "Progression antérieure",
+      "task": "Progression"
+    },
+    "FCl": {
+      "name": "Dégagement du pied",
+      "task": "Passage du nez"
+    },
+    "FP": {
+      "name": "Pose du pied",
+      "task": "Réception sur marche"
+    }
+  },
+  "bmi": {
+    "underweight": "Insuffisance pondérale",
+    "normal": "Normal",
+    "overweight": "Surpoids",
+    "obese1": "Obésité I",
+    "obese2": "Obésité II",
+    "obese3": "Obésité sévère"
+  },
+  "samples": {
+    "outdoor-multiangle": {
+      "title": "Marche en extérieur (multi-angles)",
+      "subtitle": "Transition dos → oblique → profil, sujet unique corps entier",
+      "angle": "Dos · Oblique · Profil"
+    },
+    "nih-crouch-gait-lr": {
+      "title": "Labo NIH · Marche en flexion (G → D)",
+      "subtitle": "Marche en flexion (crouch) de paralysie cérébrale pédiatrique, profil pur",
+      "angle": "Profil (G → D)"
+    },
+    "nih-crouch-gait-rl": {
+      "title": "Labo NIH · Marche en flexion (D → G)",
+      "subtitle": "Passage inverse pour contrôle croisé de la symétrie gauche/droite",
+      "angle": "Profil (D → G)"
+    }
+  },
+  "viewpoints": {
+    "side_right": "Profil (vers la droite)",
+    "side_left": "Profil (vers la gauche)",
+    "front": "Vue de face",
+    "back": "Vue de dos",
+    "oblique": "Vue oblique",
+    "guideSagittal": "Les angles articulaires sagittaux (hanche/genou/cheville) sont optimaux depuis un profil fixe.",
+    "guideNonSagittal": "Vue non sagittale : projection anatomique 3D active ; vérifiez avec une vidéo de profil pur."
+  },
+  "clinical": {
+    "patterns": {
+      "normal": {
+        "name": "Profil de Marche Normal",
+        "category": "Normal",
+        "conditions": [
+          "Aucune anomalie pathologique de la marche observée"
+        ],
+        "summary": "La symétrie gauche/droite, le ROM articulaire, la garde au sol (MTC) et la vitesse ajustée âge/sexe correspondent aux normes saines.",
+        "recommendation": "Maintenir une activité physique régulière et le renforcement des membres inférieurs si asymptomatique.",
+        "rehabTips": [
+          "La symétrie gauche/droite et les limites de la boucle normale sont bien conservées.",
+          "Poursuivez le renforcement des membres inférieurs et la mobilité de cheville 3x/semaine pour préserver propulsion et MTC."
+        ]
+      },
+      "parkinson": {
+        "name": "Marche Parkinsonienne (à Petits Pas)",
+        "category": "Suspicion neurologique",
+        "conditions": [
+          "Maladie de Parkinson (MP)",
+          "Syndrome parkinsonien vasculaire",
+          "Syndromes parkinsoniens atypiques (AMS · PSP)",
+          "Écarter une hydrocéphalie à pression normale (HPN)"
+        ],
+        "summary": "Tronc voûté, genoux fléchis en appui, petits pas traînants, MTC bas et double appui prolongé évoquent un syndrome extrapyramidal.",
+        "recommendation": "Consulter en neurologie pour évaluer tremblement, rigidité, bradykinésie (UPDRS) et blocage à la marche (FOG).",
+        "rehabTips": [
+          "Utilisez des repères visuels au sol et une stimulation auditive rythmique (RAS) pour allonger la foulée et stabiliser la cadence.",
+          "Étirez les fléchisseurs thoraciques/de hanche et renforcez les extenseurs pour réduire l'antéflexion et le flessum en appui.",
+          "Travaillez le dégagement des orteils en oscillation moyenne (MTC >= 1.2 cm) et le franchissement d'obstacles."
+        ]
+      },
+      "hemiplegic": {
+        "name": "Marche Hémiplégique (Spastique)",
+        "category": "Suspicion neurologique",
+        "conditions": [
+          "Hémiplégie post-AVC",
+          "Paralysie cérébrale unilatérale",
+          "Lésion unilatérale du motoneurone supérieur"
+        ],
+        "summary": "Flexion réduite du genou en oscillation (genou raide), asymétrie d'appui et faible garde au sol évoquent une marche spastique unilatérale.",
+        "recommendation": "Évaluation MPR ou neurologie : spasticité (MAS), force (MRC) et adaptation d'une orthèse suro-pédieuse (AFO).",
+        "rehabTips": [
+          "Allongez progressivement le temps d'appui unipodal parétique pour réduire l'asymétrie.",
+          "Facilitez la flexion précoce hanche/genou en oscillation afin de limiter le fauchage et l'élévation pelvienne.",
+          "Évaluez une orthèse AFO avec votre clinicien si un équin ou un pied tombant persiste."
+        ]
+      },
+      "crouch": {
+        "name": "Marche en Flexion (Crouch Gait)",
+        "category": "Suspicion neurologique",
+        "conditions": [
+          "Paralysie cérébrale diplégique spastique",
+          "Rétraction des ischio-jambiers · Faiblesse quadriceps/soléaire",
+          "Écarter une lésion médullaire incomplète (AIS C/D)"
+        ],
+        "summary": "Flexion persistante du genou en appui sans antéflexion excessive du tronc, augmentant nettement la demande des extenseurs.",
+        "recommendation": "Évaluer les rétractions des ischio-jambiers/iliopsoas, une analyse 3D de la marche et l'indication d'une AFO à réaction au sol (GRAFO).",
+        "rehabTips": [
+          "Étirez les ischio-jambiers et fléchisseurs de hanche pour libérer les rétractions en flexion du genou.",
+          "Ciblez le renforcement du quadriceps et du soléaire pour le couplage flexion plantaire-extension du genou.",
+          "Envisagez une orthèse GRAFO en cas de flexion persistante modérée à sévère."
+        ]
+      },
+      "steppage": {
+        "name": "Marche en Steppage (Pied Tombant)",
+        "category": "Suspicion neurologique",
+        "conditions": [
+          "Neuropathie fibulaire",
+          "Radiculopathie lombaire L5",
+          "Neuropathie périphérique · CMT"
+        ],
+        "summary": "Élévation excessive de hanche et genou en oscillation compensant un déficit de flexion dorsale (pied tombant) pour éviter l'accrochage.",
+        "recommendation": "Envisager un bilan ENMG (NCS/EMG), une évaluation du tibial antérieur et un avis pour orthèse AFO.",
+        "rehabTips": [
+          "Renforcez les fléchisseurs dorsaux (tibial antérieur) et envisagez la stimulation électrique fonctionnelle (FES).",
+          "Utilisez une AFO pour réduire la sur-flexion compensatoire de hanche et genou.",
+          "Travaillez une attaque contrôlée par le talon plutôt qu'un claquement du pied."
+        ]
+      },
+      "antalgic": {
+        "name": "Marche Antalgique (Évitement Douleur)",
+        "category": "Suspicion musculo-squelettique",
+        "conditions": [
+          "Arthrose de hanche/genou (OA)",
+          "Traumatisme membre inférieur / lésion méniscale",
+          "Lésion douloureuse pied/cheville"
+        ],
+        "summary": "La flexion de genou en oscillation est conservée bilatéralement, tandis que la phase d'appui douloureuse est brusquement raccourcie.",
+        "recommendation": "Bilan d'imagerie orthopédique/MPR et révision de la stratégie de décharge.",
+        "rehabTips": [
+          "En phase douloureuse aiguë, utilisez une canne controlatérale pour décharger l'articulation atteinte.",
+          "Après soulagement, restaurez la symétrie d'appui au métronome ou devant miroir.",
+          "Surveillez les articulations adjacentes et controlatérales face au risque de surcharge secondaire."
+        ]
+      },
+      "ataxic": {
+        "name": "Marche Ataxique",
+        "category": "Suspicion neurologique",
+        "conditions": [
+          "Ataxie cérébelleuse",
+          "Ataxie proprioceptive (sensitive)",
+          "Dysfonction vestibulaire"
+        ],
+        "summary": "La variabilité (CV) de la durée de foulée et de la longueur de pas augmente nettement avec instabilité du tronc et polygone irrégulier.",
+        "recommendation": "Évaluation neurologique incluant score SARA, signe de Romberg, proprioception et bilan vestibulaire.",
+        "rehabTips": [
+          "Travaillez le gainage et les transferts de charge dynamiques pour limiter les oscillations du tronc.",
+          "Utilisez un rythme régulier et une largeur de base sûre pour réduire le CV de foulée et de pas.",
+          "Employez une aide technique (déambulateur/canne) en intérieur et extérieur si le risque de chute est élevé."
+        ]
+      },
+      "sarcopenic_slow": {
+        "name": "Marche Sarcopénique / Lente de Fragilité",
+        "category": "Suspicion de fragilité",
+        "conditions": [
+          "Sarcopénie suspectée (AWGS 2019 · EWGSOP2)",
+          "Syndrome de fragilité",
+          "Déconditionnement global"
+        ],
+        "summary": "Marche lente symétrique avec double appui prolongé et propulsion affaiblie sans asymétrie neurologique focale.",
+        "recommendation": "Dépister par force de préhension, test du lever de chaise ×5 et composition corporelle (masse musculaire squelettique).",
+        "rehabTips": [
+          "Associez renforcement musculaire des membres inférieurs (mollets et quadriceps) et apport protéique adéquat.",
+          "Pratiquez la marche fractionnée progressive visant >= 1.0 m/s pour restaurer foulée et propulsion.",
+          "Étirez les chevilles afin d'améliorer l'efficacité propulsive en fin d'appui."
+        ]
+      }
+    },
+    "criteriaLabels": {
+      "si_low": "Indice de symétrie (SI)",
+      "age_speed": "Norme vitesse âge/sexe (incl. Hof v̂)",
+      "stride_cv": "CV durée de foulée",
+      "swing_knee": "Flexion genou oscillation bilat.",
+      "stance_knee_ext": "Extension genou en appui",
+      "mid_mtc": "MTC oscillation moyenne",
+      "gps": "Gait Profile Score (GPS)",
+      "trunk_lean": "Inclinaison ant. tronc",
+      "stooped": "Posture voûtée du tronc",
+      "stance_knee_rigid": "Rigidité genou fléchi en appui",
+      "slow_speed": "Vitesse de marche réduite",
+      "short_step": "Pas court (%H)",
+      "long_stance_ds": "Appui / double appui prolongé",
+      "low_mtc": "Faible garde au sol (MTC)",
+      "low_knee_rom": "ROM de genou réduit",
+      "sym_excl_hemi": "Profil symétrique (excl. hémi.)",
+      "high_si": "Asymétrie marquée (SI)",
+      "stiff_knee": "Genou raide unilatéral oscillation",
+      "stance_asym": "Asymétrie phase d'appui",
+      "low_mtc_equinus": "MTC bas / équin de cheville",
+      "reg_rhythm_ataxia": "Rythme régulier (excl. ataxie)",
+      "crouch_mean": "Flexion persistante genou appui",
+      "crouch_min": "Min. genou en appui élevé",
+      "no_stoop": "Pas d'antéflexion excessive",
+      "swing_knee_ok": "Flexion genou oscillation préserv.",
+      "foot_drop": "Pied tombant (flex. plantaire)",
+      "knee_hyperflex": "Hyperflexion compensatoire genou",
+      "excess_mtc": "MTC excessif oscillation moy.",
+      "hip_elev": "Élévation élevée hanche (ROM)",
+      "stance_time_asym": "Asymétrie marquée durée appui",
+      "overall_si": "Indice symétrie global (SI)",
+      "bilat_swing_ok": "Flexion genou oscillation bilat. OK",
+      "reg_rhythm": "Rythme de marche régulier",
+      "step_cv": "CV longueur de pas",
+      "sway_wide": "Oscillation tronc / base large",
+      "rom_ok": "ROM articulaire préservé",
+      "non_lat": "Non latéralisé",
+      "sarc_slow": "Vitesse lente (AWGS + âge)",
+      "sym_gait": "Marche symétrique",
+      "long_ds": "Double appui prolongé",
+      "upright_trunk": "Tronc droit",
+      "no_crouch": "Pas de marche en flexion",
+      "low_ankle_rom": "ROM de cheville réduit"
+    },
+    "tokens": {
+      "or": "ou",
+      "and": "et",
+      "diff": "écart",
+      "min": "min.",
+      "stanceDiff": "écart appui",
+      "stance": "appui",
+      "ankle": "cheville",
+      "sway": "oscill.",
+      "width": "largeur"
+    },
+    "confidence": {
+      "ok": "Calculé à partir d'un nombre suffisant de cycles et d'une bonne visibilité des repères.",
+      "nonLevel": "Le modèle de dépistage est calibré pour la marche à plat ; la flexion en pente/escaliers peut affecter les scores.",
+      "lowQuality": "Faible taux de détection ({pct}%) ou peu de cycles ({cycles}) ; interpréter avec prudence.",
+      "fewCycles": "Seulement {cycles} cycles complets détectés ; 4+ foulées améliorent la stabilité."
+    },
+    "fallReasons": {
+      "lowMtc": "Garde au sol min. basse (MTC {val} cm < 1.0 cm)",
+      "slowSpeed": "Vitesse de marche lente ({val} m/s < 0.8 m/s)",
+      "highCv": "Forte variabilité de foulée (CV {val}% ≥ 5.0%)",
+      "longDs": "Double appui prolongé ({val}% ≥ 30%)",
+      "highSi": "Asymétrie marquée (SI {val}% ≥ 14%)"
+    },
+    "correction": {
+      "areas": {
+        "step_reach": "Allonge antérieure · Pas",
+        "mtc_height": "Garde au sol (MTC)",
+        "knee_curve": "Courbe genou ({side})",
+        "hip_curve": "Ext. hanche · ROM ({side})",
+        "ankle_curve": "Courbe cheville ({side})",
+        "symmetry_trunk": "Symétrie (SI) · Tronc"
+      },
+      "sideShort": {
+        "left": "G",
+        "right": "D"
+      },
+      "tokens": {
+        "onTarget": "Dans la cible",
+        "longer": "plus long",
+        "adjust": "ajuster",
+        "lift": "lever",
+        "reduce": "réduire",
+        "stance": "Appui",
+        "swingMin": "Min. oscill.",
+        "swing": "Oscill.",
+        "tst": "TSt",
+        "pushOff": "Propulsion",
+        "push": "Poussée",
+        "dorsi": "Dorsale",
+        "extend": "étendre",
+        "flex": "fléchir",
+        "ext": "ext.",
+        "upright": "droit",
+        "trunk": "Tronc",
+        "improve": "améliorer",
+        "extendFwd": "Allonger devant",
+        "adjustStep": "Ajuster pas",
+        "liftToe": "Lever orteils",
+        "reduceLift": "Réduire élév.",
+        "extendStance": "Étendre appui",
+        "flexSwing": "Fléchir oscill.",
+        "reduceFlex": "Réduire flex.",
+        "hipExtend": "Ext. hanche",
+        "incRom": "Accroître ROM",
+        "dorsiflex": "Flex. dorsale",
+        "pushPlus": "Propulsion +",
+        "posture": "Posture",
+        "symmetry": "Symétrie",
+        "maintain": "Maintenir"
+      },
+      "guides": {
+        "step_reach": "Prolongez la pose de l'avant-pied vers la ligne cible pointillée pour restaurer la longueur de pas.",
+        "mtc_height": "Maintenez la garde au sol en oscillation moyenne entre 1.2–2.0 cm pour équilibrer sécurité et efficacité.",
+        "knee_curve": "Ajustez extension en appui (0–8°) et flexion en oscillation (56–66°) dans la bande ±1SD.",
+        "hip_curve": "Restaurez l'extension de hanche en fin d'appui (−12°) pour améliorer foulée et propulsion.",
+        "ankle_curve": "Équilibrez flexion dorsale en oscillation (0~+2°) et propulsion en pré-oscillation (−14~−16°).",
+        "symmetry_trunk": "Gardez le tronc droit (0–8°) et équilibrez le temps d'appui G/D pour atteindre SI < 5%.",
+        "ok": "Dans la plage de référence saine."
+      },
+      "summaryOptimal": "La trajectoire actuelle correspond étroitement à la boucle de référence saine (GPS {gps}°).",
+      "summaryNeeds": "Pour converger vers une boucle normale : {priority} domaine(s) prioritaire(s) et {adjust} ajustement(s) mineur(s) identifié(s).",
+      "speedLowNote": " La vitesse de marche est inférieure à la norme âge/sexe ({lo}–{hi} m/s)."
+    },
+    "findings": {
+      "incline1": "Marche en pente à {slope}° ({grade}%) : vitesse horizontale {spd} m/s, ascension verticale {vspd} m/s, cadence {cad} pas/min.",
+      "incline2": "L'adaptation en pente montre inclinaison tronc {trunk}°, ROM hanche {lHip}°/{rHip}°, ROM genou {lKnee}°/{rKnee}° (Lay 2006 · McIntosh 2006).",
+      "stairs1": "Montée d'escaliers (hauteur {riser} cm × giron {tread} cm, inclinaison {pitch}°) : ascension verticale {vspd} m/s, cadence {cad} pas/min.",
+      "stairs2": "Ratio d'appui G {lSt}% / D {rSt}%, flexion max. genou G {lPk}° / D {rPk}° (McFadyen & Winter 1988 · Riener 2002).",
+      "speedLine": "Vitesse de marche {spd} m/s (réf. {lo}–{hi} m/s), cadence {cad} pas/min, foulée {stride} cm (Hof Fr {fr}, v̂ {vhat}).",
+      "bmiLoad": "Un BMI élevé ({bmi}, {bmiCat}) porte la charge médiale relative estimée du genou à {load}× avec un pas élargi ({width} cm).",
+      "asymHigh": "Asymétrie G/D marquée (SI {si}%, norme < 5%). Vérifiez les écarts de temps d'appui et de flexion du genou en oscillation.",
+      "asymOk": "Rythme équilibré avec indice de symétrie {si}% (norme < 5%) et CV foulée {cv}%.",
+      "mtcLow": "MTC bas en oscillation moyenne (G {lMtc} / D {rMtc} cm, norme 1.2–2.0 cm), indiquant un risque accru d'accrochage/chute.",
+      "mtcHigh": "MTC élevé en oscillation moyenne (G {lMtc} / D {rMtc} cm), évocateur d'un steppage compensatoire.",
+      "trunkHigh": "Une inclinaison antérieure moyenne du tronc de {trunk}° évoque une posture voûtée (de type parkinsonien).",
+      "cvHigh": "Variabilité accrue du temps de foulée (CV {cv}%, norme < 3%), évocatrice d'ataxie ou d'irrégularité rythmique."
+    }
+  }
+}

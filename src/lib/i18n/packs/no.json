@@ -1,0 +1,759 @@
+{
+  "messages": {
+    "appTitle": "GaitLab — Simulator for gangforstyrrelsesbaner",
+    "header": {
+      "language": "Språk",
+      "modeAria": "Analysemodus",
+      "simulator": "Simulering",
+      "upload": "Videoopplasting",
+      "guideShort": "Guide",
+      "guideFull": "Klinisk guide",
+      "saveCsv": "Eksporter CSV"
+    },
+    "controls": {
+      "patternAria": "Gangforstyrrelsesmønster",
+      "presetTabsAria": "Forhåndsinnstilte gangmønstre",
+      "age": "Alder",
+      "yearsUnit": "år",
+      "sexAria": "Biologisk kjønn",
+      "male": "M",
+      "female": "K",
+      "height": "Høyde",
+      "weight": "Vekt",
+      "bmiTooltip": "KSSO / WHO Asia-Stillehavsområdet BMI-klassifisering",
+      "severity": "Alvorlighetsgrad",
+      "modelLevel": "Litteraturbasert parametrisk modell (Winter 2009 · Kadaba 1990 · Bovi 2011) · Bruk Videoopplasting for ekte pasientklipp",
+      "modelIncline": "Litteraturbasert modell for motbakke (Lay 2006 · McIntosh 2006 · Leroux 2002)",
+      "modelStairs": "Litteraturbasert modell for trappegang oppover (McFadyen & Winter 1988 · Riener 2002 · Protopapadaki 2007)",
+      "terrain": "Underlag",
+      "terrainAria": "Valg av underlag",
+      "level": "Flatt",
+      "incline": "Stigning",
+      "stairs": "Trapper",
+      "slopeAngle": "Hellingsvinkel",
+      "riser": "Opptrinn",
+      "tread": "Inntrinn",
+      "pitchLabel": "Trappevinkel",
+      "standardStairs": "Standardtrapp",
+      "thigh": "Lår",
+      "shank": "Legg",
+      "footSize": "Fotstørrelse",
+      "legLength": "Benlengde",
+      "resetRatio": "Tilbakestill forhold"
+    },
+    "upload": {
+      "sectionAria": "Videoopplasting og posituranalyse",
+      "dropAria": "Slippsone for videofil",
+      "readyTitle": "Slipp en gangvideo eller velg en fil",
+      "doneTitle": "Analysert:",
+      "subtitle": "Lokal MediaPipe Pose på enheten (ingen serveropplasting · opptil 20 s) · Angi høyde (cm) for SI-enhetskalibrering.",
+      "cancel": "Avbryt",
+      "viewAria": "Kameravinkel",
+      "viewAuto": "Auto",
+      "viewSagittal": "Side",
+      "viewFrontal": "Forfra",
+      "viewPosterior": "Bakfra",
+      "viewOblique": "Skrå",
+      "modelQualityAria": "Modellkvalitet",
+      "pickVideo": "Velg video",
+      "otherVideo": "Bytt video",
+      "samplesHeading": "Ekte kliniske og flervinkel-eksempler (klikk for å analysere)",
+      "samplesSub": "Åpent tilgjengelige opptak · MediaPipe 3D-positurkalibrering",
+      "detectedAngle": "Registrert vinkel:",
+      "world3dApplied": "· 3D anatomisk projeksjon aktiv",
+      "lowVisibility": "· Deteksjonsrate",
+      "invalidFileError": "Velg en videofil i formatet MP4, WebM eller MOV.",
+      "loadSampleError": "Kunne ikke laste inn eksempelvideoen.",
+      "extractError": "Kunne ikke hente ut kroppslandemerker. Bruk et tydelig helkroppsklipp under gange.",
+      "cancelledStatus": "Analysen ble avbrutt.",
+      "preparingStatus": "Forbereder video..."
+    },
+    "stage": {
+      "sectionAria": "Ganganalysescene",
+      "title": "Bevegelsesscene",
+      "leftLegend": "Venstre (V)",
+      "rightLegend": "Høyre (H)",
+      "comLegend": "Bekken (CoM)",
+      "normalTargetLegend": "Normalmål",
+      "layersAria": "Visualiseringslag",
+      "skeleton": "Skjelett",
+      "trails": "Baner",
+      "angles": "Leddvinkler",
+      "normalTarget": "Målbane",
+      "trailLenAria": "Banelengde",
+      "stance": "Ståfase",
+      "swing": "Svingfase",
+      "leftShort": "V",
+      "rightShort": "H",
+      "pelvicTilt": "Bekkentilt",
+      "lumbarTrunk": "Korsrygg / Overkropp",
+      "pelvis": "Bekken",
+      "lumbar": "Korsrygg",
+      "thigh": "Lår",
+      "hip": "Hofte",
+      "knee": "Kne",
+      "ankle": "Ankel",
+      "prevFrame": "Forrige bilde",
+      "nextFrame": "Neste bilde",
+      "play": "Spill av",
+      "pause": "Pause",
+      "seekAria": "Søk i gangbilder",
+      "speedAria": "Avspillingshastighet"
+    },
+    "ribbon": {
+      "sectionAria": "Tidslinje for ganghendelser",
+      "title": "Ganghendelsesbånd",
+      "legend": "Tykk stolpe = Ståfase, tynn linje = Svingfase · Klikk eller dra for å spole",
+      "hsLegend": "HS: Hælisett",
+      "toLegend": "TO: Tåfraspark",
+      "scrubberAria": "Tidslinjeglidebryter for gangsyklus",
+      "left": "Venstre",
+      "right": "Høyre"
+    },
+    "kpi": {
+      "sectionAria": "Primære kliniske gangmål",
+      "speed": "Ganghastighet",
+      "horizSpeed": "Horisontal hastighet",
+      "verticalSpeed": "Stigning",
+      "cadence": "Kadens",
+      "norm": "Norm",
+      "stanceRatio": "Ståfaseandel (V / H)",
+      "doubleSupport": "Dobbeltstøtte",
+      "normStairsDs": "Trappenorm 20–36 %",
+      "normInclineDs": "Stigningsnorm 18–32 %",
+      "normLevelDs": "Norm 18–22 %",
+      "mtc": "Min. tåklaring MTC (V / H)",
+      "maxKneeFlex": "Maks. knefleksjon (V / H)",
+      "stairClearNote": "Trappeneseklaring · Norm 78–96°",
+      "inclineMtcNote": "Stigningsnorm 1,00–2,80 cm",
+      "levelMtcNote": "Midtsvingnorm 1,20–2,00 cm",
+      "symmetryIndex": "Symmetriindeks (SI)",
+      "cvNote": "Skrittsyklus-CV"
+    },
+    "inference": {
+      "sectionAria": "Invers differensialscreening av gangforstyrrelser",
+      "title": "Invers screening av gangforstyrrelser",
+      "subVideo": "Automatisk inferens fra målt kinematikk",
+      "subSim": "Blind kinematisk inferens",
+      "confHigh": "Høy konfidens",
+      "confMed": "Moderat konfidens",
+      "confLow": "Lav konfidens",
+      "fallHigh": "Høy fallrisiko",
+      "fallMed": "Moderat fallrisiko",
+      "fallLow": "Lav fallrisiko",
+      "gpsTitle": "Baker et al. (2009) Gait Profile Score — Friske voksne ref. < 7,0°",
+      "sideRight": "Høyresidig påvirkning mistenkt",
+      "sideLeft": "Venstresidig påvirkning mistenkt",
+      "sideBilateral": "Bilateralt mønster",
+      "sideNone": "Symmetrisk / Normal",
+      "matchPct": "Samsvar",
+      "associatedHeading": "Assosierte tilstander (differensialdiagnostikk)",
+      "ewgsopTitle": "Varsel om ganghastighet (EWGSOP2 ≤ 0,8 m/s):",
+      "ewgsopBody": "Under terskelen for alvorlig sarkopeni og redusert selvstendighet.",
+      "awgsTitle": "Merknad om ganghastighet (AWGS 2019 < 1,0 m/s):",
+      "awgsBody": "Under Asian Working Groups grense for lav fysisk ytelse.",
+      "bmiNoteTitle": "BMI-justering",
+      "bmiNoteBody": "Referanseverdier for hastighet og skrittbredde ble automatisk justert.",
+      "kneeLoadPrefix": "Estimert relativ medial knebelastningsfaktor:",
+      "recommendationLabel": "Anbefalt oppfølging:",
+      "top4Heading": "Topp 4 differensialkandidater (klikk for å granske)",
+      "speedNormLabel": "Alders-/kjønnsnorm for hastighet",
+      "candidatesAria": "Velg differensialkandidat",
+      "checklistTitle": "Kriteriesjekkliste",
+      "colMetric": "Biomekanisk mål",
+      "colObserved": "Observert",
+      "colThreshold": "Kriterium",
+      "colMet": "Status",
+      "metYes": "Oppfylt",
+      "metNo": "Ikke oppfylt",
+      "disclaimer": "Denne inverse inferensen er en kinematisk screeningreferanse og erstatter ikke klinisk diagnose eller MFDS-/FDA-godkjent medisinsk utstyr. Kontakt nevrologi, fysikalsk medisin og rehabilitering eller ortopedi for formell vurdering."
+    },
+    "correction": {
+      "sectionAria": "Normal målbane og korrigeringsguide",
+      "title": "Normal målbane · Korrigeringsguide",
+      "subtitle": "Avvik (Δ) mot friskt voksenmål (stiplet smaragdgrønn)",
+      "focusLeft": "Fokusben: Venstre (V)",
+      "focusRight": "Fokusben: Høyre (H)",
+      "overallOptimal": "Innenfor normal bane",
+      "overallMild": "Mindre justering",
+      "overallPriority": "Korrigeringsprioritet",
+      "colArea": "Målområde",
+      "colCurrent": "Nåværende",
+      "colTarget": "Normalmål",
+      "colDelta": "Nødvendig Δ",
+      "colGuide": "Vei til normal bane",
+      "tipsHeading": "Viktige rehabiliteringsråd",
+      "note": "Merk: Utfør korrigerende gangtrening eller tilpasning av ortoser (AFO/GRAFO) under veiledning av spesialist og fysioterapeut."
+    },
+    "trajectory": {
+      "sectionAria": "Gangbanediagram i sanntid",
+      "title": "Fot- og bekkenbane i sanntid (cm)",
+      "trackPointAria": "Sporet landemerke",
+      "toe": "Tå",
+      "ankle": "Ankel",
+      "modeAria": "Banevisning",
+      "loop": "Sløyfe",
+      "world": "Verdensbane",
+      "com": "Bekken CoM",
+      "xLoop": "AP-posisjon relativt til bekken (cm) — Fremover +",
+      "yLevel": "Høyde over underlag (cm)",
+      "yIncline": "Klaring over stigning (cm)",
+      "yStairs": "Klaring over trinn (cm)",
+      "xWorld": "Horisontal fremdrift (cm)",
+      "yWorldLevel": "Tåhøyde (cm)",
+      "yWorldElev": "Verdenshøyde (cm)",
+      "xCom": "Lateral bekkensvaing (cm)",
+      "yCom": "Vertikal bekkenforskyvning (cm)",
+      "hintLoopToe": "Stiplet grønn: målsløyfe · Pil: korrigering",
+      "hintLoopAnkle": "Stiplet grønn: normal ankelsløyfe",
+      "hintTerrain": "Vinkelrett klaring over terreng (cm)",
+      "comVert": "Bekken vertikalt:",
+      "comLat": "Bekken lateralt:",
+      "leftLabel": "Venstre",
+      "rightLabel": "Høyre"
+    },
+    "waveform": {
+      "sectionAria": "Tidsseriekurve i sanntid",
+      "title": "Tidsseriekurve i sanntid",
+      "tabsAria": "Valg av kurvemål",
+      "toe": "Tåhøyde",
+      "knee": "Kne",
+      "hip": "Hofte",
+      "ankle": "Ankel",
+      "com": "Bekken",
+      "obliquity": "Helning",
+      "yToe": "Tåhøyde (cm)",
+      "yKnee": "Knevinkel (°)",
+      "yHip": "Hoftevinkel (°)",
+      "yAnkle": "Ankelvinkel (°)",
+      "yCom": "Bekkenforskyvning (cm)",
+      "yObliquity": "Bekkenoblikvitet (°)",
+      "curCom": "Bekkenforskyvning:",
+      "left": "Venstre:",
+      "right": "Høyre:",
+      "mtcBand": "Grønt bånd: norm MTC 1,2–2,0 cm · ",
+      "dragHint": "Dra for å spole bilder"
+    },
+    "kinematics": {
+      "sectionAria": "Kliniske 3-ledds gangsyklusdiagrammer",
+      "titleLevel": "Klinisk 3-ledds kinematikk (Rancho Los Amigos 8-fase · 0–100 % GC)",
+      "titleIncline": "Klinisk 3-ledds kinematikk (Motbakke · 0–100 % GC)",
+      "titleStairs": "Klinisk 3-ledds kinematikk (McFadyen & Winter 5-fase trapp · 0–100 % GC)",
+      "subLevel": "Bånd: normalref. (±1SD) · Stiplet loddrett: V-TO / H-TO",
+      "subIncline": "Bånd: stigningsref. (Lay 2006 · McIntosh 2006) · Stiplet: V/H-TO",
+      "subStairs": "Bånd: trapperef. (McFadyen & Winter 1988 · Riener 2002) · Stiplet: V/H-TO",
+      "deviationToggle": "Avviksguide",
+      "cycleCount": "Gjennomsnitt av sykluser:",
+      "leftShort": "V",
+      "rightShort": "H",
+      "chartAria": "Synkroniserte hofte-, kne- og ankeldiagrammer",
+      "hipTitle": "Hofte (fleksjon / ekstensjon)",
+      "kneeTitle": "Kne (fleksjon / ekstensjon)",
+      "ankleTitle": "Ankel (dorsal- / plantarfleksjon)",
+      "flexPos": "Fleks +",
+      "extNeg": "Ekst −",
+      "dorsiPos": "Dorsal +",
+      "plantarNeg": "Plantar −",
+      "hoverHint": "Hold pekeren over diagrammene for å sammenligne alle 3 leddvinkler og normverdier ved samme % GC.",
+      "hipShort": "Hofte",
+      "kneeShort": "Kne",
+      "ankleShort": "Ankel",
+      "normShort": "Norm",
+      "mtcTitle": "Fotklaringssyklus (MTC)",
+      "mtcSubLevel": "Normal MTC 1,2–2,0 cm",
+      "mtcSubStairs": "Vertikal klaring over trinn",
+      "mtcXLevel": "Gangsyklus (% GC) · Grønn sone: Midtsving (MSw)",
+      "mtcXStairs": "Gangsyklus (% GC) · Blå sone: Fotklaring (FCl)",
+      "mtcY": "Tåhøyde (cm)",
+      "mtcPeakLabel": "Maks. klaring:",
+      "mtcMidLabel": "Midtsving-MTC:",
+      "refHeight": "Høyderef.",
+      "cycloTitle": "Hofte–kne-syklogram",
+      "cycloSub": "Stiplet: normalref.",
+      "cycloX": "Hoftevinkel (Ekst − / Fleks +)",
+      "cycloY": "Knevinkel (°)",
+      "cycloDesc": "Sløyfens areal og symmetri avslører stivt kne-gange, kompensatorisk fleksjon og koordinasjonssvikt."
+    },
+    "table": {
+      "sectionAria": "Klinisk tabell over spatiotemporale mål og ROM",
+      "title": "Kliniske spatiotemporale mål · Ledd-ROM",
+      "heightLabel": "Høyde",
+      "weightLabel": "Vekt",
+      "refLabel": "kalibrert · Ref.:",
+      "colMetric": "Klinisk mål",
+      "colLeftAll": "Venstre / Totalt",
+      "colRight": "Høyre (H)",
+      "colNorm": "Referanse",
+      "colFlag": "Status",
+      "flagNormal": "Normal",
+      "flagLow": "Lav",
+      "flagHigh": "Høy",
+      "rowVertSpeedSlope": "Vertikal hastighet (m/s) · Helling",
+      "rowSpeedLevel": "Ganghastighet (m/s)",
+      "rowSpeedHoriz": "Horisontal hastighet (m/s)",
+      "rowCadence": "Kadens (skritt/min)",
+      "rowStride": "Dobbeltskrittlengde (cm)",
+      "rowStep": "Skrittlengde (cm)",
+      "rowStanceSwing": "Ståfase / Svingfase (%)",
+      "rowSingleSupport": "Enkeltstøtte (%)",
+      "rowDoubleSupport": "Dobbeltstøtte (%)",
+      "rowMtcLevel": "Min. tåklaring MTC (cm)",
+      "rowMtcStairs": "Maks. vertikal klaring (cm)",
+      "rowSi": "Symmetriindeks SI (%)",
+      "rowCv": "Skrittsyklustid CV (%)",
+      "rowHipRom": "Hofte-ROM (°)",
+      "rowKneeRom": "Kne-ROM (°)",
+      "rowAnkleRom": "Ankel-ROM (°)",
+      "rowTrunkLean": "Fremoverbøyning overkropp (°)",
+      "normStairsLabel": "Trappegang oppover",
+      "normInclineLabel": "Stigning",
+      "normStairSurface": "Trinnref.",
+      "hofHeading": "Hof (1996) dimensjonsløs skalering · Belastning:",
+      "hofLeg": "Ben l₀",
+      "hofFr": "Froude Fr",
+      "hofNormRange": "Norm 0,14–0,25",
+      "hofSpeed": "Dim. hastighet v̂",
+      "hofStride": "Dim. dobbeltskritt ŝ",
+      "hofCadence": "Dim. kadens f̂",
+      "hofKneeLoad": "Rel. knebelastning",
+      "hofKneeLoadTip": "Estimert relativ medial knebelastning sammenlignet med ideal-BMI 22 og 1,35 m/s (Messier 2014 · Browning & Kram 2007)",
+      "frontalHeading": "Mål i frontalplan",
+      "frontalObliq": "Bekkenoblikvitetsomfang",
+      "frontalSway": "Lateral overkroppssvaing",
+      "frontalStepWidth": "Gjennomsnittlig skrittbredde"
+    },
+    "findings": {
+      "sectionAria": "Sammendrag av kliniske observasjoner",
+      "title": "Kliniske observasjoner",
+      "disclaimer": "Denne simulatoren og videoanalysatoren er kun ment for forskning, utdanning og screeningreferanse. Den erstatter ikke MFDS-/FDA-godkjent medisinsk utstyr eller klinisk diagnose. Valider mot optisk 3D-bevegelsesanalyse før pasientbruk."
+    },
+    "modal": {
+      "title": "Kliniske standarder · Eksempelguide",
+      "closeAria": "Lukk guide",
+      "close": "Lukk",
+      "tabsAria": "Guidefaner",
+      "tabClinical": "Standarder & formler",
+      "tabSample": "Guide til eksempelvideoer",
+      "secRancho": "1. Rancho Los Amigos 8-fasers gangsyklus",
+      "secStairs": "2. 5-fasers trappegang oppover (McFadyen & Winter 1988)",
+      "secFormulas": "3. Biomekaniske formler & fortegnskonvensjon",
+      "secRefs": "4. Viktige referanser",
+      "colAbbr": "Kode",
+      "colName": "Fase",
+      "colTask": "Oppgave",
+      "colSpan": "Intervall (% GC)",
+      "formulaSignTitle": "Sagittal fortegnskonvensjon (ISB/Winter):",
+      "formulaSignBody": "Hofte- og knefleksjon (+), ekstensjon (−); ankeldorsalfleksjon (+), plantarfleksjon (−); fremoverbøyning av overkroppen (+).",
+      "formulaEventTitle": "Hendelsesdeteksjon (Zeni + løfthybrid):",
+      "formulaEventBody": "Første kontakt (HS) bruker hælens fremre maksimum relativt til bekkenet; tåfraspark (TO) bruker adaptivt løft fra gulvet.",
+      "formulaMtcTitle": "Minimum tåklaring (MTC):",
+      "formulaMtcBody": "Gjennomsnittlig lokalt minimum for tåhøyde gjennom 25–78 % av svingfasen. Friske voksne norm: 1,2–2,0 cm.",
+      "formulaSiTitle": "Robinson Symmetriindeks (SI):",
+      "formulaSiBody": "|V − H| / (0,5 × (|V| + |H|)) × 100 (%). Friske voksne norm < 5 %.",
+      "formulaFilterTitle": "Signalfiltrering:",
+      "formulaFilterBody": "2. ordens nullfase Butterworth lavpassfilter (filtfilt, standard 5,5 Hz).",
+      "sampleSecRec": "1. Anbefalte opptaksforhold",
+      "rec1": "Film hele kroppen fra topp til tå med et fast sidekamera (sagittalvisning).",
+      "rec2": "Bruk ≥ 30 fps og 5–15 sekunder (4–6+ dobbeltskritt) for stabile 0–100 % sykluskurver.",
+      "rec3": "Klipp forfra aktiverer automatisk mål for bekkenoblikvitet, lateral svaing og skrittbredde.",
+      "rec4": "Angi personens høyde (cm) ovenfor for å kalibrere hastighet (m/s), dobbeltskritt (cm) og MTC (cm).",
+      "sampleSecData": "2. Offentlige datasett for gangforstyrrelser",
+      "gavdDesc": "Ekte kliniske og dagligdagse RGB-gangvideoer med etiketter for Parkinsons sykdom, hjerneslag og CP.",
+      "gaitItDesc": "828 studiosekvenser sett fra siden over normal, parkinsonistisk, hemiplegisk, sakse- og steppagegange.",
+      "sampleSecScript": "3. Medfølgende GAVD-indeksskript"
+    }
+  },
+  "presets": {
+    "normal": {
+      "name": "Normal",
+      "summary": "Symmetrisk 60 % ståfase / 40 % svingfase, 20 % dobbeltstøtte og 1,2–2,0 cm midtsving-MTC referansegange.",
+      "clinicalCause": "Frisk voksenreferanse (Winter / Perry & Burnfield)"
+    },
+    "parkinson": {
+      "name": "Parkinsonistisk",
+      "summary": "Fremoverbøyd holdning, flekterte knær i ståfase, korte subbende skritt, lav MTC (< 1,0 cm) og forlenget dobbeltstøtte.",
+      "clinicalCause": "Dopaminmangel i basalgangliene"
+    },
+    "hemiplegic": {
+      "name": "Hemiplegisk",
+      "summary": "Høyresidig stiv kneekstensjon, spissfot (equinus), lav paretisk MTC og kompensatorisk forlenget venstre ståfase.",
+      "clinicalCause": "Unilateral øvre motorneuronskade (f.eks. hjerneslag)"
+    },
+    "steppage": {
+      "name": "Steppage",
+      "summary": "Overdreven hofte- og knefleksjon kompenserer for droppfot i svingfasen og øker MTC over 3,5 cm.",
+      "clinicalCause": "Peroneusnevropati, L5-radikulopati, perifer nevropati"
+    },
+    "antalgic": {
+      "name": "Antalgisk",
+      "summary": "Brått forkortet smertefull høyre ståfase som flytter belastningen til venstre, mens knefleksjon i svingfasen er bevart.",
+      "clinicalCause": "Artrose, skade i underekstremitet, smerteunngåelse"
+    },
+    "ataxic": {
+      "name": "Ataktisk",
+      "summary": "Markant økt variabilitet i skrittsyklustid og skrittlengde (CV) med uregelmessig overkropps- og bekkensvaing.",
+      "clinicalCause": "Cerebellær lesjon, sensorisk ataksi"
+    }
+  },
+  "phases": {
+    "IC": {
+      "name": "Første kontakt",
+      "task": "Vektmottak"
+    },
+    "LR": {
+      "name": "Belastningssvar",
+      "task": "Vektmottak"
+    },
+    "MSt": {
+      "name": "Midtståfase",
+      "task": "Enkeltstøtte"
+    },
+    "TSt": {
+      "name": "Sluttståfase",
+      "task": "Enkeltstøtte"
+    },
+    "PSw": {
+      "name": "Førsvingfase",
+      "task": "Benfremføring"
+    },
+    "ISw": {
+      "name": "Initial svingfase",
+      "task": "Benfremføring"
+    },
+    "MSw": {
+      "name": "Midtsvingfase",
+      "task": "Benfremføring"
+    },
+    "TSw": {
+      "name": "Sluttsvingfase",
+      "task": "Benfremføring"
+    },
+    "WA": {
+      "name": "Vektmottak",
+      "task": "Vektoverføring"
+    },
+    "PU": {
+      "name": "Opptrekk",
+      "task": "Vertikalt løft"
+    },
+    "FCn": {
+      "name": "Fremoverføring",
+      "task": "Progresjon"
+    },
+    "FCl": {
+      "name": "Fotklaring",
+      "task": "Trappeneseklaring"
+    },
+    "FP": {
+      "name": "Fotplassering",
+      "task": "Trinnisett"
+    }
+  },
+  "bmi": {
+    "underweight": "Undervektig",
+    "normal": "Normalvektig",
+    "overweight": "Overvektig",
+    "obese1": "Fedme grad I",
+    "obese2": "Fedme grad II",
+    "obese3": "Alvorlig fedme"
+  },
+  "samples": {
+    "outdoor-multiangle": {
+      "title": "Utendørs gange (flervinkel)",
+      "subtitle": "Bakfra → skrå → side overgang, helkropps enkeltperson",
+      "angle": "Bakfra · Skrå · Side"
+    },
+    "nih-crouch-gait-lr": {
+      "title": "NIH Lab · Crouch-gange (V → H)",
+      "subtitle": "Pediatrisk cerebral parese baseline crouch-gange, ren sidevisning",
+      "angle": "Side (V → H)"
+    },
+    "nih-crouch-gait-rl": {
+      "title": "NIH Lab · Crouch-gange (H → V)",
+      "subtitle": "Passasje i motsatt retning for kryssjekk av venstre/høyre symmetri",
+      "angle": "Side (H → V)"
+    }
+  },
+  "viewpoints": {
+    "side_right": "Side (vender mot høyre)",
+    "side_left": "Side (vender mot venstre)",
+    "front": "Forfra",
+    "back": "Bakfra",
+    "oblique": "Skrå visning",
+    "guideSagittal": "Sagittale leddvinkler (hofte/kne/ankel) er mest presise fra en fast sidevisning.",
+    "guideNonSagittal": "Ikke-sagittal visning: 3D anatomisk projeksjon brukes; kryssjekk med et rent sideklipp."
+  },
+  "clinical": {
+    "patterns": {
+      "normal": {
+        "name": "Normalt gangmønster",
+        "category": "Normal",
+        "conditions": [
+          "Ingen patologiske gangfunn observert"
+        ],
+        "summary": "Venstre/høyre symmetri, ledd-ROM, tåklaring (MTC) og alders-/kjønnsjustert ganghastighet samsvarer med friske referanser.",
+        "recommendation": "Oppretthold regelmessig fysisk aktivitet og benstyrke ved symptomfrihet.",
+        "rehabTips": [
+          "Venstre/høyre symmetri og normale sløyfegrenser opprettholdes godt.",
+          "Fortsett med styrke for underekstremiteter og ankelbevegelighet 3x/uke for å bevare fraspark og MTC."
+        ]
+      },
+      "parkinson": {
+        "name": "Parkinsonistisk (subbende) gange",
+        "category": "Nevrologisk mistanke",
+        "conditions": [
+          "Parkinsons sykdom (PD)",
+          "Vaskulær parkinsonisme",
+          "Atypisk parkinsonisme (MSA · PSP)",
+          "Utelukk NPH"
+        ],
+        "summary": "Fremoverbøyd holdning, flekterte knær i ståfase, korte subbende skritt, lav MTC og forlenget dobbeltstøtte tyder på et ekstrapyramidalt mønster.",
+        "recommendation": "Konsulter nevrolog for vurdering av tremor, rigiditet, bradykinesi (UPDRS) og gangfrysning (FOG).",
+        "rehabTips": [
+          "Bruk visuelle gulvmarkeringer og rytmisk auditiv stimulering (RAS) for å øke skrittlengde og stabilisere kadens.",
+          "Tøy bryst-/hoftebøyere og styrk strekkmuskler for å redusere fremoverbøyning og knefleksjon i ståfase.",
+          "Øv på tåklaring i midtsving (MTC >= 1,2 cm) og overstiging av hindre for å redusere snublerisiko."
+        ]
+      },
+      "hemiplegic": {
+        "name": "Hemiplegisk (spastisk) gange",
+        "category": "Nevrologisk mistanke",
+        "conditions": [
+          "Hemiplegi etter hjerneslag",
+          "Unilateral cerebral parese",
+          "Unilateral UMN-skade"
+        ],
+        "summary": "Redusert knefleksjon i svingfase (stivt kne), ståfaseasymmetri og lav tåklaring peker på unilateral spastisk gange.",
+        "recommendation": "Vurdering hos spesialist i fysikalsk medisin eller nevrolog for spastisitet (MAS), styrke (MRC) og ankel-fot-ortose (AFO).",
+        "rehabTips": [
+          "Øk gradvis enkeltstøttetiden på paretisk side for å redusere asymmetri.",
+          "Tilrettelegg for tidlig hofte-/knefleksjon i svingfase for å minimere sirkumduksjon og hofteløft.",
+          "Vurder en AFO sammen med kliniker dersom spissfot (equinus) eller droppfot vedvarer."
+        ]
+      },
+      "crouch": {
+        "name": "Crouch-gange / hukgange (flektert kne)",
+        "category": "Nevrologisk mistanke",
+        "conditions": [
+          "Spastisk diplegisk cerebral parese",
+          "Hamstringskontraktur · Quadriceps-/soleussvakhet",
+          "Utelukk ufullstendig ryggmargsskade (SCI, AIS C/D)"
+        ],
+        "summary": "Vedvarende knefleksjon i ståfase uten overdreven fremoverbøyning av overkroppen, noe som øker kravet til knestrekkere markant.",
+        "recommendation": "Vurder hamstrings-/iliopsoaskontraktur, 3D-ganganalyse og indikasjon for bakkereaksjonsortose (GRAFO).",
+        "rehabTips": [
+          "Tøy hamstrings og hoftebøyere for å frigjøre knefleksjonskontrakturer i ståfase.",
+          "Prioriter styrking av quadriceps og soleus for koblingen plantarfleksjon–kneekstensjon.",
+          "Vurder en GRAFO-ortose ved moderat til alvorlig vedvarende knefleksjon."
+        ]
+      },
+      "steppage": {
+        "name": "Steppagegange (droppfot)",
+        "category": "Nevrologisk mistanke",
+        "conditions": [
+          "Peroneusnevropati",
+          "L5-radikulopati",
+          "Perifer nevropati · CMT"
+        ],
+        "summary": "Overdreven hofte- og kneløfting i svingfase kompenserer for svak ankeldorsalfleksjon (droppfot) for å unngå snubling.",
+        "recommendation": "Vurder NCS/EMG-undersøkelse, styrkegradering av tibialis anterior og konsultasjon for AFO.",
+        "rehabTips": [
+          "Styrk ankeldorsalfleksorer (tibialis anterior) og vurder funksjonell elektrisk stimulering (FES).",
+          "Bruk en AFO for å redusere kompensatorisk overfleksjon i hofte og kne.",
+          "Øv på kontrollert hælisett i stedet for fotsmell (foot-slap) ved første kontakt."
+        ]
+      },
+      "antalgic": {
+        "name": "Antalgisk (smerteunngående) gange",
+        "category": "Muskelskjelett-mistanke",
+        "conditions": [
+          "Hofte-/kneartrose (OA)",
+          "Skade i underekstremitet / meniskskade",
+          "Smertefull fot-/ankellesjon"
+        ],
+        "summary": "Knefleksjon i svingfase er bevart bilateralt, mens den smertefulle ståfasen forkortes brått for å avlaste.",
+        "recommendation": "Ortopedisk/fysikalsk-medisinsk bildediagnostikk og gjennomgang av avlastningsstrategi.",
+        "rehabTips": [
+          "Ved akutt smerte, bruk stokk på motsatt side for å avlaste det smertefulle leddet.",
+          "Etter smertelindring, gjenopprett venstre/høyre ståfasesymmetri med metronom eller speiltilbakemelding.",
+          "Følg med på tilstøtende og motstående ledd for sekundær overbelastning."
+        ]
+      },
+      "ataxic": {
+        "name": "Ataktisk gange",
+        "category": "Nevrologisk mistanke",
+        "conditions": [
+          "Cerebellær ataksi",
+          "Sensorisk ataksi",
+          "Vestibulær dysfunksjon"
+        ],
+        "summary": "Variabiliteten i skrittsyklustid og skrittlengde (CV) øker markant med uregelmessig overkroppssvaing og ustabil støtteflate.",
+        "recommendation": "Nevrologisk vurdering inkludert SARA-skår, Rombergs test, propriosepsjon og vestibulær testing.",
+        "rehabTips": [
+          "Gjennomfør kjernestabilisering og dynamiske vektoverføringsøvelser for å dempe overkroppssvaing.",
+          "Bruk jevn rytmisk veiledning og trygg skrittbredde for å redusere skritt- og syklus-CV.",
+          "Bruk ganghjelpemidler (rullator/stokk) inne og ute ved høy fallrisiko."
+        ]
+      },
+      "sarcopenic_slow": {
+        "name": "Sarkopenisk / langsom skrøpelighetsgange",
+        "category": "Mistanke om skrøpelighet",
+        "conditions": [
+          "Mistenkt sarkopeni (AWGS 2019 · EWGSOP2)",
+          "Skrøpelighetssyndrom",
+          "Generell dekondisjonering"
+        ],
+        "summary": "Symmetrisk langsom gange med forlenget dobbeltstøtte og redusert ankelfraspark uten fokal nevrologisk asymmetri.",
+        "recommendation": "Screen med håndgripestyrke, 5x reise-seg-fra-stol-test og kroppssammensetning (muskelmasse).",
+        "rehabTips": [
+          "Kombiner styrketrening av underekstremiteter (leggfraspark og quadriceps) med tilstrekkelig proteininntak.",
+          "Bruk gradvis intervallgange med mål >= 1,0 m/s for å gjenoppbygge skrittlengde og frasparkskraft.",
+          "Tøy anklene for å gjenopprette fremdriften i sluttståfasen."
+        ]
+      }
+    },
+    "criteriaLabels": {
+      "si_low": "Symmetriindeks (SI)",
+      "age_speed": "Alders-/kjønnsnorm hastighet (inkl. Hof v̂)",
+      "stride_cv": "Skrittsyklustid CV",
+      "swing_knee": "Bilateral knefleksjon i sving",
+      "stance_knee_ext": "Kneekstensjon i ståfase",
+      "mid_mtc": "Midtsving MTC",
+      "gps": "Gait Profile Score (GPS)",
+      "trunk_lean": "Fremoverbøyning overkropp",
+      "stooped": "Fremoverbøyd holdning",
+      "stance_knee_rigid": "Stiv knefleksjon i ståfase",
+      "slow_speed": "Redusert ganghastighet",
+      "short_step": "Kort skrittlengde (%H)",
+      "long_stance_ds": "Forlenget ståfase / DS",
+      "low_mtc": "Lav tåklaring (MTC)",
+      "low_knee_rom": "Redusert kne-ROM",
+      "sym_excl_hemi": "Symmetrisk mønster (ekskl. hemi)",
+      "high_si": "Markant asymmetri (SI)",
+      "stiff_knee": "Unilateralt stivt kne i sving",
+      "stance_asym": "Ståfaseasymmetri",
+      "low_mtc_equinus": "Lav MTC / spissfot (equinus)",
+      "reg_rhythm_ataxia": "Regelmessig rytme (ekskl. ataksi)",
+      "crouch_mean": "Vedvarende knefleksjon i ståfase",
+      "crouch_min": "Forhøyet min. kne i ståfase",
+      "no_stoop": "Ingen overdreven fremoverbøyning",
+      "swing_knee_ok": "Bevart knefleksjon i sving",
+      "foot_drop": "Droppfot (plantarfleksjon)",
+      "knee_hyperflex": "Kompensatorisk knehyperfleksjon",
+      "excess_mtc": "Overdreven midtsving-MTC",
+      "hip_elev": "Høyt hofteløft (ROM)",
+      "stance_time_asym": "Markant ståfasetidsasymmetri",
+      "overall_si": "Samlet symmetriindeks (SI)",
+      "bilat_swing_ok": "Bilateral svingknefleksjon bevart",
+      "reg_rhythm": "Regelmessig gangrytme",
+      "step_cv": "Skrittlengde-CV",
+      "sway_wide": "Overkroppssvaing / bred base",
+      "rom_ok": "Bevart ledd-ROM",
+      "non_lat": "Ikke-lateralisert",
+      "sarc_slow": "Langsom hastighet (AWGS + alder)",
+      "sym_gait": "Symmetrisk gange",
+      "long_ds": "Forlenget dobbeltstøtte",
+      "upright_trunk": "Oppreist overkropp",
+      "no_crouch": "Ingen crouch-knefleksjon",
+      "low_ankle_rom": "Redusert ankel-ROM"
+    },
+    "tokens": {
+      "or": "eller",
+      "and": "og",
+      "diff": "diff",
+      "min": "min",
+      "stanceDiff": "stådiff",
+      "stance": "ståfase",
+      "ankle": "ankel",
+      "sway": "svaing",
+      "width": "bredde"
+    },
+    "confidence": {
+      "ok": "Beregnet fra tilstrekkelig antall gangsykluser og tydelig landemerkesynlighet.",
+      "nonLevel": "Screeningsmodellen er kalibrert for gange på flatt underlag; stigning/trappefleksjon kan påvirke skåren.",
+      "lowQuality": "Lav deteksjonsrate ({pct} %) eller få sykluser ({cycles}); tolk med forsiktighet.",
+      "fewCycles": "Kun {cycles} fulle sykluser registrert; 4+ dobbeltskritt gir mer stabil klassifisering."
+    },
+    "fallReasons": {
+      "lowMtc": "Lav min. tåklaring (MTC {val} cm < 1,0 cm)",
+      "slowSpeed": "Lav ganghastighet ({val} m/s < 0,8 m/s)",
+      "highCv": "Høy skrittvariabilitet (CV {val} % ≥ 5,0 %)",
+      "longDs": "Forlenget dobbeltstøtte ({val} % ≥ 30 %)",
+      "highSi": "Markant asymmetri (SI {val} % ≥ 14 %)"
+    },
+    "correction": {
+      "areas": {
+        "step_reach": "Fremstrekk · Skritt",
+        "mtc_height": "Tåklaring (MTC)",
+        "knee_curve": "Knekurve ({side})",
+        "hip_curve": "Hofteekst. · ROM ({side})",
+        "ankle_curve": "Ankelkurve ({side})",
+        "symmetry_trunk": "Symmetri (SI) · Overkropp"
+      },
+      "sideShort": {
+        "left": "V",
+        "right": "H"
+      },
+      "tokens": {
+        "onTarget": "På mål",
+        "longer": "lengre",
+        "adjust": "juster",
+        "lift": "løft",
+        "reduce": "reduser",
+        "stance": "Stå",
+        "swingMin": "Sving min",
+        "swing": "Sving",
+        "tst": "TSt",
+        "pushOff": "Fraspark",
+        "push": "Fraspark",
+        "dorsi": "Dorsal",
+        "extend": "ekstender",
+        "flex": "flekter",
+        "ext": "ekst",
+        "upright": "oppreist",
+        "trunk": "Overkropp",
+        "improve": "forbedre",
+        "extendFwd": "Strekk fremover",
+        "adjustStep": "Juster skritt",
+        "liftToe": "Løft tå",
+        "reduceLift": "Reduser løft",
+        "extendStance": "Strekk i ståfase",
+        "flexSwing": "Flekter i sving",
+        "reduceFlex": "Reduser fleksjon",
+        "hipExtend": "Hofteekstensjon",
+        "incRom": "Øk ROM",
+        "dorsiflex": "Dorsalflekter",
+        "pushPlus": "Fraspark +",
+        "posture": "Holdning",
+        "symmetry": "Symmetri",
+        "maintain": "Bevar"
+      },
+      "guides": {
+        "step_reach": "Før forfoten frem mot den stiplede mållinjen for å gjenopprette skrittlengden.",
+        "mtc_height": "Hold tåklaringen i midtsving innenfor 1,2–2,0 cm for balanse mellom snublerisiko og effektivitet.",
+        "knee_curve": "Tilpass kneekstensjon i ståfase (0–8°) og fleksjon i svingfase (56–66°) innenfor ±1SD-referansen.",
+        "hip_curve": "Gjenopprett hofteekstensjon i sluttståfasen (−12°) for bedre skrittlengde og fremdrift.",
+        "ankle_curve": "Balanser dorsalfleksjon i svingfase (0~+2°) og fraspark i førsvingfasen (−14~−16°).",
+        "symmetry_trunk": "Hold overkroppen oppreist (0–8°) og balanser venstre/høyre ståfasetid for å nå SI < 5 %.",
+        "ok": "Innenfor friskt referanseintervall."
+      },
+      "summaryOptimal": "Nåværende bane samsvarer godt med den friske referansesløyfen (GPS {gps}°).",
+      "summaryNeeds": "For å nærme seg normal gangsløyfe er det identifisert {priority} prioriterte og {adjust} mindre justeringsområder.",
+      "speedLowNote": " Ganghastigheten ligger under alders-/kjønnsreferansen ({lo}–{hi} m/s)."
+    },
+    "findings": {
+      "incline1": "Gange i motbakke ved {slope}° ({grade} % stigning): horisontal hastighet {spd} m/s, vertikal stigning {vspd} m/s, kadens {cad} skritt/min.",
+      "incline2": "Stigningstilpasning viser fremoverbøyning {trunk}°, hofte-ROM {lHip}°/{rHip}°, kne-ROM {lKnee}°/{rKnee}° (Lay 2006 · McIntosh 2006).",
+      "stairs1": "Trappegang oppover ({riser} cm opptrinn × {tread} cm inntrinn, vinkel {pitch}°): vertikal stigning {vspd} m/s, kadens {cad} skritt/min.",
+      "stairs2": "Ståfaseandel V {lSt} % / H {rSt} %, maks. knefleksjon V {lPk}° / H {rPk}° (McFadyen & Winter 1988 · Riener 2002).",
+      "speedLine": "Ganghastighet {spd} m/s (ref {lo}–{hi} m/s), kadens {cad} skritt/min, dobbeltskritt {stride} cm (Hof Fr {fr}, v̂ {vhat}).",
+      "bmiLoad": "Høyt BMI ({bmi}, {bmiCat}) øker estimert relativ medial knebelastning til {load}× med bredere skrittbredde ({width} cm).",
+      "asymHigh": "Markant venstre/høyre asymmetri (SI {si} %, norm < 5 %). Undersøk forskjeller i ståfasetid og knefleksjon i svingfase.",
+      "asymOk": "Balansert rytme med symmetriindeks {si} % (norm < 5 %) og skrittsyklus-CV {cv} %.",
+      "mtcLow": "Lav midtsving-MTC (V {lMtc} / H {rMtc} cm, norm 1,2–2,0 cm), noe som indikerer forhøyet snuble-/fallrisiko.",
+      "mtcHigh": "Forhøyet midtsving-MTC (V {lMtc} / H {rMtc} cm), som tyder på kompensatorisk steppagegange.",
+      "trunkHigh": "Gjennomsnittlig fremoverbøyning av overkroppen på {trunk}° tyder på fremoverbøyd (parkinsonistisk) holdning.",
+      "cvHigh": "Forhøyet variabilitet i skrittsyklustid (CV {cv} %, norm < 3 %) tyder på ataktisk eller uregelmessig gangrytme."
+    }
+  }
+}
