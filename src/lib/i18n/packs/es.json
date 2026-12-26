@@ -67,7 +67,16 @@
       "loadSampleError": "No se pudo cargar el vídeo de muestra.",
       "extractError": "No se pudieron extraer los puntos anatómicos. Use un clip nítido de cuerpo completo caminando.",
       "cancelledStatus": "Análisis cancelado.",
-      "preparingStatus": "Preparando vídeo..."
+      "preparingStatus": "Preparando vídeo...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133 pts 3D cuerpo entero (6 pts pie)",
+      "modelEngineDescMp": "MediaPipe Pose · 33 pts rápido en dispositivo",
+      "modelCached": "En caché local · Listo",
+      "modelNotCached": "Requiere descarga ({size} MB)",
+      "modelDownloadBtn": "Descargar modelo",
+      "modelDownloading": "Descargando modelo...",
+      "modelClearCache": "Borrar caché",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Escenario de análisis de la marcha",

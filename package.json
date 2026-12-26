@@ -27,7 +27,7 @@
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
-		"copy:wasm": "mkdir -p static/wasm && cp node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_* static/wasm/",
+		"copy:wasm": "mkdir -p static/wasm static/ort && cp node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_* static/wasm/ && cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded*.wasm node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded*.mjs static/ort/",
 		"postinstall": "bun run copy:wasm || true",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -46,6 +46,7 @@
 	},
 	"dependencies": {
 		"@mediapipe/tasks-vision": "^1.5.0",
-		"lucide-svelte": "^1.0.1"
+		"lucide-svelte": "^1.0.1",
+		"onnxruntime-web": "^1.31.1"
 	}
 }

@@ -67,7 +67,16 @@
       "loadSampleError": "示例视频加载失败。",
       "extractError": "未能提取人体关键点，请使用全身清晰可见的视频。",
       "cancelledStatus": "已取消分析。",
-      "preparingStatus": "正在准备视频..."
+      "preparingStatus": "正在准备视频...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133关键点3D全身高精度（足部6点）",
+      "modelEngineDescMp": "MediaPipe Pose · 33关键点高速端侧追踪",
+      "modelCached": "已本地缓存 · 可直接使用",
+      "modelNotCached": "需下载 ({size} MB)",
+      "modelDownloadBtn": "下载模型",
+      "modelDownloading": "正在下载模型...",
+      "modelClearCache": "清除缓存",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "步态分析舞台",

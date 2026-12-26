@@ -67,7 +67,16 @@
       "loadSampleError": "Impossibile caricare il video di esempio.",
       "extractError": "Impossibile estrarre i landmark corporei. Usa una clip nitida di cammino a corpo intero.",
       "cancelledStatus": "Analisi annullata.",
-      "preparingStatus": "Preparazione video..."
+      "preparingStatus": "Preparazione video...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133 pt 3D corpo intero (6 pt piede)",
+      "modelEngineDescMp": "MediaPipe Pose · 33 pt rapido sul dispositivo",
+      "modelCached": "In cache locale · Pronto",
+      "modelNotCached": "Download richiesto ({size} MB)",
+      "modelDownloadBtn": "Scarica modello",
+      "modelDownloading": "Download modello...",
+      "modelClearCache": "Svuota cache",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Palcoscenico di analisi del cammino",

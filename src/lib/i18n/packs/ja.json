@@ -67,7 +67,16 @@
       "loadSampleError": "サンプル動画の読み込みに失敗しました。",
       "extractError": "関節を抽出できませんでした。全身が映る動画を使用してください。",
       "cancelledStatus": "解析をキャンセルしました。",
-      "preparingStatus": "動画を準備中..."
+      "preparingStatus": "動画を準備中...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133関節3D全身高精度（足6点）",
+      "modelEngineDescMp": "MediaPipe Pose · 33関節高速オンデバイス追跡",
+      "modelCached": "ローカル保存済 · 即使用可",
+      "modelNotCached": "ダウンロード必要 ({size} MB)",
+      "modelDownloadBtn": "モデル取得",
+      "modelDownloading": "ダウンロード中...",
+      "modelClearCache": "キャッシュ削除",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "歩行解析ステージ",

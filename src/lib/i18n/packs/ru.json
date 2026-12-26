@@ -67,7 +67,16 @@
       "loadSampleError": "Не удалось загрузить демонстрационное видео.",
       "extractError": "Не удалось извлечь ключевые точки тела. Используйте чёткую запись ходьбы в полный рост.",
       "cancelledStatus": "Анализ отменён.",
-      "preparingStatus": "Подготовка видео..."
+      "preparingStatus": "Подготовка видео...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133 точки 3D (6 точек стопы)",
+      "modelEngineDescMp": "MediaPipe Pose · 33 точки, быстрый расчёт",
+      "modelCached": "В локальном кэше · Готово",
+      "modelNotCached": "Нужна загрузка ({size} MB)",
+      "modelDownloadBtn": "Скачать модель",
+      "modelDownloading": "Загрузка модели...",
+      "modelClearCache": "Очистить кэш",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Сцена анализа походки",

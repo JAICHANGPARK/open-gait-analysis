@@ -67,7 +67,16 @@
       "loadSampleError": "Ukázkové video se nepodařilo načíst.",
       "extractError": "Nepodařilo se extrahovat orientační body těla. Použijte zřetelný záznam celé postavy při chůzi.",
       "cancelledStatus": "Analýza byla zrušena.",
-      "preparingStatus": "Příprava videa..."
+      "preparingStatus": "Příprava videa...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133 bodů 3D celé tělo (6 bodů chodidla)",
+      "modelEngineDescMp": "MediaPipe Pose · 33 bodů rychlé sledování",
+      "modelCached": "V lokální mezipaměti · Připraveno",
+      "modelNotCached": "Nutné stažení ({size} MB)",
+      "modelDownloadBtn": "Stáhnout model",
+      "modelDownloading": "Stahování modelu...",
+      "modelClearCache": "Smazat mezipaměť",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Scéna analýzy chůze",

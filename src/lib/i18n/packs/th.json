@@ -67,7 +67,16 @@
       "loadSampleError": "ไม่สามารถโหลดวิดีโอตัวอย่างได้",
       "extractError": "ไม่สามารถดึงจุดสำคัญของร่างกายได้ กรุณาใช้คลิปการเดินเต็มตัวที่ชัดเจน",
       "cancelledStatus": "ยกเลิกการวิเคราะห์แล้ว",
-      "preparingStatus": "กำลังเตรียมวิดีโอ..."
+      "preparingStatus": "กำลังเตรียมวิดีโอ...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133 จุด 3D ทั้งตัว (เท้า 6 จุด)",
+      "modelEngineDescMp": "MediaPipe Pose · 33 จุด ติดตามเร็วบนอุปกรณ์",
+      "modelCached": "แคชในเครื่องแล้ว · พร้อมใช้",
+      "modelNotCached": "ต้องดาวน์โหลด ({size} MB)",
+      "modelDownloadBtn": "ดาวน์โหลดโมเดล",
+      "modelDownloading": "กำลังดาวน์โหลด...",
+      "modelClearCache": "ล้างแคช",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "เวทีวิเคราะห์การเดิน",

@@ -205,6 +205,29 @@ export function classifyViewpoint(
 				azimuthDeg = medShDx > 0 ? 172 : 8;
 			}
 		}
+
+		// Cross-check pure sagittal side-view videos where monocular 3D Z jitter falsely flags oblique/turning
+		if (frames2D.length > 0 && (detectedView === 'oblique' || isTurning)) {
+			const sRatios = frames2D.map((kp) => {
+				const shW = Math.abs(kp.rightShoulder.x - kp.leftShoulder.x);
+				const hipW = Math.abs(kp.rightHip.x - kp.leftHip.x);
+				const shY = (kp.leftShoulder.y + kp.rightShoulder.y) / 2;
+				const hipY = (kp.leftHip.y + kp.rightHip.y) / 2;
+				return (shW + hipW) / (2 * Math.max(0.05, Math.abs(hipY - shY)));
+			});
+			const footDxs = frames2D.map(
+				(kp) => (kp.leftFootIndex.x - kp.leftHeel.x + (kp.rightFootIndex.x - kp.rightHeel.x)) / 2
+			);
+			const medS = median(sRatios);
+			const p90S = percentile(sRatios, 90);
+			const footDx = median(footDxs);
+			const consistentFootDir = percentile(footDxs, 15) * percentile(footDxs, 85) > 0;
+			if (medS <= 0.2 && p90S <= 0.28 && Math.abs(footDx) >= 0.015 && consistentFootDir) {
+				detectedView = footDx >= 0 ? 'side_right' : 'side_left';
+				azimuthDeg = 90;
+				isTurning = false;
+			}
+		}
 	} else if (frames2D.length > 0) {
 		// 2D fallback heuristic comparing shoulder/hip pixel span to torso height
 		const ratios = frames2D.map((kp) => {

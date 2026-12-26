@@ -67,7 +67,16 @@
       "loadSampleError": "Voorbeeldvideo kon niet worden geladen.",
       "extractError": "Lichaamspunten konden niet worden geëxtraheerd. Gebruik een duidelijke loopvideo van het volledige lichaam.",
       "cancelledStatus": "Analyse geannuleerd.",
-      "preparingStatus": "Video voorbereiden..."
+      "preparingStatus": "Video voorbereiden...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133-pt 3D hele lichaam (6 voetpunten)",
+      "modelEngineDescMp": "MediaPipe Pose · 33-pt snel op apparaat",
+      "modelCached": "Lokaal opgeslagen · Gereed",
+      "modelNotCached": "Download vereist ({size} MB)",
+      "modelDownloadBtn": "Model downloaden",
+      "modelDownloading": "Model downloaden...",
+      "modelClearCache": "Cache wissen",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Loopanalyse-podium",

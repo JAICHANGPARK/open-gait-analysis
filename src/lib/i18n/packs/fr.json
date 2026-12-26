@@ -67,7 +67,16 @@
       "loadSampleError": "Échec du chargement de la vidéo d'exemple.",
       "extractError": "Impossible d'extraire les repères corporels. Veuillez utiliser une vidéo claire de marche corps entier.",
       "cancelledStatus": "Analyse annulée.",
-      "preparingStatus": "Préparation de la vidéo..."
+      "preparingStatus": "Préparation de la vidéo...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133 pts 3D corps entier (6 pts pied)",
+      "modelEngineDescMp": "MediaPipe Pose · 33 pts rapide sur appareil",
+      "modelCached": "En cache local · Prêt",
+      "modelNotCached": "Téléchargement requis ({size} MB)",
+      "modelDownloadBtn": "Télécharger",
+      "modelDownloading": "Téléchargement...",
+      "modelClearCache": "Vider le cache",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Scène d'analyse de la marche",

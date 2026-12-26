@@ -67,7 +67,16 @@
       "loadSampleError": "Không thể tải video mẫu.",
       "extractError": "Không thể trích xuất mốc cơ thể. Vui lòng dùng clip đi bộ toàn thân rõ nét.",
       "cancelledStatus": "Đã hủy phân tích.",
-      "preparingStatus": "Đang chuẩn bị video..."
+      "preparingStatus": "Đang chuẩn bị video...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133 điểm 3D toàn thân (6 điểm bàn chân)",
+      "modelEngineDescMp": "MediaPipe Pose · 33 điểm theo dõi nhanh tại chỗ",
+      "modelCached": "Đã lưu cục bộ · Sẵn sàng",
+      "modelNotCached": "Cần tải xuống ({size} MB)",
+      "modelDownloadBtn": "Tải mô hình",
+      "modelDownloading": "Đang tải mô hình...",
+      "modelClearCache": "Xóa bộ nhớ đệm",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Khu vực phân tích dáng đi",

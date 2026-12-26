@@ -12,6 +12,17 @@
 	import { analyzeGaitFrames } from '#lib/gait/kinematics';
 	import { extractPoseFromVideo } from '#lib/gait/mediapipe';
 	import {
+		POSE_MODELS,
+		clearModelCache,
+		detectWebGpuSupport,
+		downloadModelBytes,
+		formatBytesMb,
+		getCachedModelMap,
+		type DownloadProgress,
+		type PoseModelQuality
+	} from '#lib/gait/modelStore';
+	import { disposeRtmw3dSession } from '#lib/gait/rtmw3d';
+	import {
 		GAIT_PRESETS,
 		computeBmi,
 		defaultAnthropometry,
@@ -23,6 +34,7 @@
 	import { getEffectiveSlopeDeg, getSlopeGradePct } from '#lib/gait/terrain';
 	import { buildLocalizedFindings } from '#lib/i18n/clinical';
 	import { getMessages, getPresetCopy, getSampleCopy, getViewpointCopy, getBmiCategoryLabel } from '#lib/i18n/messages';
+	import { tpl } from '#lib/i18n/schema';
 	import { LOCALES, i18n, type Locale } from '#lib/i18n/state.svelte';
 	import { handleRovingKeydown } from '#lib/ui/a11y';
 	import { BUNDLED_SAMPLES, type BundledSampleVideo } from '#lib/gait/samples';
@@ -179,8 +191,18 @@
 	let showNormalTarget = $state(true);
 	let trailSeconds = $state(1.5);
 
-	// Upload / MediaPipe extraction state
-	let modelQuality = $state<'lite' | 'full' | 'heavy'>('full');
+	// Upload / Pose extraction & model cache state
+	let modelQuality = $state<PoseModelQuality>('full');
+	let cachedModels = $state<Record<PoseModelQuality, boolean>>({
+		lite: false,
+		full: false,
+		heavy: false,
+		rtmw3d: false
+	});
+	let webgpuInfo = $state<{ available: boolean; label: string }>({ available: false, label: 'WASM' });
+	let isDownloadingModel = $state(false);
+	let downloadProgress = $state<DownloadProgress | null>(null);
+	let downloadAbortController: AbortController | null = null;
 	let isExtracting = $state(false);
 	let extractPct = $state(0);
 	let extractStatus = $state('');
@@ -189,6 +211,67 @@
 	let extractRequestId = 0;
 	let isDragOver = $state(false);
 	let fileInputEl: HTMLInputElement | undefined = $state();
+
+	const activeModelSpec = $derived(POSE_MODELS[modelQuality]);
+
+	$effect(() => {
+		getCachedModelMap()
+			.then((map) => (cachedModels = map))
+			.catch(() => {});
+		detectWebGpuSupport()
+			.then((info) => (webgpuInfo = info))
+			.catch(() => {});
+	});
+
+	async function handlePreDownloadModel() {
+		if (isDownloadingModel || isExtracting) return;
+		const id = modelQuality;
+		extractError = '';
+		downloadAbortController?.abort();
+		const controller = new AbortController();
+		downloadAbortController = controller;
+		isDownloadingModel = true;
+		downloadProgress = {
+			loadedBytes: 0,
+			totalBytes: Math.round(POSE_MODELS[id].sizeMb * 1_000_000),
+			pct: 0,
+			speedMBps: 0,
+			fromCache: false
+		};
+		try {
+			await downloadModelBytes(id, {
+				signal: controller.signal,
+				onProgress: (p) => {
+					downloadProgress = p;
+				}
+			});
+			cachedModels = { ...cachedModels, [id]: true };
+		} catch (err) {
+			if ((err as Error)?.name !== 'AbortError') {
+				extractError = err instanceof Error ? err.message : t.upload.extractError;
+			}
+		} finally {
+			isDownloadingModel = false;
+			downloadAbortController = null;
+			downloadProgress = null;
+		}
+	}
+
+	function cancelModelDownload() {
+		downloadAbortController?.abort();
+		downloadAbortController = null;
+		isDownloadingModel = false;
+		downloadProgress = null;
+	}
+
+	async function handleClearModelCache() {
+		const id = modelQuality;
+		if (id === 'rtmw3d') {
+			await disposeRtmw3dSession();
+		}
+		await clearModelCache(id);
+		cachedModels = { ...cachedModels, [id]: false };
+	}
 
 	let guideOpen = $state(false);
 
@@ -295,8 +378,16 @@
 			const extracted = await extractPoseFromVideo(file, {
 				modelQuality,
 				maxDurationSec: 18,
-				sampleFps: modelQuality === 'heavy' ? 15 : 20,
+				heightCm,
+				sampleFps: modelQuality === 'rtmw3d' ? undefined : modelQuality === 'heavy' ? 15 : 20,
 				signal: controller.signal,
+				onDownloadProgress: (p) => {
+					if (reqId !== extractRequestId) return;
+					downloadProgress = p;
+					if (p.pct >= 100) {
+						cachedModels = { ...cachedModels, [modelQuality]: true };
+					}
+				},
 				onProgress: (pct, msg) => {
 					if (reqId !== extractRequestId) return;
 					extractPct = pct;
@@ -305,6 +396,7 @@
 			});
 
 			if (reqId !== extractRequestId) return;
+			cachedModels = { ...cachedModels, [modelQuality]: true };
 
 			// Atomically commit video URL and extracted pose data together
 			const nextUrl = URL.createObjectURL(file);
@@ -331,6 +423,7 @@
 			if (reqId === extractRequestId) {
 				isExtracting = false;
 				abortController = null;
+				downloadProgress = null;
 			}
 		}
 	}
@@ -890,7 +983,7 @@
 					<div
 						role="region"
 						aria-label={t.upload.dropAria}
-						class="rounded-lg px-5 py-5 flex flex-col lg:flex-row items-center justify-between gap-4 border-2 border-dashed"
+						class="rounded-lg px-5 py-4 flex flex-col items-stretch gap-3.5 border-2 border-dashed"
 						style="border-color: {isDragOver ? 'var(--accent-primary)' : 'var(--border-strong)'}; background: {isDragOver ? 'var(--accent-soft)' : 'var(--bg-subtle)'}; transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);"
 						ondragover={(e) => {
 							e.preventDefault();
@@ -899,7 +992,7 @@
 						ondragleave={() => (isDragOver = false)}
 						ondrop={onDrop}
 					>
-						<div class="flex flex-col gap-1 text-center lg:text-left">
+						<div class="flex flex-col gap-1 text-left">
 							<span class="text-heading font-semibold" style="color: var(--ink-primary);">
 								{videoResult ? `${t.upload.doneTitle} ${videoFileName}` : t.upload.readyTitle}
 							</span>
@@ -908,7 +1001,7 @@
 							</span>
 						</div>
 
-						<div class="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
+						<div class="flex flex-wrap items-center justify-start sm:justify-between gap-2.5">
 							<div class="flex items-center gap-1.5">
 								<label for="upload-age" class="text-sm-ui font-medium" style="color: var(--ink-muted);">{t.controls.age}</label>
 								<input
@@ -1048,6 +1141,14 @@
 								>
 									Heavy
 								</button>
+								<button
+									type="button"
+									class="seg-option"
+									aria-pressed={modelQuality === 'rtmw3d'}
+									onclick={() => (modelQuality = 'rtmw3d')}
+								>
+									RTMW3D-L
+								</button>
 							</div>
 
 							<button type="button" class="btn-primary" onclick={() => fileInputEl?.click()}>
@@ -1056,6 +1157,94 @@
 						</div>
 					</div>
 				{/if}
+
+				<!-- Active Pose Engine & Persistent Model Download / Cache Bar -->
+				<div
+					class="rounded-lg px-3.5 py-2.5 border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+					style="background: var(--bg-surface); border-color: var(--border-hairline);"
+				>
+					<div class="flex flex-wrap items-center gap-2 min-w-0">
+						<span class="text-sm-ui font-semibold" style="color: var(--ink-primary);">
+							{activeModelSpec.engine === 'rtmw3d' ? t.upload.modelEngineDescRtmw : t.upload.modelEngineDescMp}
+						</span>
+						{#if activeModelSpec.engine === 'rtmw3d'}
+							<span
+								class="px-2 py-0.5 rounded-md text-[11px] font-semibold"
+								style="color: {webgpuInfo.available ? 'var(--accent-primary)' : 'var(--ink-muted)'}; background: {webgpuInfo.available ? 'var(--accent-soft)' : 'var(--bg-subtle)'};"
+							>
+								{webgpuInfo.available ? t.upload.modelBackendWebgpu : t.upload.modelBackendWasm}
+							</span>
+						{/if}
+						<span class="text-[11px] tabular-nums" style="color: var(--ink-muted);">
+							{activeModelSpec.sizeMb.toFixed(1)} MB · {activeModelSpec.license}
+						</span>
+					</div>
+
+					<div class="flex flex-wrap items-center gap-2 shrink-0">
+						{#if isDownloadingModel && downloadProgress}
+							<div class="flex items-center gap-2.5 min-w-[210px]" aria-live="polite">
+								<div class="flex-1 flex flex-col gap-1">
+									<div class="flex items-center justify-between text-[11px] tabular-nums" style="color: var(--ink-muted);">
+										<span>{t.upload.modelDownloading}</span>
+										<span>
+											{formatBytesMb(downloadProgress.loadedBytes)} / {formatBytesMb(downloadProgress.totalBytes)} MB ({downloadProgress.pct}%)
+											{#if downloadProgress.speedMBps > 0.1}
+												· {downloadProgress.speedMBps.toFixed(1)} MB/s
+											{/if}
+										</span>
+									</div>
+									<div
+										class="w-full h-1.5 rounded-full overflow-hidden"
+										style="background: var(--bg-subtle);"
+										role="progressbar"
+										aria-valuenow={downloadProgress.pct}
+										aria-valuemin={0}
+										aria-valuemax={100}
+										aria-label={t.upload.modelDownloading}
+									>
+										<div
+											class="h-full rounded-full"
+											style="width: {downloadProgress.pct}%; background: var(--accent-primary); transition: width 120ms linear;"
+										></div>
+									</div>
+								</div>
+								<button type="button" class="btn-ghost text-[12px] py-1 px-2.5" onclick={cancelModelDownload}>
+									{t.upload.cancel}
+								</button>
+							</div>
+						{:else if cachedModels[modelQuality]}
+							<span
+								class="px-2.5 py-1 rounded-md text-[12px] font-semibold whitespace-nowrap"
+								style="color: var(--accent-primary); background: var(--accent-soft);"
+							>
+								{t.upload.modelCached}
+							</span>
+							<button
+								type="button"
+								class="btn-ghost text-[12px] py-1 px-2.5"
+								disabled={isExtracting}
+								onclick={handleClearModelCache}
+							>
+								{t.upload.modelClearCache}
+							</button>
+						{:else}
+							<span
+								class="px-2.5 py-1 rounded-md text-[12px] font-medium whitespace-nowrap tabular-nums"
+								style="color: var(--status-warn-text); background: rgba(180, 83, 9, 0.08);"
+							>
+								{tpl(t.upload.modelNotCached, { size: activeModelSpec.sizeMb.toFixed(1) })}
+							</span>
+							<button
+								type="button"
+								class="btn-ghost text-[12px] py-1 px-2.5 font-semibold"
+								disabled={isExtracting}
+								onclick={handlePreDownloadModel}
+							>
+								{t.upload.modelDownloadBtn}
+							</button>
+						{/if}
+					</div>
+				</div>
 
 				{#if extractError}
 					<p class="m-0 text-sm-ui font-medium" role="alert" aria-live="assertive" style="color: #B91C1C;">

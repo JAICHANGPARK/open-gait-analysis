@@ -67,7 +67,16 @@
       "loadSampleError": "Nie udało się wczytać przykładowego wideo.",
       "extractError": "Nie udało się wyodrębnić punktów ciała. Użyj wyraźnego nagrania chodu całej sylwetki.",
       "cancelledStatus": "Analiza anulowana.",
-      "preparingStatus": "Przygotowywanie wideo..."
+      "preparingStatus": "Przygotowywanie wideo...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133 pkt 3D całe ciało (6 pkt stopy)",
+      "modelEngineDescMp": "MediaPipe Pose · 33 pkt szybkie śledzenie",
+      "modelCached": "W pamięci lokalnej · Gotowe",
+      "modelNotCached": "Wymaga pobrania ({size} MB)",
+      "modelDownloadBtn": "Pobierz model",
+      "modelDownloading": "Pobieranie modelu...",
+      "modelClearCache": "Wyczyść pamięć",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Scena analizy chodu",

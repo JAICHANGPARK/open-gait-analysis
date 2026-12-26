@@ -67,7 +67,16 @@
       "loadSampleError": "範例影片載入失敗。",
       "extractError": "無法擷取人體關鍵點，請使用全身清晰可見的步行影片。",
       "cancelledStatus": "已取消分析。",
-      "preparingStatus": "正在準備影片..."
+      "preparingStatus": "正在準備影片...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133關鍵點3D全身高精度（足部6點）",
+      "modelEngineDescMp": "MediaPipe Pose · 33關鍵點高速裝置端追蹤",
+      "modelCached": "已本機快取 · 立即可用",
+      "modelNotCached": "需下載 ({size} MB)",
+      "modelDownloadBtn": "下載模型",
+      "modelDownloading": "下載模型中...",
+      "modelClearCache": "清除快取",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "步態分析舞台",

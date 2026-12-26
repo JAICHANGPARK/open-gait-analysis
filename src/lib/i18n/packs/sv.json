@@ -67,7 +67,16 @@
       "loadSampleError": "Kunde inte läsa in exempelvideon.",
       "extractError": "Kunde inte extrahera kroppslandmärken. Använd ett tydligt helkroppsklipp vid gång.",
       "cancelledStatus": "Analysen avbröts.",
-      "preparingStatus": "Förbereder video..."
+      "preparingStatus": "Förbereder video...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133-pkt 3D helkropp (6 fotpunkter)",
+      "modelEngineDescMp": "MediaPipe Pose · 33-pkt snabb lokal spårning",
+      "modelCached": "Lokalt cachad · Redo",
+      "modelNotCached": "Nedladdning krävs ({size} MB)",
+      "modelDownloadBtn": "Ladda ner",
+      "modelDownloading": "Laddar ner...",
+      "modelClearCache": "Rensa cache",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Gånganalysscen",

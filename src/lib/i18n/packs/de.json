@@ -67,7 +67,16 @@
       "loadSampleError": "Beispielvideo konnte nicht geladen werden.",
       "extractError": "Körper-Landmarken konnten nicht extrahiert werden. Bitte verwenden Sie eine klare Ganzkörperaufnahme beim Gehen.",
       "cancelledStatus": "Analyse abgebrochen.",
-      "preparingStatus": "Video wird vorbereitet..."
+      "preparingStatus": "Video wird vorbereitet...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133-Pkt 3D-Ganzkörper (6 Fußpunkte)",
+      "modelEngineDescMp": "MediaPipe Pose · 33-Pkt schnelles On-Device-Tracking",
+      "modelCached": "Lokal gespeichert · Bereit",
+      "modelNotCached": "Download nötig ({size} MB)",
+      "modelDownloadBtn": "Modell laden",
+      "modelDownloading": "Modell lädt...",
+      "modelClearCache": "Cache leeren",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Ganganalyse-Bühne",

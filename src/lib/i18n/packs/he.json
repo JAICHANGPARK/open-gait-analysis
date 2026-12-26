@@ -67,7 +67,16 @@
       "loadSampleError": "טעינת סרטון הדוגמה נכשלה.",
       "extractError": "לא ניתן לחלץ נקודות ציון של הגוף. השתמש בסרטון הליכה ברור של גוף מלא.",
       "cancelledStatus": "הניתוח בוטל.",
-      "preparingStatus": "מכין את הווידאו..."
+      "preparingStatus": "מכין את הווידאו...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133 נקודות תלת-ממד (6 נקודות בכף הרגל)",
+      "modelEngineDescMp": "MediaPipe Pose · 33 נקודות מעקב מהיר במכשיר",
+      "modelCached": "שמור מקומית · מוכן",
+      "modelNotCached": "נדרשת הורדה ({size} MB)",
+      "modelDownloadBtn": "הורד מודל",
+      "modelDownloading": "מוריד מודל...",
+      "modelClearCache": "נקה מטמון",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "במת ניתוח הליכה",

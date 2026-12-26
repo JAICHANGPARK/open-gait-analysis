@@ -67,7 +67,16 @@
       "loadSampleError": "A mintavideó betöltése sikertelen.",
       "extractError": "Nem sikerült kinyerni a test tájékozódási pontjait. Használjon tiszta, teljes alakos járásvideót.",
       "cancelledStatus": "Az elemzés megszakítva.",
-      "preparingStatus": "Videó előkészítése..."
+      "preparingStatus": "Videó előkészítése...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133 pontos 3D teljes test (6 lábpont)",
+      "modelEngineDescMp": "MediaPipe Pose · 33 pontos gyors követés",
+      "modelCached": "Helyi gyorsítótárban · Kész",
+      "modelNotCached": "Letöltés szükséges ({size} MB)",
+      "modelDownloadBtn": "Modell letöltése",
+      "modelDownloading": "Letöltés...",
+      "modelClearCache": "Tár ürítése",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Járáselemző színpad",

@@ -1,12 +1,16 @@
+import { downloadModelBytes, type DownloadProgress, type PoseModelQuality } from './modelStore';
+import { extractPoseWithRtmw3d } from './rtmw3d';
 import type { Landmark2D, Landmark3D, PoseKeypoints, PoseKeypoints3D, RawPoseFrame } from './types';
 
-export type PoseModelQuality = 'lite' | 'full' | 'heavy';
+export type { PoseModelQuality } from './modelStore';
 
 export interface ExtractVideoOptions {
 	modelQuality?: PoseModelQuality;
 	maxDurationSec?: number;
 	sampleFps?: number;
+	heightCm?: number;
 	onProgress?: (pct: number, statusText: string) => void;
+	onDownloadProgress?: (progress: DownloadProgress) => void;
 	signal?: AbortSignal;
 }
 
@@ -16,26 +20,7 @@ export interface ExtractedVideoResult {
 	durationSec: number;
 	width: number;
 	height: number;
-}
-
-const MODEL_URLS: Record<PoseModelQuality, string> = {
-	lite: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
-	full: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',
-	heavy: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task'
-};
-
-// In-memory model buffer cache so switching sample clips is fast
-const modelCache = new Map<PoseModelQuality, Uint8Array>();
-
-async function loadModelBuffer(quality: PoseModelQuality): Promise<Uint8Array> {
-	const cached = modelCache.get(quality);
-	if (cached) return cached;
-	const res = await fetch(MODEL_URLS[quality]);
-	if (!res.ok)
-		throw new Error(`MediaPipe Pose(${quality}) 모델 다운로드에 실패했습니다 (${res.status}).`);
-	const bytes = new Uint8Array(await res.arrayBuffer());
-	modelCache.set(quality, bytes);
-	return bytes;
+	backend?: 'mediapipe' | 'webgpu' | 'wasm';
 }
 
 function toLandmark2D(
@@ -146,7 +131,7 @@ interface TrackerState {
  * up to 3 candidate poses, preventing collapsed waist-only detections or jumps
  * onto background bystanders / curtains.
  */
-function selectBestPose(
+export function selectBestPose(
 	candidates2D: Array<Array<{ x: number; y: number; visibility?: number }>>,
 	padTop: number,
 	drawH: number,
@@ -263,9 +248,22 @@ export async function extractPoseFromVideo(
 	options: ExtractVideoOptions = {}
 ): Promise<ExtractedVideoResult> {
 	const modelQuality: PoseModelQuality = options.modelQuality ?? 'full';
+	if (modelQuality === 'rtmw3d') {
+		return extractPoseWithRtmw3d(videoFile, {
+			maxDurationSec: options.maxDurationSec,
+			sampleFps: options.sampleFps,
+			heightCm: options.heightCm,
+			onProgress: options.onProgress,
+			onDownloadProgress: options.onDownloadProgress,
+			signal: options.signal,
+			selectBestPose
+		});
+	}
+
 	const maxDurationSec = options.maxDurationSec ?? 18;
 	const sampleFps = options.sampleFps ?? (modelQuality === 'heavy' ? 15 : 20);
 	const onProgress = options.onProgress;
+	const onDownloadProgress = options.onDownloadProgress;
 	const signal = options.signal;
 
 	onProgress?.(5, 'MediaPipe Pose WASM 런타임을 불러오는 중...');
@@ -277,7 +275,18 @@ export async function extractPoseFromVideo(
 
 	const [wasmFileset, modelBytes] = await Promise.all([
 		FilesetResolver.forVisionTasks('/wasm'),
-		loadModelBuffer(modelQuality)
+		downloadModelBytes(modelQuality, {
+			signal,
+			onProgress: (p) => {
+				onDownloadProgress?.(p);
+				if (!p.fromCache) {
+					onProgress?.(
+						Math.round(5 + (p.pct / 100) * 12),
+						`MediaPipe (${modelQuality}) 다운로드 중: ${(p.loadedBytes / 1_000_000).toFixed(1)} / ${(p.totalBytes / 1_000_000).toFixed(1)} MB (${p.pct}%)`
+					);
+				}
+			}
+		})
 	]);
 	if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
 
@@ -392,7 +401,7 @@ export async function extractPoseFromVideo(
 		}
 
 		onProgress?.(100, '다각도 보행 지표 계산 완료');
-		return { frames, fps: sampleFps, durationSec, width, height };
+		return { frames, fps: sampleFps, durationSec, width, height, backend: 'mediapipe' };
 	} finally {
 		landmarker?.close();
 		video.pause();

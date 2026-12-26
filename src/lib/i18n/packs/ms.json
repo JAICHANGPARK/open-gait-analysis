@@ -67,7 +67,16 @@
       "loadSampleError": "Gagal memuatkan video sampel.",
       "extractError": "Tidak dapat mengekstrak tanda tubuh. Sila gunakan klip berjalan seluruh badan yang jelas.",
       "cancelledStatus": "Analisis dibatalkan.",
-      "preparingStatus": "Menyediakan video..."
+      "preparingStatus": "Menyediakan video...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133 titik 3D seluruh badan (6 titik kaki)",
+      "modelEngineDescMp": "MediaPipe Pose · 33 titik penjejakan pantas",
+      "modelCached": "Disimpan setempat · Sedia",
+      "modelNotCached": "Perlu muat turun ({size} MB)",
+      "modelDownloadBtn": "Muat turun model",
+      "modelDownloading": "Memuat turun...",
+      "modelClearCache": "Kosongkan cache",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Pentas analisis gaya berjalan",

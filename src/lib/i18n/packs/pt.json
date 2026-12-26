@@ -67,7 +67,16 @@
       "loadSampleError": "Falha ao carregar o vídeo de amostra.",
       "extractError": "Não foi possível extrair os marcos corporais. Use um clipe nítido de corpo inteiro durante a marcha.",
       "cancelledStatus": "Análise cancelada.",
-      "preparingStatus": "Preparando vídeo..."
+      "preparingStatus": "Preparando vídeo...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133 pts 3D corpo inteiro (6 pts pé)",
+      "modelEngineDescMp": "MediaPipe Pose · 33 pts rápido no dispositivo",
+      "modelCached": "Em cache local · Pronto",
+      "modelNotCached": "Download necessário ({size} MB)",
+      "modelDownloadBtn": "Baixar modelo",
+      "modelDownloading": "Baixando modelo...",
+      "modelClearCache": "Limpar cache",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Palco de análise da marcha",

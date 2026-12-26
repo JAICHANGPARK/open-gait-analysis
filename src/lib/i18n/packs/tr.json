@@ -67,7 +67,16 @@
       "loadSampleError": "Örnek video yüklenemedi.",
       "extractError": "Vücut referans noktaları çıkarılamadı. Lütfen tüm vücudun net göründüğü bir yürüyüş videosu kullanın.",
       "cancelledStatus": "Analiz iptal edildi.",
-      "preparingStatus": "Video hazırlanıyor..."
+      "preparingStatus": "Video hazırlanıyor...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133 nokta 3D tüm vücut (6 ayak noktası)",
+      "modelEngineDescMp": "MediaPipe Pose · 33 nokta hızlı cihaz içi takip",
+      "modelCached": "Yerel önbellekte · Hazır",
+      "modelNotCached": "İndirme gerekli ({size} MB)",
+      "modelDownloadBtn": "Modeli indir",
+      "modelDownloading": "Model indiriliyor...",
+      "modelClearCache": "Önbelleği temizle",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Yürüyüş analizi sahnesi",

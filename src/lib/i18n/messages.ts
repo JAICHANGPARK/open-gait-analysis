@@ -72,6 +72,15 @@ export interface Messages {
 		extractError: string;
 		cancelledStatus: string;
 		preparingStatus: string;
+		modelEngineDescRtmw: string;
+		modelEngineDescMp: string;
+		modelCached: string;
+		modelNotCached: string;
+		modelDownloadBtn: string;
+		modelDownloading: string;
+		modelClearCache: string;
+		modelBackendWebgpu: string;
+		modelBackendWasm: string;
 	};
 	stage: {
 		sectionAria: string;

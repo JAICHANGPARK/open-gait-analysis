@@ -67,7 +67,16 @@
       "loadSampleError": "Kunne ikke indlæse eksempelvideoen.",
       "extractError": "Kunne ikke udtrække kropslandmærker. Brug et tydeligt helkropsklip under gang.",
       "cancelledStatus": "Analysen blev annulleret.",
-      "preparingStatus": "Forbereder video..."
+      "preparingStatus": "Forbereder video...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133-pkt 3D helkrop (6 fodpunkter)",
+      "modelEngineDescMp": "MediaPipe Pose · 33-pkt hurtig lokal sporing",
+      "modelCached": "Lokal cache · Klar",
+      "modelNotCached": "Download påkrævet ({size} MB)",
+      "modelDownloadBtn": "Download model",
+      "modelDownloading": "Downloader...",
+      "modelClearCache": "Ryd cache",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Ganganalysescene",

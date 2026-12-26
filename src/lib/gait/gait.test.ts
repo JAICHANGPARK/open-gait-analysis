@@ -6,6 +6,14 @@ import { analyzeGaitFrames } from './kinematics';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getAgeSexSpeedNorm } from './normative';
+import { POSE_MODELS, formatBytesMb } from './modelStore';
+import {
+	RTMW3D_H,
+	RTMW3D_W,
+	computePersonCropRect,
+	mapRtmw3dOutputToPose,
+	rgbaToRtmw3dTensor
+} from './rtmw3d';
 import { generateSimulatedGait } from './simulator';
 import { getStairElevationPctH } from './terrain';
 import { buildLocalizedFindings, localizeCorrectionPlan, localizeInferenceReport } from '../i18n/clinical';
@@ -196,10 +204,19 @@ describe('multi-angle 3D viewpoint detection & view-invariant kinematics', () =>
 				};
 			}
 
+			const kpRot = {} as RawPoseFrame['keypoints'];
+			for (const name of KEYPOINT_NAMES) {
+				kpRot[name] = {
+					x: pelX + (wkp[name].x / heightM) * scale,
+					y: pelY + (wkp[name].y / heightM) * scale,
+					visibility: 0.99
+				};
+			}
+
 			return {
 				frameIndex: f.frameIndex,
 				timeSec: f.timeSec,
-				keypoints: kp,
+				keypoints: kpRot,
 				worldKeypoints: wkp
 			};
 		});
@@ -831,5 +848,83 @@ describe('real-video robustness regressions', () => {
 		});
 		expect(res.cycleCurves.leftCycleCount).toBeLessThanOrEqual(1);
 		expect(res.cycleCurves.rightCycleCount).toBeLessThanOrEqual(1);
+	});
+});
+
+describe('RTMW3D-L WebGPU/WASM engine and model store', () => {
+	test('POSE_MODELS catalog exposes valid specs and formatBytesMb formats MB cleanly', () => {
+		expect(POSE_MODELS.rtmw3d.engine).toBe('rtmw3d');
+		expect(POSE_MODELS.rtmw3d.keypointsCount).toBe(133);
+		expect(POSE_MODELS.rtmw3d.license).toBe('Apache-2.0');
+		expect(POSE_MODELS.rtmw3d.sizeMb).toBeGreaterThan(100);
+		expect(POSE_MODELS.lite.keypointsCount).toBe(33);
+		expect(formatBytesMb(115_118_855)).toBe('115.1');
+		expect(formatBytesMb(0)).toBe('0.0');
+	});
+
+	test('computePersonCropRect preserves exact 3:4 aspect ratio for bbox and null fallback', () => {
+		const c1 = computePersonCropRect({ minX: 100, minY: 40, maxX: 260, maxY: 340 }, 640, 480);
+		expect(c1.cropW / c1.cropH).toBeCloseTo(RTMW3D_W / RTMW3D_H, 5);
+		expect(c1.cx).toBeCloseTo(180, 5);
+		expect(c1.cy).toBeCloseTo(190, 5);
+
+		const c2 = computePersonCropRect(null, 1280, 720);
+		expect(c2.cropW / c2.cropH).toBeCloseTo(RTMW3D_W / RTMW3D_H, 5);
+		expect(c2.cx).toBeCloseTo(640, 5);
+		expect(c2.cy).toBeCloseTo(360, 5);
+	});
+
+	test('rgbaToRtmw3dTensor outputs NCHW float32 normalized with ImageNet RGB mean/std', () => {
+		const rgba = new Uint8ClampedArray([255, 128, 0, 255, 123, 116, 103, 255]);
+		const t = rgbaToRtmw3dTensor(rgba, 2, 1);
+		expect(t.length).toBe(6);
+		expect(t[0]).toBeCloseTo((255 - 123.675) / 58.395, 4);
+		expect(t[2]).toBeCloseTo((128 - 116.28) / 57.12, 4);
+		expect(t[4]).toBeCloseTo((0 - 103.53) / 57.375, 4);
+		expect(Math.abs(t[1])).toBeLessThan(0.02);
+		expect(Math.abs(t[3])).toBeLessThan(0.02);
+		expect(Math.abs(t[5])).toBeLessThan(0.02);
+	});
+
+	test('mapRtmw3dOutputToPose maps 133-pt WholeBody joints and blends 6 foot points cleanly', () => {
+		const pts = new Float32Array(133 * 3);
+		const scs = new Float32Array(133).fill(0.8);
+		const setPt = (i: number, x: number, y: number, z: number) => {
+			pts[i * 3] = x;
+			pts[i * 3 + 1] = y;
+			pts[i * 3 + 2] = z;
+		};
+		setPt(0, 144, 48, 0);
+		setPt(5, 116, 100, -0.05);
+		setPt(6, 172, 100, 0.05);
+		setPt(11, 124, 196, -0.04);
+		setPt(12, 164, 196, 0.04);
+		setPt(13, 122, 272, 0.02);
+		setPt(14, 166, 272, -0.02);
+		setPt(15, 120, 344, 0.06);
+		setPt(16, 168, 344, -0.04);
+		// Left foot: big toe (17), small toe (18), heel (19)
+		setPt(17, 112, 358, -0.06);
+		setPt(18, 128, 356, -0.04);
+		setPt(19, 122, 354, 0.08);
+		// Right foot: big toe (20), small toe (21), heel (22)
+		setPt(20, 174, 358, -0.1);
+		setPt(21, 162, 356, -0.08);
+		setPt(22, 166, 354, 0.02);
+
+		const crop = { cx: 320, cy: 240, cropW: 288, cropH: 384 };
+		const out = mapRtmw3dOutputToPose(pts, scs, crop, 640, 480, 170);
+
+		expect(out.keypoints.leftHip.x).toBeGreaterThan(0);
+		expect(out.keypoints.leftHip.x).toBeLessThan(1);
+		expect(out.keypoints.leftFootIndex.x).toBeGreaterThan(0);
+		expect(out.keypoints.rightHeel.y).toBeGreaterThan(out.keypoints.rightHip.y);
+		expect(out.worldKeypoints.leftHip.y).toBeCloseTo(0, 4);
+		expect(out.worldKeypoints.rightHip.y).toBeCloseTo(0, 4);
+		expect(out.bbox).not.toBeNull();
+		// Toe X lies between big toe (112) and small toe (128), weighted toward big toe
+		const toePxX = out.keypoints.leftFootIndex.x * 640;
+		expect(toePxX).toBeGreaterThan(320 - 144 + 112);
+		expect(toePxX).toBeLessThan(320 - 144 + 120);
 	});
 });

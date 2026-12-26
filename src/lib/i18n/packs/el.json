@@ -67,7 +67,16 @@
       "loadSampleError": "Αποτυχία φόρτωσης δείγματος βίντεο.",
       "extractError": "Δεν ήταν δυνατή η εξαγωγή σημείων σώματος. Χρησιμοποιήστε καθαρό βίντεο βάδισης ολόκληρου σώματος.",
       "cancelledStatus": "Η ανάλυση ακυρώθηκε.",
-      "preparingStatus": "Προετοιμασία βίντεο..."
+      "preparingStatus": "Προετοιμασία βίντεο...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133 σημ. 3D σώμα (6 σημ. πέλματος)",
+      "modelEngineDescMp": "MediaPipe Pose · 33 σημ. γρήγορη ανίχνευση",
+      "modelCached": "Στην τοπική μνήμη · Έτοιμο",
+      "modelNotCached": "Απαιτείται λήψη ({size} MB)",
+      "modelDownloadBtn": "Λήψη μοντέλου",
+      "modelDownloading": "Λήψη μοντέλου...",
+      "modelClearCache": "Εκκαθάριση",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Σκηνή ανάλυσης βάδισης",

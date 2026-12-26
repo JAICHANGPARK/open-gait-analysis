@@ -67,7 +67,16 @@
       "loadSampleError": "Не вдалося завантажити зразкове відео.",
       "extractError": "Не вдалося отримати орієнтири тіла. Використовуйте чіткий запис ходьби в повний зріст.",
       "cancelledStatus": "Аналіз скасовано.",
-      "preparingStatus": "Підготовка відео..."
+      "preparingStatus": "Підготовка відео...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133 точки 3D (6 точок стопи)",
+      "modelEngineDescMp": "MediaPipe Pose · 33 точки, швидкий аналіз",
+      "modelCached": "У локальному кеші · Готово",
+      "modelNotCached": "Потрібне завантаження ({size} MB)",
+      "modelDownloadBtn": "Завантажити",
+      "modelDownloading": "Завантаження...",
+      "modelClearCache": "Очистити кеш",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Сцена аналізу ходи",

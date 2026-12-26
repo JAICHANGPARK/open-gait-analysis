@@ -9,8 +9,9 @@ node_modules
 /.svelte-kit
 /build
 
-# Generated MediaPipe WASM runtime (restored automatically by `bun install`)
+# Generated MediaPipe & ONNX Runtime Web WASM assets (restored automatically by `bun install`)
 /static/wasm/
+/static/ort/
 
 # OS
 .DS_Store

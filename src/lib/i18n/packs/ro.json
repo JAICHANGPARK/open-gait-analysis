@@ -67,7 +67,16 @@
       "loadSampleError": "Nu s-a putut încărca videoclipul mostră.",
       "extractError": "Nu s-au putut extrage reperele corporale. Utilizați un clip clar cu corpul întreg în timpul mersului.",
       "cancelledStatus": "Analiza a fost anulată.",
-      "preparingStatus": "Se pregătește videoclipul..."
+      "preparingStatus": "Se pregătește videoclipul...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133 pct 3D corp întreg (6 pct picior)",
+      "modelEngineDescMp": "MediaPipe Pose · 33 pct rapid pe dispozitiv",
+      "modelCached": "În cache local · Gata",
+      "modelNotCached": "Necesită descărcare ({size} MB)",
+      "modelDownloadBtn": "Descarcă modelul",
+      "modelDownloading": "Se descarcă...",
+      "modelClearCache": "Golește cache",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Scena de analiză a mersului",

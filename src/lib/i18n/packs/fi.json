@@ -67,7 +67,16 @@
       "loadSampleError": "Esimerkkivideon lataaminen epäonnistui.",
       "extractError": "Kehon maamerkkien poiminta epäonnistui. Käytä selkeää kokovartaloklippiä kävelystä.",
       "cancelledStatus": "Analyysi peruutettiin.",
-      "preparingStatus": "Valmistellaan videota..."
+      "preparingStatus": "Valmistellaan videota...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133-pst 3D kokovartalo (6 jalkapistettä)",
+      "modelEngineDescMp": "MediaPipe Pose · 33-pst nopea seuranta",
+      "modelCached": "Paikallisessa välimuistissa · Valmis",
+      "modelNotCached": "Lataus vaaditaan ({size} MB)",
+      "modelDownloadBtn": "Lataa malli",
+      "modelDownloading": "Ladataan mallia...",
+      "modelClearCache": "Tyhjennä välimuisti",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Kävelyanalyysin näyttämö",

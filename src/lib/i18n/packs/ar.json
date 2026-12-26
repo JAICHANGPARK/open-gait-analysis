@@ -67,7 +67,16 @@
       "loadSampleError": "تعذر تحميل فيديو العينة.",
       "extractError": "تعذر استخراج نقاط الجسم المرجعية. يرجى استخدام مقطع مشي واضح يظهر كامل الجسم.",
       "cancelledStatus": "تم إلغاء التحليل.",
-      "preparingStatus": "جارٍ تحضير الفيديو..."
+      "preparingStatus": "جارٍ تحضير الفيديو...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133 نقطة 3D للجسم كاملًا (6 نقاط للقدم)",
+      "modelEngineDescMp": "MediaPipe Pose · 33 نقطة تتبع سريع محلي",
+      "modelCached": "محفوظ محليًا · جاهز",
+      "modelNotCached": "يلزم التنزيل ({size} MB)",
+      "modelDownloadBtn": "تنزيل النموذج",
+      "modelDownloading": "جارٍ تنزيل النموذج...",
+      "modelClearCache": "مسح ذاكرة التخزين",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "منصة تحليل المشي",

@@ -67,7 +67,16 @@
       "loadSampleError": "샘플 영상을 불러오지 못했습니다.",
       "extractError": "영상에서 관절을 추출하지 못했습니다. 전신이 잘 보이는 측면 영상을 사용해 주세요.",
       "cancelledStatus": "분석이 취소되었습니다.",
-      "preparingStatus": "영상 준비 중..."
+      "preparingStatus": "영상 준비 중...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133관절 3D 전신 고정밀 (발 6점)",
+      "modelEngineDescMp": "MediaPipe Pose · 33관절 고속 온디바이스 추적",
+      "modelCached": "로컬 캐시됨 · 즉시 사용",
+      "modelNotCached": "다운로드 필요 ({size} MB)",
+      "modelDownloadBtn": "모델 다운로드",
+      "modelDownloading": "모델 다운로드 중...",
+      "modelClearCache": "캐시 삭제",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "보행 분석 스테이지",

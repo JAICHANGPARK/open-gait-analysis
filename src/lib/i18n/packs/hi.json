@@ -67,7 +67,16 @@
       "loadSampleError": "नमूना वीडियो लोड करने में विफल।",
       "extractError": "शरीर के लैंडमार्क निकाले नहीं जा सके। कृपया पूरे शरीर के स्पष्ट चलने वाले वीडियो का उपयोग करें।",
       "cancelledStatus": "विश्लेषण रद्द किया गया।",
-      "preparingStatus": "वीडियो तैयार हो रहा है..."
+      "preparingStatus": "वीडियो तैयार हो रहा है...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133-बिंदु 3D पूर्ण शरीर (पैर के 6 बिंदु)",
+      "modelEngineDescMp": "MediaPipe Pose · 33-बिंदु तेज़ ऑन-डिवाइस ट्रैकिंग",
+      "modelCached": "स्थानीय कैश में · तैयार",
+      "modelNotCached": "डाउनलोड आवश्यक ({size} MB)",
+      "modelDownloadBtn": "मॉडल डाउनलोड करें",
+      "modelDownloading": "मॉडल डाउनलोड हो रहा है...",
+      "modelClearCache": "कैश साफ करें",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "चाल विश्लेषण मंच",

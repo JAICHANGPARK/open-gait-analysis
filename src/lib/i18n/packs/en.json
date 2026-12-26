@@ -67,7 +67,16 @@
       "loadSampleError": "Failed to load sample video.",
       "extractError": "Could not extract body landmarks. Please use a clear full-body walking clip.",
       "cancelledStatus": "Analysis cancelled.",
-      "preparingStatus": "Preparing video..."
+      "preparingStatus": "Preparing video...",
+      "modelEngineDescRtmw": "RTMW3D-L · 133-pt WholeBody 3D (6 foot landmarks)",
+      "modelEngineDescMp": "MediaPipe Pose · 33-pt fast on-device tracking",
+      "modelCached": "Cached locally · Ready",
+      "modelNotCached": "Download required ({size} MB)",
+      "modelDownloadBtn": "Download Model",
+      "modelDownloading": "Downloading model...",
+      "modelClearCache": "Clear cache",
+      "modelBackendWebgpu": "WebGPU",
+      "modelBackendWasm": "WASM"
     },
     "stage": {
       "sectionAria": "Gait analysis stage",
