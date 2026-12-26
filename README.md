@@ -33,6 +33,21 @@
 
 ![GaitLab Real Clinical Video Tracking Demo](./docs/assets/demo-video-tracking.gif)
 
+### 3. 실시간 보행 궤적 루프 · 시계열 파형 (`cm` / `°`)
+> 골반 기준 **발끝·발목 2D 궤적 루프** 위 **녹색 점선 정상 목표 궤적과 교정 방향 화살표(`+33cm`, `▲+0.9cm`)**, 계단 오르기 **공간 이동 고도 프로파일**, 그리고 **실시간 시계열 파형(MTC 정상 띠 포함)**이 프레임 단위로 동기화됩니다.
+
+![GaitLab Live Trajectory Loop and Waveform Demo](./docs/assets/demo-charts-live.gif)
+
+### 4. 임상 3관절 운동학 · 발끝 여유고(MTC) · 사이클로그램 (`0–100% GC`)
+> **Rancho Los Amigos 8단계** 기준 **고관절·무릎·발목 동기화 곡선**, `±1SD` 이탈 음영 및 피크 교정 화살표(`▲+°` / `▼−°`), **실제 L/R-TO 점선**, **중간 유각기 MTC 주기**, **Hip–Knee 협응 루프(Cyclogram)**로 정상·파킨슨·편마비·계족 보행을 한눈에 비교합니다.
+
+![GaitLab 3-Joint Kinematics Stack, MTC and Cyclogram Demo](./docs/assets/demo-kinematics-stack.gif)
+
+### 5. 블라인드 역추론 감별 분석 · 정상 목표 교정 가이드
+> `presetId`를 참조하지 않고 실측 시공간·운동학 지표만으로 **8개 패턴**(`정상`, `파킨슨`, `편마비`, `웅크림`, `계족`, `진통성`, `실조성`, `근감소증성 서행`)을 역추론하고, **Baker (2009) GPS 점수**, **근거 지표 체크리스트**, **정량적 교정 변화량(Δ) 표 및 재활 포인트**를 제시합니다.
+
+![GaitLab Inverse Differential Screening and Correction Guide Demo](./docs/assets/demo-inference-guide.gif)
+
 ---
 
 ## 주요 기능
