@@ -21,13 +21,13 @@ import {
 	exportSessionsResearchJson
 } from './sessionStore';
 import { inferGaitDisorders } from './classifier';
-import { buildTriads } from './viewpoint';
+import { buildTriads, classifyViewpoint } from './viewpoint';
 import { butterworthLowPassZeroPhase, interpolateLowVisibility } from './filter';
 import { buildGaitCorrectionPlan } from './guidance';
 import { analyzeGaitFrames, sanitizeVideoPose3D } from './kinematics';
 import fs from 'node:fs';
 import path from 'node:path';
-import { getAgeSexSpeedNorm } from './normative';
+import { defaultAnthropometry, getAgeSexSpeedNorm } from './normative';
 import { normalizeBridgeUrl, parseGvhmrExportJson } from './gvhmrBridge';
 import { POSE_MODELS, formatBytesMb } from './modelStore';
 import {
@@ -1540,5 +1540,127 @@ describe('RTMW3D-L camera pitch alignment, off-screen/thigh guards, and rear-vie
 		});
 		const maxAnk = Math.max(...res.frames.map((f) => Math.max(f.angles.leftAnkle, f.angles.rightAnkle)));
 		expect(maxAnk).toBeLessThan(20);
+	});
+});
+
+describe('system audit Unit 1 regressions (aspect ratio, calibration overlay, low-fps filter, pediatric height)', () => {
+	test('16:9 side-view video preserves sagittal angles and stride length matching 1:1 reference', () => {
+		const sim = generateSimulatedGait('normal', { heightCm: 170, fps: 30, durationSec: 6 });
+		const rawSquare: RawPoseFrame[] = sim.frames.map((f, i) => ({
+			frameIndex: i,
+			timeSec: f.timeSec,
+			keypoints: f.keypoints
+		}));
+		const aspect = 1280 / 720;
+		const rawWide: RawPoseFrame[] = sim.frames.map((f, i) => {
+			const kp = {} as RawPoseFrame['keypoints'];
+			for (const name of KEYPOINT_NAMES) {
+				const p = f.keypoints[name];
+				kp[name] = { x: 0.5 + (p.x - 0.5) / aspect, y: p.y, visibility: p.visibility };
+			}
+			return { frameIndex: i, timeSec: f.timeSec, keypoints: kp };
+		});
+
+		const resSquare = analyzeGaitFrames(rawSquare, {
+			fps: 30,
+			source: 'video',
+			cameraView: 'sagittal',
+			heightCm: 170,
+			videoWidth: 720,
+			videoHeight: 720
+		});
+		const resWide = analyzeGaitFrames(rawWide, {
+			fps: 30,
+			source: 'video',
+			cameraView: 'sagittal',
+			heightCm: 170,
+			videoWidth: 1280,
+			videoHeight: 720
+		});
+
+		expect(Math.abs(resWide.metrics.leftHipRomDeg - resSquare.metrics.leftHipRomDeg)).toBeLessThan(1.5);
+		expect(Math.abs(resWide.metrics.leftKneeRomDeg - resSquare.metrics.leftKneeRomDeg)).toBeLessThan(1.5);
+		expect(Math.abs(resWide.metrics.meanTrunkLeanDeg - resSquare.metrics.meanTrunkLeanDeg)).toBeLessThan(1.5);
+		expect(Math.abs(resWide.metrics.strideLengthCm - resSquare.metrics.strideLengthCm)).toBeLessThan(3.0);
+
+		// Viewpoint classifier must respect aspect ratio when checking 2D frontal torso width
+		const wideSideFrames = rawWide.map((f) => f.keypoints);
+		const vpWide = classifyViewpoint(null, [], wideSideFrames, 'auto', aspect);
+		expect(vpWide.effectivePlane).toBe('sagittal');
+	});
+
+	test('tilted 2-point floor calibration levels trunkLean while keeping display keypoints aligned to original video', () => {
+		const sim = generateSimulatedGait('normal', { heightCm: 170, fps: 30, durationSec: 4 });
+		const tiltDeg = 8;
+		const W = 1280;
+		const H = 720;
+		const aspect = W / H;
+		const rad = (tiltDeg * Math.PI) / 180;
+		const cosT = Math.cos(rad);
+		const sinT = Math.sin(rad);
+		const rotPt = (x: number, y: number) => {
+			const dx = x * W - W * 0.5;
+			const dy = y * H - H * 0.5;
+			return { x: (dx * cosT - dy * sinT + W * 0.5) / W, y: (dx * sinT + dy * cosT + H * 0.5) / H };
+		};
+
+		const tiltedRaw: RawPoseFrame[] = sim.frames.map((f, i) => {
+			const kp = {} as RawPoseFrame['keypoints'];
+			for (const name of KEYPOINT_NAMES) {
+				const sqX = 0.5 + (f.keypoints[name].x - 0.5) / aspect;
+				const r = rotPt(sqX, f.keypoints[name].y);
+				kp[name] = { x: r.x, y: r.y, visibility: f.keypoints[name].visibility };
+			}
+			return { frameIndex: i, timeSec: f.timeSec, keypoints: kp };
+		});
+
+		const calA = rotPt(0.2, 0.85);
+		const calB = rotPt(0.8, 0.85);
+
+		const resUncal = analyzeGaitFrames(tiltedRaw, {
+			fps: 30,
+			source: 'video',
+			cameraView: 'sagittal',
+			heightCm: 170,
+			videoWidth: W,
+			videoHeight: H
+		});
+		const resCal = analyzeGaitFrames(tiltedRaw, {
+			fps: 30,
+			source: 'video',
+			cameraView: 'sagittal',
+			heightCm: 170,
+			videoWidth: W,
+			videoHeight: H,
+			floorCalibration: { pointA: calA, pointB: calB, knownDistanceM: 4.0 }
+		});
+
+		// Calibration removes the 8° camera roll from measured trunk lean
+		expect(Math.abs(resCal.metrics.meanTrunkLeanDeg - sim.metrics.meanTrunkLeanDeg)).toBeLessThan(2.5);
+		expect(Math.abs(resUncal.metrics.meanTrunkLeanDeg - sim.metrics.meanTrunkLeanDeg)).toBeGreaterThan(5.0);
+		// Display keypoints remain aligned with original un-rotated video coordinates
+		const idx = 20;
+		expect(Math.abs(resCal.frames[idx].keypoints.leftHip.x - resUncal.frames[idx].keypoints.leftHip.x)).toBeLessThan(0.002);
+		expect(Math.abs(resCal.frames[idx].keypoints.leftHip.y - resUncal.frames[idx].keypoints.leftHip.y)).toBeLessThan(0.002);
+	});
+
+	test('butterworthLowPassZeroPhase attenuates high-frequency jitter even at 10 fps WASM fallback rate', () => {
+		const n = 40;
+		const noisy = Array.from({ length: n }, (_, i) => (i % 2 === 0 ? 1.0 : -1.0));
+		const filtered = butterworthLowPassZeroPhase(noisy, 10, 5.5);
+		const rms = (arr: number[]) => Math.sqrt(arr.slice(6, -6).reduce((s, v) => s + v * v, 0) / (arr.length - 12));
+		expect(rms(filtered)).toBeLessThan(rms(noisy) * 0.35);
+	});
+
+	test('pediatric height 115 cm is preserved without clamping to 120 cm', () => {
+		const anthro = defaultAnthropometry(115);
+		expect(anthro.heightCm).toBe(115);
+		const sim = generateSimulatedGait('normal', { heightCm: 115, fps: 30, durationSec: 4 });
+		expect(sim.heightCm).toBe(115);
+		const res = analyzeGaitFrames(
+			sim.frames.map((f, i) => ({ frameIndex: i, timeSec: f.timeSec, keypoints: f.keypoints })),
+			{ fps: 30, source: 'video', cameraView: 'sagittal', heightCm: 115 }
+		);
+		expect(res.heightCm).toBe(115);
 	});
 });

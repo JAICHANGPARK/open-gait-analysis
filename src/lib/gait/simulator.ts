@@ -50,7 +50,7 @@ interface SegmentFractions {
 }
 
 function buildSegmentFractions(anthro: Anthropometry): SegmentFractions {
-	const h = Math.max(120, anthro.heightCm);
+	const h = Math.max(110, anthro.heightCm);
 	const thigh = Math.max(0.16, Math.min(0.36, anthro.thighCm / h));
 	const shank = Math.max(0.16, Math.min(0.36, anthro.shankCm / h));
 	const footTotal = Math.max(0.10, Math.min(0.22, anthro.footMm / 10 / h));

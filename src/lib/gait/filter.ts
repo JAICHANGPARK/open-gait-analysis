@@ -101,11 +101,18 @@ export function butterworthLowPassZeroPhase(
 	cutoffHz = 5.5
 ): number[] {
 	const n = signal.length;
-	if (n < 8 || !Number.isFinite(sampleRate) || sampleRate <= cutoffHz * 2.2) {
+	if (
+		n < 8 ||
+		!Number.isFinite(sampleRate) ||
+		sampleRate <= 2 ||
+		!Number.isFinite(cutoffHz) ||
+		cutoffHz <= 0
+	) {
 		return signal.slice();
 	}
 
-	const c = designButterworthLowPass(sampleRate, cutoffHz);
+	const effectiveCutoff = Math.min(cutoffHz, sampleRate * 0.42);
+	const c = designButterworthLowPass(sampleRate, effectiveCutoff);
 	const padLen = Math.min(n - 1, Math.max(6, Math.round(sampleRate * 0.35)));
 
 	const padded = new Array<number>(n + padLen * 2);

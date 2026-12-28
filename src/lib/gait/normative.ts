@@ -23,7 +23,7 @@ export const WINTER_RATIOS = {
 } as const;
 
 export function defaultAnthropometry(heightCm: number): Anthropometry {
-	const h = Math.max(120, Math.min(220, heightCm || 170));
+	const h = Math.max(110, Math.min(220, heightCm || 170));
 	return {
 		heightCm: Math.round(h),
 		thighCm: Math.round(h * WINTER_RATIOS.thigh * 2) / 2,

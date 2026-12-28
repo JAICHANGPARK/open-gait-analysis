@@ -662,7 +662,7 @@ export function analyzeGaitFrames(
 	const fps = Math.max(1, options.fps || 30);
 	const cutoffHz = options.cutoffHz ?? 5.5;
 	const cameraView: CameraView = options.cameraView ?? 'auto';
-	const heightCm = Math.max(120, Math.min(220, options.heightCm ?? 170));
+	const heightCm = Math.max(110, Math.min(220, options.heightCm ?? 170));
 	const source = options.source ?? 'video';
 	const n = rawFrames.length;
 
@@ -784,16 +784,29 @@ export function analyzeGaitFrames(
 		source === 'video'
 			? computeFloorCalibration(options.floorCalibration, calW, calH, heightCm)
 			: null;
-	const xAspect = calDerived?.valid ? calDerived.metersPerNormX / Math.max(1e-4, calDerived.metersPerNormY) : 1;
-	const framesForSmoothing =
-		calDerived?.valid && Math.abs(calDerived.horizonTiltDeg) >= 0.25
-			? rawFrames.map((f) => ({
+	const videoAspect =
+		source === 'video' &&
+		options.videoWidth &&
+		options.videoHeight &&
+		options.videoWidth > 0 &&
+		options.videoHeight > 0
+			? options.videoWidth / options.videoHeight
+			: 1;
+	const xAspect = calDerived?.valid
+		? calDerived.metersPerNormX / Math.max(1e-4, calDerived.metersPerNormY)
+		: videoAspect;
+	const hasTilt = Boolean(calDerived?.valid && Math.abs(calDerived.horizonTiltDeg) >= 0.25);
+	const smoothedDisplay = smoothKeypoints(rawFrames, fps, cutoffHz);
+	const smoothed = hasTilt
+		? smoothKeypoints(
+				rawFrames.map((f) => ({
 					...f,
-					keypoints: derotateKeypoints2D(f.keypoints, calDerived.horizonTiltDeg, calW, calH)
-				}))
-			: rawFrames;
-
-	const smoothed = smoothKeypoints(framesForSmoothing, fps, cutoffHz);
+					keypoints: derotateKeypoints2D(f.keypoints, calDerived!.horizonTiltDeg, calW, calH)
+				})),
+				fps,
+				cutoffHz
+			)
+		: smoothedDisplay;
 
 	// Smooth 3D metric world landmarks when >= 60% of frames have 3D world pose
 	// so isolated rejected frames don't disable view-invariant 3D projection.
@@ -819,7 +832,7 @@ export function analyzeGaitFrames(
 	const viewpoint =
 		source === 'simulator'
 			? defaultViewpointInfo('simulator')
-			: classifyViewpoint(worldSmoothed, triads, smoothed, cameraView);
+			: classifyViewpoint(worldSmoothed, triads, smoothed, cameraView, videoAspect);
 
 	// Use 3D anatomical triad projection for front, back, oblique, or turning videos
 	const use3DProjection =
@@ -1093,11 +1106,12 @@ export function analyzeGaitFrames(
 			// Pelvis vertical oscillation is the height of the hip center above the contacting foot
 			pelvisWorldY = (lowWorldY / worldBodyScale) * 100;
 			comVerticalPctH = ((lowWorldY - worldGroundY) / worldBodyScale) * 100;
-			comLateralPctH = (((pelvis.x - meanPelvisX) * walkingDir) / bodyScale) * 100;
+			comLateralPctH = (((pelvis.x - meanPelvisX) * xAspect * walkingDir) / bodyScale) * 100;
 		} else {
 			// High-precision 2D sagittal kinematics (simulator & pure side-view video)
 			trunkLean =
-				Math.atan2((midShoulder.x - pelvis.x) * walkingDir, pelvis.y - midShoulder.y) * RAD2DEG;
+				Math.atan2((midShoulder.x - pelvis.x) * xAspect * walkingDir, pelvis.y - midShoulder.y) *
+				RAD2DEG;
 
 			const segAngle2DAspect = (prox: Point2D, dist: Point2D): number =>
 				Math.atan2((dist.x - prox.x) * xAspect * walkingDir, dist.y - prox.y) * RAD2DEG;
@@ -1183,20 +1197,21 @@ export function analyzeGaitFrames(
 				leftKneeValgusDeg = 0;
 				rightKneeValgusDeg = 0;
 			} else {
-				const hipDx = kp.rightHip.x - kp.leftHip.x;
+				const hipDx = (kp.rightHip.x - kp.leftHip.x) * xAspect;
 				const hipDy = kp.rightHip.y - kp.leftHip.y;
 				pelvicObliquityDeg =
 					Math.abs(hipDx) > 1e-4 ? Math.atan2(hipDy, Math.abs(hipDx)) * RAD2DEG : 0;
 				lateralTrunkSwayDeg =
-					Math.atan2(midShoulder.x - pelvis.x, Math.max(1e-4, pelvis.y - midShoulder.y)) * RAD2DEG;
-				stepWidthPctH = (Math.abs(kp.leftAnkle.x - kp.rightAnkle.x) / bodyScale) * 100;
+					Math.atan2((midShoulder.x - pelvis.x) * xAspect, Math.max(1e-4, pelvis.y - midShoulder.y)) *
+					RAD2DEG;
+				stepWidthPctH = ((Math.abs(kp.leftAnkle.x - kp.rightAnkle.x) * xAspect) / bodyScale) * 100;
 				leftKneeValgusDeg = 0;
 				rightKneeValgusDeg = 0;
 			}
 
 			pelvisWorldY = ((groundY - pelvis.y) / bodyScale) * 100;
 			comVerticalPctH = ((meanPelvisY - pelvis.y) / bodyScale) * 100;
-			comLateralPctH = (((pelvis.x - meanPelvisX) * walkingDir) / bodyScale) * 100;
+			comLateralPctH = (((pelvis.x - meanPelvisX) * xAspect * walkingDir) / bodyScale) * 100;
 		}
 
 		if (rawFrames[i].worldProgressPctH !== undefined) {
@@ -1311,7 +1326,7 @@ export function analyzeGaitFrames(
 				else if (name.startsWith('right')) zM = halfStepM;
 
 				pose3D[name] = {
-					x: (((p.x - pelvis.x) * walkingDir) / localScale) * heightM,
+					x: (((p.x - pelvis.x) * xAspect * walkingDir) / localScale) * heightM,
 					y: ((groundY - p.y) / localScale) * heightM,
 					z: zM,
 					visibility: p.visibility
@@ -1319,14 +1334,24 @@ export function analyzeGaitFrames(
 			}
 		}
 
+		const kpDisp = smoothedDisplay[i];
+		const displayPelvis: Point2D = {
+			x: (kpDisp.leftHip.x + kpDisp.rightHip.x) / 2,
+			y: (kpDisp.leftHip.y + kpDisp.rightHip.y) / 2
+		};
+		const displayMidShoulder: Point2D = {
+			x: (kpDisp.leftShoulder.x + kpDisp.rightShoulder.x) / 2,
+			y: (kpDisp.leftShoulder.y + kpDisp.rightShoulder.y) / 2
+		};
+
 		rawFramesOut.push({
 			frameIndex: i,
 			timeSec: rawFrames[i].timeSec,
-			keypoints: kp,
+			keypoints: kpDisp,
 			worldKeypoints: wkpFrame,
 			pose3D,
-			pelvis,
-			midShoulder,
+			pelvis: displayPelvis,
+			midShoulder: displayMidShoulder,
 			angles: {
 				pelvicTilt,
 				lumbarAngle,

@@ -177,9 +177,11 @@ export function classifyViewpoint(
 	worldFrames: PoseKeypoints3D[] | null,
 	triads: AnatomicalTriad[],
 	frames2D: PoseKeypoints[],
-	userPref: CameraView
+	userPref: CameraView,
+	aspectRatio = 1
 ): ViewpointInfo {
 	const has3D = worldFrames !== null && triads.length > 0;
+	const safeAspect = Number.isFinite(aspectRatio) && aspectRatio > 0.2 ? aspectRatio : 1;
 
 	let detectedView: DetectedViewMode = 'side_right';
 	let azimuthDeg = 90;
@@ -212,8 +214,8 @@ export function classifyViewpoint(
 			(detectedView === 'side_right' || detectedView === 'side_left')
 		) {
 			const fRatios = frames2D.map((kp) => {
-				const shW = Math.abs(kp.rightShoulder.x - kp.leftShoulder.x);
-				const hipW = Math.abs(kp.rightHip.x - kp.leftHip.x);
+				const shW = Math.abs(kp.rightShoulder.x - kp.leftShoulder.x) * safeAspect;
+				const hipW = Math.abs(kp.rightHip.x - kp.leftHip.x) * safeAspect;
 				const shY = (kp.leftShoulder.y + kp.rightShoulder.y) / 2;
 				const hipY = (kp.leftHip.y + kp.rightHip.y) / 2;
 				return (shW + hipW) / (2 * Math.max(0.05, Math.abs(hipY - shY)));
@@ -228,14 +230,16 @@ export function classifyViewpoint(
 		// Cross-check pure sagittal side-view videos where monocular 3D Z jitter falsely flags oblique/turning
 		if (frames2D.length > 0 && (detectedView === 'oblique' || isTurning)) {
 			const sRatios = frames2D.map((kp) => {
-				const shW = Math.abs(kp.rightShoulder.x - kp.leftShoulder.x);
-				const hipW = Math.abs(kp.rightHip.x - kp.leftHip.x);
+				const shW = Math.abs(kp.rightShoulder.x - kp.leftShoulder.x) * safeAspect;
+				const hipW = Math.abs(kp.rightHip.x - kp.leftHip.x) * safeAspect;
 				const shY = (kp.leftShoulder.y + kp.rightShoulder.y) / 2;
 				const hipY = (kp.leftHip.y + kp.rightHip.y) / 2;
 				return (shW + hipW) / (2 * Math.max(0.05, Math.abs(hipY - shY)));
 			});
 			const footDxs = frames2D.map(
-				(kp) => (kp.leftFootIndex.x - kp.leftHeel.x + (kp.rightFootIndex.x - kp.rightHeel.x)) / 2
+				(kp) =>
+					((kp.leftFootIndex.x - kp.leftHeel.x + (kp.rightFootIndex.x - kp.rightHeel.x)) / 2) *
+					safeAspect
 			);
 			const medS = median(sRatios);
 			const p90S = percentile(sRatios, 90);
@@ -250,7 +254,7 @@ export function classifyViewpoint(
 	} else if (frames2D.length > 0) {
 		// 2D fallback heuristic comparing shoulder/hip pixel span to torso height
 		const ratios = frames2D.map((kp) => {
-			const hipW = Math.abs(kp.rightHip.x - kp.leftHip.x);
+			const hipW = Math.abs(kp.rightHip.x - kp.leftHip.x) * safeAspect;
 			const shY = (kp.leftShoulder.y + kp.rightShoulder.y) / 2;
 			const hipY = (kp.leftHip.y + kp.rightHip.y) / 2;
 			return hipW / Math.max(0.05, Math.abs(hipY - shY));
@@ -265,7 +269,11 @@ export function classifyViewpoint(
 			azimuthDeg = 48;
 		} else {
 			const footDx = median(
-				frames2D.map((kp) => kp.leftFootIndex.x - kp.leftHeel.x + (kp.rightFootIndex.x - kp.rightHeel.x))
+				frames2D.map(
+					(kp) =>
+						(kp.leftFootIndex.x - kp.leftHeel.x + (kp.rightFootIndex.x - kp.rightHeel.x)) *
+						safeAspect
+				)
 			);
 			detectedView = footDx >= 0 ? 'side_right' : 'side_left';
 			azimuthDeg = 90;

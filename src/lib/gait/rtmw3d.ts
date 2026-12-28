@@ -220,32 +220,6 @@ export function mapRtmw3dOutputToPose(
 		rightFootIndex: rToe
 	};
 
-	const to2D = (p: { px: number; py: number; score: number }): Landmark2D => ({
-		x: p.px / safeW,
-		y: p.py / safeH,
-		visibility: normVis(p.score)
-	});
-
-	const keypoints: PoseKeypoints = {
-		nose: to2D(mapped.nose),
-		leftShoulder: to2D(mapped.leftShoulder),
-		rightShoulder: to2D(mapped.rightShoulder),
-		leftElbow: to2D(mapped.leftElbow),
-		rightElbow: to2D(mapped.rightElbow),
-		leftWrist: to2D(mapped.leftWrist),
-		rightWrist: to2D(mapped.rightWrist),
-		leftHip: to2D(mapped.leftHip),
-		rightHip: to2D(mapped.rightHip),
-		leftKnee: to2D(mapped.leftKnee),
-		rightKnee: to2D(mapped.rightKnee),
-		leftAnkle: to2D(mapped.leftAnkle),
-		rightAnkle: to2D(mapped.rightAnkle),
-		leftHeel: to2D(mapped.leftHeel),
-		rightHeel: to2D(mapped.rightHeel),
-		leftFootIndex: to2D(mapped.leftFootIndex),
-		rightFootIndex: to2D(mapped.rightFootIndex)
-	};
-
 	// Metric pelvis-centered 3D coordinates (compatible with GaitLab viewpoint.ts & kinematics.ts)
 	const pelvisPxX = (mapped.leftHip.px + mapped.rightHip.px) * 0.5;
 	const pelvisPxY = (mapped.leftHip.py + mapped.rightHip.py) * 0.5;
@@ -420,8 +394,6 @@ export function mapRtmw3dOutputToPose(
 				}
 			: null;
 
-	const _unusedKeypoints = keypoints;
-	void _unusedKeypoints;
 	return { keypoints: keypointsG, worldKeypoints, bbox };
 }
 
