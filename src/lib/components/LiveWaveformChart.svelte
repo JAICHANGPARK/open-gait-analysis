@@ -397,7 +397,7 @@
 	>
 		{#if curSeries.single}
 			<span>
-				{t.waveform.curCom}
+				{metric === 'com' ? t.waveform.curCom : `${meta.label}:`}
 				<strong style="color: var(--color-com-text);">
 					{(curSeries.left[clampedIdx] ?? 0).toFixed(1)} {meta.unit}
 				</strong>

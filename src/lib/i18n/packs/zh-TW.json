@@ -10,7 +10,8 @@
 			"guideShort": "指南",
 			"guideFull": "臨床指南",
 			"saveCsv": "匯出 CSV",
-			"printPdf": "PDF報告"
+			"printPdf": "PDF報告",
+			"popupBlocked": "彈出視窗已被封鎖。請允許本網站顯示彈出視窗以列印或儲存 PDF 報告。"
 		},
 		"controls": {
 			"patternAria": "步態障礙模式選擇",
@@ -87,7 +88,32 @@
 			"gvhmrUrlAria": "GVHMR本機橋接位址",
 			"gvhmrQuickStart": "執行: python3 python-bridge/server.py",
 			"gvhmrColabBtn": "Colab T4 筆記本",
-			"filmingGuide": "臨床拍攝指南: 腳架固定·髖部高度(90–100 cm)·距離3–5 m·純90°側面·地面3–5 m標記(兩點校正)"
+			"filmingGuide": "臨床拍攝指南: 腳架固定·髖部高度(90–100 cm)·距離3–5 m·純90°側面·地面3–5 m標記(兩點校正)",
+			"statusLoadingRuntime": "正在載入 MediaPipe Pose WASM 執行環境...",
+			"statusDownloadingModel": "正在下載 MediaPipe ({model})：{loaded} / {total} MB ({pct}%)",
+			"statusInitModel": "正在初始化 3D 姿態模型 ({model})...",
+			"statusExtractingFrames": "正在擷取 2D/3D 關節軌跡（{cur} / {total} 幀）",
+			"statusDone": "多角度步態指標計算完成",
+			"statusCheckingRtmw": "正在檢查 RTMW3D-L（133點 3D）模型...",
+			"statusRtmwCached": "已從本機快取載入 RTMW3D-L",
+			"statusPrepLocator": "正在準備人體偵測器（MediaPipe Lite）...",
+			"statusInitOrt": "正在初始化 ONNX Runtime Web（WebGPU/WASM）...",
+			"statusRtmwExtracting": "RTMW3D-L ({backend}) · 正在擷取 133點 3D（{cur} / {total} 幀）",
+			"statusRtmwDone": "RTMW3D-L ({backend}) 多角度步態指標計算完成",
+			"statusGvhmrSending": "正在上傳影片至 GVHMR 本機橋接服務 ({url})...",
+			"statusGvhmrValidating": "正在驗證 GVHMR 世界座標 3D 輸出...",
+			"statusGvhmrDone": "GVHMR 重力/地面對齊 3D 分析完成",
+			"errSeek": "跳轉影片影格時發生錯誤。",
+			"errUnsupportedVideo": "不支援或已損毀的影片檔案。",
+			"errTooShort": "影片過短，請至少上傳 1 秒以上的步態影片。",
+			"errCanvas": "離屏畫布初始化失敗。",
+			"errDownload": "{model} 模型下載失敗 ({status})。",
+			"errGvhmrConnect": "無法連線至 GVHMR 本機橋接服務 ({url})。請確認已執行 \"python3 python-bridge/server.py\" 或使用「匯入 GVHMR JSON」。",
+			"errGvhmrJson": "無效的 JSON 檔案。",
+			"errGvhmrSchema": "不支援的 schema ({schema})，需要 gvhmr-gaitlab-v1。",
+			"errGvhmrFrames": "GVHMR JSON 影格數不足（至少需要 2 影格）。",
+			"errGvhmrKeypoints": "GVHMR 影格缺少必要的 keypoints 資料。",
+			"errGvhmrFps": "無效的 FPS 數值。"
 		},
 		"stage": {
 			"sectionAria": "步態分析舞台",
@@ -138,7 +164,10 @@
 			"calReset": "重設",
 			"viewSplit": "分割",
 			"paneVideo": "影片分析",
-			"paneStage3d": "3D 動作舞台"
+			"paneStage3d": "3D 動作舞台",
+			"badge3dWorld": "3D · 世界座標姿態",
+			"badge3dSim": "3D · 參數化模型",
+			"badge3dEst": "3D · 推估 3D"
 		},
 		"ribbon": {
 			"sectionAria": "步態事件時間軸",

@@ -10,7 +10,8 @@
 			"guideShort": "指南",
 			"guideFull": "临床标准 · 指南",
 			"saveCsv": "导出 CSV",
-			"printPdf": "PDF报告"
+			"printPdf": "PDF报告",
+			"popupBlocked": "弹窗已被拦截。请允许本站弹窗以打印或保存 PDF 报告。"
 		},
 		"controls": {
 			"patternAria": "步态障碍模式选择",
@@ -87,7 +88,32 @@
 			"gvhmrUrlAria": "GVHMR本地桥接地址",
 			"gvhmrQuickStart": "运行: python3 python-bridge/server.py",
 			"gvhmrColabBtn": "Colab T4 笔记本",
-			"filmingGuide": "临床拍摄指南: 三脚架固定·髋部高度(90–100 cm)·距离3–5 m·纯90°侧面·地面3–5 m标记(两点校准)"
+			"filmingGuide": "临床拍摄指南: 三脚架固定·髋部高度(90–100 cm)·距离3–5 m·纯90°侧面·地面3–5 m标记(两点校准)",
+			"statusLoadingRuntime": "正在加载 MediaPipe Pose WASM 运行时...",
+			"statusDownloadingModel": "正在下载 MediaPipe ({model})：{loaded} / {total} MB ({pct}%)",
+			"statusInitModel": "正在初始化 3D 姿态模型 ({model})...",
+			"statusExtractingFrames": "正在提取 2D/3D 关节轨迹（{cur} / {total} 帧）",
+			"statusDone": "多角度步态指标计算完成",
+			"statusCheckingRtmw": "正在检查 RTMW3D-L（133点 3D）模型...",
+			"statusRtmwCached": "已从本地缓存加载 RTMW3D-L",
+			"statusPrepLocator": "正在准备人体检测器（MediaPipe Lite）...",
+			"statusInitOrt": "正在初始化 ONNX Runtime Web（WebGPU/WASM）...",
+			"statusRtmwExtracting": "RTMW3D-L ({backend}) · 正在提取 133点 3D（{cur} / {total} 帧）",
+			"statusRtmwDone": "RTMW3D-L ({backend}) 多角度步态指标计算完成",
+			"statusGvhmrSending": "正在上传视频至 GVHMR 本地桥接服务 ({url})...",
+			"statusGvhmrValidating": "正在校验 GVHMR 世界坐标 3D 输出...",
+			"statusGvhmrDone": "GVHMR 重力/地面对齐 3D 分析完成",
+			"errSeek": "定位视频帧时出错。",
+			"errUnsupportedVideo": "不支持或已损坏的视频文件。",
+			"errTooShort": "视频过短，请至少上传 1 秒以上的步态视频。",
+			"errCanvas": "离屏画布初始化失败。",
+			"errDownload": "{model} 模型下载失败 ({status})。",
+			"errGvhmrConnect": "无法连接到 GVHMR 本地桥接服务 ({url})。请确认已运行 \"python3 python-bridge/server.py\" 或使用“导入 GVHMR JSON”。",
+			"errGvhmrJson": "无效的 JSON 文件。",
+			"errGvhmrSchema": "不支持的 schema ({schema})，需要 gvhmr-gaitlab-v1。",
+			"errGvhmrFrames": "GVHMR JSON 帧数不足（至少需要 2 帧）。",
+			"errGvhmrKeypoints": "GVHMR 帧缺少必需的 keypoints 数据。",
+			"errGvhmrFps": "无效的 FPS 数值。"
 		},
 		"stage": {
 			"sectionAria": "步态分析舞台",
@@ -138,7 +164,10 @@
 			"calReset": "重置",
 			"viewSplit": "分屏",
 			"paneVideo": "视频分析",
-			"paneStage3d": "3D 运动舞台"
+			"paneStage3d": "3D 运动舞台",
+			"badge3dWorld": "3D · 世界坐标姿态",
+			"badge3dSim": "3D · 参数化模型",
+			"badge3dEst": "3D · 估算 3D"
 		},
 		"ribbon": {
 			"sectionAria": "步态事件时间轴",

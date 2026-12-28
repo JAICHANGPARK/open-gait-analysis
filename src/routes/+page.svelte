@@ -264,7 +264,7 @@
 		extractError = '';
 		try {
 			const text = await file.text();
-			const imported = parseGvhmrExportJson(text);
+			const imported = parseGvhmrExportJson(text, i18n.locale);
 			if (videoUrl) {
 				URL.revokeObjectURL(videoUrl);
 				videoUrl = null;
@@ -305,6 +305,7 @@
 		try {
 			await downloadModelBytes(id, {
 				signal: controller.signal,
+				locale: i18n.locale,
 				onProgress: (p) => {
 					downloadProgress = p;
 				}
@@ -338,6 +339,24 @@
 	}
 
 	let guideOpen = $state(false);
+	let popupAlert = $state('');
+	let popupAlertTimer: ReturnType<typeof setTimeout> | null = null;
+
+	function triggerPrintReport() {
+		const opened = openPrintableReport(activeResult, i18n.locale, {
+			patientCode,
+			sessions: clinicalSessions
+		});
+		if (!opened) {
+			popupAlert = t.header.popupBlocked;
+			if (popupAlertTimer) clearTimeout(popupAlertTimer);
+			popupAlertTimer = setTimeout(() => {
+				popupAlert = '';
+			}, 6000);
+		} else {
+			popupAlert = '';
+		}
+	}
 
 	$effect(() => {
 		if (!isPlaying || activeResult.frames.length < 2) return;
@@ -445,6 +464,7 @@
 				maxDurationSec: 18,
 				heightCm,
 				gvhmrBridgeUrl,
+				locale: i18n.locale,
 				sampleFps:
 					modelQuality === 'rtmw3d' || modelQuality === 'gvhmr'
 						? undefined
@@ -644,11 +664,7 @@
 				<button
 					type="button"
 					class="btn-ghost"
-					onclick={() =>
-						openPrintableReport(activeResult, i18n.locale, {
-							patientCode,
-							sessions: clinicalSessions
-						})}
+					onclick={triggerPrintReport}
 					disabled={activeResult.frames.length === 0}
 				>
 					{t.header.printPdf}
@@ -656,6 +672,23 @@
 			</div>
 		</div>
 	</header>
+
+	{#if popupAlert}
+		<div
+			role="alert"
+			class="max-w-[1400px] w-full mx-auto px-4 sm:px-6 pt-3"
+		>
+			<div
+				class="flex items-center justify-between gap-3 rounded-lg border px-4 py-2 text-sm-ui font-medium"
+				style="background: rgba(180, 83, 9, 0.08); border-color: rgba(180, 83, 9, 0.30); color: var(--status-warn-text);"
+			>
+				<span>{popupAlert}</span>
+				<button type="button" class="btn-ghost text-[12px] py-0.5 px-2" onclick={() => (popupAlert = '')}>
+					×
+				</button>
+			</div>
+		</div>
+	{/if}
 
 	<main
 		id="main-content"

@@ -10,7 +10,8 @@
 			"guideShort": "الدليل",
 			"guideFull": "الدليل السريري",
 			"saveCsv": "تصدير CSV",
-			"printPdf": "PDF Report"
+			"printPdf": "PDF Report",
+			"popupBlocked": "Popup was blocked. Please allow popups for this site to print or save the PDF report."
 		},
 		"controls": {
 			"patternAria": "نمط اضطراب المشي",
@@ -87,7 +88,32 @@
 			"gvhmrUrlAria": "عنوان جسر GVHMR المحلي",
 			"gvhmrQuickStart": "التشغيل: python3 python-bridge/server.py",
 			"gvhmrColabBtn": "دفتر Colab T4",
-			"filmingGuide": "Clinical filming guide: fixed tripod at hip height (90–100 cm), 3–5 m distance, pure 90° side view, 3–5 m floor markers for 2-point calibration."
+			"filmingGuide": "Clinical filming guide: fixed tripod at hip height (90–100 cm), 3–5 m distance, pure 90° side view, 3–5 m floor markers for 2-point calibration.",
+			"statusLoadingRuntime": "Loading MediaPipe Pose WASM runtime...",
+			"statusDownloadingModel": "Downloading MediaPipe ({model}): {loaded} / {total} MB ({pct}%)",
+			"statusInitModel": "Initializing 3D pose model ({model})...",
+			"statusExtractingFrames": "Extracting 2D/3D joint trajectories ({cur} / {total} frames)",
+			"statusDone": "Multi-angle gait metrics ready",
+			"statusCheckingRtmw": "Checking RTMW3D-L (133-pt 3D) model...",
+			"statusRtmwCached": "Loaded RTMW3D-L from local cache",
+			"statusPrepLocator": "Preparing person detector (MediaPipe Lite)...",
+			"statusInitOrt": "Initializing ONNX Runtime Web (WebGPU/WASM)...",
+			"statusRtmwExtracting": "RTMW3D-L ({backend}) · Extracting 133-pt 3D ({cur} / {total} frames)",
+			"statusRtmwDone": "RTMW3D-L ({backend}) multi-angle gait metrics ready",
+			"statusGvhmrSending": "Uploading video to GVHMR local bridge ({url})...",
+			"statusGvhmrValidating": "Validating GVHMR world-grounded 3D output...",
+			"statusGvhmrDone": "GVHMR gravity/ground-aligned 3D analysis complete",
+			"errSeek": "Failed while seeking video frame.",
+			"errUnsupportedVideo": "Unsupported or corrupted video file.",
+			"errTooShort": "Video is too short. Please upload at least 1 second of walking footage.",
+			"errCanvas": "Failed to initialize offscreen canvas.",
+			"errDownload": "Failed to download {model} model ({status}).",
+			"errGvhmrConnect": "Cannot connect to GVHMR local bridge ({url}). Verify \"python3 python-bridge/server.py\" is running or use \"Import GVHMR JSON\".",
+			"errGvhmrJson": "Invalid JSON file.",
+			"errGvhmrSchema": "Unsupported schema ({schema}). Expected gvhmr-gaitlab-v1.",
+			"errGvhmrFrames": "GVHMR JSON does not contain enough frames (minimum 2 required).",
+			"errGvhmrKeypoints": "GVHMR frame is missing required keypoints.",
+			"errGvhmrFps": "Invalid FPS value."
 		},
 		"stage": {
 			"sectionAria": "منصة تحليل المشي",
@@ -138,7 +164,10 @@
 			"calReset": "Reset",
 			"viewSplit": "تقسيم",
 			"paneVideo": "تحليل الفيديو",
-			"paneStage3d": "منصة 3D"
+			"paneStage3d": "منصة 3D",
+			"badge3dWorld": "3D · World Pose",
+			"badge3dSim": "3D · Parametric",
+			"badge3dEst": "3D · Estimated"
 		},
 		"ribbon": {
 			"sectionAria": "الخط الزمني لأحداث المشي",

@@ -1,3 +1,6 @@
+import type { Locale } from '../i18n/locales';
+import { getMessages } from '../i18n/messages';
+import { tpl } from '../i18n/schema';
 import { detectWebGpuSupport, downloadModelBytes, type DownloadProgress } from './modelStore';
 import type {
 	Landmark2D,
@@ -30,6 +33,7 @@ export interface Rtmw3dExtractOptions {
 	maxDurationSec?: number;
 	sampleFps?: number;
 	heightCm?: number;
+	locale?: Locale;
 	onProgress?: (pct: number, statusText: string) => void;
 	onDownloadProgress?: (progress: DownloadProgress) => void;
 	signal?: AbortSignal;
@@ -441,7 +445,7 @@ async function getOrCreateRtmw3dSession(modelBytes: Uint8Array): Promise<CachedR
 	return cachedSession;
 }
 
-function seekVideo(video: HTMLVideoElement, targetTime: number): Promise<void> {
+function seekVideo(video: HTMLVideoElement, targetTime: number, errMsg: string): Promise<void> {
 	return new Promise((resolve, reject) => {
 		if (Math.abs(video.currentTime - targetTime) < 0.002 && video.readyState >= 2) {
 			resolve();
@@ -453,7 +457,7 @@ function seekVideo(video: HTMLVideoElement, targetTime: number): Promise<void> {
 		};
 		const onError = () => {
 			cleanup();
-			reject(new Error('영상 프레임을 이동하는 중 오류가 발생했습니다.'));
+			reject(new Error(errMsg));
 		};
 		const cleanup = () => {
 			video.removeEventListener('seeked', onSeeked);
@@ -587,27 +591,35 @@ export async function extractPoseWithRtmw3d(
 	const {
 		maxDurationSec = 18,
 		heightCm = 170,
+		locale = 'ko',
 		onProgress,
 		onDownloadProgress,
 		signal,
 		selectBestPose
 	} = options;
+	const t = getMessages(locale);
 
 	// Stage 1: Download or load cached RTMW3D-L ONNX (177.9 MB, FP16 backbone + FP32 SimCC head)
-	onProgress?.(2, 'RTMW3D-L (133관절 3D) 모델 확인 중...');
+	onProgress?.(2, t.upload.statusCheckingRtmw);
 	const rtmwBytes = await downloadModelBytes('rtmw3d', {
 		signal,
+		locale,
 		onProgress: (p) => {
 			onDownloadProgress?.(p);
 			if (p.fromCache) {
-				onProgress?.(16, 'RTMW3D-L 로컬 캐시 로드 완료');
+				onProgress?.(16, t.upload.statusRtmwCached);
 			} else {
 				const loadedMb = (p.loadedBytes / 1_000_000).toFixed(1);
 				const totalMb = (p.totalBytes / 1_000_000).toFixed(1);
 				const speedTxt = p.speedMBps > 0.1 ? ` · ${p.speedMBps.toFixed(1)} MB/s` : '';
 				onProgress?.(
 					Math.round(2 + (p.pct / 100) * 16),
-					`RTMW3D-L 다운로드 중: ${loadedMb} / ${totalMb} MB (${p.pct}%)${speedTxt}`
+					`${tpl(t.upload.statusDownloadingModel, {
+						model: 'RTMW3D-L',
+						loaded: loadedMb,
+						total: totalMb,
+						pct: p.pct
+					})}${speedTxt}`
 				);
 			}
 		}
@@ -618,10 +630,10 @@ export async function extractPoseWithRtmw3d(
 	let locator: import('@mediapipe/tasks-vision').PoseLandmarker | null = null;
 	if (selectBestPose) {
 		try {
-			onProgress?.(19, '인물 영역 검출기(MediaPipe Lite) 준비 중...');
+			onProgress?.(19, t.upload.statusPrepLocator);
 			const [vision, liteBytes] = await Promise.all([
 				import('@mediapipe/tasks-vision'),
-				downloadModelBytes('lite', { signal })
+				downloadModelBytes('lite', { signal, locale })
 			]);
 			const wasmFileset = await vision.FilesetResolver.forVisionTasks('/wasm');
 			try {
@@ -648,7 +660,7 @@ export async function extractPoseWithRtmw3d(
 	}
 
 	// Stage 3: Compile / reuse ONNX Runtime Web session (WebGPU with WASM fallback)
-	onProgress?.(22, 'ONNX Runtime Web (WebGPU/WASM) 엔진 초기화 중...');
+	onProgress?.(22, t.upload.statusInitOrt);
 	const runtime = await getOrCreateRtmw3dSession(rtmwBytes);
 	const sampleFps = options.sampleFps ?? (runtime.backend === 'webgpu' ? 15 : 10);
 
@@ -662,12 +674,12 @@ export async function extractPoseWithRtmw3d(
 	try {
 		await new Promise<void>((resolve, reject) => {
 			video.onloadedmetadata = () => resolve();
-			video.onerror = () => reject(new Error('지원되지 않거나 손상된 영상 파일입니다.'));
+			video.onerror = () => reject(new Error(t.upload.errUnsupportedVideo));
 		});
 
 		const durationSec = Math.min(video.duration || 0, maxDurationSec);
 		if (durationSec <= 0.2) {
-			throw new Error('영상 길이가 너무 짧습니다. 최소 1초 이상의 보행 영상을 올려주세요.');
+			throw new Error(t.upload.errTooShort);
 		}
 
 		const width = video.videoWidth || 640;
@@ -689,7 +701,7 @@ export async function extractPoseWithRtmw3d(
 		cropCanvas.width = RTMW3D_W;
 		cropCanvas.height = RTMW3D_H;
 		const cropCtx = cropCanvas.getContext('2d', { willReadFrequently: true });
-		if (!cropCtx) throw new Error('오프스크린 크롭 캔버스 초기화에 실패했습니다.');
+		if (!cropCtx) throw new Error(t.upload.errCanvas);
 
 		const totalSteps = Math.max(2, Math.floor(durationSec * sampleFps));
 		const frames: RawPoseFrame[] = [];
@@ -701,7 +713,7 @@ export async function extractPoseWithRtmw3d(
 		for (let i = 0; i < totalSteps; i++) {
 			if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
 			const timeSec = Math.min(durationSec - 0.01, i / sampleFps);
-			await seekVideo(video, timeSec);
+			await seekVideo(video, timeSec, t.upload.errSeek);
 
 			let bbox: PersonBBox | null = prevBbox;
 			if (locator && detCtx && selectBestPose) {
@@ -815,12 +827,16 @@ export async function extractPoseWithRtmw3d(
 			const pct = 24 + Math.round(((i + 1) / totalSteps) * 74);
 			onProgress?.(
 				pct,
-				`RTMW3D-L (${backendLabel}) · 133관절 3D 추출 중 (${i + 1} / ${totalSteps} 프레임)`
+				tpl(t.upload.statusRtmwExtracting, {
+					backend: backendLabel,
+					cur: i + 1,
+					total: totalSteps
+				})
 			);
 		}
 
 		const alignedFrames = alignRtmw3dCameraPitch(frames);
-		onProgress?.(100, `RTMW3D-L (${backendLabel}) 다각도 보행 지표 계산 완료`);
+		onProgress?.(100, tpl(t.upload.statusRtmwDone, { backend: backendLabel }));
 		return { frames: alignedFrames, fps: sampleFps, durationSec, width, height, backend: runtime.backend };
 	} finally {
 		locator?.close();

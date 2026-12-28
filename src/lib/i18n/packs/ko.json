@@ -10,7 +10,8 @@
 			"guideShort": "임상·가이드",
 			"guideFull": "임상 기준 · 가이드",
 			"saveCsv": "CSV 저장",
-			"printPdf": "PDF 리포트"
+			"printPdf": "PDF 리포트",
+			"popupBlocked": "팝업이 차단되었습니다. PDF 인쇄 리포트를 열려면 브라우저 팝업 차단을 해제해 주세요."
 		},
 		"controls": {
 			"patternAria": "보행 장애 패턴 선택",
@@ -87,7 +88,32 @@
 			"gvhmrUrlAria": "GVHMR 로컬 브리지 주소",
 			"gvhmrQuickStart": "실행: python3 python-bridge/server.py",
 			"gvhmrColabBtn": "Colab T4 GPU 노트북",
-			"filmingGuide": "임상 촬영 가이드: 삼각대 고정 · 고관절 높이(90~100 cm) · 거리 3~5 m · 순수 90° 측면 촬영 · 바닥 3~5 m 테이프 마커(2점 보정 권장)"
+			"filmingGuide": "임상 촬영 가이드: 삼각대 고정 · 고관절 높이(90~100 cm) · 거리 3~5 m · 순수 90° 측면 촬영 · 바닥 3~5 m 테이프 마커(2점 보정 권장)",
+			"statusLoadingRuntime": "MediaPipe Pose WASM 런타임을 불러오는 중...",
+			"statusDownloadingModel": "MediaPipe ({model}) 다운로드 중: {loaded} / {total} MB ({pct}%)",
+			"statusInitModel": "3D 관절 추정 모델({model}) 초기화 중...",
+			"statusExtractingFrames": "2D/3D 관절 궤적 추출 중 ({cur} / {total} 프레임)",
+			"statusDone": "다각도 보행 지표 계산 완료",
+			"statusCheckingRtmw": "RTMW3D-L (133관절 3D) 모델 확인 중...",
+			"statusRtmwCached": "RTMW3D-L 로컬 캐시 로드 완료",
+			"statusPrepLocator": "인물 영역 검출기(MediaPipe Lite) 준비 중...",
+			"statusInitOrt": "ONNX Runtime Web (WebGPU/WASM) 엔진 초기화 중...",
+			"statusRtmwExtracting": "RTMW3D-L ({backend}) · 133관절 3D 추출 중 ({cur} / {total} 프레임)",
+			"statusRtmwDone": "RTMW3D-L ({backend}) 다각도 보행 지표 계산 완료",
+			"statusGvhmrSending": "GVHMR 로컬 브리지({url})에 영상 전송 중...",
+			"statusGvhmrValidating": "GVHMR 3D 세계좌표 결과 검증 및 불러오는 중...",
+			"statusGvhmrDone": "GVHMR 중력·지면 정렬 3D 분석 완료",
+			"errSeek": "영상 프레임을 이동하는 중 오류가 발생했습니다.",
+			"errUnsupportedVideo": "지원되지 않거나 손상된 영상 파일입니다.",
+			"errTooShort": "영상 길이가 너무 짧습니다. 최소 1초 이상의 보행 영상을 올려주세요.",
+			"errCanvas": "오프스크린 캔버스 초기화에 실패했습니다.",
+			"errDownload": "{model} 모델 다운로드 실패 ({status}).",
+			"errGvhmrConnect": "GVHMR 로컬 브리지({url})에 연결할 수 없습니다. \"python3 python-bridge/server.py\" 실행 여부를 확인하거나 \"GVHMR JSON 불러오기\"를 사용해 주세요.",
+			"errGvhmrJson": "유효하지 않은 JSON 파일입니다.",
+			"errGvhmrSchema": "지원하지 않는 스키마입니다 ({schema}). gvhmr-gaitlab-v1 파일이 필요합니다.",
+			"errGvhmrFrames": "GVHMR JSON에 충분한 프레임(최소 2프레임)이 없습니다.",
+			"errGvhmrKeypoints": "GVHMR 프레임에 필수 관절(keypoints) 데이터가 누락되었습니다.",
+			"errGvhmrFps": "유효하지 않은 FPS 값입니다."
 		},
 		"stage": {
 			"sectionAria": "보행 분석 스테이지",
@@ -138,7 +164,10 @@
 			"calReset": "초기화",
 			"viewSplit": "분할",
 			"paneVideo": "영상 분석",
-			"paneStage3d": "3D 모션 스테이지"
+			"paneStage3d": "3D 모션 스테이지",
+			"badge3dWorld": "3D · 월드 포즈",
+			"badge3dSim": "3D · 파라미터 모델",
+			"badge3dEst": "3D · 추정 3D"
 		},
 		"ribbon": {
 			"sectionAria": "보행 이벤트 타임라인",

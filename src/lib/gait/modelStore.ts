@@ -1,3 +1,7 @@
+import type { Locale } from '../i18n/locales';
+import { getMessages } from '../i18n/messages';
+import { tpl } from '../i18n/schema';
+
 export type PoseModelQuality = 'lite' | 'full' | 'heavy' | 'rtmw3d' | 'gvhmr';
 
 export interface PoseModelSpec {
@@ -127,13 +131,15 @@ export async function downloadModelBytes(
 	options: {
 		onProgress?: (progress: DownloadProgress) => void;
 		signal?: AbortSignal;
+		locale?: Locale;
 	} = {}
 ): Promise<Uint8Array> {
 	const spec = POSE_MODELS[id];
 	if (!spec.url) {
 		throw new Error(`${spec.label} uses a local Python bridge instead of browser weight downloads.`);
 	}
-	const { onProgress, signal } = options;
+	const { onProgress, signal, locale = 'ko' } = options;
+	const t = getMessages(locale);
 
 	if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
 
@@ -178,7 +184,7 @@ export async function downloadModelBytes(
 		referrerPolicy: 'no-referrer'
 	});
 	if (!res.ok) {
-		throw new Error(`${spec.label} 모델 다운로드 실패 (${res.status}).`);
+		throw new Error(tpl(t.upload.errDownload, { model: spec.label, status: res.status }));
 	}
 
 	const headerLen = Number(res.headers.get('content-length') || '0');

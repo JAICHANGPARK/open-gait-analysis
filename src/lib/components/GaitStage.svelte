@@ -100,6 +100,12 @@
 	});
 
 	$effect(() => {
+		if (viewMode === '3d' && isCalibrating) {
+			isCalibrating = false;
+		}
+	});
+
+	$effect(() => {
 		if (!floorCalibration && !isCalibrating) {
 			calPointA = null;
 			calPointB = null;
@@ -460,7 +466,11 @@
 		ctx3d.setTransform(dpr, 0, 0, dpr, 0, 0);
 		ctx3d.clearRect(0, 0, cw, ch);
 		const hasWorld = Boolean(activeFrame?.worldKeypoints);
-		const badge = hasWorld ? '3D · World Pose' : result.source === 'simulator' ? '3D · Parametric' : '3D · Estimated';
+		const badge = hasWorld
+			? t.stage.badge3dWorld
+			: result.source === 'simulator'
+				? t.stage.badge3dSim
+				: t.stage.badge3dEst;
 		renderStage3D(ctx3d, cw, ch, result, clampedFrame, cam3d, {
 			showSkeleton,
 			showTrails,

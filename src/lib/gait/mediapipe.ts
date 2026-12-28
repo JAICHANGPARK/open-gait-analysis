@@ -1,3 +1,6 @@
+import type { Locale } from '../i18n/locales';
+import { getMessages } from '../i18n/messages';
+import { tpl } from '../i18n/schema';
 import { DEFAULT_GVHMR_BRIDGE_URL, analyzeVideoWithGvhmrBridge } from './gvhmrBridge';
 import { downloadModelBytes, type DownloadProgress, type PoseModelQuality } from './modelStore';
 import { extractPoseWithRtmw3d } from './rtmw3d';
@@ -11,6 +14,7 @@ export interface ExtractVideoOptions {
 	sampleFps?: number;
 	heightCm?: number;
 	gvhmrBridgeUrl?: string;
+	locale?: Locale;
 	onProgress?: (pct: number, statusText: string) => void;
 	onDownloadProgress?: (progress: DownloadProgress) => void;
 	signal?: AbortSignal;
@@ -221,7 +225,7 @@ export function selectBestPose(
 	return bestIdx;
 }
 
-function seekVideo(video: HTMLVideoElement, targetTime: number): Promise<void> {
+function seekVideo(video: HTMLVideoElement, targetTime: number, errMsg: string): Promise<void> {
 	return new Promise((resolve, reject) => {
 		if (Math.abs(video.currentTime - targetTime) < 0.002 && video.readyState >= 2) {
 			resolve();
@@ -233,7 +237,7 @@ function seekVideo(video: HTMLVideoElement, targetTime: number): Promise<void> {
 		};
 		const onError = () => {
 			cleanup();
-			reject(new Error('영상 프레임을 이동하는 중 오류가 발생했습니다.'));
+			reject(new Error(errMsg));
 		};
 		const cleanup = () => {
 			video.removeEventListener('seeked', onSeeked);
@@ -250,10 +254,13 @@ export async function extractPoseFromVideo(
 	options: ExtractVideoOptions = {}
 ): Promise<ExtractedVideoResult> {
 	const modelQuality: PoseModelQuality = options.modelQuality ?? 'full';
+	const locale: Locale = options.locale ?? 'ko';
+	const t = getMessages(locale);
 	if (modelQuality === 'gvhmr') {
 		return analyzeVideoWithGvhmrBridge(videoFile, {
 			baseUrl: options.gvhmrBridgeUrl ?? DEFAULT_GVHMR_BRIDGE_URL,
 			heightCm: options.heightCm,
+			locale,
 			onProgress: options.onProgress,
 			signal: options.signal
 		});
@@ -263,6 +270,7 @@ export async function extractPoseFromVideo(
 			maxDurationSec: options.maxDurationSec,
 			sampleFps: options.sampleFps,
 			heightCm: options.heightCm,
+			locale,
 			onProgress: options.onProgress,
 			onDownloadProgress: options.onDownloadProgress,
 			signal: options.signal,
@@ -276,7 +284,7 @@ export async function extractPoseFromVideo(
 	const onDownloadProgress = options.onDownloadProgress;
 	const signal = options.signal;
 
-	onProgress?.(5, 'MediaPipe Pose WASM 런타임을 불러오는 중...');
+	onProgress?.(5, t.upload.statusLoadingRuntime);
 
 	const vision = await import('@mediapipe/tasks-vision');
 	const { FilesetResolver, PoseLandmarker } = vision;
@@ -287,12 +295,18 @@ export async function extractPoseFromVideo(
 		FilesetResolver.forVisionTasks('/wasm'),
 		downloadModelBytes(modelQuality, {
 			signal,
+			locale,
 			onProgress: (p) => {
 				onDownloadProgress?.(p);
 				if (!p.fromCache) {
 					onProgress?.(
 						Math.round(5 + (p.pct / 100) * 12),
-						`MediaPipe (${modelQuality}) 다운로드 중: ${(p.loadedBytes / 1_000_000).toFixed(1)} / ${(p.totalBytes / 1_000_000).toFixed(1)} MB (${p.pct}%)`
+						tpl(t.upload.statusDownloadingModel, {
+							model: modelQuality,
+							loaded: (p.loadedBytes / 1_000_000).toFixed(1),
+							total: (p.totalBytes / 1_000_000).toFixed(1),
+							pct: p.pct
+						})
 					);
 				}
 			}
@@ -300,7 +314,7 @@ export async function extractPoseFromVideo(
 	]);
 	if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
 
-	onProgress?.(18, `3D 관절 추정 모델(${modelQuality}) 초기화 중...`);
+	onProgress?.(18, tpl(t.upload.statusInitModel, { model: modelQuality }));
 
 	// Use full-frame IMAGE mode + numPoses: 3 so a single occluded/censored head frame
 	// never permanently locks BlazePose VIDEO tracking onto a lower-body crop.
@@ -339,12 +353,12 @@ export async function extractPoseFromVideo(
 	try {
 		await new Promise<void>((resolve, reject) => {
 			video.onloadedmetadata = () => resolve();
-			video.onerror = () => reject(new Error('지원되지 않거나 손상된 영상 파일입니다.'));
+			video.onerror = () => reject(new Error(t.upload.errUnsupportedVideo));
 		});
 
 		const durationSec = Math.min(video.duration || 0, maxDurationSec);
 		if (durationSec <= 0.2) {
-			throw new Error('영상 길이가 너무 짧습니다. 최소 1초 이상의 보행 영상을 올려주세요.');
+			throw new Error(t.upload.errTooShort);
 		}
 
 		const width = video.videoWidth || 640;
@@ -366,7 +380,7 @@ export async function extractPoseFromVideo(
 		offCanvas.width = drawW;
 		offCanvas.height = canvasH;
 		const offCtx = offCanvas.getContext('2d');
-		if (!offCtx) throw new Error('오프스크린 캔버스 초기화에 실패했습니다.');
+		if (!offCtx) throw new Error(t.upload.errCanvas);
 
 		const totalSteps = Math.max(2, Math.floor(durationSec * sampleFps));
 		const frames: RawPoseFrame[] = [];
@@ -375,7 +389,7 @@ export async function extractPoseFromVideo(
 		for (let i = 0; i < totalSteps; i++) {
 			if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
 			const timeSec = Math.min(durationSec - 0.01, i / sampleFps);
-			await seekVideo(video, timeSec);
+			await seekVideo(video, timeSec, t.upload.errSeek);
 
 			offCtx.fillStyle = '#0F1419';
 			offCtx.fillRect(0, 0, drawW, canvasH);
@@ -407,10 +421,10 @@ export async function extractPoseFromVideo(
 			}
 
 			const pct = 22 + Math.round(((i + 1) / totalSteps) * 76);
-			onProgress?.(pct, `2D/3D 관절 궤적 추출 중 (${i + 1} / ${totalSteps} 프레임)`);
+			onProgress?.(pct, tpl(t.upload.statusExtractingFrames, { cur: i + 1, total: totalSteps }));
 		}
 
-		onProgress?.(100, '다각도 보행 지표 계산 완료');
+		onProgress?.(100, t.upload.statusDone);
 		return { frames, fps: sampleFps, durationSec, width, height, backend: 'mediapipe' };
 	} finally {
 		landmarker?.close();

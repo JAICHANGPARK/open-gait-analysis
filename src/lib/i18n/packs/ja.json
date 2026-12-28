@@ -10,7 +10,8 @@
 			"guideShort": "ガイド",
 			"guideFull": "臨床基準・ガイド",
 			"saveCsv": "CSV保存",
-			"printPdf": "PDFレポート"
+			"printPdf": "PDFレポート",
+			"popupBlocked": "ポップアップがブロックされました。PDFレポートを表示するにはポップアップを許可してください。"
 		},
 		"controls": {
 			"patternAria": "歩行障害パターン選択",
@@ -87,7 +88,32 @@
 			"gvhmrUrlAria": "GVHMRローカルブリッジURL",
 			"gvhmrQuickStart": "実行: python3 python-bridge/server.py",
 			"gvhmrColabBtn": "Colab T4 ノートブック",
-			"filmingGuide": "臨床撮影ガイド: 三脚固定・股関節高(90–100 cm)・距離3–5 m・純側面90°・床マーカー(2点校正推奨)"
+			"filmingGuide": "臨床撮影ガイド: 三脚固定・股関節高(90–100 cm)・距離3–5 m・純側面90°・床マーカー(2点校正推奨)",
+			"statusLoadingRuntime": "MediaPipe Pose WASM ランタイムを読み込み中...",
+			"statusDownloadingModel": "MediaPipe ({model}) ダウンロード中: {loaded} / {total} MB ({pct}%)",
+			"statusInitModel": "3D姿勢推定モデル ({model}) を初期化中...",
+			"statusExtractingFrames": "2D/3D関節軌跡を抽出中 ({cur} / {total} フレーム)",
+			"statusDone": "多角度歩行指標の計算完了",
+			"statusCheckingRtmw": "RTMW3D-L (133点 3D) モデルを確認中...",
+			"statusRtmwCached": "RTMW3D-L をローカルキャッシュから読み込みました",
+			"statusPrepLocator": "人物検出器 (MediaPipe Lite) を準備中...",
+			"statusInitOrt": "ONNX Runtime Web (WebGPU/WASM) を初期化中...",
+			"statusRtmwExtracting": "RTMW3D-L ({backend}) · 133点 3D 抽出中 ({cur} / {total} フレーム)",
+			"statusRtmwDone": "RTMW3D-L ({backend}) 多角度歩行指標の計算完了",
+			"statusGvhmrSending": "GVHMR ローカルブリッジ ({url}) へ動画を送信中...",
+			"statusGvhmrValidating": "GVHMR ワールド3D出力を検証・読み込み中...",
+			"statusGvhmrDone": "GVHMR 重力・地面基準 3D 解析完了",
+			"errSeek": "動画フレームのシーク中にエラーが発生しました。",
+			"errUnsupportedVideo": "未対応または破損した動画ファイルです。",
+			"errTooShort": "動画が短すぎます。1秒以上の歩行動画をアップロードしてください。",
+			"errCanvas": "オフスクリーンキャンバスの初期化に失敗しました。",
+			"errDownload": "{model} モデルのダウンロードに失敗しました ({status})。",
+			"errGvhmrConnect": "GVHMR ローカルブリッジ ({url}) に接続できません。\"python3 python-bridge/server.py\" の起動を確認するか、「GVHMR JSON読み込み」を使用してください。",
+			"errGvhmrJson": "無効なJSONファイルです。",
+			"errGvhmrSchema": "未対応のスキーマです ({schema})。gvhmr-gaitlab-v1 が必要です。",
+			"errGvhmrFrames": "GVHMR JSON のフレーム数が不足しています（最低2フレーム）。",
+			"errGvhmrKeypoints": "GVHMR フレームに必須の keypoints が不足しています。",
+			"errGvhmrFps": "無効な FPS 値です。"
 		},
 		"stage": {
 			"sectionAria": "歩行解析ステージ",
@@ -138,7 +164,10 @@
 			"calReset": "リセット",
 			"viewSplit": "分割",
 			"paneVideo": "動画解析",
-			"paneStage3d": "3D モーションステージ"
+			"paneStage3d": "3D モーションステージ",
+			"badge3dWorld": "3D · ワールド姿勢",
+			"badge3dSim": "3D · パラメトリック",
+			"badge3dEst": "3D · 推定3D"
 		},
 		"ribbon": {
 			"sectionAria": "歩行イベントタイムライン",

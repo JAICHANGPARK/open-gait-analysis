@@ -326,6 +326,21 @@ export function formatClinicalSoapNote(
 			? 'Parametric Model'
 			: 'Uncalibrated (height-ratio)';
 
+	const tierLabelMap: Record<AmbulationTierId, string> = {
+		household: 'Household',
+		limited_community: 'Limited Community',
+		community: 'Community',
+		full_community: 'Full Community'
+	};
+	const milestoneLabelMap: Record<MilestoneRow['id'], string> = {
+		icKnee: 'IC Knee Flexion',
+		stanceMinKnee: 'Stance Min Knee',
+		swingPeakKnee: 'Swing Peak Knee',
+		tstMinHip: 'TSt Min Hip',
+		swingAnkleDorsi: 'Swing Ankle Dorsi',
+		pushoffAnkle: 'Push-off Ankle'
+	};
+
 	const lines: string[] = [
 		`[GaitLab Clinical Gait Analysis Summary - ${dateStr}]`,
 		`Source: ${result.source === 'video' ? 'Video Upload' : `Simulator (${result.presetId ?? 'custom'})`} | View: ${result.viewpoint.detectedView} (${Math.round(result.viewpoint.azimuthDeg)} deg, Overall Reliability: ${reliability.overall.toUpperCase()})`,
@@ -333,7 +348,7 @@ export function formatClinicalSoapNote(
 		`Profile: ${demo} | Terrain: ${result.terrain?.type ?? 'level'}`,
 		'',
 		'[Objective - Spatiotemporal]',
-		`- Speed: ${m.gaitSpeedMs.toFixed(2)} m/s (${tier.id}, ${tier.reference}) | Hof v_hat: ${m.hof.dimensionlessSpeed.toFixed(2)} (Fr ${m.hof.froudeNumber.toFixed(2)})`,
+		`- Speed: ${m.gaitSpeedMs.toFixed(2)} m/s (${tierLabelMap[tier.id]}, ${tier.reference}) | Hof v_hat: ${m.hof.dimensionlessSpeed.toFixed(2)} (Fr ${m.hof.froudeNumber.toFixed(2)})`,
 		`- Cadence: ${m.cadenceSpm.toFixed(1)} spm | Stride: ${m.strideLengthCm.toFixed(1)} cm | Step L/R: ${m.leftStepLengthCm.toFixed(1)} / ${m.rightStepLengthCm.toFixed(1)} cm`,
 		`- Stance L/R: ${m.leftStancePct.toFixed(1)}% / ${m.rightStancePct.toFixed(1)}% | Single Support L/R: ${m.leftSingleSupportPct.toFixed(1)}% / ${m.rightSingleSupportPct.toFixed(1)}% | DS: ${m.doubleSupportPct.toFixed(1)}%`,
 		`- MTC L/R: ${m.leftMtcCm.toFixed(2)} / ${m.rightMtcCm.toFixed(2)} cm | SI: ${m.symmetryIndexPct.toFixed(1)}% | Stride Time CV: ${m.strideTimeVariabilityCv.toFixed(1)}%`,
@@ -355,7 +370,7 @@ export function formatClinicalSoapNote(
 		const fmt = (v: number | null) => (v === null ? 'N/A' : `${v.toFixed(1)}`);
 		for (const row of milestones) {
 			lines.push(
-				`- ${row.id} (${row.windowPct}): ${fmt(row.leftDeg)} / ${fmt(row.rightDeg)} (norm ${row.norm[0]}..${row.norm[1]})`
+				`- ${milestoneLabelMap[row.id]} (${row.windowPct}): ${fmt(row.leftDeg)} / ${fmt(row.rightDeg)} (norm ${row.norm[0]}..${row.norm[1]})`
 			);
 		}
 	}

@@ -1352,20 +1352,31 @@ describe('hospital pilot calibration, reliability masking, session store, and A4
 		expect(exported.count).toBe(2);
 	});
 
-	test('buildPrintableReportHtml generates self-contained A4 HTML with inline SVG charts and disclaimer', () => {
+	test('buildPrintableReportHtml generates self-contained localized A4 HTML with zero raw internal IDs', () => {
 		const norm = generateSimulatedGait('normal', { heightCm: 170, demographics: { ageYears: 65, sex: 'female', weightKg: 60 } });
 		const s1 = createClinicalSessionRecord(norm, { patientCode: 'PT-42', visitLabel: 'Visit 1' });
 		const s2 = createClinicalSessionRecord(norm, { patientCode: 'PT-42', visitLabel: 'Visit 2' });
-		const html = buildPrintableReportHtml(norm, 'ko', { patientCode: 'PT-42', visitLabel: 'Visit 2', sessions: [s1, s2] });
+		const htmlEn = buildPrintableReportHtml(norm, 'en', { patientCode: 'PT-42', visitLabel: 'Visit 2', sessions: [s1, s2] });
 
-		expect(html).toContain('GaitLab Clinical Gait Analysis Report');
-		expect(html).toContain('PT-42');
-		expect(html).toContain('<svg');
-		expect(html).toContain('Hip-Knee Cyclogram');
-		expect(html).toContain('Baker (2009) MAP');
-		expect(html).toContain('Longitudinal Progress');
-		expect(html).toContain('Non-Diagnostic Disclaimer');
-		expect(html).not.toContain('https://');
+		expect(htmlEn).toContain('GaitLab Clinical Gait Analysis Report');
+		expect(htmlEn).toContain('PT-42');
+		expect(htmlEn).toContain('<svg');
+		expect(htmlEn).toContain('Hip-Knee Cyclogram');
+		expect(htmlEn).toContain('Baker (2009) MAP');
+		expect(htmlEn).toContain('Longitudinal Progress');
+		expect(htmlEn).toContain('Non-Diagnostic Disclaimer');
+		expect(htmlEn).not.toContain('https://');
+		expect(htmlEn).not.toContain('<td>icKnee</td>');
+		expect(htmlEn).not.toContain('full_community');
+		expect(htmlEn).not.toContain('limited_community');
+
+		const htmlKo = buildPrintableReportHtml(norm, 'ko', { patientCode: 'PT-42', visitLabel: '2회차', sessions: [s1, s2] });
+		expect(htmlKo).toContain('GaitLab 임상 보행 분석 리포트');
+		expect(htmlKo).toContain('고관절-무릎 협응 루프');
+		expect(htmlKo).toContain('비진단 면책 안내');
+		expect(htmlKo).not.toContain('<td>icKnee</td>');
+		expect(htmlKo).not.toContain('full_community');
+		expect(htmlKo).not.toContain('limited_community');
 	});
 });
 

@@ -15,6 +15,7 @@ export interface Messages {
 		guideFull: string;
 		saveCsv: string;
 		printPdf: string;
+		popupBlocked: string;
 	};
 	controls: {
 		patternAria: string;
@@ -92,6 +93,31 @@ export interface Messages {
 		gvhmrQuickStart: string;
 		gvhmrColabBtn: string;
 		filmingGuide: string;
+		statusLoadingRuntime: string;
+		statusDownloadingModel: string;
+		statusInitModel: string;
+		statusExtractingFrames: string;
+		statusDone: string;
+		statusCheckingRtmw: string;
+		statusRtmwCached: string;
+		statusPrepLocator: string;
+		statusInitOrt: string;
+		statusRtmwExtracting: string;
+		statusRtmwDone: string;
+		statusGvhmrSending: string;
+		statusGvhmrValidating: string;
+		statusGvhmrDone: string;
+		errSeek: string;
+		errUnsupportedVideo: string;
+		errTooShort: string;
+		errCanvas: string;
+		errDownload: string;
+		errGvhmrConnect: string;
+		errGvhmrJson: string;
+		errGvhmrSchema: string;
+		errGvhmrFrames: string;
+		errGvhmrKeypoints: string;
+		errGvhmrFps: string;
 	};
 	stage: {
 		sectionAria: string;
@@ -119,6 +145,9 @@ export interface Messages {
 		cam3dRear: string;
 		cam3dTop: string;
 		cam3dDragHint: string;
+		badge3dWorld: string;
+		badge3dSim: string;
+		badge3dEst: string;
 		calBtn: string;
 		calPickA: string;
 		calPickB: string;
