@@ -128,6 +128,7 @@ def convert_smpl_joints_to_gaitlab(
     height: int = 480,
     height_cm: float = 170.0,
     y_up: bool = True,
+    incam_y_up: bool = False,
     device: str = "cuda",
 ) -> dict[str, Any]:
     """Convert (L, 24, 3) GVHMR gravity-aligned SMPL joints into GaitLab JSON payload."""
@@ -210,11 +211,11 @@ def convert_smpl_joints_to_gaitlab(
         named_world["leftHeel"] = hl_world
         named_world["rightHeel"] = hr_world
 
-        # Build 2D projection from joints_incam (or centered fallback camera 3.2m away)
+        # Build 2D projection from joints_incam (OpenCV Y-down by default) or centered fallback
         if joints_incam is not None and i < len(joints_incam):
             ji = joints_incam[i]
-            ji_hl = derive_heel(ji[SMPL_IDX["leftKnee"]], ji[SMPL_IDX["leftAnkle"]], ji[SMPL_IDX["leftToe"]], y_up=y_up)
-            ji_hr = derive_heel(ji[SMPL_IDX["rightKnee"]], ji[SMPL_IDX["rightAnkle"]], ji[SMPL_IDX["rightToe"]], y_up=y_up)
+            ji_hl = derive_heel(ji[SMPL_IDX["leftKnee"]], ji[SMPL_IDX["leftAnkle"]], ji[SMPL_IDX["leftToe"]], y_up=incam_y_up)
+            ji_hr = derive_heel(ji[SMPL_IDX["rightKnee"]], ji[SMPL_IDX["rightAnkle"]], ji[SMPL_IDX["rightToe"]], y_up=incam_y_up)
             named_cam: dict[str, tuple[float, float, float]] = {
                 name: _vec(ji[idx]) for name, idx in SMPL_IDX.items() if name not in ("pelvis", "leftToe", "rightToe")
             }
@@ -222,7 +223,7 @@ def convert_smpl_joints_to_gaitlab(
             named_cam["rightFootIndex"] = _vec(ji[SMPL_IDX["rightToe"]])
             named_cam["leftHeel"] = ji_hl
             named_cam["rightHeel"] = ji_hr
-            use_cam_y_up = y_up
+            use_cam_y_up = incam_y_up
         else:
             named_cam = {
                 name: (
@@ -338,6 +339,7 @@ def convert_hmr4d_pt(
     height: int = 480,
     height_cm: float = 170.0,
     smpl_model_dir: str | None = None,
+    allow_unsafe_pickle: bool = True,
 ) -> dict[str, Any]:
     """Load a GVHMR hmr4d_results.pt checkpoint and convert it to gvhmr-gaitlab-v1 JSON."""
     try:
@@ -347,7 +349,15 @@ def convert_hmr4d_pt(
             "PyTorch is required to load .pt files. Install requirements or export JSON on your GPU host."
         ) from exc
 
-    data = torch.load(str(pt_path), map_location="cpu", weights_only=False)
+    try:
+        data = torch.load(str(pt_path), map_location="cpu", weights_only=True)
+    except Exception as load_exc:
+        if not allow_unsafe_pickle:
+            raise PermissionError(
+                "Refusing unsafe pickle deserialization via HTTP. "
+                "Pass --allow-unsafe-pt for trusted local files or use export_gvhmr_json.py CLI."
+            ) from load_exc
+        data = torch.load(str(pt_path), map_location="cpu", weights_only=False)
     device = "cuda" if torch.cuda.is_available() else "mps" if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available() else "cpu"
 
     joints_global = data.get("joints_global")

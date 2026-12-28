@@ -100,19 +100,83 @@ class GvhmrBridgeTests(unittest.TestCase):
             self.assertGreaterEqual(kp["y"], 0.0)
             self.assertLessEqual(kp["y"], 1.0)
 
+    def test_joints_incam_ydown_projection_is_upright(self) -> None:
+        seq_global = make_walking_smpl_sequence(num_frames=3, fps=30.0)
+        # Convert Y-up global joints into OpenCV Y-down camera coordinates 4m in front of camera
+        seq_incam = []
+        for frame in seq_global:
+            cam_f = []
+            for j in frame:
+                cam_f.append([j[0], -j[1] + 0.9, j[2] + 4.0])
+            seq_incam.append(cam_f)
+
+        payload = convert_smpl_joints_to_gaitlab(
+            joints_global=seq_global,
+            joints_incam=seq_incam,
+            fps=30.0,
+            width=640,
+            height=480,
+            height_cm=170.0,
+            y_up=True,
+            incam_y_up=False,
+            device="cpu",
+        )
+        kp = payload["frames"][0]["keypoints"]
+        self.assertLess(kp["nose"]["y"], kp["leftHip"]["y"])
+        self.assertLess(kp["leftHip"]["y"], kp["leftAnkle"]["y"])
+        self.assertLess(kp["leftAnkle"]["y"], kp["leftHeel"]["y"])
+
     def test_http_bridge_health_cors_and_unconfigured_analyze(self) -> None:
         server = ThreadingHTTPServer(("127.0.0.1", 0), create_handler(None, None))
         port = server.server_address[1]
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=5) as resp:
+            # Allowed localhost Origin echoes back with Vary: Origin
+            local_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/health",
+                headers={"Origin": "http://127.0.0.1:5173"},
+            )
+            with urllib.request.urlopen(local_req, timeout=5) as resp:
                 self.assertEqual(resp.status, 200)
-                self.assertEqual(resp.headers.get("Access-Control-Allow-Origin"), "*")
+                self.assertEqual(resp.headers.get("Access-Control-Allow-Origin"), "http://127.0.0.1:5173")
+                self.assertEqual(resp.headers.get("Vary"), "Origin")
                 data = json.loads(resp.read().decode("utf-8"))
                 self.assertEqual(data["status"], "ok")
                 self.assertEqual(data["schema"], "gvhmr-gaitlab-v1")
                 self.assertFalse(data["gvhmrAvailable"])
+
+            # Untrusted external Origin receives NO Access-Control-Allow-Origin header
+            evil_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/health",
+                headers={"Origin": "https://evil.example"},
+            )
+            with urllib.request.urlopen(evil_req, timeout=5) as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertIsNone(resp.headers.get("Access-Control-Allow-Origin"))
+
+            # Oversized Content-Length rejected cleanly with HTTP 413
+            import socket
+            with socket.create_connection(("127.0.0.1", port), timeout=5) as sock:
+                sock.sendall(
+                    b"POST /api/convert-pt HTTP/1.1\r\n"
+                    b"Host: 127.0.0.1\r\n"
+                    b"Content-Length: 999999999\r\n"
+                    b"Connection: close\r\n\r\n"
+                )
+                raw_resp = sock.recv(4096).decode("latin1")
+                self.assertIn("413", raw_resp.splitlines()[0])
+
+            # Malformed Content-Length rejected cleanly with HTTP 400
+            with socket.create_connection(("127.0.0.1", port), timeout=5) as sock:
+                sock.sendall(
+                    b"POST /api/convert-pt HTTP/1.1\r\n"
+                    b"Host: 127.0.0.1\r\n"
+                    b"Content-Length: notanumber\r\n"
+                    b"Connection: close\r\n\r\n"
+                )
+                raw_resp = sock.recv(4096).decode("latin1")
+                self.assertIn("400", raw_resp.splitlines()[0])
 
             req = urllib.request.Request(
                 f"http://127.0.0.1:{port}/api/analyze",

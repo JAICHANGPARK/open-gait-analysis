@@ -13,6 +13,7 @@ import argparse
 import json
 import os
 import platform
+import re
 import subprocess
 import sys
 import tempfile
@@ -21,8 +22,13 @@ from email.policy import default as email_policy
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 from smpl_to_gaitlab import convert_hmr4d_pt
+
+MAX_UPLOAD_BYTES = 250 * 1024 * 1024  # 250 MB safety cap
+ALLOWED_VIDEO_EXTS = {".mp4", ".mov", ".webm", ".mkv", ".avi", ".m4v"}
+LOCALHOST_ORIGIN_RE = re.compile(r"^https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$")
 
 
 def detect_runtime(gvhmr_dir: str | None) -> dict[str, Any]:
@@ -103,10 +109,39 @@ def _probe_video_meta(video_path: Path) -> tuple[float, int, int]:
     return fps, width, height
 
 
-def create_handler(gvhmr_dir: str | None, smpl_model_dir: str | None):
+def _parse_bounded_float(raw: str | None, default: float, lo: float, hi: float, name: str) -> float:
+    val = float(raw) if raw not in (None, "") else default
+    if not (lo <= val <= hi):
+        raise ValueError(f"{name} must be between {lo} and {hi}")
+    return val
+
+
+def _parse_bounded_int(raw: str | None, default: int, lo: int, hi: int, name: str) -> int:
+    val = int(raw) if raw not in (None, "") else default
+    if not (lo <= val <= hi):
+        raise ValueError(f"{name} must be between {lo} and {hi}")
+    return val
+
+
+def create_handler(
+    gvhmr_dir: str | None,
+    smpl_model_dir: str | None,
+    allow_unsafe_pt: bool = False,
+    extra_origins: set[str] | None = None,
+):
+    allowed_extra = extra_origins or set()
+
     class GvhmrHandler(BaseHTTPRequestHandler):
+        def _is_allowed_origin(self, origin: str | None) -> bool:
+            if not origin:
+                return False
+            return bool(LOCALHOST_ORIGIN_RE.match(origin) or origin in allowed_extra)
+
         def _send_cors(self) -> None:
-            self.send_header("Access-Control-Allow-Origin", "*")
+            origin = self.headers.get("Origin")
+            if self._is_allowed_origin(origin):
+                self.send_header("Access-Control-Allow-Origin", origin)  # type: ignore[arg-type]
+                self.send_header("Vary", "Origin")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
             self.send_header(
                 "Access-Control-Allow-Headers",
@@ -145,17 +180,32 @@ def create_handler(gvhmr_dir: str | None, smpl_model_dir: str | None):
 
         def do_POST(self) -> None:  # noqa: N802
             path = self.path.split("?", 1)[0]
-            length = int(self.headers.get("Content-Length", "0") or "0")
+            raw_len = self.headers.get("Content-Length", "0") or "0"
+            try:
+                length = int(raw_len)
+            except ValueError:
+                self._send_json(400, {"error": "Malformed Content-Length header"})
+                return
+            if length < 0:
+                self._send_json(400, {"error": "Negative Content-Length header"})
+                return
+            if length > MAX_UPLOAD_BYTES:
+                self._send_json(413, {"error": f"Payload exceeds {MAX_UPLOAD_BYTES // (1024 * 1024)} MB limit"})
+                return
             body = self.rfile.read(length) if length > 0 else b""
 
             if path == "/api/convert-pt":
                 if not body:
                     self._send_json(400, {"error": "Empty .pt payload"})
                     return
-                fps = float(self.headers.get("X-Fps") or "30")
-                width = int(self.headers.get("X-Width") or "640")
-                height = int(self.headers.get("X-Height") or "480")
-                height_cm = float(self.headers.get("X-Height-Cm") or "170")
+                try:
+                    fps = _parse_bounded_float(self.headers.get("X-Fps"), 30.0, 1.0, 240.0, "X-Fps")
+                    width = _parse_bounded_int(self.headers.get("X-Width"), 640, 16, 8192, "X-Width")
+                    height = _parse_bounded_int(self.headers.get("X-Height"), 480, 16, 8192, "X-Height")
+                    height_cm = _parse_bounded_float(self.headers.get("X-Height-Cm"), 170.0, 50.0, 250.0, "X-Height-Cm")
+                except ValueError as exc:
+                    self._send_json(400, {"error": str(exc)})
+                    return
                 with tempfile.TemporaryDirectory(prefix="gvhmr_pt_") as tmpdir:
                     pt_path = Path(tmpdir) / "hmr4d_results.pt"
                     pt_path.write_bytes(body)
@@ -167,8 +217,11 @@ def create_handler(gvhmr_dir: str | None, smpl_model_dir: str | None):
                             height=height,
                             height_cm=height_cm,
                             smpl_model_dir=smpl_model_dir,
+                            allow_unsafe_pickle=allow_unsafe_pt,
                         )
                         self._send_json(200, result)
+                    except PermissionError as exc:
+                        self._send_json(403, {"error": str(exc)})
                     except Exception as exc:
                         self._send_json(422, {"error": str(exc)})
                 return
@@ -195,14 +248,21 @@ def create_handler(gvhmr_dir: str | None, smpl_model_dir: str | None):
                     self._send_json(400, {"error": "Empty video upload"})
                     return
 
-                height_cm = float(self.headers.get("X-Height-Cm") or "170")
+                try:
+                    height_cm = _parse_bounded_float(self.headers.get("X-Height-Cm"), 170.0, 50.0, 250.0, "X-Height-Cm")
+                except ValueError as exc:
+                    self._send_json(400, {"error": str(exc)})
+                    return
                 static_cam = str(self.headers.get("X-Static-Cam") or "").lower() in ("1", "true", "yes")
                 repo_path = Path(info["gvhmrRepo"])
                 demo_py = repo_path / "tools" / "demo" / "demo.py"
 
                 with tempfile.TemporaryDirectory(prefix="gvhmr_run_") as tmpdir:
                     tmp = Path(tmpdir)
-                    ext = Path(filename).suffix or ".mp4"
+                    decoded_name = unquote(filename)
+                    ext = Path(decoded_name).suffix.lower()
+                    if ext not in ALLOWED_VIDEO_EXTS:
+                        ext = ".mp4"
                     video_path = tmp / f"input{ext}"
                     out_dir = tmp / "out"
                     out_dir.mkdir(parents=True, exist_ok=True)
@@ -266,12 +326,24 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8765, help="Bind port (default: 8765)")
     parser.add_argument("--gvhmr-dir", default=None, help="Path to cloned zju3dv/GVHMR repository")
     parser.add_argument("--smpl-model-dir", default=None, help="Path to licensed SMPL model folder")
+    parser.add_argument(
+        "--allow-unsafe-pt",
+        action="store_true",
+        default=os.environ.get("GAITLAB_ALLOW_UNSAFE_PT") == "1",
+        help="Allow weights_only=False pickle fallback on /api/convert-pt (trusted local files only)",
+    )
     args = parser.parse_args()
 
     info = detect_runtime(args.gvhmr_dir)
-    server = ThreadingHTTPServer((args.host, args.port), create_handler(args.gvhmr_dir, args.smpl_model_dir))
+    server = ThreadingHTTPServer(
+        (args.host, args.port),
+        create_handler(args.gvhmr_dir, args.smpl_model_dir, allow_unsafe_pt=args.allow_unsafe_pt),
+    )
     print(f"GaitLab GVHMR Bridge listening on http://{args.host}:{args.port}")
-    print(f"  device={info['device']} | gvhmrAvailable={info['gvhmrAvailable']} | repo={info['gvhmrRepo']}")
+    print(
+        f"  device={info['device']} | gvhmrAvailable={info['gvhmrAvailable']} "
+        f"| repo={info['gvhmrRepo']} | allowUnsafePt={args.allow_unsafe_pt}"
+    )
     try:
         server.serve_forever()
     except KeyboardInterrupt:
