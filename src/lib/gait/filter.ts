@@ -3,6 +3,49 @@
  * for biomechanical pose time-series.
  */
 
+/**
+ * Hampel median-absolute-deviation (MAD) despiker for rejecting single-frame
+ * pose-estimation outlier spikes prior to zero-phase Butterworth filtering.
+ */
+export function hampelDespike(
+	values: number[],
+	visibility: number[],
+	halfWindow = 2,
+	nSigma = 3.2,
+	minAbsDev = 0.03
+): number[] {
+	const n = values.length;
+	const out = values.slice();
+	if (n < 3) return out;
+
+	const medianOf = (arr: number[]): number => {
+		const s = arr.slice().sort((a, b) => a - b);
+		const mid = Math.floor(s.length / 2);
+		return s.length % 2 === 0 ? (s[mid - 1] + s[mid]) * 0.5 : s[mid];
+	};
+
+	for (let i = 0; i < n; i++) {
+		const cur = values[i];
+		if (!Number.isFinite(cur)) continue;
+		const start = Math.max(0, i - halfWindow);
+		const end = Math.min(n - 1, i + halfWindow);
+		const neighbors: number[] = [];
+		for (let j = start; j <= end; j++) {
+			if ((visibility[j] ?? 1) >= 0.2 && Number.isFinite(values[j])) {
+				neighbors.push(values[j]);
+			}
+		}
+		if (neighbors.length < 3) continue;
+		const med = medianOf(neighbors);
+		const mad = 1.4826 * medianOf(neighbors.map((v) => Math.abs(v - med)));
+		const thresh = Math.max(minAbsDev, nSigma * mad);
+		if (Math.abs(cur - med) > thresh) {
+			out[i] = med;
+		}
+	}
+	return out;
+}
+
 export function interpolateLowVisibility(
 	values: number[],
 	visibility: number[],

@@ -1,4 +1,4 @@
-import { KEYPOINT_NAMES, type Point2D, type PoseKeypoints } from './types';
+import { KEYPOINT_NAMES, type Point2D, type PoseKeypoints, type PoseKeypoints3D } from './types';
 
 export interface FloorCalibration {
 	pointA: Point2D;
@@ -104,6 +104,33 @@ export function derotateKeypoints2D(
 		out[name] = {
 			x: rx / safeW,
 			y: ry / safeH,
+			visibility: p.visibility
+		};
+	}
+	return out;
+}
+
+/**
+ * De-rotates 3D camera-frame metric world keypoints around camera +Z axis
+ * by `-tiltDeg` to match 2-point horizon-level floor calibration.
+ */
+export function derotateKeypoints3D(wkp: PoseKeypoints3D, tiltDeg: number): PoseKeypoints3D {
+	if (!Number.isFinite(tiltDeg) || Math.abs(tiltDeg) < 0.25) return wkp;
+	const rad = (-tiltDeg * Math.PI) / 180;
+	const cosT = Math.cos(rad);
+	const sinT = Math.sin(rad);
+
+	const out = {} as PoseKeypoints3D;
+	for (const name of KEYPOINT_NAMES) {
+		const p = wkp[name];
+		if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) {
+			out[name] = p;
+			continue;
+		}
+		out[name] = {
+			x: p.x * cosT - p.y * sinT,
+			y: p.x * sinT + p.y * cosT,
+			z: p.z,
 			visibility: p.visibility
 		};
 	}

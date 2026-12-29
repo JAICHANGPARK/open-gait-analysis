@@ -1,4 +1,4 @@
-import { butterworthLowPassZeroPhase, interpolateLowVisibility } from './filter';
+import { butterworthLowPassZeroPhase, hampelDespike, interpolateLowVisibility } from './filter';
 import {
 	KEYPOINT_NAMES,
 	type CameraView,
@@ -24,6 +24,8 @@ export interface AnatomicalTriad {
 	forward: Vec3;
 	/** Camera-relative heading azimuth in degrees (0=front, 90=side, 180=back) */
 	azimuthDeg: number;
+	/** Smoothed angular heading turn rate (deg/s) for steady-state stride gating */
+	turnRateDegPerSec: number;
 }
 
 const RAD2DEG = 180 / Math.PI;
@@ -76,20 +78,79 @@ const LOWER_LIMB_JOINTS = new Set<KeypointName>([
 	'rightFootIndex'
 ]);
 
+function dist3(a: Vec3, b: Vec3): number {
+	return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+const SYMMETRIC_PAIRS_3D: ReadonlyArray<[KeypointName, KeypointName]> = [
+	['leftKnee', 'rightKnee'],
+	['leftAnkle', 'rightAnkle'],
+	['leftHeel', 'rightHeel'],
+	['leftFootIndex', 'rightFootIndex']
+];
+
+function repairTransientLimbSwaps3D(frames: PoseKeypoints3D[]): PoseKeypoints3D[] {
+	const n = frames.length;
+	if (n < 3) return frames;
+	const out = frames.map((f) => ({ ...f }));
+	for (let i = 1; i < n - 1; i++) {
+		const prev = out[i - 1];
+		const cur = out[i];
+		const next = out[i + 1];
+		for (const [lName, rName] of SYMMETRIC_PAIRS_3D) {
+			const pL = prev[lName];
+			const pR = prev[rName];
+			const cL = cur[lName];
+			const cR = cur[rName];
+			const nL = next[lName];
+			const nR = next[rName];
+			const allVis =
+				(pL.visibility ?? 1) >= 0.25 &&
+				(pR.visibility ?? 1) >= 0.25 &&
+				(nL.visibility ?? 1) >= 0.25 &&
+				(nR.visibility ?? 1) >= 0.25;
+			if (!allVis) continue;
+			const allFinite =
+				Number.isFinite(pL.x) && Number.isFinite(pL.y) && Number.isFinite(pL.z) &&
+				Number.isFinite(pR.x) && Number.isFinite(pR.y) && Number.isFinite(pR.z) &&
+				Number.isFinite(cL.x) && Number.isFinite(cL.y) && Number.isFinite(cL.z) &&
+				Number.isFinite(cR.x) && Number.isFinite(cR.y) && Number.isFinite(cR.z) &&
+				Number.isFinite(nL.x) && Number.isFinite(nL.y) && Number.isFinite(nL.z) &&
+				Number.isFinite(nR.x) && Number.isFinite(nR.y) && Number.isFinite(nR.z);
+			if (!allFinite) continue;
+			const midL: Vec3 = { x: (pL.x + nL.x) * 0.5, y: (pL.y + nL.y) * 0.5, z: (pL.z + nL.z) * 0.5 };
+			const midR: Vec3 = { x: (pR.x + nR.x) * 0.5, y: (pR.y + nR.y) * 0.5, z: (pR.z + nR.z) * 0.5 };
+			const origErr = dist3(cL, midL) + dist3(cR, midR);
+			const swapErr = dist3(cL, midR) + dist3(cR, midL);
+			if (origErr > 0.35 && swapErr < origErr * 0.45) {
+				cur[lName] = { ...cR };
+				cur[rName] = { ...cL };
+			}
+		}
+	}
+	return out;
+}
+
 export function smoothWorldKeypoints(
 	rawWorld: PoseKeypoints3D[],
 	fps: number,
-	cutoffHz: number
+	cutoffHz: number,
+	isVideo = false
 ): PoseKeypoints3D[] {
-	const n = rawWorld.length;
+	const sourceFrames = isVideo ? repairTransientLimbSwaps3D(rawWorld) : rawWorld;
+	const n = sourceFrames.length;
 	const smoothed = Array.from({ length: n }, () => ({}) as PoseKeypoints3D);
 
 	for (const name of KEYPOINT_NAMES as KeypointName[]) {
-		const rx = rawWorld.map((f) => f[name].x);
-		const ry = rawWorld.map((f) => f[name].y);
-		const rz = rawWorld.map((f) => f[name].z);
-		const vis = rawWorld.map((f) => f[name].visibility ?? 1);
+		const rawX = sourceFrames.map((f) => f[name].x);
+		const rawY = sourceFrames.map((f) => f[name].y);
+		const rawZ = sourceFrames.map((f) => f[name].z);
+		const vis = sourceFrames.map((f) => f[name].visibility ?? 1);
 		const hasValidSample = LOWER_LIMB_JOINTS.has(name) && vis.some((v) => v >= 0.2);
+
+		const rx = isVideo ? hampelDespike(rawX, vis, 2, 3.0, 0.075) : rawX;
+		const ry = isVideo ? hampelDespike(rawY, vis, 2, 3.0, 0.075) : rawY;
+		const rz = isVideo ? hampelDespike(rawZ, vis, 2, 3.0, 0.075) : rawZ;
 
 		const ix = butterworthLowPassZeroPhase(interpolateLowVisibility(rx, vis, 0.2), fps, cutoffHz);
 		const iy = butterworthLowPassZeroPhase(interpolateLowVisibility(ry, vis, 0.2), fps, cutoffHz);
@@ -130,27 +191,90 @@ export function buildTriads(worldFrames: PoseKeypoints3D[], fps: number): Anatom
 		const eRight = Math.hypot(rawRight.x, rawRight.z) >= 0.04 ? norm(rawRight) : prevRight;
 		prevRight = eRight;
 		// Right-handed camera space (+X right, +Y down, +Z away):
-		// eRight = rightHip - leftHip uniquely determines forward = cross(eRight, eDown)
-		// without single-frame foot-occlusion 180-degree flips.
-		const eFwd = cross(eRight, V_DOWN);
+		// eRight = rightHip - leftHip uniquely determines torso forward = cross(eRight, eDown).
+		const eFwdTorso = cross(eRight, V_DOWN);
+
+		// Fuse foot heading ONLY when feet agree with torso forward (dot > 0.15) so occluded
+		// rear-view inverted toes can never pull the heading backward.
+		let footSumX = 0;
+		let footSumZ = 0;
+		let footCount = 0;
+		for (const [hName, tName] of [
+			['leftHeel', 'leftFootIndex'],
+			['rightHeel', 'rightFootIndex']
+		] as const) {
+			const h = kp[hName];
+			const t = kp[tName];
+			if ((h.visibility ?? 1) < 0.35 || (t.visibility ?? 1) < 0.35) continue;
+			const fdx = t.x - h.x;
+			const fdz = t.z - h.z;
+			const fLen = Math.hypot(fdx, fdz);
+			if (fLen < 0.06) continue;
+			const fx = fdx / fLen;
+			const fz = fdz / fLen;
+			if (fx * eFwdTorso.x + fz * eFwdTorso.z > 0.15) {
+				footSumX += fx;
+				footSumZ += fz;
+				footCount++;
+			}
+		}
+
+		let eFwd = eFwdTorso;
+		if (footCount > 0) {
+			const fAvg = norm({ x: footSumX, y: 0, z: footSumZ });
+			eFwd = norm({
+				x: eFwdTorso.x * 0.68 + fAvg.x * 0.32,
+				y: 0,
+				z: eFwdTorso.z * 0.68 + fAvg.z * 0.32
+			});
+		}
 
 		rawFx.push(eFwd.x);
 		rawFz.push(eFwd.z);
 	}
 
-	// Smooth heading vector strongly (1.5 Hz) so turns rotate smoothly without frame jitter
-	const smFx = butterworthLowPassZeroPhase(rawFx, fps, 1.5);
-	const smFz = butterworthLowPassZeroPhase(rawFz, fps, 1.5);
+	// Smooth heading vector strongly (1.2 Hz) so turns rotate smoothly without frame jitter
+	const smFx = butterworthLowPassZeroPhase(rawFx, fps, 1.2);
+	const smFz = butterworthLowPassZeroPhase(rawFz, fps, 1.2);
 
-	const triads: AnatomicalTriad[] = [];
+	const forwards: Vec3[] = [];
+	const unwrapped: number[] = [];
 	for (let i = 0; i < n; i++) {
 		const m = Math.hypot(smFx[i], smFz[i]);
 		const forward: Vec3 =
 			m > 1e-4 ? { x: smFx[i] / m, y: 0, z: smFz[i] / m } : { x: 1, y: 0, z: 0 };
-		// Reconstruct orthogonal horizontal right vector from smoothed forward: right = cross(down, forward)
+		forwards.push(forward);
+		let hd = Math.atan2(forward.x, -forward.z) * RAD2DEG;
+		if (i > 0) {
+			while (hd - unwrapped[i - 1] > 180) hd -= 360;
+			while (hd - unwrapped[i - 1] < -180) hd += 360;
+		}
+		unwrapped.push(hd);
+	}
+
+	const rawRate = new Array<number>(n).fill(0);
+	const safeFps = Math.max(1, fps);
+	if (n >= 3) {
+		for (let i = 1; i < n - 1; i++) {
+			rawRate[i] = Math.abs(unwrapped[i + 1] - unwrapped[i - 1]) * (safeFps * 0.5);
+		}
+		rawRate[0] = rawRate[1];
+		rawRate[n - 1] = rawRate[n - 2];
+	} else if (n === 2) {
+		const r = Math.abs(unwrapped[1] - unwrapped[0]) * safeFps;
+		rawRate[0] = r;
+		rawRate[1] = r;
+	}
+
+	const triads: AnatomicalTriad[] = [];
+	for (let i = 0; i < n; i++) {
+		const forward = forwards[i];
 		const right: Vec3 = norm(cross(V_DOWN, forward));
 		const azimuthDeg = Math.atan2(Math.abs(forward.x), -forward.z) * RAD2DEG;
-		triads.push({ right, down: V_DOWN, forward, azimuthDeg });
+		const rPrev = rawRate[Math.max(0, i - 1)];
+		const rNext = rawRate[Math.min(n - 1, i + 1)];
+		const turnRateDegPerSec = (rPrev + rawRate[i] + rNext) / 3;
+		triads.push({ right, down: V_DOWN, forward, azimuthDeg, turnRateDegPerSec });
 	}
 
 	return triads;
