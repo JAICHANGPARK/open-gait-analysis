@@ -172,7 +172,7 @@
 					style="border-color: var(--border-hairline); color: {gpsTone}; background: var(--bg-subtle);"
 					title={t.inference.gpsTitle}
 				>
-					GPS {inf.gps.gpsDeg.toFixed(1)}°
+					sGPS {inf.gps.gpsDeg.toFixed(1)}°
 				</span>
 				{#if result.metrics.gaitSpeedMs > 0}
 					<span

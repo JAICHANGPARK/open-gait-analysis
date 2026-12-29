@@ -401,6 +401,40 @@ export function renderStage3D(
 		if (clearance > 0.025) {
 			drawLine3D(ctx, toe, { x: toe.x, y: fy, z: toe.z }, proj, `${accent}77`, 1.1, [3, 3]);
 		}
+		// Estimated 3D GRF vector (CoM Newton proxy, NOT force-plate) in simulator mode
+		const grfFoot = side === 'left' ? frame.grf?.left : frame.grf?.right;
+		const heel = side === 'left' ? pose.leftHeel : pose.rightHeel;
+		if (result.source === 'simulator' && inStance && grfFoot && grfFoot.verticalBw >= 0.06 && isVisible(heel)) {
+			const u = Math.min(1, Math.max(0, grfFoot.copFrac));
+			const cop = {
+				x: heel.x + (toe.x - heel.x) * u,
+				y: floorAtX(heel.x + (toe.x - heel.x) * u) + 0.004,
+				z: heel.z + (toe.z - heel.z) * u
+			};
+			const tip = {
+				x: cop.x + grfFoot.apBw * 0.4,
+				y: cop.y + Math.min(0.68, grfFoot.verticalBw * 0.4),
+				z: cop.z
+			};
+			drawLine3D(ctx, cop, tip, proj, accent, 2.1);
+			const pCop = proj(cop);
+			const pTip = proj(tip);
+			const dx = pTip.x - pCop.x;
+			const dy = pTip.y - pCop.y;
+			const plen = Math.hypot(dx, dy);
+			if (plen > 8) {
+				const ux = dx / plen;
+				const uy = dy / plen;
+				ctx.beginPath();
+				ctx.moveTo(pTip.x, pTip.y);
+				ctx.lineTo(pTip.x - ux * 8 - uy * 4, pTip.y - uy * 8 + ux * 4);
+				ctx.moveTo(pTip.x, pTip.y);
+				ctx.lineTo(pTip.x - ux * 8 + uy * 4, pTip.y - uy * 8 - ux * 4);
+				ctx.strokeStyle = accent;
+				ctx.lineWidth = 2.0;
+				ctx.stroke();
+			}
+		}
 	}
 
 	// 4. 3D Normal Target Foot Trajectory Loop (level ground)

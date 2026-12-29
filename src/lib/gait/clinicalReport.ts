@@ -346,6 +346,7 @@ export function formatClinicalSoapNote(
 		`Source: ${result.source === 'video' ? 'Video Upload' : `Simulator (${result.presetId ?? 'custom'})`} | View: ${result.viewpoint.detectedView} (${Math.round(result.viewpoint.azimuthDeg)} deg, Overall Reliability: ${reliability.overall.toUpperCase()})`,
 		`Calibration: ${calText} | Speed/Stride Rel: ${reliability.speedStride.toUpperCase()} | MTC/Ankle Rel: ${reliability.sagittalMtcAnkle.toUpperCase()} | Frontal Rel: ${reliability.frontal.toUpperCase()}`,
 		`Profile: ${demo} | Terrain: ${result.terrain?.type ?? 'level'}`,
+		`Model: CoM Winter 14-seg | Hip ref: ${result.biomechanicsMeta?.hipReference === 'trunk_monocular' ? 'Trunk-rel (video)' : 'Trunk-rel (+ISB pelvic est.)'} | sGPS (6-GVS) | GRF: CoM-accel est. (non-force-plate)`,
 		'',
 		'[Objective - Spatiotemporal]',
 		`- Speed: ${m.gaitSpeedMs.toFixed(2)} m/s (${tierLabelMap[tier.id]}, ${tier.reference}) | Hof v_hat: ${m.hof.dimensionlessSpeed.toFixed(2)} (Fr ${m.hof.froudeNumber.toFixed(2)})`,
@@ -359,8 +360,8 @@ export function formatClinicalSoapNote(
 		const g = inf.gps;
 		lines.push(
 			'',
-			`[Objective - GPS & MAP (Baker 2009)]`,
-			`- GPS: ${g.gpsDeg.toFixed(1)} deg`,
+			`[Objective - sGPS (6-GVS) & MAP (Baker 2009 sagittal subset)]`,
+			`- sGPS (6-GVS): ${g.gpsDeg.toFixed(1)} deg`,
 			`- GVS (L/R): Hip ${g.leftHipGvs.toFixed(1)}/${g.rightHipGvs.toFixed(1)} | Knee ${g.leftKneeGvs.toFixed(1)}/${g.rightKneeGvs.toFixed(1)} | Ankle ${g.leftAnkleGvs.toFixed(1)}/${g.rightAnkleGvs.toFixed(1)} deg`
 		);
 	}
@@ -382,7 +383,7 @@ export function formatClinicalSoapNote(
 			'',
 			`[Pre/Post MCID Comparison vs "${baseline.label}"]`,
 			`- Speed: ${sgn(d.speed.delta, 2)} m/s${d.speed.mcidMet ? ' [MCID]' : ''}`,
-			`- GPS: ${sgn(d.gps.delta, 1)} deg${d.gps.mcidMet ? ' [MCID]' : ''}`,
+			`- sGPS: ${sgn(d.gps.delta, 1)} deg${d.gps.mcidMet ? ' [MCID]' : ''}`,
 			`- SI: ${sgn(d.si.delta, 1)}%${d.si.mcidMet ? ' [MCID]' : ''}`,
 			`- min MTC: ${sgn(d.minMtc.delta, 2)} cm${d.minMtc.mcidMet ? ' [MCID]' : ''}`
 		);

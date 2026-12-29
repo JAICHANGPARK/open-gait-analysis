@@ -350,6 +350,29 @@
 			<span>{t.table.frontalStepWidth} <strong style="color: var(--ink-primary);">{m.frontal.meanStepWidthCm.toFixed(1)} cm</strong></span>
 		</div>
 
+		<!-- Biomechanics & Kinetics Provenance Strip -->
+		<div
+			class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11.5px] pt-1 border-t"
+			style="border-color: var(--border-hairline); color: var(--ink-muted);"
+		>
+			<span>CoM: <strong style="color: var(--ink-primary);">Winter 14-seg</strong></span>
+			<span>
+				Hip ref:
+				<strong style="color: var(--ink-primary);">
+					{result.biomechanicsMeta?.hipReference === 'trunk_monocular' ? 'Trunk-rel (video)' : 'Trunk-rel (+ISB pelvic est.)'}
+				</strong>
+			</span>
+			<span>Gait index: <strong style="color: var(--ink-primary);">sGPS (6-GVS)</strong></span>
+			{#if m.kinetics && m.kinetics.peakVerticalGrfBw > 0}
+				<span title="CoM vertical acceleration Newton 2nd-law proxy (NOT force-plate measured)">
+					GRF (CoM est.):
+					<strong style="color: var(--ink-primary);">
+						Peak {m.kinetics.peakVerticalGrfBw.toFixed(2)} BW · Brake {m.kinetics.peakBrakingBw.toFixed(2)} · Prop +{m.kinetics.peakPropulsionBw.toFixed(2)} BW
+					</strong>
+				</span>
+			{/if}
+		</div>
+
 		<!-- Pre/Post MCID Baseline Comparison Bar -->
 		<div
 			class="pt-2 mt-1 border-t flex flex-wrap items-center justify-between gap-2 text-[12.5px]"
@@ -366,7 +389,7 @@
 						{#if mcidDelta.speed.mcidMet}<span class="ml-1 text-[10.5px] font-bold">[{t.table.mcidBadge} ✓]</span>{/if}
 					</span>
 					<span style="color: {mcidDelta.gps.mcidMet ? (mcidDelta.gps.improved ? '#0F766E' : 'var(--status-alert-text)') : 'var(--ink-primary)'};">
-						Δ GPS <strong>{mcidDelta.gps.delta >= 0 ? '+' : ''}{mcidDelta.gps.delta.toFixed(1)}°</strong>
+						Δ sGPS <strong>{mcidDelta.gps.delta >= 0 ? '+' : ''}{mcidDelta.gps.delta.toFixed(1)}°</strong>
 						{#if mcidDelta.gps.mcidMet}<span class="ml-1 text-[10.5px] font-bold">[{t.table.mcidBadge} ✓]</span>{/if}
 					</span>
 					<span style="color: {mcidDelta.si.mcidMet ? (mcidDelta.si.improved ? '#0F766E' : 'var(--status-alert-text)') : 'var(--ink-primary)'};">

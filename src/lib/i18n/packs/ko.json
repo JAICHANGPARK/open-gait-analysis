@@ -210,7 +210,7 @@
 			"fallHigh": "낙상 위험 높음",
 			"fallMed": "낙상 위험 중등도",
 			"fallLow": "낙상 위험 낮음",
-			"gpsTitle": "Baker et al. (2009) Gait Profile Score — 정상 성인 참조 < 7.0°",
+			"gpsTitle": "시상면 6-GVS 보행 프로파일 점수(sGPS, Baker et al. 2009 축약형 — 정식 3D GPS는 9변수 사용) — 정상 성인 참조 < 7.0°",
 			"sideRight": "우측 환측 의심",
 			"sideLeft": "좌측 환측 의심",
 			"sideBilateral": "양측성 패턴",

@@ -1264,7 +1264,7 @@ describe('audited 3D coordinate fixes and MD/PT clinical report', () => {
 
 		const note = formatClinicalSoapNote(norm, 'ko', base);
 		expect(note).toContain('[Objective - Spatiotemporal]');
-		expect(note).toContain('[Objective - GPS & MAP (Baker 2009)]');
+		expect(note).toContain('[Objective - sGPS (6-GVS) & MAP (Baker 2009 sagittal subset)]');
 		expect(note).toContain('[Pre/Post MCID Comparison vs "Pre-PT"]');
 		expect(note).toContain('[MCID]');
 	});

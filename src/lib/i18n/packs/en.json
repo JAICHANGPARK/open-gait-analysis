@@ -210,7 +210,7 @@
 			"fallHigh": "High Fall Risk",
 			"fallMed": "Moderate Fall Risk",
 			"fallLow": "Low Fall Risk",
-			"gpsTitle": "Baker et al. (2009) Gait Profile Score — Healthy adult ref < 7.0°",
+			"gpsTitle": "Sagittal 6-GVS Gait Profile Score (sGPS, Baker et al. 2009 subset; full 3D GPS uses 9 variables) — Healthy adult ref < 7.0°",
 			"sideRight": "Right affected suspected",
 			"sideLeft": "Left affected suspected",
 			"sideBilateral": "Bilateral pattern",

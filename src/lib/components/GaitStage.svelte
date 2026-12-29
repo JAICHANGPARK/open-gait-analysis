@@ -861,45 +861,53 @@
 		const pelvis = pt(activeFrame.pelvis);
 		const midSh = pt(activeFrame.midShoulder);
 
-		// Vertical GRF load vector indicator under contacting foot in simulator mode
+		// Estimated Ground Reaction Force (GRF) vector indicator (CoM Newton proxy, NOT force-plate)
 		if (isSim) {
 			const drawLoadCue = (
 				heel: { x: number; y: number },
 				toe: { x: number; y: number },
 				stance: boolean,
-				cyclePct: number | null,
+				grfFoot: { verticalBw: number; apBw: number; copFrac: number } | undefined,
 				color: string
 			) => {
-				if (!stance) return;
-				const u =
-					tType === 'stairs'
-						? 0.92
-						: cyclePct !== null
-							? Math.min(1, Math.max(0, cyclePct / 60))
-							: 0.5;
+				if (!stance || !grfFoot || grfFoot.verticalBw < 0.04) return;
+				const u = Math.min(1, Math.max(0, grfFoot.copFrac));
 				const cx = heel.x + (toe.x - heel.x) * u;
 				const cy = getSurfaceYAtPxX(cx, Math.max(heel.y, toe.y));
-				// Subtle contact glow ellipse
+				const vecDx = grfFoot.apBw * result.walkingDir * 44;
+				const vecDy = -Math.min(72, Math.max(8, grfFoot.verticalBw * 44));
+				const len = Math.hypot(vecDx, vecDy);
+				const ex = cx + vecDx;
+				const ey = cy + vecDy;
+				const ux = vecDx / Math.max(1e-4, len);
+				const uy = vecDy / Math.max(1e-4, len);
+				// Subtle contact glow ellipse scaled with vertical load
 				ctx.fillStyle = color;
-				ctx.globalAlpha = 0.35;
+				ctx.globalAlpha = Math.min(0.45, 0.16 + grfFoot.verticalBw * 0.24);
 				ctx.beginPath();
-				ctx.ellipse(cx, cy + 1, 14, 3.2, 0, 0, Math.PI * 2);
+				ctx.ellipse(cx, cy + 1, 8 + grfFoot.verticalBw * 7, 3.0, 0, 0, Math.PI * 2);
 				ctx.fill();
-				// Upward GRF arrow
-				ctx.globalAlpha = 0.72;
+				// Physics-scaled GRF arrow pointing upward + braking/propulsion shear tilt
+				ctx.globalAlpha = 0.85;
 				ctx.strokeStyle = color;
-				ctx.lineWidth = 2;
+				ctx.lineWidth = 2.2;
 				ctx.beginPath();
-				ctx.moveTo(cx, cy + 28);
-				ctx.lineTo(cx, cy + 4);
-				ctx.lineTo(cx - 4, cy + 10);
-				ctx.moveTo(cx, cy + 4);
-				ctx.lineTo(cx + 4, cy + 10);
+				ctx.moveTo(cx, cy);
+				ctx.lineTo(ex, ey);
+				ctx.lineTo(ex - ux * 8 - uy * 4.5, ey - uy * 8 + ux * 4.5);
+				ctx.moveTo(ex, ey);
+				ctx.lineTo(ex - ux * 8 + uy * 4.5, ey - uy * 8 - ux * 4.5);
 				ctx.stroke();
+				if (grfFoot.verticalBw >= 0.25) {
+					ctx.font = '600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+					ctx.textAlign = 'center';
+					ctx.fillStyle = color;
+					ctx.fillText(`${grfFoot.verticalBw.toFixed(2)} BW est.`, ex, ey - 6);
+				}
 				ctx.globalAlpha = 1;
 			};
-			drawLoadCue(leftHeel, leftToe, activeFrame.leftStance, activeFrame.leftCyclePct, '#38BDF8');
-			drawLoadCue(rightHeel, rightToe, activeFrame.rightStance, activeFrame.rightCyclePct, '#FB923C');
+			drawLoadCue(leftHeel, leftToe, activeFrame.leftStance, activeFrame.grf?.left, '#38BDF8');
+			drawLoadCue(rightHeel, rightToe, activeFrame.rightStance, activeFrame.grf?.right, '#FB923C');
 		}
 
 		// High-craft anatomical rig in simulator mode
@@ -927,6 +935,24 @@
 			ctx.strokeStyle = '#E2E8F0';
 			ctx.lineWidth = 2.6;
 			ctx.stroke();
+
+			// Whole-body Winter 14-segment Center of Mass crosshair ring
+			if (activeFrame.com) {
+				const comPt = pt(activeFrame.com);
+				ctx.save();
+				ctx.strokeStyle = '#34D399';
+				ctx.lineWidth = 1.6;
+				ctx.beginPath();
+				ctx.arc(comPt.x, comPt.y, 5.5, 0, Math.PI * 2);
+				ctx.stroke();
+				ctx.beginPath();
+				ctx.moveTo(comPt.x - 8, comPt.y);
+				ctx.lineTo(comPt.x + 8, comPt.y);
+				ctx.moveTo(comPt.x, comPt.y - 8);
+				ctx.lineTo(comPt.x, comPt.y + 8);
+				ctx.stroke();
+				ctx.restore();
+			}
 
 			// Vertebral L3 node highlight
 			ctx.beginPath();

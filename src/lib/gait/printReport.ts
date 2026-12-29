@@ -448,7 +448,7 @@ export function buildPrintableReportHtml(
 		<span class="badge ${rel.overall === 'high' ? 'good' : rel.overall === 'moderate' ? 'warn' : 'alert'}">${esc(rc.reliability)}: ${esc(rel.overall.toUpperCase())}</span>
 		<span class="badge ${tier.tone === 'optimal' || tier.tone === 'good' ? 'good' : tier.tone === 'warn' ? 'warn' : 'alert'}">${esc(rc.ambulation)}: ${esc(tierLabel)} (${esc(tier.rangeText)})</span>
 		${inf ? `<span class="badge ${inf.fallRiskLevel === 'low' ? 'good' : inf.fallRiskLevel === 'moderate' ? 'warn' : 'alert'}">${esc(rc.fallRisk)}: ${esc(inf.fallRiskLevel.toUpperCase())}</span>` : ''}
-		${inf ? `<span class="badge">GPS: ${inf.gps.gpsDeg.toFixed(1)}°</span>` : ''}
+		${inf ? `<span class="badge">sGPS (6-GVS): ${inf.gps.gpsDeg.toFixed(1)}°</span>` : ''}
 		${inf ? `<span class="badge">${esc(rc.screening)}: ${esc(inf.primary.nameKo)} (${inf.primary.matchPct.toFixed(1)}%)</span>` : ''}
 	</div>
 
@@ -507,7 +507,7 @@ export function buildPrintableReportHtml(
 
 	${trendRows ? `<div class="sec-title">${esc(rc.secLongitudinal)} (${esc(patientCode)})</div>
 	<table>
-		<thead><tr><th>${esc(rc.colVisit)}</th><th>${esc(rc.colDate)}</th><th class="num">Speed (m/s)</th><th class="num">Cadence</th><th class="num">GPS (°)</th><th class="num">SI (%)</th><th class="num">min MTC (cm)</th></tr></thead>
+		<thead><tr><th>${esc(rc.colVisit)}</th><th>${esc(rc.colDate)}</th><th class="num">Speed (m/s)</th><th class="num">Cadence</th><th class="num">sGPS (°)</th><th class="num">SI (%)</th><th class="num">min MTC (cm)</th></tr></thead>
 		<tbody>${trendRows}</tbody>
 	</table>` : ''}
 
@@ -523,6 +523,7 @@ export function buildPrintableReportHtml(
 
 	<div class="footer">
 		<div style="max-width:65%;">
+			<div style="margin-bottom:2px;color:#475569;">CoM: Winter 14-seg | Hip ref: ${esc(result.biomechanicsMeta?.hipReference === 'trunk_monocular' ? 'Trunk-rel (video)' : 'Trunk-rel (+ISB pelvic est.)')} | sGPS (6-GVS) | GRF: CoM-accel est. (non-force-plate)</div>
 			<strong>${esc(rc.disclaimerTitle)}:</strong> ${esc(rc.disclaimerBody)}
 		</div>
 		<div class="sig">${esc(rc.signature)}: ______________________</div>
