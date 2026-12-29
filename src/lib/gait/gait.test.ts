@@ -25,6 +25,12 @@ import { buildTriads, classifyViewpoint } from './viewpoint';
 import { butterworthLowPassZeroPhase, hampelDespike, interpolateLowVisibility } from './filter';
 import { buildGaitCorrectionPlan } from './guidance';
 import { analyzeGaitFrames, sanitizeVideoPose3D } from './kinematics';
+import {
+	WINTER_SEGMENT_MASSES,
+	computeWholeBodyCom2D,
+	computeWholeBodyCom3D,
+	estimateGaitKinetics
+} from './kinetics';
 import fs from 'node:fs';
 import path from 'node:path';
 import { defaultAnthropometry, getAgeSexSpeedNorm } from './normative';
@@ -1937,5 +1943,93 @@ describe('video accuracy & 3D coordinate overhaul regressions', () => {
 		});
 		expect(res.metrics.leftMtcCm).toBeLessThan(4.0);
 		expect(res.metrics.rightMtcCm).toBeLessThan(4.0);
+	});
+});
+
+describe('Winter 14-segment CoM, Newton GRF estimation, and biomechanics provenance', () => {
+	test('WINTER_SEGMENT_MASSES sums strictly to 1.000 and CoM responds to upper-body lean', () => {
+		const m = WINTER_SEGMENT_MASSES;
+		const total =
+			m.headNeck +
+			m.trunk +
+			2 * (m.upperArm + m.forearmHand + m.thigh + m.shank + m.foot);
+		expect(Math.abs(total - 1.0)).toBeLessThan(1e-9);
+
+		const upright = generateSimulatedGait('normal', { heightCm: 170, fps: 30, durationSec: 2 });
+		const stooped = generateSimulatedGait('parkinson', { heightCm: 170, fps: 30, durationSec: 2 });
+		const upF = upright.frames[15];
+		const stF = stooped.frames[15];
+		const comUp2 = computeWholeBodyCom2D(upF.keypoints);
+		const comSt2 = computeWholeBodyCom2D(stF.keypoints);
+		// Stooped trunk shifts whole-body CoM significantly further forward from pelvis midpoint than upright
+		expect(comSt2.x - stF.pelvis.x).toBeGreaterThan((comUp2.x - upF.pelvis.x) + 0.015);
+		expect(comUp2.massCoverage).toBeGreaterThan(0.95);
+
+		if (upF.pose3D) {
+			const com3 = computeWholeBodyCom3D(upF.pose3D);
+			expect(Number.isFinite(com3.y)).toBe(true);
+			expect(com3.massCoverage).toBeGreaterThan(0.95);
+		}
+	});
+
+	test('estimateGaitKinetics satisfies bilateral equilibrium, M-shaped normal vGRF, shear polarity, and uphill bias', () => {
+		const level = generateSimulatedGait('normal', { heightCm: 170, fps: 30, durationSec: 6 });
+		const uphill = generateSimulatedGait('normal', {
+			heightCm: 170,
+			fps: 30,
+			durationSec: 6,
+			terrain: { type: 'incline', slopeDeg: 12, stairRiserCm: 17.5, stairTreadCm: 28 }
+		});
+		const kin = level.metrics.kinetics!;
+		expect(kin.isEstimated).toBe(true);
+		expect(kin.peakVerticalGrfBw).toBeGreaterThanOrEqual(1.05);
+		expect(kin.peakVerticalGrfBw).toBeLessThanOrEqual(1.55);
+		expect(kin.minMidStanceGrfBw).toBeLessThan(0.96);
+		expect(kin.peakBrakingBw).toBeLessThan(-0.05);
+		expect(kin.peakPropulsionBw).toBeGreaterThan(0.05);
+		expect(uphill.metrics.kinetics!.peakPropulsionBw).toBeGreaterThan(kin.peakPropulsionBw);
+
+		// Strict bilateral equilibrium & zero force on swing foot
+		for (const f of level.frames) {
+			const g = f.grf!;
+			expect(g.method).toBe('com_newton_proxy');
+			expect(Math.abs(g.left.verticalBw + g.right.verticalBw - g.totalVerticalBw)).toBeLessThan(1e-9);
+			if (!f.leftStance) expect(g.left.verticalBw).toBe(0);
+			if (!f.rightStance) expect(g.right.verticalBw).toBe(0);
+		}
+
+		// Direct synthetic double-support sanity check
+		const syn = estimateGaitKinetics({
+			comVerticalPctH: Array.from({ length: 60 }, (_, i) => Math.sin((i / 15) * 2 * Math.PI) * 1.4),
+			leftStance: Array.from({ length: 60 }, () => true),
+			rightStance: Array.from({ length: 60 }, (_, i) => i % 20 < 8),
+			leftCyclePct: Array.from({ length: 60 }, (_, i) => (i % 30) * 2),
+			rightCyclePct: Array.from({ length: 60 }, (_, i) => (i % 20) * 3),
+			leftToeOffPct: 60,
+			rightToeOffPct: 60,
+			fps: 30,
+			heightCm: 170,
+			gaitSpeedMs: 1.35
+		});
+		expect(syn.summary.peakVerticalGrfBw).toBeGreaterThan(1.05);
+	});
+
+	test('biomechanicsMeta reports sGPS 6-GVS, Winter 14-seg CoM, CoM Newton GRF, and honest hip reference', () => {
+		const sim = generateSimulatedGait('normal', { heightCm: 170, fps: 30, durationSec: 4 });
+		expect(sim.biomechanicsMeta?.comModel).toBe('winter_14seg');
+		expect(sim.biomechanicsMeta?.gpsVariant).toBe('sagittal_6gvs');
+		expect(sim.biomechanicsMeta?.grfMethod).toBe('com_newton_proxy');
+		expect(sim.biomechanicsMeta?.hipReference).toBe('trunk_relative');
+		expect(sim.biomechanicsMeta?.pelvicHipAvailable).toBe(true);
+		expect(Number.isFinite(sim.frames[10].angles.leftHipPelvic)).toBe(true);
+		expect(sim.frames[10].com).toBeDefined();
+
+		const rawVideo: RawPoseFrame[] = sim.frames.map((f, i) => ({
+			frameIndex: i,
+			timeSec: f.timeSec,
+			keypoints: f.keypoints
+		}));
+		const vid = analyzeGaitFrames(rawVideo, { fps: 30, source: 'video', heightCm: 170 });
+		expect(vid.biomechanicsMeta?.hipReference).toBe('trunk_monocular');
 	});
 });

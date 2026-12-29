@@ -6,6 +6,7 @@ import {
 } from './calibration';
 import { inferGaitDisorders } from './classifier';
 import { butterworthLowPassZeroPhase, hampelDespike, interpolateLowVisibility } from './filter';
+import { computeWholeBodyCom2D, computeWholeBodyCom3D, estimateGaitKinetics } from './kinetics';
 import {
 	WINTER_RATIOS,
 	computeBmi,
@@ -1139,8 +1140,29 @@ export function analyzeGaitFrames(
 	const walkingDir: 1 | -1 =
 		Math.abs(medFootOrient) > 0.004 ? (medFootOrient >= 0 ? 1 : -1) : pelvisNetDx >= -0.001 ? 1 : -1;
 
-	const pelvisYs = smoothed.map((kp) => (kp.leftHip.y + kp.rightHip.y) / 2);
 	const pelvisXs = smoothed.map((kp) => (kp.leftHip.x + kp.rightHip.x) / 2);
+	const com2DArr = smoothed.map((kp) => computeWholeBodyCom2D(kp));
+	const com2DDispArr = hasTilt ? smoothedDisplay.map((kp) => computeWholeBodyCom2D(kp)) : com2DArr;
+	const meanComY2D = mean(com2DArr.map((c) => c.y));
+	const meanComX2D = mean(com2DArr.map((c) => c.x));
+	const com3DArr = worldSmoothed ? worldSmoothed.map((wkp) => computeWholeBodyCom3D(wkp)) : null;
+	const com3DFloorHeights =
+		com3DArr && worldSmoothed
+			? com3DArr.map((c, idx) => {
+					const wkp = worldSmoothed[idx];
+					const lowY = Math.max(
+						wkp.leftHeel.y,
+						wkp.rightHeel.y,
+						wkp.leftFootIndex.y,
+						wkp.rightFootIndex.y
+					);
+					return lowY - c.y;
+				})
+			: null;
+	const meanCom3DHeight = com3DFloorHeights ? mean(com3DFloorHeights) : 0;
+	const hasKnownPelvicTilt = rawFrames.some(
+		(f) => f.pelvicTiltDeg !== undefined && Number.isFinite(f.pelvicTiltDeg)
+	);
 	// Compute median toe-minus-heel vertical offset on non-sagittal 3D videos so elevated
 	// rear/front perspective (toe projecting above heel) doesn't peg ankle angles at +35°.
 	let footDownOffsetL = 0;
@@ -1159,9 +1181,6 @@ export function analyzeGaitFrames(
 		if (diffL.length > 0) footDownOffsetL = clamp(median(diffL), -0.08, 0.08);
 		if (diffR.length > 0) footDownOffsetR = clamp(median(diffR), -0.08, 0.08);
 	}
-
-	const meanPelvisY = mean(pelvisYs);
-	const meanPelvisX = mean(pelvisXs);
 
 	let cumProgressPctH = 0;
 	const rawFramesOut: GaitFrame[] = [];
@@ -1197,6 +1216,11 @@ export function analyzeGaitFrames(
 		let stepWidthPctH: number;
 		let leftKneeValgusDeg: number;
 		let rightKneeValgusDeg: number;
+		// Pelvic tilt (simulated exact ISB reference or clinical estimate from trunk/thigh on video)
+		const rawTilt = rawFrames[i].pelvicTiltDeg;
+		const hasFrameTilt = rawTilt !== undefined && Number.isFinite(rawTilt);
+		const pelvicTilt = hasFrameTilt ? rawTilt! : 9.5;
+
 		let comVerticalPctH: number;
 		let comLateralPctH: number;
 		let pelvisWorldY: number;
@@ -1303,10 +1327,12 @@ export function analyzeGaitFrames(
 				segAngleInPlane(wkp.rightKnee, wkp.rightAnkle, tr.right, tr.down) -
 				segAngleInPlane(wkp.rightHip, wkp.rightKnee, tr.right, tr.down);
 
-			// Pelvis vertical oscillation is the height of the hip center above the contacting foot
+			// Winter 14-segment whole-body CoM vertical oscillation above contacting foot
 			pelvisWorldY = (lowWorldY / worldBodyScale) * 100;
-			comVerticalPctH = ((lowWorldY - worldGroundY) / worldBodyScale) * 100;
-			comLateralPctH = (((pelvis.x - meanPelvisX) * xAspect * walkingDir) / bodyScale) * 100;
+			comVerticalPctH = com3DFloorHeights
+				? ((com3DFloorHeights[i] - meanCom3DHeight) / worldBodyScale) * 100
+				: ((lowWorldY - worldGroundY) / worldBodyScale) * 100;
+			comLateralPctH = (((com2DArr[i].x - meanComX2D) * xAspect * walkingDir) / bodyScale) * 100;
 		} else {
 			// High-precision 2D sagittal kinematics (simulator & pure side-view video)
 			trunkLean =
@@ -1411,8 +1437,8 @@ export function analyzeGaitFrames(
 			}
 
 			pelvisWorldY = ((groundY - pelvis.y) / bodyScale) * 100;
-			comVerticalPctH = ((meanPelvisY - pelvis.y) / bodyScale) * 100;
-			comLateralPctH = (((pelvis.x - meanPelvisX) * xAspect * walkingDir) / bodyScale) * 100;
+			comVerticalPctH = ((meanComY2D - com2DArr[i].y) / bodyScale) * 100;
+			comLateralPctH = (((com2DArr[i].x - meanComX2D) * xAspect * walkingDir) / bodyScale) * 100;
 		}
 
 		if (rawFrames[i].worldProgressPctH !== undefined) {
@@ -1451,13 +1477,11 @@ export function analyzeGaitFrames(
 			rightAnkleRel = { x: rightAnkleRel.x, y: tc.rightAnkle };
 		}
 
-		// Pelvic tilt (simulated exact or estimated clinically from trunk/thigh posture for 2D/3D video)
-		const rawTilt = rawFrames[i].pelvicTiltDeg;
-		const pelvicTilt =
-			rawTilt !== undefined && Number.isFinite(rawTilt)
-				? rawTilt
-				: Math.max(-5, Math.min(30, 9.5 + 0.22 * trunkLean + 0.06 * (leftThigh + rightThigh)));
-		const lumbarAngle = trunkLean - (pelvicTilt - 10);
+		// Re-evaluate fallback pelvicTilt on video using final sagittal thigh angles
+		const finalPelvicTilt = hasFrameTilt
+			? pelvicTilt
+			: Math.max(-5, Math.min(30, 9.5 + 0.22 * trunkLean + 0.06 * (leftThigh + rightThigh)));
+		const lumbarAngle = trunkLean - (finalPelvicTilt - 10);
 		const wfElev = rawFrames[i].worldFootElevPctH;
 		const heightM = Math.max(0.5, heightCm / 100);
 		const pose3D = {} as PoseKeypoints3D;
@@ -1555,13 +1579,16 @@ export function analyzeGaitFrames(
 			pose3D,
 			pelvis: displayPelvis,
 			midShoulder: displayMidShoulder,
+			com: com2DDispArr[i],
 			angles: {
-				pelvicTilt,
+				pelvicTilt: finalPelvicTilt,
 				lumbarAngle,
 				leftThigh,
 				rightThigh,
 				leftHip,
 				rightHip,
+				leftHipPelvic: leftThigh + (finalPelvicTilt - 10),
+				rightHipPelvic: rightThigh + (finalPelvicTilt - 10),
 				leftKnee,
 				rightKnee,
 				leftAnkle,
@@ -2073,6 +2100,24 @@ export function analyzeGaitFrames(
 		relativeKneeLoadFactor
 	};
 
+	const kinetics = estimateGaitKinetics({
+		comVerticalPctH: rawFramesOut.map((f) => f.comVerticalPctH),
+		leftStance: rawFramesOut.map((f) => f.leftStance),
+		rightStance: rawFramesOut.map((f) => f.rightStance),
+		leftCyclePct: rawFramesOut.map((f) => f.leftCyclePct),
+		rightCyclePct: rawFramesOut.map((f) => f.rightCyclePct),
+		leftToeOffPct: cycleCurves.leftToeOffPct,
+		rightToeOffPct: cycleCurves.rightToeOffPct,
+		fps,
+		heightCm,
+		gaitSpeedMs,
+		terrainType: options.terrain?.type,
+		effectiveSlopeDeg
+	});
+	for (let i = 0; i < rawFramesOut.length; i++) {
+		rawFramesOut[i].grf = kinetics.framesGrf[i];
+	}
+
 	const baseMetrics: Omit<GaitMetricsSummary, 'findings'> = {
 		gaitSpeedMs,
 		cadenceSpm,
@@ -2121,7 +2166,8 @@ export function analyzeGaitFrames(
 		verticalSpeedMs,
 		effectiveSlopeDeg,
 		frontal,
-		hof
+		hof,
+		kinetics: kinetics.summary
 	};
 
 	const durationSec = rawFrames[n - 1].timeSec - rawFrames[0].timeSec + 1 / fps;
@@ -2146,6 +2192,13 @@ export function analyzeGaitFrames(
 		terrain: options.terrain,
 		demographics: options.demographics,
 		inference,
+		biomechanicsMeta: {
+			hipReference: hasKnownPelvicTilt ? 'trunk_relative' : 'trunk_monocular',
+			pelvicHipAvailable: true,
+			gpsVariant: 'sagittal_6gvs',
+			comModel: 'winter_14seg',
+			grfMethod: 'com_newton_proxy'
+		},
 		cameraView,
 		viewpoint,
 		anthropometry: options.anthropometry,

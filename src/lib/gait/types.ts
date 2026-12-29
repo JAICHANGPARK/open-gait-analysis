@@ -236,6 +236,38 @@ export interface Point2D {
 	y: number;
 }
 
+export interface EstimatedFootGrf {
+	/** Vertical Ground Reaction Force in Body Weight (BW) units */
+	verticalBw: number;
+	/** Anterior-posterior shear GRF (+ propulsion, - braking) in BW units */
+	apBw: number;
+	/** Center of Pressure progression along heel (0) -> toe (1) */
+	copFrac: number;
+}
+
+export interface FrameGrfEstimate {
+	left: EstimatedFootGrf;
+	right: EstimatedFootGrf;
+	totalVerticalBw: number;
+	method: 'com_newton_proxy';
+}
+
+export interface KineticsSummary {
+	peakVerticalGrfBw: number;
+	minMidStanceGrfBw: number;
+	peakBrakingBw: number;
+	peakPropulsionBw: number;
+	isEstimated: true;
+}
+
+export interface BiomechanicsMeta {
+	hipReference: 'trunk_relative' | 'trunk_monocular';
+	pelvicHipAvailable?: boolean;
+	gpsVariant: 'sagittal_6gvs';
+	comModel: 'winter_14seg';
+	grfMethod: 'com_newton_proxy';
+}
+
 export interface GaitFrame {
 	frameIndex: number;
 	timeSec: number;
@@ -246,6 +278,10 @@ export interface GaitFrame {
 	pose3D?: PoseKeypoints3D;
 	pelvis: Point2D;
 	midShoulder: Point2D;
+	/** Winter (2009) 14-segment mass-weighted whole-body Center of Mass in display normalized coords */
+	com?: Point2D;
+	/** Estimated bilateral Ground Reaction Forces (CoM acceleration Newton proxy, NOT force-plate) */
+	grf?: FrameGrfEstimate;
 	/** Clinical sagittal angles in degrees (ISB convention: flexion/dorsiflexion +) */
 	angles: {
 		pelvicTilt: number;
@@ -254,6 +290,9 @@ export interface GaitFrame {
 		rightThigh: number;
 		leftHip: number;
 		rightHip: number;
+		/** Optional ISB pelvis-referenced sagittal hip angle (thigh + (pelvicTilt - 10)) */
+		leftHipPelvic?: number;
+		rightHipPelvic?: number;
 		leftKnee: number;
 		rightKnee: number;
 		leftAnkle: number;
@@ -281,7 +320,7 @@ export interface GaitFrame {
 	leftWorldFoot: Point2D;
 	rightWorldFoot: Point2D;
 	pelvisWorld: Point2D;
-	/** Center of mass (pelvis) displacement from mean in %Height */
+	/** Center of mass (Winter 14-segment weighted CoM) displacement from mean in %Height */
 	comVerticalPctH: number;
 	comLateralPctH: number;
 	/** Active gait phase flag */
@@ -378,6 +417,7 @@ export interface GaitMetricsSummary {
 		meanStepWidthCm: number;
 	};
 	hof: HofNormalizedMetrics;
+	kinetics?: KineticsSummary;
 	findings: string[];
 }
 
@@ -387,6 +427,7 @@ export interface GaitAnalysisResult {
 	terrain?: TerrainConfig;
 	demographics?: PatientDemographics;
 	inference?: GaitInferenceReport;
+	biomechanicsMeta?: BiomechanicsMeta;
 	cameraView: CameraView;
 	viewpoint: ViewpointInfo;
 	anthropometry?: Anthropometry;
