@@ -31,6 +31,11 @@
 
 ## Live Demo
 
+### 宣传视频（1080p · 37秒）
+> 完整展示参数化步态模拟器、交互式 3D 楼梯舞台、零上传真实临床视频左右分屏（`视频 | 3D 舞台`）、实时轨迹环与 Rancho 三关节运动学、盲测 8 模式鉴别筛查以及医院试点临床套件。
+
+**[观看 / 下载宣传视频 — `promo-gaitlab.mp4` (1920×1080 · 30 fps · 3.9 MB)](./docs/assets/promo-gaitlab.mp4)**
+
 ### 1. 实时解剖学模拟器（平地 · 上坡 · 上楼）
 > 基于 Winter (2009)、Perry & Burnfield (2010)、Lay (2006)、McIntosh (2006)、McFadyen & Winter (1988) 与 Riener (2002) 的前向运动学模型。实时可视化 **骨盆、腰椎/躯干、大腿、髋关节、膝关节与踝关节** 角度、地面反作用力（GRF）矢量、轨迹残影及 Rancho 8相 / McFadyen & Winter 5相周期。
 
@@ -191,6 +196,7 @@ open-gait-analysis/
 ├── README.zh.md                   # 简体中文
 ├── docs/                          # 临床生物力学文献库与多语言演示 GIF
 │   ├── assets/
+│   │   ├── promo-gaitlab.mp4      # 1080p 宣传视频（37秒，3.9 MB）
 │   │   ├── en/                    # 英文演示 GIF（8 个）
 │   │   ├── ko/                    # 韩文演示 GIF（8 个）
 │   │   ├── ja/                    # 日文演示 GIF（8 个）

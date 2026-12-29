@@ -31,6 +31,11 @@
 
 ## Live Demo
 
+### Promotional Video (1080p · 37s)
+> Full walkthrough covering the parametric simulator, interactive 3D stair stage, zero-upload real clinical video split view (`Video | 3D Stage`), real-time trajectory loops & 3-joint Rancho kinematics, blind 8-pattern differential screening, and the hospital-pilot clinical suite.
+
+**[Watch / Download `promo-gaitlab.mp4` (1920×1080 · 30 fps · 3.9 MB)](./docs/assets/promo-gaitlab.mp4)**
+
 ### 1. Real-Time Anatomical Simulator (Level · Incline · Stair Ascent)
 > Forward-kinematic model grounded in Winter (2009), Perry & Burnfield (2010), Lay (2006), McIntosh (2006), McFadyen & Winter (1988), and Riener (2002). Visualizes live **pelvis, lumbar, thigh, hip, knee, and ankle** angles, ground reaction force (GRF) vectors, motion trails, and Rancho 8-phase / McFadyen & Winter 5-phase cycles.
 
@@ -193,6 +198,7 @@ open-gait-analysis/
 ├── README.zh.md                   # Simplified Chinese
 ├── docs/                          # Clinical literature base & localized demo GIFs
 │   ├── assets/
+│   │   ├── promo-gaitlab.mp4      # 1080p promotional walkthrough video (37s, 3.9 MB)
 │   │   ├── en/                    # English demo GIFs (8 files)
 │   │   ├── ko/                    # Korean demo GIFs (8 files)
 │   │   ├── ja/                    # Japanese demo GIFs (8 files)

@@ -31,6 +31,11 @@
 
 ## Live Demo
 
+### 홍보 영상 (1080p · 37초)
+> 파라메트릭 시뮬레이터, 인터랙티브 3D 계단 스테이지, 무업로드 실제 임상 영상 좌우 분할 뷰(`영상 | 3D 스테이지`), 실시간 궤적 루프·Rancho 3관절 운동학, 블라인드 8패턴 감별 추론, 병원 파일럿 임상 스위트 전체를 한눈에 소개합니다.
+
+**[홍보 영상 보기 / 다운로드 — `promo-gaitlab.mp4` (1920×1080 · 30 fps · 3.9 MB)](./docs/assets/promo-gaitlab.mp4)**
+
 ### 1. 실시간 해부학 시뮬레이터 (평지 · 경사 오르기 · 계단 오르기)
 > Winter(2009) · Perry & Burnfield(2010) · Lay(2006) · McIntosh(2006) · McFadyen & Winter(1988) · Riener(2002) 기반 전향 기구학 모델. **골반·허리·허벅지·고관절·무릎·발목** 실시간 각도와 지면반력(GRF) 벡터, 궤적 잔상, Rancho 8단계 / McFadyen & Winter 5단계 주기를 즉시 시각화합니다.
 
@@ -193,6 +198,7 @@ open-gait-analysis/
 ├── README.zh.md                   # 简体中文
 ├── docs/                          # 임상·생체역학 문헌 지식 베이스 & 언어별 데모 GIF
 │   ├── assets/
+│   │   ├── promo-gaitlab.mp4      # 1080p 홍보 영상 (37초, 3.9 MB)
 │   │   ├── en/                    # 영어 데모 GIF (8개)
 │   │   ├── ko/                    # 한국어 데모 GIF (8개)
 │   │   ├── ja/                    # 일본어 데모 GIF (8개)
