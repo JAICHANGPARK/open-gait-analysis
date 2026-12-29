@@ -1,0 +1,11 @@
+.git
+.gitignore
+node_modules
+.svelte-kit
+build
+docs/assets
+python-bridge/__pycache__
+python-bridge/*.pt
+*.log
+.DS_Store
+.vscode

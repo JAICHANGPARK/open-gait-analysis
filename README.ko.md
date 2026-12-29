@@ -144,12 +144,21 @@ bun install          # 의존성 설치 + MediaPipe & ONNX Runtime Web 자동 �
 bun run dev          # 개발 서버 실행 (http://localhost:5173)
 ```
 
+### Docker 빠른 실행
+
+```bash
+docker compose up --build                    # GaitLab 프로덕션 컨테이너 실행 (http://localhost:3000)
+docker compose --profile gvhmr up --build    # 선택형 로컬 GVHMR 3D 브리지 포함 (127.0.0.1:8765)
+```
+
+> `GAITLAB_PORT` / `GVHMR_PORT` 환경변수로 포트를 변경할 수 있으며, `INSTALL_TORCH=true`로 GVHMR 브리지 이미지에 선택형 PyTorch 의존성을 설치할 수 있습니다.
+
 ### 테스트 · 정적 진단 · 빌드
 
 ```bash
-bun test             # 58개 단위 테스트 (생체역학 · 3D 다각도 · RTMW3D-L · 캘리브레이션 · 임상 스위트 · 차트 · 30개국어 · 접근성)
+bun test             # 73개 단위 테스트 (생체역학 · 3D 다각도 · RTMW3D-L · 캘리브레이션 · 임상 스위트 · 차트 · 30개국어 · 접근성)
 bun run check        # svelte-kit sync && svelte-check (0 errors, 0 warnings)
-bun run build        # 프로덕션 빌드 (언어별 지연 청크 분리)
+bun run build        # 프로덕션 빌드 (@sveltejs/adapter-node, 언어별 지연 청크 분리)
 bun run preview      # 빌드 결과 로컬 미리보기
 ```
 
@@ -159,7 +168,7 @@ bun run preview      # 빌드 결과 로컬 미리보기
 - **로컬 FastAPI 브리지:** 설치 및 실행 방법은 [`python-bridge/README.md`](./python-bridge/README.md)를 참고하세요.
 
 ```bash
-python3 -m unittest python-bridge/test_bridge.py   # Python SMPL 브리지 단위 테스트 (2개)
+python3 -m unittest python-bridge/test_bridge.py   # Python SMPL 브리지 단위 테스트 (3개)
 python3 python-bridge/server.py                    # 로컬 GVHMR 3D 브리지 서버 실행
 ```
 
@@ -175,6 +184,9 @@ bun run scripts/fetch_gavd_index.ts --pattern parkinsons --limit 10
 
 ```text
 open-gait-analysis/
+├── Dockerfile                     # 멀티스테이지 Bun + adapter-node 프로덕션 이미지
+├── docker-compose.yml             # 원커맨드 GaitLab + 선택형 GVHMR 브리지 프로필
+├── .dockerignore
 ├── README.md                      # English (기본)
 ├── README.ko.md                   # 한국어
 ├── README.ja.md                   # 日本語
@@ -187,11 +199,12 @@ open-gait-analysis/
 │   │   └── zh/                    # 중국어 데모 GIF (8개)
 │   └── 01..06-*.md                # 검증 완료 생체역학 문서
 ├── python-bridge/                 # 선택형 GVHMR 3D 브리지 & Colab T4 GPU 파이프라인
+│   ├── Dockerfile                 # 선택형 GVHMR 브리지 컨테이너 (기본 INSTALL_TORCH=false)
 │   ├── GaitLab_GVHMR_Colab.ipynb  # Google Colab T4 GPU 내보내기 노트북 (gvhmr-gaitlab-v1)
 │   ├── server.py                  # 로컬 FastAPI GVHMR 브리지 서버
 │   ├── smpl_to_gaitlab.py         # 오른손계 Rx(180°) SMPL → GaitLab 변환기
 │   ├── export_gvhmr_json.py       # 오프라인 CLI JSON 내보내기
-│   ├── test_bridge.py             # Python 브리지 단위 테스트 (2개)
+│   ├── test_bridge.py             # Python 브리지 단위 테스트 (3개)
 │   └── README.md                  # 브리지 & Colab 실행 가이드
 ├── scripts/
 │   └── fetch_gavd_index.ts        # GAVD 공개 데이터셋 URL 필터 스크립트
@@ -199,7 +212,7 @@ open-gait-analysis/
 │   ├── lib/
 │   │   ├── components/            # 모션 스테이지, 역추론 패널, 교정 가이드, 지표표, 세션 기록 & 차트
 │   │   │   └── ClinicalSessionHistory.svelte # 종단 세션 기록, 스파크라인, MCID & JSON 내보내기
-│   │   ├── gait/                  # 순수 생체역학 엔진 (TS) + 58개 단위 테스트
+│   │   ├── gait/                  # 순수 생체역학 엔진 (TS) + 73개 단위 테스트
 │   │   │   ├── calibration.ts     # 2점 바닥 실측 캘리브레이션 & 수평선 기울기 보정
 │   │   │   ├── chartBounds.ts     # 동적 분위수 축 경계 & 평균 루프 라이브 마커
 │   │   │   ├── classifier.ts      # 8패턴 블라인드 역추론 · Baker (2009) GPS/GVS
@@ -221,7 +234,7 @@ open-gait-analysis/
 │   │   │   ├── terrain.ts         # 경사·계단 기하학 순수 함수
 │   │   │   ├── types.ts           # 공용 생체역학·3D 포즈·임상 타입
 │   │   │   ├── viewpoint.ts       # 3D 해부학 삼각좌표계 & 시점 판별
-│   │   │   └── gait.test.ts       # 58개 단위 테스트 (생체역학·3D·임상·다국어·접근성)
+│   │   │   └── gait.test.ts       # 73개 단위 테스트 (생체역학·3D·임상·다국어·접근성)
 │   │   ├── i18n/                  # 30개국어 지연 로딩 JSON 팩 & RTL 지원
 │   │   └── ui/
 │   │       └── a11y.ts            # 모달 포커스 트랩 & LTR/RTL 로빙 탭인덱스 헬퍼

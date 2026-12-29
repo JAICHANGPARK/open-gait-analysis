@@ -142,12 +142,21 @@ bun install          # 安装依赖并自动复制 MediaPipe 与 ONNX Runtime We
 bun run dev          # 启动开发服务器 (http://localhost:5173)
 ```
 
+### Docker 快速启动
+
+```bash
+docker compose up --build                    # 启动 GaitLab 生产容器 (http://localhost:3000)
+docker compose --profile gvhmr up --build    # 同时启动可选本地 GVHMR 3D 桥接 (127.0.0.1:8765)
+```
+
+> 可通过 `GAITLAB_PORT` / `GVHMR_PORT` 自定义端口，并设置 `INSTALL_TORCH=true` 在 GVHMR 桥接镜像中安装可选 PyTorch 依赖。
+
 ### 测试 · 静态检查 · 构建
 
 ```bash
-bun test             # 58 项单元测试（生物力学、3D 多视角、RTMW3D-L、标定、临床套件、图表、30 语言、a11y）
+bun test             # 73 项单元测试（生物力学、3D 多视角、RTMW3D-L、标定、临床套件、图表、30 语言、a11y）
 bun run check        # svelte-kit sync && svelte-check (0 errors, 0 warnings)
-bun run build        # 生产构建（按语言分包懒加载）
+bun run build        # 生产构建（@sveltejs/adapter-node，按语言分包懒加载）
 bun run preview      # 本地预览生产构建
 ```
 
@@ -157,7 +166,7 @@ bun run preview      # 本地预览生产构建
 - **本地 FastAPI 桥接：** 安装与运行说明请参见 [`python-bridge/README.md`](./python-bridge/README.md)。
 
 ```bash
-python3 -m unittest python-bridge/test_bridge.py   # 运行 2 项 Python SMPL 桥接单元测试
+python3 -m unittest python-bridge/test_bridge.py   # 运行 3 项 Python SMPL 桥接单元测试
 python3 python-bridge/server.py                    # 启动本地 GVHMR 3D 桥接服务
 ```
 
@@ -173,6 +182,9 @@ bun run scripts/fetch_gavd_index.ts --pattern parkinsons --limit 10
 
 ```text
 open-gait-analysis/
+├── Dockerfile                     # 多阶段 Bun + adapter-node 生产镜像
+├── docker-compose.yml             # 一键启动 GaitLab + 可选 GVHMR 桥接 Profile
+├── .dockerignore
 ├── README.md                      # English（默认）
 ├── README.ko.md                   # 한국어
 ├── README.ja.md                   # 日本語
@@ -185,11 +197,12 @@ open-gait-analysis/
 │   │   └── zh/                    # 简体中文演示 GIF（8 个）
 │   └── 01..06-*.md                # 同行评审文献文档
 ├── python-bridge/                 # 可选 GVHMR 3D 桥接与 Colab T4 GPU 管线
+│   ├── Dockerfile                 # 可选 GVHMR 桥接容器（默认 INSTALL_TORCH=false）
 │   ├── GaitLab_GVHMR_Colab.ipynb  # Google Colab T4 GPU 导出笔记本 (gvhmr-gaitlab-v1)
 │   ├── server.py                  # 本地 FastAPI GVHMR 桥接服务
 │   ├── smpl_to_gaitlab.py         # 右手系 Rx(180°) SMPL → GaitLab 转换器
 │   ├── export_gvhmr_json.py       # 离线 CLI JSON 导出工具
-│   ├── test_bridge.py             # Python 桥接单元测试（2 项）
+│   ├── test_bridge.py             # Python 桥接单元测试（3 项）
 │   └── README.md                  # 桥接与 Colab 配置指南
 ├── scripts/
 │   └── fetch_gavd_index.ts        # GAVD 公开数据集 URL 筛选脚本
@@ -197,7 +210,7 @@ open-gait-analysis/
 │   ├── lib/
 │   │   ├── components/            # 舞台、逆向筛查面板、矫正指南、指标表、会话历史与图表
 │   │   │   └── ClinicalSessionHistory.svelte # 纵向历史、迷你图、MCID 与 JSON 导出
-│   │   ├── gait/                  # 纯 TS 生物力学引擎（calibration / chartBounds / clinicalReport / rtmw3d / stage3d / printReport / sessionStore / gvhmrBridge 等）+ 58 项测试
+│   │   ├── gait/                  # 纯 TS 生物力学引擎（calibration / chartBounds / clinicalReport / rtmw3d / stage3d / printReport / sessionStore / gvhmrBridge 等）+ 73 项测试
 │   │   ├── i18n/                  # 30 语言懒加载 JSON 包与 RTL 支持
 │   │   └── ui/a11y.ts             # 焦点陷阱与 LTR/RTL 漫游导航辅助工具
 │   └── routes/                    # +page.svelte / layout.css

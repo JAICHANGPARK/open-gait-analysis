@@ -1,0 +1,49 @@
+services:
+  gaitlab:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: gaitlab:local
+    ports:
+      - "${GAITLAB_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOST: "0.0.0.0"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "const r = await fetch('http://127.0.0.1:3000/'); if (!r.ok) process.exit(1);"
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+  gvhmr-bridge:
+    profiles: ["gvhmr"]
+    build:
+      context: ./python-bridge
+      dockerfile: Dockerfile
+      args:
+        INSTALL_TORCH: "${INSTALL_TORCH:-false}"
+    image: gaitlab-gvhmr-bridge:local
+    ports:
+      - "127.0.0.1:${GVHMR_PORT:-8765}:8765"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import urllib.request; r = urllib.request.urlopen('http://127.0.0.1:8765/health', timeout=3); assert r.status == 200"
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3

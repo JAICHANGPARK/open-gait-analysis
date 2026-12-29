@@ -142,12 +142,21 @@ bun install          # 依存インストール + MediaPipe & ONNX Runtime Web �
 bun run dev          # 開発サーバー起動 (http://localhost:5173)
 ```
 
+### Docker クイックスタート
+
+```bash
+docker compose up --build                    # GaitLab 本番コンテナ起動 (http://localhost:3000)
+docker compose --profile gvhmr up --build    # 任意のローカル GVHMR 3D ブリッジ付き (127.0.0.1:8765)
+```
+
+> `GAITLAB_PORT` / `GVHMR_PORT` でポートを変更でき、`INSTALL_TORCH=true` で GVHMR ブリッジイメージへ任意の PyTorch 依存関係を導入できます。
+
 ### テスト・静的解析・ビルド
 
 ```bash
-bun test             # 58件単体テスト（生体力学・3D多視点・RTMW3D-L・校正・臨床スイート・チャート・30言語・a11y）
+bun test             # 73件単体テスト（生体力学・3D多視点・RTMW3D-L・校正・臨床スイート・チャート・30言語・a11y）
 bun run check        # svelte-kit sync && svelte-check (0 errors, 0 warnings)
-bun run build        # 本番ビルド（言語別チャンク分割）
+bun run build        # 本番ビルド（@sveltejs/adapter-node、言語別チャンク分割）
 bun run preview      # ビルド結果のローカル確認
 ```
 
@@ -157,7 +166,7 @@ bun run preview      # ビルド結果のローカル確認
 - **ローカル FastAPI ブリッジ:** セットアップは [`python-bridge/README.md`](./python-bridge/README.md) を参照してください。
 
 ```bash
-python3 -m unittest python-bridge/test_bridge.py   # Python SMPL ブリッジ単体テスト（2件）
+python3 -m unittest python-bridge/test_bridge.py   # Python SMPL ブリッジ単体テスト（3件）
 python3 python-bridge/server.py                    # ローカル GVHMR 3D ブリッジ起動
 ```
 
@@ -173,6 +182,9 @@ bun run scripts/fetch_gavd_index.ts --pattern parkinsons --limit 10
 
 ```text
 open-gait-analysis/
+├── Dockerfile                     # マルチステージ Bun + adapter-node 本番イメージ
+├── docker-compose.yml             # ワンコマンド GaitLab + 任意 GVHMR ブリッジ構成
+├── .dockerignore
 ├── README.md                      # English (デフォルト)
 ├── README.ko.md                   # 한국어
 ├── README.ja.md                   # 日本語
@@ -185,11 +197,12 @@ open-gait-analysis/
 │   │   └── zh/                    # 中国語デモ GIF（8本）
 │   └── 01..06-*.md                # 査読付き文献ドキュメント
 ├── python-bridge/                 # 任意 GVHMR 3D ブリッジ & Colab T4 GPU パイプライン
+│   ├── Dockerfile                 # 任意 GVHMR ブリッジコンテナ（既定 INSTALL_TORCH=false）
 │   ├── GaitLab_GVHMR_Colab.ipynb  # Google Colab T4 GPU 出力ノートブック (gvhmr-gaitlab-v1)
 │   ├── server.py                  # ローカル FastAPI GVHMR ブリッジサーバー
 │   ├── smpl_to_gaitlab.py         # 右手系 Rx(180°) SMPL → GaitLab 変換器
 │   ├── export_gvhmr_json.py       # オフライン CLI JSON エクスポーター
-│   ├── test_bridge.py             # Python ブリッジ単体テスト（2件）
+│   ├── test_bridge.py             # Python ブリッジ単体テスト（3件）
 │   └── README.md                  # ブリッジ・Colab セットアップガイド
 ├── scripts/
 │   └── fetch_gavd_index.ts        # GAVD URL フィルタ CLI
@@ -197,7 +210,7 @@ open-gait-analysis/
 │   ├── lib/
 │   │   ├── components/            # ステージ、逆推論パネル、矯正ガイド、指標表、履歴 & チャート
 │   │   │   └── ClinicalSessionHistory.svelte # 縦断履歴・スパークライン・MCID・JSON 出力
-│   │   ├── gait/                  # 純粋 TS 生体力学エンジン（calibration / chartBounds / clinicalReport / rtmw3d / stage3d / printReport / sessionStore / gvhmrBridge 等）+ 58件テスト
+│   │   ├── gait/                  # 純粋 TS 生体力学エンジン（calibration / chartBounds / clinicalReport / rtmw3d / stage3d / printReport / sessionStore / gvhmrBridge 等）+ 73件テスト
 │   │   ├── i18n/                  # 30言語遅延ロード JSON パック & RTL 対応
 │   │   └── ui/a11y.ts             # フォーカストラップ & LTR/RTL ロービング tabindex
 │   └── routes/                    # +page.svelte / layout.css

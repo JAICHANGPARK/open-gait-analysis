@@ -144,12 +144,21 @@ bun install          # Install dependencies + copy MediaPipe & ONNX Runtime Web 
 bun run dev          # Start dev server (http://localhost:5173)
 ```
 
+### Docker Quick Start
+
+```bash
+docker compose up --build                    # Start GaitLab production container (http://localhost:3000)
+docker compose --profile gvhmr up --build    # Include optional local GVHMR 3D bridge (127.0.0.1:8765)
+```
+
+> Override ports via `GAITLAB_PORT` / `GVHMR_PORT`, and set `INSTALL_TORCH=true` to install optional PyTorch dependencies inside the GVHMR bridge image.
+
 ### Tests, Diagnostics & Build
 
 ```bash
-bun test             # Run 58 unit tests (biomechanics, 3D multi-angle, RTMW3D-L, calibration, clinical suite, charts, i18n, a11y)
+bun test             # Run 73 unit tests (biomechanics, 3D multi-angle, RTMW3D-L, calibration, clinical suite, charts, i18n, a11y)
 bun run check        # svelte-kit sync && svelte-check (0 errors, 0 warnings)
-bun run build        # Production build with lazy locale chunks
+bun run build        # Production build with lazy locale chunks (@sveltejs/adapter-node)
 bun run preview      # Preview production build locally
 ```
 
@@ -159,7 +168,7 @@ bun run preview      # Preview production build locally
 - **Local FastAPI Bridge:** See [`python-bridge/README.md`](./python-bridge/README.md) for setup.
 
 ```bash
-python3 -m unittest python-bridge/test_bridge.py   # Run 2 Python SMPL bridge unit tests
+python3 -m unittest python-bridge/test_bridge.py   # Run 3 Python SMPL bridge unit tests
 python3 python-bridge/server.py                    # Start local GVHMR 3D bridge server
 ```
 
@@ -175,6 +184,9 @@ bun run scripts/fetch_gavd_index.ts --pattern parkinsons --limit 10
 
 ```text
 open-gait-analysis/
+├── Dockerfile                     # Multi-stage Bun + adapter-node production image
+├── docker-compose.yml             # One-command GaitLab + optional GVHMR bridge profile
+├── .dockerignore
 ├── README.md                      # English (default)
 ├── README.ko.md                   # Korean
 ├── README.ja.md                   # Japanese
@@ -187,11 +199,12 @@ open-gait-analysis/
 │   │   └── zh/                    # Simplified Chinese demo GIFs (8 files)
 │   └── 01..06-*.md                # Peer-reviewed biomechanics documentation
 ├── python-bridge/                 # Optional GVHMR 3D bridge & Colab T4 GPU pipeline
+│   ├── Dockerfile                 # Optional GVHMR bridge container (INSTALL_TORCH=false default)
 │   ├── GaitLab_GVHMR_Colab.ipynb  # Google Colab T4 GPU exporter (gvhmr-gaitlab-v1)
 │   ├── server.py                  # Local FastAPI GVHMR bridge server
 │   ├── smpl_to_gaitlab.py         # Right-handed Rx(180°) SMPL → GaitLab converter
 │   ├── export_gvhmr_json.py       # Offline CLI JSON exporter
-│   ├── test_bridge.py             # Python bridge unit tests (2 tests)
+│   ├── test_bridge.py             # Python bridge unit tests (3 tests)
 │   └── README.md                  # Bridge & Colab setup guide
 ├── scripts/
 │   └── fetch_gavd_index.ts        # GAVD public dataset URL filter CLI
@@ -199,7 +212,7 @@ open-gait-analysis/
 │   ├── lib/
 │   │   ├── components/            # Motion stage, inference panel, correction guide, metrics, session history & charts
 │   │   │   └── ClinicalSessionHistory.svelte # Longitudinal history, sparklines, MCID & JSON export
-│   │   ├── gait/                  # Pure TS biomechanics engine + 58 unit tests
+│   │   ├── gait/                  # Pure TS biomechanics engine + 73 unit tests
 │   │   │   ├── calibration.ts     # 2-point floor distance calibration & horizon de-rotation
 │   │   │   ├── chartBounds.ts     # Dynamic quantile axis bounds & averaged-loop markers
 │   │   │   ├── classifier.ts      # 8-pattern blind inverse inference & Baker (2009) GPS/GVS
@@ -221,7 +234,7 @@ open-gait-analysis/
 │   │   │   ├── terrain.ts         # Incline & stair geometry utilities
 │   │   │   ├── types.ts           # Shared biomechanics, 3D pose & clinical types
 │   │   │   ├── viewpoint.ts       # 3D anatomical basis & viewpoint classification
-│   │   │   └── gait.test.ts       # 58 unit tests (biomechanics, 3D, clinical, i18n, a11y)
+│   │   │   └── gait.test.ts       # 73 unit tests (biomechanics, 3D, clinical, i18n, a11y)
 │   │   ├── i18n/                  # 30-language lazy-loaded JSON packs & RTL handling
 │   │   └── ui/
 │   │       └── a11y.ts            # Focus trap & LTR/RTL roving tabindex helpers
