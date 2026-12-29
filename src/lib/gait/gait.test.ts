@@ -5,7 +5,7 @@ import {
 	getCyclogramLivePoint,
 	getLoopLivePoint
 } from './chartBounds';
-import { computeFloorCalibration, derotateKeypoints2D } from './calibration';
+import { computeFloorCalibration, derotateKeypoints2D, derotateKeypoints3D } from './calibration';
 import {
 	captureBaselineSnapshot,
 	classifyAmbulationTier,
@@ -22,7 +22,7 @@ import {
 } from './sessionStore';
 import { inferGaitDisorders } from './classifier';
 import { buildTriads, classifyViewpoint } from './viewpoint';
-import { butterworthLowPassZeroPhase, interpolateLowVisibility } from './filter';
+import { butterworthLowPassZeroPhase, hampelDespike, interpolateLowVisibility } from './filter';
 import { buildGaitCorrectionPlan } from './guidance';
 import { analyzeGaitFrames, sanitizeVideoPose3D } from './kinematics';
 import fs from 'node:fs';
@@ -1673,5 +1673,269 @@ describe('system audit Unit 1 regressions (aspect ratio, calibration overlay, lo
 			{ fps: 30, source: 'video', cameraView: 'sagittal', heightCm: 115 }
 		);
 		expect(res.heightCm).toBe(115);
+	});
+});
+
+describe('video accuracy & 3D coordinate overhaul regressions', () => {
+	test('hampelDespike rejects single-frame outlier spike while preserving smooth waveform', () => {
+		const n = 20;
+		const clean = Array.from({ length: n }, (_, i) => Math.sin((i / n) * Math.PI * 2) * 0.15);
+		const spiked = clean.slice();
+		spiked[10] = 2.4;
+		const vis = new Array<number>(n).fill(0.95);
+		const out = hampelDespike(spiked, vis, 2, 3.0, 0.05);
+		expect(Math.abs(out[10] - clean[10])).toBeLessThan(0.15);
+		expect(Math.abs(out[5] - clean[5])).toBeLessThan(1e-6);
+	});
+
+	test('derotateKeypoints3D removes 10° camera roll in 3D world space', () => {
+		const rad = (10 * Math.PI) / 180;
+		const wkp = {} as PoseKeypoints3D;
+		for (const name of KEYPOINT_NAMES) wkp[name] = { x: 0, y: 0, z: 0, visibility: 0.95 };
+		// Subject spine tilted +10° clockwise in camera XY plane
+		wkp.leftShoulder = { x: -Math.sin(rad) * 0.45, y: -Math.cos(rad) * 0.45, z: 0, visibility: 0.95 };
+		wkp.rightShoulder = { x: -Math.sin(rad) * 0.45, y: -Math.cos(rad) * 0.45, z: 0, visibility: 0.95 };
+		const leveled = derotateKeypoints3D(wkp, -10);
+		expect(Math.abs(leveled.leftShoulder.x)).toBeLessThan(0.01);
+		expect(leveled.leftShoulder.y).toBeCloseTo(-0.45, 3);
+	});
+
+	test('rotation-invariant 3D hinge knee preserves ~60° flexion despite 60° heading twist', () => {
+		const fps = 20;
+		const n = 40;
+		const raw: RawPoseFrame[] = [];
+		const kneeFlexRad = (60 * Math.PI) / 180;
+		const thighLen = 0.42;
+		const shankLen = 0.42;
+		const twist = (60 * Math.PI) / 180;
+		for (let i = 0; i < n; i++) {
+			const t = i / fps;
+			// Torso hip vector twisted 60° away from the true leg bending plane (oblique/turning error)
+			const w: PoseKeypoints3D = {
+				nose: { x: 0, y: -0.65, z: 0, visibility: 0.95 },
+				leftShoulder: { x: -0.18 * Math.cos(twist), y: -0.46, z: -0.18 * Math.sin(twist), visibility: 0.95 },
+				rightShoulder: { x: 0.18 * Math.cos(twist), y: -0.46, z: 0.18 * Math.sin(twist), visibility: 0.95 },
+				leftElbow: { x: -0.22, y: -0.22, z: 0, visibility: 0.9 },
+				rightElbow: { x: 0.22, y: -0.22, z: 0, visibility: 0.9 },
+				leftWrist: { x: -0.24, y: 0.0, z: 0, visibility: 0.9 },
+				rightWrist: { x: 0.24, y: 0.0, z: 0, visibility: 0.9 },
+				leftHip: { x: -0.1 * Math.cos(twist), y: 0, z: -0.1 * Math.sin(twist), visibility: 0.95 },
+				rightHip: { x: 0.1 * Math.cos(twist), y: 0, z: 0.1 * Math.sin(twist), visibility: 0.95 },
+				// Bend left knee backward relative to subject heading (eFwd = (-sin(twist), 0, cos(twist)))
+				leftKnee: { x: -0.1 * Math.cos(twist), y: thighLen, z: -0.1 * Math.sin(twist), visibility: 0.95 },
+				leftAnkle: {
+					x: -0.1 * Math.cos(twist) + shankLen * Math.sin(kneeFlexRad),
+					y: thighLen + shankLen * Math.cos(kneeFlexRad),
+					z: -0.1 * Math.sin(twist),
+					visibility: 0.95
+				},
+				rightKnee: { x: 0.1 * Math.cos(twist), y: thighLen, z: 0.1 * Math.sin(twist), visibility: 0.95 },
+				rightAnkle: { x: 0.1 * Math.cos(twist), y: thighLen + shankLen, z: 0.1 * Math.sin(twist), visibility: 0.95 },
+				leftHeel: { x: -0.1 * Math.cos(twist) + shankLen * Math.sin(kneeFlexRad) + 0.02, y: thighLen + shankLen * Math.cos(kneeFlexRad) + 0.05, z: -0.1 * Math.sin(twist), visibility: 0.9 },
+				rightHeel: { x: 0.1 * Math.cos(twist) + 0.02, y: thighLen + shankLen + 0.05, z: 0.1 * Math.sin(twist), visibility: 0.9 },
+				leftFootIndex: { x: -0.1 * Math.cos(twist) + shankLen * Math.sin(kneeFlexRad) - 0.12, y: thighLen + shankLen * Math.cos(kneeFlexRad) + 0.05, z: -0.1 * Math.sin(twist), visibility: 0.9 },
+				rightFootIndex: { x: 0.1 * Math.cos(twist) - 0.12, y: thighLen + shankLen + 0.05, z: 0.1 * Math.sin(twist), visibility: 0.9 }
+			};
+			const kp2D = {} as RawPoseFrame['keypoints'];
+			for (const name of KEYPOINT_NAMES) {
+				kp2D[name] = { x: 0.5 + w[name].x * 0.3, y: 0.5 + w[name].y * 0.35, visibility: 0.95 };
+			}
+			raw.push({ frameIndex: i, timeSec: t, keypoints: kp2D, worldKeypoints: w });
+		}
+		const res = analyzeGaitFrames(raw, {
+			fps,
+			source: 'video',
+			cameraView: 'oblique',
+			heightCm: 170
+		});
+		const midKneeL = res.frames[20].angles.leftKnee;
+		expect(midKneeL).toBeGreaterThan(50);
+		expect(midKneeL).toBeLessThan(70);
+	});
+
+	test('true-metric pose3D scales canonical 1.70m world landmarks to 130cm child stature', () => {
+		const sim = generateSimulatedGait('normal', { heightCm: 170, fps: 30, durationSec: 2 });
+		const raw: RawPoseFrame[] = sim.frames.map((f, i) => {
+			const wkp = {} as PoseKeypoints3D;
+			const scale = sim.bodyScale;
+			for (const name of KEYPOINT_NAMES) {
+				const p = f.keypoints[name];
+				const halfW = name.includes('Shoulder') ? 0.18 : name.includes('Hip') ? 0.1 : name.startsWith('left') || name.startsWith('right') ? 0.09 : 0;
+				wkp[name] = {
+					x: name.startsWith('left') ? -halfW : name.startsWith('right') ? halfW : 0,
+					y: ((p.y - f.pelvis.y) / scale) * 1.7,
+					z: -(((p.x - f.pelvis.x) / scale) * 1.7),
+					visibility: 0.95
+				};
+			}
+			return { frameIndex: i, timeSec: f.timeSec, keypoints: f.keypoints, worldKeypoints: wkp };
+		});
+		const childRes = analyzeGaitFrames(raw, {
+			fps: 30,
+			source: 'video',
+			cameraView: 'auto',
+			heightCm: 130
+		});
+		const p = childRes.frames[20].pose3D!;
+		const span = p.nose.y - Math.min(p.leftHeel.y, p.rightHeel.y);
+		expect(span).toBeGreaterThan(1.05);
+		expect(span).toBeLessThan(1.36);
+	});
+
+	test('robust 3D rolling floor resists downward depth spikes without inflating MTC', () => {
+		const sim = generateSimulatedGait('normal', { heightCm: 170, fps: 30, durationSec: 5 });
+		const raw: RawPoseFrame[] = sim.frames.map((f, i) => {
+			const wkp = {} as PoseKeypoints3D;
+			const scale = sim.bodyScale;
+			const spike = i % 10 === 0 ? 0.18 : 0; // 10% frames drop 18 cm downward in 3D depth
+			for (const name of KEYPOINT_NAMES) {
+				const p = f.keypoints[name];
+				const halfW = name.includes('Shoulder') ? 0.18 : name.includes('Hip') ? 0.1 : name.startsWith('left') || name.startsWith('right') ? 0.09 : 0;
+				const isDistal = name.includes('FootIndex') || name.includes('Heel');
+				wkp[name] = {
+					x: name.startsWith('left') ? -halfW : name.startsWith('right') ? halfW : 0,
+					y: ((p.y - f.pelvis.y) / scale) * 1.7 + (isDistal ? spike : 0),
+					z: -(((p.x - f.pelvis.x) / scale) * 1.7),
+					visibility: 0.95
+				};
+			}
+			return { frameIndex: i, timeSec: f.timeSec, keypoints: f.keypoints, worldKeypoints: wkp };
+		});
+		const res = analyzeGaitFrames(raw, {
+			fps: 30,
+			source: 'video',
+			cameraView: 'frontal',
+			heightCm: 170
+		});
+		expect(res.metrics.leftMtcCm).toBeLessThan(3.5);
+		expect(res.metrics.rightMtcCm).toBeLessThan(3.5);
+	});
+
+	test('steady-state turn gating prevents a rapid 180° turn from distorting stride CV', () => {
+		const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+		const sim = generateSimulatedGait('normal', { heightCm: 170, fps: 30, durationSec: 7 });
+		const raw: RawPoseFrame[] = sim.frames.map((f, i) => {
+			const t = f.timeSec;
+			// Smooth straight walk for 0..4.8s, rapid 180° turn during 4.8..6.0s
+			const turnProgress = clamp01((t - 4.8) / 1.2);
+			const az = turnProgress * Math.PI;
+			const cosA = Math.cos(az);
+			const sinA = Math.sin(az);
+			const wkp = {} as PoseKeypoints3D;
+			const scale = sim.bodyScale;
+			for (const name of KEYPOINT_NAMES) {
+				const p = f.keypoints[name];
+				const fwd = ((p.x - f.pelvis.x) / scale) * 1.7;
+				const down = ((p.y - f.pelvis.y) / scale) * 1.7;
+				const halfW = name.includes('Shoulder') ? 0.18 : name.includes('Hip') ? 0.1 : name.startsWith('left') || name.startsWith('right') ? 0.09 : 0;
+				const r = name.startsWith('left') ? -halfW : name.startsWith('right') ? halfW : 0;
+				wkp[name] = {
+					x: fwd * sinA + r * cosA,
+					y: down,
+					z: -fwd * cosA + r * sinA,
+					visibility: 0.95
+				};
+			}
+			return { frameIndex: i, timeSec: t, keypoints: f.keypoints, worldKeypoints: wkp };
+		});
+		const res = analyzeGaitFrames(raw, {
+			fps: 30,
+			source: 'video',
+			cameraView: 'auto',
+			heightCm: 170
+		});
+		expect(res.metrics.strideTimeVariabilityCv).toBeLessThan(8.0);
+		expect(res.cycleCurves.leftCycleCount).toBeGreaterThanOrEqual(2);
+	});
+
+	test('hinge knee 3D recovers ~50° flexion even when heading error flips projection sign, while preserving mild hyperextension', () => {
+		const rad = Math.PI / 180;
+		const makeFrame = (
+			idx: number,
+			bendDeg: number,
+			ankleBackX: number
+		): RawPoseFrame => {
+			const kp2D = {} as RawPoseFrame['keypoints'];
+			for (const name of KEYPOINT_NAMES) {
+				kp2D[name] = { x: 0.5, y: 0.5, visibility: 0.95 };
+			}
+			const thighLen = 0.42;
+			const shankLen = 0.42;
+			// Person faces camera (-Z): left side is +X, right side is -X so eFwd = (0, 0, -1)
+			const wkp: PoseKeypoints3D = {
+				nose: { x: 0, y: -0.68, z: 0, visibility: 0.95 },
+				leftShoulder: { x: 0.18, y: -0.5, z: 0, visibility: 0.95 },
+				rightShoulder: { x: -0.18, y: -0.5, z: 0, visibility: 0.95 },
+				leftElbow: { x: 0.22, y: -0.24, z: 0, visibility: 0.95 },
+				rightElbow: { x: -0.22, y: -0.24, z: 0, visibility: 0.95 },
+				leftWrist: { x: 0.22, y: 0.0, z: 0, visibility: 0.95 },
+				rightWrist: { x: -0.22, y: 0.0, z: 0, visibility: 0.95 },
+				leftHip: { x: 0.1, y: 0, z: 0, visibility: 0.95 },
+				rightHip: { x: -0.1, y: 0, z: 0, visibility: 0.95 },
+				leftKnee: { x: 0.1, y: thighLen, z: 0, visibility: 0.95 },
+				rightKnee: { x: -0.1, y: thighLen, z: 0, visibility: 0.95 },
+				leftAnkle: {
+					x: 0.1,
+					y: thighLen + shankLen * Math.cos(bendDeg * rad),
+					z: ankleBackX * shankLen * Math.sin(bendDeg * rad),
+					visibility: 0.95
+				},
+				rightAnkle: {
+					x: -0.1,
+					y: thighLen + shankLen * Math.cos(7 * rad),
+					z: -shankLen * Math.sin(7 * rad), // mild 7° hyperextension along forward (-Z)
+					visibility: 0.95
+				},
+				leftHeel: { x: 0.1, y: thighLen + shankLen * Math.cos(bendDeg * rad) + 0.04, z: ankleBackX * shankLen * Math.sin(bendDeg * rad), visibility: 0.95 },
+				rightHeel: { x: -0.1, y: thighLen + shankLen * Math.cos(7 * rad) + 0.04, z: -shankLen * Math.sin(7 * rad), visibility: 0.95 },
+				leftFootIndex: { x: 0.1, y: thighLen + shankLen * Math.cos(bendDeg * rad) + 0.04, z: ankleBackX * shankLen * Math.sin(bendDeg * rad) - 0.14, visibility: 0.95 },
+				rightFootIndex: { x: -0.1, y: thighLen + shankLen * Math.cos(7 * rad) + 0.04, z: -shankLen * Math.sin(7 * rad) - 0.14, visibility: 0.95 }
+			};
+			return { frameIndex: idx, timeSec: idx / 30, keypoints: kp2D, worldKeypoints: wkp };
+		};
+		// Left knee bends 50° toward -Z (same sign as forward, so projKneeDeg ≈ -50° < -2°),
+		// simulating inverted/noisy oblique heading while true 3D angle mag3D = 50° > 14°
+		const raw = Array.from({ length: 40 }, (_, i) => makeFrame(i, 50, -1));
+		const res = analyzeGaitFrames(raw, {
+			fps: 30,
+			source: 'video',
+			cameraView: 'frontal',
+			heightCm: 170
+		});
+		const midL = res.frames[20].angles.leftKnee;
+		const midR = res.frames[20].angles.rightKnee;
+		expect(midL).toBeGreaterThan(42);
+		expect(midL).toBeLessThan(58);
+		expect(midR).toBeLessThan(0);
+		expect(midR).toBeGreaterThan(-10);
+	});
+
+	test('per-landmark 3D rolling floor prevents static 10cm heel-vs-toe pitch offset from inflating MTC', () => {
+		const sim = generateSimulatedGait('normal', { heightCm: 170, fps: 30, durationSec: 5 });
+		const raw: RawPoseFrame[] = sim.frames.map((f, i) => {
+			const wkp = {} as PoseKeypoints3D;
+			const scale = sim.bodyScale;
+			for (const name of KEYPOINT_NAMES) {
+				const p = f.keypoints[name];
+				const halfW = name.includes('Shoulder') ? 0.18 : name.includes('Hip') ? 0.1 : name.startsWith('left') || name.startsWith('right') ? 0.09 : 0;
+				// Static 10 cm vertical pitch offset where heel sits 10 cm lower (+Y down) than toe
+				const pitchOffset = name.includes('Heel') ? 0.1 : 0;
+				wkp[name] = {
+					x: name.startsWith('left') ? -halfW : name.startsWith('right') ? halfW : 0,
+					y: ((p.y - f.pelvis.y) / scale) * 1.7 + pitchOffset,
+					z: -(((p.x - f.pelvis.x) / scale) * 1.7),
+					visibility: 0.95
+				};
+			}
+			return { frameIndex: i, timeSec: f.timeSec, keypoints: f.keypoints, worldKeypoints: wkp };
+		});
+		const res = analyzeGaitFrames(raw, {
+			fps: 30,
+			source: 'video',
+			cameraView: 'posterior',
+			heightCm: 170
+		});
+		expect(res.metrics.leftMtcCm).toBeLessThan(4.0);
+		expect(res.metrics.rightMtcCm).toBeLessThan(4.0);
 	});
 });

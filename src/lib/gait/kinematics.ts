@@ -1,10 +1,11 @@
 import {
 	computeFloorCalibration,
 	derotateKeypoints2D,
+	derotateKeypoints3D,
 	type FloorCalibration
 } from './calibration';
 import { inferGaitDisorders } from './classifier';
-import { butterworthLowPassZeroPhase, interpolateLowVisibility } from './filter';
+import { butterworthLowPassZeroPhase, hampelDespike, interpolateLowVisibility } from './filter';
 import {
 	WINTER_RATIOS,
 	computeBmi,
@@ -77,6 +78,125 @@ function computeRollingGroundFloor(ys: number[], halfWin: number, pct = 90): num
 	return out;
 }
 
+/**
+ * Spike-resistant rolling 3D floor baseline (meters, +Y down).
+ * Caps the 72nd-percentile stance proxy at median + 2.8%H so single-frame
+ * downward depth outliers cannot sink the virtual floor 8–10 cm below contact.
+ */
+function computeRobustRollingFloor3D(
+	ys: number[],
+	halfWin: number,
+	worldScale: number
+): number[] {
+	const n = ys.length;
+	if (n === 0) return [];
+	const out = new Array<number>(n);
+	const maxOffset = 0.028 * worldScale;
+	for (let i = 0; i < n; i++) {
+		const start = Math.max(0, i - halfWin);
+		const end = Math.min(n - 1, i + halfWin);
+		const win = ys.slice(start, end + 1);
+		const p50 = percentile(win, 50);
+		const p72 = percentile(win, 72);
+		out[i] = Math.min(p72, p50 + maxOffset);
+	}
+	return out;
+}
+
+/**
+ * Rotation-invariant 3D hinge knee flexion angle (deg).
+ * Uses true 3D thigh-to-shank dot product for magnitude so oblique/turning heading
+ * error cannot collapse swing knee flexion, while smoothly preserving hyperextension sign.
+ */
+function computeHingeKnee3D(hip: Vec3, knee: Vec3, ankle: Vec3, projKneeDeg: number): number {
+	const vt = sub3(knee, hip);
+	const vs = sub3(ankle, knee);
+	const lt = Math.hypot(vt.x, vt.y, vt.z);
+	const ls = Math.hypot(vs.x, vs.y, vs.z);
+	if (lt < 1e-4 || ls < 1e-4) return projKneeDeg;
+	const cosA = clamp(dot3(vt, vs) / (lt * ls), -1, 1);
+	const mag3D = Math.acos(cosA) * RAD2DEG;
+	if (mag3D > 14) return mag3D;
+	if (projKneeDeg <= -2) return -Math.min(10, mag3D);
+	if (projKneeDeg >= 2) return mag3D;
+	const u = (projKneeDeg + 2) / 4;
+	return -Math.min(10, mag3D) * (1 - u) + mag3D * u;
+}
+
+/**
+ * Winter Table 4.1 segment-chain body height estimator (torso + thigh + shank = 0.786 H),
+ * immune to crouch/stooped vertical foreshortening on real videos.
+ */
+function estimateChainScale2D(kp: PoseKeypoints, xAspect: number): number | null {
+	const req = [
+		kp.leftShoulder,
+		kp.rightShoulder,
+		kp.leftHip,
+		kp.rightHip,
+		kp.leftKnee,
+		kp.rightKnee,
+		kp.leftAnkle,
+		kp.rightAnkle
+	];
+	if (req.some((p) => (p.visibility ?? 1) < 0.3 || !Number.isFinite(p.x) || !Number.isFinite(p.y))) {
+		return null;
+	}
+	const d2 = (a: Point2D, b: Point2D) => Math.hypot((a.x - b.x) * xAspect, a.y - b.y);
+	const midSh = {
+		x: (kp.leftShoulder.x + kp.rightShoulder.x) * 0.5,
+		y: (kp.leftShoulder.y + kp.rightShoulder.y) * 0.5
+	};
+	const midHip = {
+		x: (kp.leftHip.x + kp.rightHip.x) * 0.5,
+		y: (kp.leftHip.y + kp.rightHip.y) * 0.5
+	};
+	const sum =
+		d2(midSh, midHip) +
+		0.5 * (d2(kp.leftHip, kp.leftKnee) + d2(kp.rightHip, kp.rightKnee)) +
+		0.5 * (d2(kp.leftKnee, kp.leftAnkle) + d2(kp.rightKnee, kp.rightAnkle));
+	return sum > 0.08 ? sum / 0.786 : null;
+}
+
+function estimateChainScale3D(wkp: PoseKeypoints3D): number | null {
+	const req = [
+		wkp.leftShoulder,
+		wkp.rightShoulder,
+		wkp.leftHip,
+		wkp.rightHip,
+		wkp.leftKnee,
+		wkp.rightKnee,
+		wkp.leftAnkle,
+		wkp.rightAnkle
+	];
+	if (
+		req.some(
+			(p) =>
+				(p.visibility ?? 1) < 0.3 ||
+				!Number.isFinite(p.x) ||
+				!Number.isFinite(p.y) ||
+				!Number.isFinite(p.z)
+		)
+	) {
+		return null;
+	}
+	const d3 = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+	const midSh: Vec3 = {
+		x: (wkp.leftShoulder.x + wkp.rightShoulder.x) * 0.5,
+		y: (wkp.leftShoulder.y + wkp.rightShoulder.y) * 0.5,
+		z: (wkp.leftShoulder.z + wkp.rightShoulder.z) * 0.5
+	};
+	const midHip: Vec3 = {
+		x: (wkp.leftHip.x + wkp.rightHip.x) * 0.5,
+		y: (wkp.leftHip.y + wkp.rightHip.y) * 0.5,
+		z: (wkp.leftHip.z + wkp.rightHip.z) * 0.5
+	};
+	const sum =
+		d3(midSh, midHip) +
+		0.5 * (d3(wkp.leftHip, wkp.leftKnee) + d3(wkp.rightHip, wkp.rightKnee)) +
+		0.5 * (d3(wkp.leftKnee, wkp.leftAnkle) + d3(wkp.rightKnee, wkp.rightAnkle));
+	return sum > 0.5 ? sum / 0.786 : null;
+}
+
 function median(values: number[]): number {
 	const valid = values.filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
 	if (valid.length === 0) return 0;
@@ -131,7 +251,8 @@ function resampleLoop101(points: Point2D[]): Point2D[] {
 function smoothKeypoints(
 	rawFrames: RawPoseFrame[],
 	fps: number,
-	cutoffHz: number
+	cutoffHz: number,
+	isVideo = false
 ): PoseKeypoints[] {
 	const n = rawFrames.length;
 	const smoothed = Array.from({ length: n }, () => ({}) as PoseKeypoints);
@@ -141,8 +262,11 @@ function smoothKeypoints(
 		const rawY = rawFrames.map((f) => f.keypoints[name].y);
 		const vis = rawFrames.map((f) => f.keypoints[name].visibility ?? 1);
 
-		const interpX = interpolateLowVisibility(rawX, vis, 0.25);
-		const interpY = interpolateLowVisibility(rawY, vis, 0.25);
+		const despikedX = isVideo ? hampelDespike(rawX, vis, 2, 3.0, 0.032) : rawX;
+		const despikedY = isVideo ? hampelDespike(rawY, vis, 2, 3.0, 0.032) : rawY;
+
+		const interpX = interpolateLowVisibility(despikedX, vis, 0.25);
+		const interpY = interpolateLowVisibility(despikedY, vis, 0.25);
 
 		const filtX = butterworthLowPassZeroPhase(interpX, fps, cutoffHz);
 		const filtY = butterworthLowPassZeroPhase(interpY, fps, cutoffHz);
@@ -335,13 +459,16 @@ function computeMidSwingMtcPctH(
 	frames: GaitFrame[],
 	events: GaitEvent[],
 	side: LimbSide,
-	source: 'simulator' | 'video' = 'simulator'
+	source: 'simulator' | 'video' = 'simulator',
+	fps = 30
 ): number {
 	const sideEvents = events
 		.filter((e) => e.side === side)
 		.sort((a, b) => a.frameIndex - b.frameIndex);
 
+	const minSwingSpan = Math.min(5, Math.max(3, Math.round(fps * 0.22)));
 	const mtcSamples: number[] = [];
+	const mtcVisOk: boolean[] = [];
 
 	for (let i = 0; i < sideEvents.length - 1; i++) {
 		const ev = sideEvents[i];
@@ -350,7 +477,7 @@ function computeMidSwingMtcPctH(
 			const start = ev.frameIndex;
 			const end = next.frameIndex;
 			const span = end - start;
-			if (span < 5) continue;
+			if (span < minSwingSpan) continue;
 
 			// True Mid-Swing MTC window: 25% to 78% of swing phase
 			const wStart = start + Math.max(1, Math.floor(span * 0.25));
@@ -360,6 +487,16 @@ function computeMidSwingMtcPctH(
 			const toeY = frames.slice(wStart, wEnd + 1).map((f) =>
 				side === 'left' ? f.leftFootRel.y : f.rightFootRel.y
 			);
+			const footVis =
+				source === 'video'
+					? median(
+							frames.slice(wStart, wEnd + 1).map((f) =>
+								side === 'left'
+									? (f.keypoints.leftFootIndex.visibility ?? 1)
+									: (f.keypoints.rightFootIndex.visibility ?? 1)
+							)
+						)
+					: 1;
 
 			// Search for lowest interior local minimum first
 			const localMins: number[] = [];
@@ -380,10 +517,15 @@ function computeMidSwingMtcPctH(
 					.map((f) => (side === 'left' ? f.leftFootRel.y : f.rightFootRel.y));
 				mtcSamples.push(coreVals.length > 0 ? Math.min(...coreVals) : Math.min(...toeY));
 			}
+			mtcVisOk.push(footVis >= 0.25);
 		}
 	}
 
-	if (mtcSamples.length > 0) return source === 'video' ? median(mtcSamples) : mean(mtcSamples);
+	if (mtcSamples.length > 0) {
+		const visibleSamples = mtcSamples.filter((_, idx) => mtcVisOk[idx]);
+		const chosen = visibleSamples.length > 0 ? visibleSamples : mtcSamples;
+		return source === 'video' ? median(chosen) : mean(chosen);
+	}
 
 	// Fallback if fewer than 1 full swing was segmented
 	const swingVals = frames
@@ -796,7 +938,8 @@ export function analyzeGaitFrames(
 		? calDerived.metersPerNormX / Math.max(1e-4, calDerived.metersPerNormY)
 		: videoAspect;
 	const hasTilt = Boolean(calDerived?.valid && Math.abs(calDerived.horizonTiltDeg) >= 0.25);
-	const smoothedDisplay = smoothKeypoints(rawFrames, fps, cutoffHz);
+	const isVideo = source === 'video';
+	const smoothedDisplay = smoothKeypoints(rawFrames, fps, cutoffHz, isVideo);
 	const smoothed = hasTilt
 		? smoothKeypoints(
 				rawFrames.map((f) => ({
@@ -804,7 +947,8 @@ export function analyzeGaitFrames(
 					keypoints: derotateKeypoints2D(f.keypoints, calDerived!.horizonTiltDeg, calW, calH)
 				})),
 				fps,
-				cutoffHz
+				cutoffHz,
+				isVideo
 			)
 		: smoothedDisplay;
 
@@ -814,7 +958,9 @@ export function analyzeGaitFrames(
 	const hasWorldFrames = n > 0 && worldCount >= Math.max(2, Math.floor(n * 0.6));
 	const fillWorldFrame = (idx: number): PoseKeypoints3D => {
 		const existing = rawFrames[idx].worldKeypoints;
-		if (existing) return existing;
+		if (existing) {
+			return hasTilt ? derotateKeypoints3D(existing, calDerived!.horizonTiltDeg) : existing;
+		}
 		const empty = {} as PoseKeypoints3D;
 		for (const name of KEYPOINT_NAMES) {
 			empty[name] = { x: NaN, y: NaN, z: NaN, visibility: 0 };
@@ -825,7 +971,8 @@ export function analyzeGaitFrames(
 		? smoothWorldKeypoints(
 				rawFrames.map((_, idx) => fillWorldFrame(idx)),
 				fps,
-				cutoffHz
+				cutoffHz,
+				isVideo
 			)
 		: null;
 	const triads: AnatomicalTriad[] = worldSmoothed ? buildTriads(worldSmoothed, fps) : [];
@@ -851,10 +998,15 @@ export function analyzeGaitFrames(
 	const footYSamples: number[] = [];
 
 	for (const kp of smoothed) {
-		const midShY = (kp.leftShoulder.y + kp.rightShoulder.y) / 2;
-		const midAnkY = (kp.leftAnkle.y + kp.rightAnkle.y) / 2;
-		const span = Math.abs(midAnkY - midShY);
-		if (span > 0.05) spanSamples.push(span / 0.75);
+		const chainScale = isVideo ? estimateChainScale2D(kp, xAspect) : null;
+		if (chainScale !== null) {
+			spanSamples.push(chainScale);
+		} else {
+			const midShY = (kp.leftShoulder.y + kp.rightShoulder.y) / 2;
+			const midAnkY = (kp.leftAnkle.y + kp.rightAnkle.y) / 2;
+			const span = Math.abs(midAnkY - midShY);
+			if (span > 0.05) spanSamples.push(span / 0.75);
+		}
 
 		footOrientSamples.push(kp.leftFootIndex.x - kp.leftHeel.x);
 		footOrientSamples.push(kp.rightFootIndex.x - kp.rightHeel.x);
@@ -862,12 +1014,13 @@ export function analyzeGaitFrames(
 		footYSamples.push(kp.leftHeel.y, kp.rightHeel.y, kp.leftFootIndex.y, kp.rightFootIndex.y);
 	}
 
+	const uncalBodyScale = Math.max(0.08, median(spanSamples) || 0.6);
 	const bodyScale =
 		calDerived?.valid
 			? calDerived.effectiveBodyScale
 			: options.knownBodyScale && options.knownBodyScale > 0.08
 				? options.knownBodyScale
-				: Math.max(0.08, median(spanSamples) || 0.6);
+				: uncalBodyScale;
 	const groundY =
 		options.knownGroundY !== undefined && Number.isFinite(options.knownGroundY)
 			? options.knownGroundY
@@ -876,6 +1029,10 @@ export function analyzeGaitFrames(
 	// Per-frame smoothed local body scale for real videos so corridor perspective zoom
 	// never inflates or shrinks cm-space foot heights.
 	const rawLocalScales = smoothed.map((kp) => {
+		if (isVideo) {
+			const chain = estimateChainScale2D(kp, xAspect);
+			if (chain !== null) return chain;
+		}
 		const midShY = (kp.leftShoulder.y + kp.rightShoulder.y) / 2;
 		const midAnkY = (kp.leftAnkle.y + kp.rightAnkle.y) / 2;
 		const s = Math.abs(midAnkY - midShY) / 0.75;
@@ -893,10 +1050,15 @@ export function analyzeGaitFrames(
 	const worldFootYSamples: number[] = [];
 	if (worldSmoothed) {
 		for (const wkp of worldSmoothed) {
-			const midShY = (wkp.leftShoulder.y + wkp.rightShoulder.y) / 2;
-			const midAnkY = (wkp.leftAnkle.y + wkp.rightAnkle.y) / 2;
-			const span = Math.abs(midAnkY - midShY);
-			if (span > 0.4) worldSpanSamples.push(span / 0.75);
+			const chain3 = isVideo ? estimateChainScale3D(wkp) : null;
+			if (chain3 !== null) {
+				worldSpanSamples.push(chain3);
+			} else {
+				const midShY = (wkp.leftShoulder.y + wkp.rightShoulder.y) / 2;
+				const midAnkY = (wkp.leftAnkle.y + wkp.rightAnkle.y) / 2;
+				const span = Math.abs(midAnkY - midShY);
+				if (span > 0.4) worldSpanSamples.push(span / 0.75);
+			}
 			worldFootYSamples.push(
 				wkp.leftHeel.y,
 				wkp.rightHeel.y,
@@ -905,7 +1067,17 @@ export function analyzeGaitFrames(
 			);
 		}
 	}
-	const worldBodyScale = Math.max(1.15, median(worldSpanSamples) || 1.65);
+	let worldBodyScale = isVideo
+		? Math.max(0.85, Math.min(2.25, median(worldSpanSamples) || 1.65))
+		: Math.max(1.15, median(worldSpanSamples) || 1.65);
+	if (isVideo && calDerived?.valid) {
+		const calScaleRatio = clamp(
+			uncalBodyScale / Math.max(0.08, calDerived.effectiveBodyScale),
+			0.55,
+			1.85
+		);
+		worldBodyScale = Math.max(0.85, Math.min(2.25, worldBodyScale / calScaleRatio));
+	}
 	const worldGroundY = worldSmoothed ? percentile(worldFootYSamples, 98) : 0.85;
 
 	// Per-foot rolling ground baselines cancel camera-elevation perspective offset between
@@ -927,20 +1099,36 @@ export function analyzeGaitFrames(
 					90
 				)
 			: [];
-	const leftFloor3D =
+	const leftHeelFloor3D =
 		source === 'video' && worldSmoothed
-			? computeRollingGroundFloor(
-					worldSmoothed.map((wkp) => Math.max(wkp.leftHeel.y, wkp.leftFootIndex.y)),
+			? computeRobustRollingFloor3D(
+					worldSmoothed.map((wkp) => wkp.leftHeel.y),
 					floorHalfWin,
-					82
+					worldBodyScale
 				)
 			: [];
-	const rightFloor3D =
+	const rightHeelFloor3D =
 		source === 'video' && worldSmoothed
-			? computeRollingGroundFloor(
-					worldSmoothed.map((wkp) => Math.max(wkp.rightHeel.y, wkp.rightFootIndex.y)),
+			? computeRobustRollingFloor3D(
+					worldSmoothed.map((wkp) => wkp.rightHeel.y),
 					floorHalfWin,
-					82
+					worldBodyScale
+				)
+			: [];
+	const leftToeFloor3D =
+		source === 'video' && worldSmoothed
+			? computeRobustRollingFloor3D(
+					worldSmoothed.map((wkp) => wkp.leftFootIndex.y),
+					floorHalfWin,
+					worldBodyScale
+				)
+			: [];
+	const rightToeFloor3D =
+		source === 'video' && worldSmoothed
+			? computeRobustRollingFloor3D(
+					worldSmoothed.map((wkp) => wkp.rightFootIndex.y),
+					floorHalfWin,
+					worldBodyScale
 				)
 			: [];
 
@@ -1049,8 +1237,16 @@ export function analyzeGaitFrames(
 
 			leftHip = leftThigh + trunkLean;
 			rightHip = rightThigh + trunkLean;
-			leftKnee = leftThigh - leftShank;
-			rightKnee = rightThigh - rightShank;
+			const projLeftKnee = leftThigh - leftShank;
+			const projRightKnee = rightThigh - rightShank;
+			leftKnee =
+				source === 'video'
+					? computeHingeKnee3D(wkp.leftHip, wkp.leftKnee, wkp.leftAnkle, projLeftKnee)
+					: projLeftKnee;
+			rightKnee =
+				source === 'video'
+					? computeHingeKnee3D(wkp.rightHip, wkp.rightKnee, wkp.rightAnkle, projRightKnee)
+					: projRightKnee;
 			leftAnkle = wrapDeg180(leftFoot - leftShank - 90);
 			rightAnkle = wrapDeg180(rightFoot - rightShank - 90);
 
@@ -1071,8 +1267,12 @@ export function analyzeGaitFrames(
 				wkp.leftFootIndex.y,
 				wkp.rightFootIndex.y
 			);
-			const lFloor3 = leftFloor3D[i] ?? lowWorldY;
-			const rFloor3 = rightFloor3D[i] ?? lowWorldY;
+			const lHeelFloor3 = leftHeelFloor3D[i] ?? lowWorldY;
+			const rHeelFloor3 = rightHeelFloor3D[i] ?? lowWorldY;
+			const lToeFloor3 = leftToeFloor3D[i] ?? lowWorldY;
+			const rToeFloor3 = rightToeFloor3D[i] ?? lowWorldY;
+			const lAnkleFloor3 = Math.max(lHeelFloor3, lToeFloor3);
+			const rAnkleFloor3 = Math.max(rHeelFloor3, rToeFloor3);
 			const toRel3 = (p: Vec3, floorY: number, maxPctH: number): Point2D => {
 				const rawY = Math.max(0, ((floorY - p.y) / worldBodyScale) * 100);
 				return {
@@ -1080,12 +1280,12 @@ export function analyzeGaitFrames(
 					y: source === 'video' ? Math.min(maxPctH, rawY) : rawY
 				};
 			};
-			leftFootRel = toRel3(wkp.leftFootIndex, lFloor3, 22);
-			rightFootRel = toRel3(wkp.rightFootIndex, rFloor3, 22);
-			leftAnkleRel = toRel3(wkp.leftAnkle, lFloor3, 28);
-			rightAnkleRel = toRel3(wkp.rightAnkle, rFloor3, 28);
-			leftHeelRel = toRel3(wkp.leftHeel, lFloor3, 22);
-			rightHeelRel = toRel3(wkp.rightHeel, rFloor3, 22);
+			leftFootRel = toRel3(wkp.leftFootIndex, lToeFloor3, 22);
+			rightFootRel = toRel3(wkp.rightFootIndex, rToeFloor3, 22);
+			leftAnkleRel = toRel3(wkp.leftAnkle, lAnkleFloor3, 28);
+			rightAnkleRel = toRel3(wkp.rightAnkle, rAnkleFloor3, 28);
+			leftHeelRel = toRel3(wkp.leftHeel, lHeelFloor3, 22);
+			rightHeelRel = toRel3(wkp.rightHeel, rHeelFloor3, 22);
 
 			// True 3D frontal plane metrics projected onto anatomical (right, down)
 			const hipDiff = sub3(wkp.rightHip, wkp.leftHip);
@@ -1113,13 +1313,15 @@ export function analyzeGaitFrames(
 				Math.atan2((midShoulder.x - pelvis.x) * xAspect * walkingDir, pelvis.y - midShoulder.y) *
 				RAD2DEG;
 
+			const frameScale = calDerived?.valid ? bodyScale : (localScaleArr[i] ?? bodyScale);
 			const segAngle2DAspect = (prox: Point2D, dist: Point2D): number =>
 				Math.atan2((dist.x - prox.x) * xAspect * walkingDir, dist.y - prox.y) * RAD2DEG;
 
 			const footSegAngle2D = (heel: Point2D, toe: Point2D): number => {
 				if (source !== 'video') return segmentAngleDeg(heel, toe, walkingDir);
 				const fFwd = (toe.x - heel.x) * xAspect * walkingDir;
-				const effFwd = fFwd < 0.008 ? Math.max(0.015, Math.abs(fFwd)) : fFwd;
+				const minFwd = 0.065 * frameScale;
+				const effFwd = fFwd < minFwd * 0.5 ? Math.max(minFwd, Math.abs(fFwd)) : fFwd;
 				return Math.atan2(effFwd, toe.y - heel.y) * RAD2DEG;
 			};
 
@@ -1147,7 +1349,6 @@ export function analyzeGaitFrames(
 				rightAnkle = clamp(rightAnkle, -38, 35);
 			}
 
-			const frameScale = calDerived?.valid ? bodyScale : (localScaleArr[i] ?? bodyScale);
 			const lFloor2 = source === 'video' ? (leftFloor2D[i] ?? groundY) : groundY;
 			const rFloor2 = source === 'video' ? (rightFloor2D[i] ?? groundY) : groundY;
 			const toRel = (p: Point2D, floorY: number, maxPctH: number): Point2D => {
@@ -1217,9 +1418,10 @@ export function analyzeGaitFrames(
 		if (rawFrames[i].worldProgressPctH !== undefined) {
 			cumProgressPctH = rawFrames[i].worldProgressPctH!;
 		} else if (i > 0) {
+			const dxScale = calDerived?.valid ? bodyScale : (localScaleArr[i] ?? bodyScale);
 			const dxPctH = use3DProjection
 				? 0
-				: (((pelvis.x - pelvisXs[i - 1]) * xAspect * walkingDir) / bodyScale) * 100;
+				: (((pelvis.x - pelvisXs[i - 1]) * xAspect * walkingDir) / dxScale) * 100;
 			const prevF = rawFramesOut[i - 1];
 			const lLow = Math.min(leftFootRel.y, leftHeelRel.y);
 			const rLow = Math.min(rightFootRel.y, rightHeelRel.y);
@@ -1272,17 +1474,18 @@ export function analyzeGaitFrames(
 			const floorDownY =
 				tc && rawWorldElev !== undefined && Number.isFinite(rawWorldElev)
 					? pelW.y + (rawWorldElev / 100) * heightM
-					: source === 'video' && leftFloor3D.length === n
-						? Math.max(leftFloor3D[i], rightFloor3D[i])
+					: source === 'video' && leftHeelFloor3D.length === n
+						? Math.max(leftHeelFloor3D[i], rightHeelFloor3D[i], leftToeFloor3D[i], rightToeFloor3D[i])
 						: worldGroundY;
 
+			const worldToMetric = source === 'video' ? heightM / Math.max(0.85, worldBodyScale) : 1;
 			for (const name of KEYPOINT_NAMES) {
 				const pt = wkpFrame[name];
 				const rel = sub3(pt, pelW);
 				pose3D[name] = {
-					x: clamp(dot3(rel, tr.forward), -1.1, 1.1),
-					y: clamp(floorDownY - pt.y, -0.05, 2.25),
-					z: clamp(dot3(rel, tr.right), -0.75, 0.75),
+					x: clamp(dot3(rel, tr.forward) * worldToMetric, -1.1, 1.1),
+					y: clamp((floorDownY - pt.y) * worldToMetric, -0.05, 2.25),
+					z: clamp(dot3(rel, tr.right) * worldToMetric, -0.75, 0.75),
 					visibility: pt.visibility
 				};
 			}
@@ -1467,6 +1670,19 @@ export function analyzeGaitFrames(
 	const leftHS = leftMeta.hsEvents;
 	const rightHS = rightMeta.hsEvents;
 
+	const turningMask = rawFramesOut.map(
+		(_, i) => source === 'video' && triads.length === n && triads[i].turnRateDegPerSec > 38
+	);
+	const isTurnContaminated = (start: number, end: number): boolean => {
+		if (source !== 'video' || end <= start) return false;
+		let turnFrames = 0;
+		const total = end - start + 1;
+		for (let i = Math.max(0, start); i <= Math.min(n - 1, end); i++) {
+			if (turningMask[i]) turnFrames++;
+		}
+		return turnFrames / total > 0.35;
+	};
+
 	const computeSideCurves = (side: LimbSide, hsList: GaitEvent[]) => {
 		const hipCycles: number[][] = [];
 		const kneeCycles: number[][] = [];
@@ -1484,14 +1700,18 @@ export function analyzeGaitFrames(
 			rawCandidates.push({ start, end, span });
 		}
 
-		// Reject outlier pause/turn cycles on real video before averaging
+		// Exclude rapid turning cycles first, then outlier pause durations on real video
 		let validCandidates = rawCandidates;
-		if (source === 'video' && rawCandidates.length >= 3) {
-			const medDur = median(rawCandidates.map((cand) => cand.span));
-			const filtered = rawCandidates.filter(
-				(cand) => cand.span >= medDur * 0.55 && cand.span <= medDur * 1.65
-			);
-			if (filtered.length > 0) validCandidates = filtered;
+		if (source === 'video') {
+			const steady = rawCandidates.filter((cand) => !isTurnContaminated(cand.start, cand.end));
+			if (steady.length > 0) validCandidates = steady;
+			if (validCandidates.length >= 3) {
+				const medDur = median(validCandidates.map((cand) => cand.span));
+				const filtered = validCandidates.filter(
+					(cand) => cand.span >= medDur * 0.55 && cand.span <= medDur * 1.65
+				);
+				if (filtered.length > 0) validCandidates = filtered;
+			}
 		}
 
 		for (const { start, end } of validCandidates) {
@@ -1565,33 +1785,58 @@ export function analyzeGaitFrames(
 		rightCycleCount: rightAvg.count
 	};
 
-	// Temporal parameters across complete cycles
+	// Temporal parameters across complete cycles (prefer steady non-turning intervals on video)
 	const allHS = [...leftHS, ...rightHS].sort((a, b) => a.timeSec - b.timeSec);
-	const stepIntervals: number[] = [];
+	const rawStepIntervals: Array<{ dt: number; steady: boolean }> = [];
 	for (let i = 1; i < allHS.length; i++) {
 		const dt = allHS[i].timeSec - allHS[i - 1].timeSec;
 		if (dt >= 0.22 && dt <= 1.8 && allHS[i].side !== allHS[i - 1].side) {
-			stepIntervals.push(dt);
+			rawStepIntervals.push({
+				dt,
+				steady: !isTurnContaminated(allHS[i - 1].frameIndex, allHS[i].frameIndex)
+			});
 		}
 	}
+	const steadySteps = rawStepIntervals.filter((s) => s.steady).map((s) => s.dt);
+	const stepIntervals =
+		source === 'video' && steadySteps.length > 0
+			? steadySteps
+			: rawStepIntervals.map((s) => s.dt);
 
-	const strideIntervals: number[] = [];
-	const strideLengthsPctH: number[] = [];
+	const rawStrideEntries: Array<{ dt: number; dist: number; steady: boolean }> = [];
 	for (const list of [leftHS, rightHS]) {
 		for (let i = 1; i < list.length; i++) {
 			const dt = list[i].timeSec - list[i - 1].timeSec;
 			if (dt >= 0.42 && dt <= 3.0) {
-				strideIntervals.push(dt);
 				const dist =
 					rawFramesOut[list[i].frameIndex].pelvisWorld.x -
 					rawFramesOut[list[i - 1].frameIndex].pelvisWorld.x;
-				if (dist > 5) strideLengthsPctH.push(dist);
+				rawStrideEntries.push({
+					dt,
+					dist,
+					steady: !isTurnContaminated(list[i - 1].frameIndex, list[i].frameIndex)
+				});
 			}
 		}
 	}
+	const steadyStrideEntries =
+		source === 'video' && rawStrideEntries.some((s) => s.steady)
+			? rawStrideEntries.filter((s) => s.steady)
+			: rawStrideEntries;
+	const strideIntervals = steadyStrideEntries.map((s) => s.dt);
+	const strideLengthsPctH = steadyStrideEntries.map((s) => s.dist).filter((d) => d > 5);
 
-	const cadenceSpm = stepIntervals.length > 0 ? 60 / mean(stepIntervals) : 0;
-	const meanStrideSec = strideIntervals.length > 0 ? mean(strideIntervals) : 0;
+	const trimMedianVideo = (vals: number[]) => {
+		if (source !== 'video' || vals.length < 3) return vals;
+		const med = median(vals);
+		const trimmed = vals.filter((v) => v >= med * 0.55 && v <= med * 1.65);
+		return trimmed.length > 0 ? trimmed : vals;
+	};
+	const cadenceSteps = trimMedianVideo(stepIntervals);
+	const meanStrides = trimMedianVideo(strideIntervals);
+
+	const cadenceSpm = cadenceSteps.length > 0 ? 60 / mean(cadenceSteps) : 0;
+	const meanStrideSec = meanStrides.length > 0 ? mean(meanStrides) : 0;
 	const strideTimeVariabilityCv =
 		strideIntervals.length >= 2 ? (stdDev(strideIntervals) / mean(strideIntervals)) * 100 : 0;
 
@@ -1636,17 +1881,24 @@ export function analyzeGaitFrames(
 			: 0;
 
 	// Step lengths measured from contralateral-to-ipsilateral world heel progression at each HS
-	const leftStepLengthsPctH: number[] = [];
-	const rightStepLengthsPctH: number[] = [];
+	const rawLeftSteps: Array<{ span: number; steady: boolean }> = [];
+	const rawRightSteps: Array<{ span: number; steady: boolean }> = [];
 	for (let i = 0; i < allHS.length; i++) {
 		const hs = allHS[i];
 		const f = rawFramesOut[hs.frameIndex];
 		const span = Math.abs(f.leftHeelRel.x - f.rightHeelRel.x);
 		if (span > 4) {
-			if (hs.side === 'left') leftStepLengthsPctH.push(span);
-			else rightStepLengthsPctH.push(span);
+			const entry = { span, steady: !turningMask[hs.frameIndex] };
+			if (hs.side === 'left') rawLeftSteps.push(entry);
+			else rawRightSteps.push(entry);
 		}
 	}
+	const pickSteps = (list: Array<{ span: number; steady: boolean }>) => {
+		const st = list.filter((e) => e.steady).map((e) => e.span);
+		return source === 'video' && st.length > 0 ? st : list.map((e) => e.span);
+	};
+	const leftStepLengthsPctH = pickSteps(rawLeftSteps);
+	const rightStepLengthsPctH = pickSteps(rawRightSteps);
 	const allStepLens = [...leftStepLengthsPctH, ...rightStepLengthsPctH];
 	const stepLengthVariabilityCv =
 		allStepLens.length >= 3 ? (stdDev(allStepLens) / mean(allStepLens)) * 100 : 0;
@@ -1722,8 +1974,8 @@ export function analyzeGaitFrames(
 	}
 
 	// True Mid-Swing Minimum Toe Clearance (MTC)
-	const leftMtcPctH = computeMidSwingMtcPctH(rawFramesOut, events, 'left', source);
-	const rightMtcPctH = computeMidSwingMtcPctH(rawFramesOut, events, 'right', source);
+	const leftMtcPctH = computeMidSwingMtcPctH(rawFramesOut, events, 'left', source, fps);
+	const rightMtcPctH = computeMidSwingMtcPctH(rawFramesOut, events, 'right', source, fps);
 	const leftMtcCm = (leftMtcPctH / 100) * heightCm;
 	const rightMtcCm = (rightMtcPctH / 100) * heightCm;
 
