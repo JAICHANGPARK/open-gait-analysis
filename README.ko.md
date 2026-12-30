@@ -105,8 +105,9 @@
   - **원클릭 EMR / SOAP 임상 노트 복사** + **오프라인 1페이지 A4 인쇄용 임상 PDF 리포트**(`printReport.ts`, 3관절 곡선 · Hip–Knee 사이클로그램 · Baker MAP 인라인 벡터 SVG, 무CDN, 임상의 서명란) + **CSV 내보내기**
   - **익명 로컬 종단 세션 기록**(`localStorage`, 보행 속도 · GPS SVG 추세 스파크라인, 전/후 **MCID** 변화량 비교, `gaitlab-research-sessions-v1` 연구용 JSON 내보내기)
   - **안정화 임상 차트**(`chartBounds.ts`): 평균 루프 기반 라이브 위상 마커 및 분위수 경계 동적 축으로 사이클로그램 · 루프/월드/CoM · 3관절 스택 · MTC · 실시간 파형의 경계 이탈 지터 제거
-- **역추론 보행 장애 감별 분석 & Baker (2009) GPS 점수**
+- **역추론 보행 장애 감별 분석 & Baker (2009) `sGPS (6-GVS)` 점수**
   - `presetId`를 참조하지 않고 실측 시공간·운동학 지표만으로 **8개 패턴**과 환측 방향, 근거 지표 체크리스트를 블라인드 역추론
+  - **Winter (2009) Table 4.1 14분절 전신 CoM** 및 **뉴턴 2법칙 기반 GRF 추정 벡터(`com_newton_proxy`, 지면반력판 미측정 추정치)** — M자 수직 부하·제동/추진 전단력·CoP 진행과 `sGPS (6-GVS)` · 고관절 기준축 출처 명시 (`kinetics.ts`)
   - **나이 · 성별 · 체중(BMI)** 입력 기반 **Bohannon (2011)** 정상 보행 속도 · **Hof (1996) 무차원 정규화($Fr, \hat{v}, \hat{s}, \hat{f}$)** · **DeVita (2000)** 노화 발목 추진력 감소 · **Öberg/Cho/Kerrigan** 성별 골반·케이던스 차이 · **Browning/Messier** 고BMI 보간 폭 확대 및 추정 상대 슬관절 부하 지수 실시간 적용
   - **50세 이상 AWGS 2019 (`< 1.0 m/s`) / EWGSOP2 (`≤ 0.8 m/s`)** 경계 알림, 낙상 위험도 계층화
 - **정상 보행 목표 궤적 오버레이 & 정량적 교정 가이드**
@@ -161,7 +162,7 @@ docker compose --profile gvhmr up --build    # 선택형 로컬 GVHMR 3D 브리�
 ### 테스트 · 정적 진단 · 빌드
 
 ```bash
-bun test             # 73개 단위 테스트 (생체역학 · 3D 다각도 · RTMW3D-L · 캘리브레이션 · 임상 스위트 · 차트 · 30개국어 · 접근성)
+bun test             # 76개 단위 테스트 (생체역학 · 동역학 추정 · 3D 다각도 · RTMW3D-L · 캘리브레이션 · 임상 스위트 · 차트 · 30개국어 · 접근성)
 bun run check        # svelte-kit sync && svelte-check (0 errors, 0 warnings)
 bun run build        # 프로덕션 빌드 (@sveltejs/adapter-node, 언어별 지연 청크 분리)
 bun run preview      # 빌드 결과 로컬 미리보기
@@ -218,7 +219,7 @@ open-gait-analysis/
 │   ├── lib/
 │   │   ├── components/            # 모션 스테이지, 역추론 패널, 교정 가이드, 지표표, 세션 기록 & 차트
 │   │   │   └── ClinicalSessionHistory.svelte # 종단 세션 기록, 스파크라인, MCID & JSON 내보내기
-│   │   ├── gait/                  # 순수 생체역학 엔진 (TS) + 73개 단위 테스트
+│   │   ├── gait/                  # 순수 생체역학·동역학 엔진 (TS) + 76개 단위 테스트
 │   │   │   ├── calibration.ts     # 2점 바닥 실측 캘리브레이션 & 수평선 기울기 보정
 │   │   │   ├── chartBounds.ts     # 동적 분위수 축 경계 & 평균 루프 라이브 마커
 │   │   │   ├── classifier.ts      # 8패턴 블라인드 역추론 · Baker (2009) GPS/GVS
@@ -228,6 +229,7 @@ open-gait-analysis/
 │   │   │   ├── guidance.ts        # 정상 보행 목표 궤적 편차(Δ) · 교정 로드맵
 │   │   │   ├── gvhmrBridge.ts     # GVHMR 로컬 브리지 클라이언트 & JSON 임포터
 │   │   │   ├── kinematics.ts      # HS/TO 검출, MTC, SI, 3D 투영, 임상 요약
+│   │   │   ├── kinetics.ts        # Winter 14분절 전신 CoM & 뉴턴 2법칙 GRF 추정
 │   │   │   ├── mediapipe.ts       # 브라우저 내 IMAGE 모드 다중 인물 추적
 │   │   │   ├── modelStore.ts      # 영구 Cache API 모델 저장소 & 스트리밍 다운로드
 │   │   │   ├── normative.ts       # Rancho 8단계 · 계단 5단계 · Bohannon 연령/성별 기준
@@ -240,7 +242,7 @@ open-gait-analysis/
 │   │   │   ├── terrain.ts         # 경사·계단 기하학 순수 함수
 │   │   │   ├── types.ts           # 공용 생체역학·3D 포즈·임상 타입
 │   │   │   ├── viewpoint.ts       # 3D 해부학 삼각좌표계 & 시점 판별
-│   │   │   └── gait.test.ts       # 73개 단위 테스트 (생체역학·3D·임상·다국어·접근성)
+│   │   │   └── gait.test.ts       # 76개 단위 테스트 (생체역학·동역학·3D·임상·다국어·접근성)
 │   │   ├── i18n/                  # 30개국어 지연 로딩 JSON 팩 & RTL 지원
 │   │   └── ui/
 │   │       └── a11y.ts            # 모달 포커스 트랩 & LTR/RTL 로빙 탭인덱스 헬퍼

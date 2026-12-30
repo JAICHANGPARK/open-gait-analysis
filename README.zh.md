@@ -105,7 +105,8 @@
   - **一键 EMR / SOAP 病历文本复制** + **离线单页 A4 可打印临床 PDF 报告**（`printReport.ts`，内联矢量 SVG 绘制三关节曲线、Hip–Knee 协调环与 Baker MAP，零 CDN，含医生签名栏）+ **CSV 导出**
   - **匿名本地纵向会话记录**（`localStorage`，步速与 GPS SVG 趋势迷你图，前后 **MCID** 变化对比，及 `gaitlab-research-sessions-v1` 科研 JSON 导出）
   - **稳健临床图表**（`chartBounds.ts`）：基于平均循环的实时相位标记与分位数动态坐标轴，消除协调环、轨迹环/世界/CoM、三关节堆叠、MTC 及实时波形的越界抖动
-- **盲法逆向鉴别、Baker (2009) GPS 与年龄 × 性别 × BMI 标准化**
+- **盲法逆向鉴别、Baker (2009) `sGPS (6-GVS)` 与年龄 × 性别 × BMI 标准化**
+  - 集成 **Winter (2009) Table 4.1 14 节段全身 CoM** 与 **牛顿第二定律 GRF 估算矢量（`com_newton_proxy`，非测力台实测）**，并在界面与报告中透明标注 `sGPS (6-GVS)` 与髋关节参考基准（`kinetics.ts`）
   - 集成 **Bohannon (2011)** 年龄×性别步速常模、**Hof (1996)** 无量纲缩放（$Fr, \hat{v}, \hat{s}, \hat{f}$）、**DeVita (2000)** 老龄踝关节推进力衰减、**Öberg/Cho/Kerrigan** 性别差异、**Browning/Messier** 高 BMI 步宽增大与相对膝负荷系数
   - **50 岁以上 AWGS 2019 (`< 1.0 m/s`) / EWGSOP2 (`≤ 0.8 m/s`)** 步速预警与跌倒风险分级
 - **正常目标轨迹叠加与量化矫正路线**
@@ -159,7 +160,7 @@ docker compose --profile gvhmr up --build    # 同时启动可选本地 GVHMR 3D
 ### 测试 · 静态检查 · 构建
 
 ```bash
-bun test             # 73 项单元测试（生物力学、3D 多视角、RTMW3D-L、标定、临床套件、图表、30 语言、a11y）
+bun test             # 76 项单元测试（生物力学、动力学估算、3D 多视角、RTMW3D-L、标定、临床套件、图表、30 语言、a11y）
 bun run check        # svelte-kit sync && svelte-check (0 errors, 0 warnings)
 bun run build        # 生产构建（@sveltejs/adapter-node，按语言分包懒加载）
 bun run preview      # 本地预览生产构建
@@ -216,7 +217,7 @@ open-gait-analysis/
 │   ├── lib/
 │   │   ├── components/            # 舞台、逆向筛查面板、矫正指南、指标表、会话历史与图表
 │   │   │   └── ClinicalSessionHistory.svelte # 纵向历史、迷你图、MCID 与 JSON 导出
-│   │   ├── gait/                  # 纯 TS 生物力学引擎（calibration / chartBounds / clinicalReport / rtmw3d / stage3d / printReport / sessionStore / gvhmrBridge 等）+ 73 项测试
+│   │   ├── gait/                  # 纯 TS 生物力学引擎（calibration / chartBounds / clinicalReport / kinetics / rtmw3d / stage3d / printReport / sessionStore / gvhmrBridge 等）+ 76 项测试
 │   │   ├── i18n/                  # 30 语言懒加载 JSON 包与 RTL 支持
 │   │   └── ui/a11y.ts             # 焦点陷阱与 LTR/RTL 漫游导航辅助工具
 │   └── routes/                    # +page.svelte / layout.css

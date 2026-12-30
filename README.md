@@ -105,8 +105,9 @@
   - **1-Click EMR / SOAP Note Copy** + **Offline 1-Page A4 Printable Clinical PDF Report** (`printReport.ts`, inline vector SVGs for 3-joint curves, Hip–Knee cyclogram, and Baker MAP, zero CDN, clinician signature block) + **CSV Export**
   - **Anonymous Local Longitudinal Session History** (`localStorage`, Speed & GPS SVG trend sparklines, Pre/Post **MCID** delta comparison, and `gaitlab-research-sessions-v1` Research JSON export)
   - **Stabilized Clinical Charts** (`chartBounds.ts`): averaged-loop live phase markers and quantile-bounded dynamic axes eliminating out-of-bounds jitter across Cyclogram, Loop/World/CoM, 3-Joint Stack, MTC, and Live Waveforms
-- **Blind Inverse Screening, Baker (2009) GPS & Age × Sex × BMI Normalization**
-  - Screens 8 patterns without referencing `presetId`, identifies affected side, and displays an explainable metric checklist
+- **Blind Inverse Screening, Baker (2009) `sGPS (6-GVS)` & Age × Sex × BMI Normalization**
+  - Infers 8 patterns without referencing `presetId`, identifies affected side, and displays an explainable metric checklist
+  - **Winter (2009) Table 4.1 14-segment whole-body CoM** & **Newton 2nd-law estimated GRF vectors (`com_newton_proxy`, non-force-plate)** with M-shaped vertical load, braking/propulsion shear, CoP progression, and transparent `sGPS (6-GVS)` + hip-reference provenance strip (`kinetics.ts`)
   - Integrates **Bohannon (2011)** decade × sex speed norms, **Hof (1996)** dimensionless scaling ($Fr, \hat{v}, \hat{s}, \hat{f}$), **DeVita (2000)** aging push-off attenuation, **Öberg/Cho/Kerrigan** sex differences, and **Browning/Messier** high-BMI step width & estimated relative knee-load factor
   - **AWGS 2019 (`< 1.0 m/s`) / EWGSOP2 (`≤ 0.8 m/s`)** gait-speed alerts for adults aged 50+ and tiered fall-risk flagging
 - **Normal Target Trajectory Overlay & Correction Roadmap**
@@ -161,7 +162,7 @@ docker compose --profile gvhmr up --build    # Include optional local GVHMR 3D b
 ### Tests, Diagnostics & Build
 
 ```bash
-bun test             # Run 73 unit tests (biomechanics, 3D multi-angle, RTMW3D-L, calibration, clinical suite, charts, i18n, a11y)
+bun test             # Run 76 unit tests (biomechanics, kinetics, 3D multi-angle, RTMW3D-L, calibration, clinical suite, charts, i18n, a11y)
 bun run check        # svelte-kit sync && svelte-check (0 errors, 0 warnings)
 bun run build        # Production build with lazy locale chunks (@sveltejs/adapter-node)
 bun run preview      # Preview production build locally
@@ -218,7 +219,7 @@ open-gait-analysis/
 │   ├── lib/
 │   │   ├── components/            # Motion stage, inference panel, correction guide, metrics, session history & charts
 │   │   │   └── ClinicalSessionHistory.svelte # Longitudinal history, sparklines, MCID & JSON export
-│   │   ├── gait/                  # Pure TS biomechanics engine + 73 unit tests
+│   │   ├── gait/                  # Pure TS biomechanics & kinetics engine + 76 unit tests
 │   │   │   ├── calibration.ts     # 2-point floor distance calibration & horizon de-rotation
 │   │   │   ├── chartBounds.ts     # Dynamic quantile axis bounds & averaged-loop markers
 │   │   │   ├── classifier.ts      # 8-pattern blind inverse inference & Baker (2009) GPS/GVS
@@ -228,6 +229,7 @@ open-gait-analysis/
 │   │   │   ├── guidance.ts        # Normal target trajectory deltas (Δ) & rehab tips
 │   │   │   ├── gvhmrBridge.ts     # GVHMR local bridge client & JSON importer
 │   │   │   ├── kinematics.ts      # HS/TO events, MTC, SI, 3D projection, findings
+│   │   │   ├── kinetics.ts        # Winter 14-segment CoM & Newton 2nd-law GRF proxy
 │   │   │   ├── mediapipe.ts       # In-browser IMAGE-mode multi-person tracking
 │   │   │   ├── modelStore.ts      # Persistent Cache API model store & streaming download
 │   │   │   ├── normative.ts       # Rancho 8-phase, stair 5-phase, Bohannon norms
@@ -240,7 +242,7 @@ open-gait-analysis/
 │   │   │   ├── terrain.ts         # Incline & stair geometry utilities
 │   │   │   ├── types.ts           # Shared biomechanics, 3D pose & clinical types
 │   │   │   ├── viewpoint.ts       # 3D anatomical basis & viewpoint classification
-│   │   │   └── gait.test.ts       # 73 unit tests (biomechanics, 3D, clinical, i18n, a11y)
+│   │   │   └── gait.test.ts       # 76 unit tests (biomechanics, kinetics, 3D, clinical, i18n, a11y)
 │   │   ├── i18n/                  # 30-language lazy-loaded JSON packs & RTL handling
 │   │   └── ui/
 │   │       └── a11y.ts            # Focus trap & LTR/RTL roving tabindex helpers

@@ -105,7 +105,8 @@
   - **1クリック EMR / SOAP コピー** + **オフライン 1ページ A4 印刷用臨床 PDF レポート**（`printReport.ts`、3関節曲線・Hip–Knee サイクログラム・Baker MAP インラインベクター SVG、CDN 不使用、署名欄）+ **CSV 出力**
   - **匿名ローカル縦断セッション履歴**（`localStorage`、速度・GPS の SVG スパークライン、前後 **MCID** 差分比較、`gaitlab-research-sessions-v1` 研究用 JSON 出力）
   - **安定化臨床チャート**（`chartBounds.ts`）: 平均ループ基準のライブ位相マーカーと分位境界動的軸でサイクログラム・ループ／ワールド／CoM・3関節スタック・MTC・時系列波形の範囲外ジッタを解消
-- **ブラインド逆推論鑑別・Baker (2009) GPS・年齢×性別×BMI 正規化**
+- **ブラインド逆推論鑑別・Baker (2009) `sGPS (6-GVS)`・年齢×性別×BMI 正規化**
+  - **Winter (2009) Table 4.1 14分節全身 CoM** と **ニュートン第2法則 GRF 推定ベクトル（`com_newton_proxy`、フォースプレート非計測の推定値）** を描画し、`sGPS (6-GVS)` と股関節基準軸の出典を明示（`kinetics.ts`）
   - **Bohannon (2011)** 年代×性別速度基準、**Hof (1996)** 無次元正規化（$Fr, \hat{v}, \hat{s}, \hat{f}$）、**DeVita (2000)** 加齢による推進力低下、**Öberg/Cho/Kerrigan** 性差、**Browning/Messier** 高 BMI 歩隔・推定膝関節負荷係数
   - **50歳以上の AWGS 2019 (`< 1.0 m/s`) / EWGSOP2 (`≤ 0.8 m/s`)** 速度アラートと転倒リスク階層化
 - **正常目標軌跡オーバーレイ・定量的矯正ガイド**
@@ -159,7 +160,7 @@ docker compose --profile gvhmr up --build    # 任意のローカル GVHMR 3D �
 ### テスト・静的解析・ビルド
 
 ```bash
-bun test             # 73件単体テスト（生体力学・3D多視点・RTMW3D-L・校正・臨床スイート・チャート・30言語・a11y）
+bun test             # 76件単体テスト（生体力学・動力学推定・3D多視点・RTMW3D-L・校正・臨床スイート・チャート・30言語・a11y）
 bun run check        # svelte-kit sync && svelte-check (0 errors, 0 warnings)
 bun run build        # 本番ビルド（@sveltejs/adapter-node、言語別チャンク分割）
 bun run preview      # ビルド結果のローカル確認
@@ -216,7 +217,7 @@ open-gait-analysis/
 │   ├── lib/
 │   │   ├── components/            # ステージ、逆推論パネル、矯正ガイド、指標表、履歴 & チャート
 │   │   │   └── ClinicalSessionHistory.svelte # 縦断履歴・スパークライン・MCID・JSON 出力
-│   │   ├── gait/                  # 純粋 TS 生体力学エンジン（calibration / chartBounds / clinicalReport / rtmw3d / stage3d / printReport / sessionStore / gvhmrBridge 等）+ 73件テスト
+│   │   ├── gait/                  # 純粋 TS 生体力学エンジン（calibration / chartBounds / clinicalReport / kinetics / rtmw3d / stage3d / printReport / sessionStore / gvhmrBridge 等）+ 76件テスト
 │   │   ├── i18n/                  # 30言語遅延ロード JSON パック & RTL 対応
 │   │   └── ui/a11y.ts             # フォーカストラップ & LTR/RTL ロービング tabindex
 │   └── routes/                    # +page.svelte / layout.css
